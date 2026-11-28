@@ -12,6 +12,7 @@ import lehjr.powersuits.client.model.block.TinkerTableModel;
 import lehjr.powersuits.client.model.item.PowerFistModel2;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.constants.MPSRegistryNames;
+import lehjr.powersuits.common.item.electric.tool.PowerFist;
 import lehjr.powersuits.common.registration.MPSItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.EntityModelSet;
@@ -61,7 +62,7 @@ public class MPSBEWLR extends BlockEntityWithoutLevelRenderer {
             }
         }
 
-        if (ItemUtils.getRegistryName(item).equals(MPSRegistryNames.POWER_FIST)) {
+        if (item instanceof PowerFist) {
             AtomicReference<Float> firingPercent = new AtomicReference<>(0F);
             itemStack.getCapability(NuminaCapabilities.RENDER).ifPresent(specNBTCap -> {
 

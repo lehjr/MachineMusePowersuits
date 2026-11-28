@@ -48,25 +48,15 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
     }
 
     public void renderSlot(GuiGraphics gfx, Slot slot) {
-        NuminaLogger.logDebug("Rendering slot in extended abstract container screen " + slot.toString());
-
-
         if (slot!= null && slot instanceof IHideableSlot) {
             if (slot.isActive()) {
                 super.renderSlot(gfx, slot);
             }
-//            else {
-//                NuminaLogger.logDebug("index: "+ menu.slots.indexOf(slot));
-//            }
         } else {
             super.renderSlot(gfx, slot);
-
-
-//            NuminaLogger.logDebug("index: "+ menu.slots.indexOf(slot) +", class: " + slot.getClass());
         }
 
         if (slot instanceof IIConProvider && slot.getItem().isEmpty() && slot.isActive() ) {
-//            NuminaLogger.logDebug("rendering");
             gfx.pose().pushPose();
             gfx.pose().translate(0,0,100);
             ((IIConProvider) slot).drawIconAt(gfx.pose(), slot.x, slot.y, Color.WHITE);

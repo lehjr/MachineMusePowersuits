@@ -96,19 +96,6 @@ public enum IconUtils {
         return Minecraft.getInstance().getTextureManager();
     }
 
-
-    public static void drawIconAt(PoseStack poseStack, double x, double y, @Nonnull TextureAtlasSprite icon, Color color) {
-        drawIconPartial(poseStack, x, y, icon, color, 0, 0, icon.contents().width(), icon.contents().height());
-    }
-
-    public static void drawIconPartialOccluded(double x, double y, @Nonnull TextureAtlasSprite icon, Color color, double textureStarX, double textureStartY, double textureEndX, double textureEndY) {
-        double xmin = MathUtils.clampDouble(textureStarX - x, 0, icon.contents().width());
-        double ymin = MathUtils.clampDouble(textureStartY - y, 0, icon.contents().height());
-        double xmax = MathUtils.clampDouble(textureEndX - x, 0, icon.contents().width());
-        double ymax = MathUtils.clampDouble(textureEndY - y, 0, icon.contents().height());
-        drawIconPartial(x, y, icon, color, xmin, ymin, xmax, ymax);
-    }
-
     public static void drawIconPartial(PoseStack poseStack, double posX, double posY, TextureAtlasSprite icon, @Nonnull Color color, double textureStartX, double textureStartY, double textureEndX, double textureEndY) {
         if (icon == null) {
             icon = getMissingIcon();
@@ -153,7 +140,6 @@ public enum IconUtils {
         BufferUploader.drawWithShader(bufferBuilder.end());
     }
 
-
     public static void appendIconPartial(BufferBuilder bufferBuilder, Matrix4f matrix4f, double posX, double posY, TextureAtlasSprite icon, @Nonnull Color color, double textureStartX, double textureStartY, double textureEndX, double textureEndY) {
         if (icon == null) {
             icon = getMissingIcon();
@@ -188,66 +174,6 @@ public enum IconUtils {
                 .color(color.r, color.g, color.b, color.a)
                 .uv((float) (minU + xoffsetMax), (float) (minV + yoffsetMin))
                 .endVertex();
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    public static void drawIconPartial(double x, double y, TextureAtlasSprite icon, Color color, double left, double top, double right, double bottom) {
-        if (icon == null) {
-            icon = getMissingIcon();
-        }
-        RenderSystem.setShaderTexture(0, icon.atlasLocation());
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-
-        Tesselator tess = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tess.getBuilder();
-        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
-
-        double uMin = icon.getU0();
-        double vMin = icon.getV0();
-        double uMax = icon.getU1();
-        double vMax = icon.getV1();
-
-        double width = icon.contents().width();
-        double height = icon.contents().height();
-
-        double xoffset1 = left * (uMax - uMin) / width;
-        double yoffset1 = top * (vMax - vMin) / height;
-        double xoffset2 = right * (uMax - uMin) / width;
-        double yoffset2 = bottom * (vMax - vMin) / height;
-
-        bufferBuilder.vertex(x + left, y + top, 0)
-                .color(color.r, color.g, color.b, color.a)
-                .uv((float) (uMin + xoffset1), (float) (vMin + yoffset1))
-                .endVertex();
-        bufferBuilder.vertex(x + left, y + bottom, 0)
-                .color(color.r, color.g, color.b, color.a)
-                .uv((float) (uMin + xoffset1), (float) (vMin + yoffset2))
-                .endVertex();
-        bufferBuilder.vertex(x + right, y + bottom, 0)
-                .color(color.r, color.g, color.b, color.a)
-                .uv((float) (uMin + xoffset2), (float) (vMin + yoffset2))
-                .endVertex();
-        bufferBuilder.vertex(x + right, y + top, 0)
-                .color(color.r, color.g, color.b, color.a)
-                .uv((float) (uMin + xoffset2), (float) (vMin + yoffset1))
-                .endVertex();
-
-        BufferUploader.drawWithShader(bufferBuilder.end());
     }
 
     // Custom double-precision blit and innerBlit helper methods for texture rendering
@@ -395,60 +321,15 @@ public enum IconUtils {
         }
     }
 
-//    public static void drawIconAt(PoseStack poseStack, double x, double y, @Nonnull TextureAtlasSprite icon, float red, float green, float blue, float alpha) {
-//        drawIconPartial(poseStack, x, y, icon, red, green, blue, alpha, 0, 0, icon.contents().width(), icon.contents().height());
-//    }
+    /** Code below based on Minecraft's AbstractGui ------------------------------------------------------------------------------------------------------------------------ */
 
-//    public static void drawIconPartial(PoseStack poseStack, double posX, double posY, TextureAtlasSprite icon, float red, float green, float blue, float alpha, double textureStartX, double textureStartY, double textureEndX, double textureEndY) {
-//        if (icon == null) {
-//            icon = getMissingIcon();
-//        }
-//        RenderSystem.setShaderTexture(0, icon.atlasLocation());
-//        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-//
-//        Tesselator tesselator = Tesselator.getInstance();
-//        BufferBuilder bufferbuilder = tesselator.getBuilder();
-//        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
-//
-//        float minU = icon.getU0();
-//        float maxU = icon.getU1();
-//        float minV = icon.getV0();
-//        float maxV = icon.getV1();
-//
-//        float iconWidthDiv = 1F / icon.contents().width();
-//        float iconHeightDiv = 1F / icon.contents().height();
-//
-//        double xoffsetMin = textureStartX * (maxU - minU) * iconWidthDiv;
-//        double xoffsetMax = textureEndX * (maxU - minU) * iconWidthDiv;
-//        double yoffsetMin = textureStartY * (maxV - minV) * iconHeightDiv;
-//        double yoffsetMax = textureEndY * (maxV - minV) * iconHeightDiv;
-//
-//        Matrix4f matrix4f = poseStack.last().pose();
-//        bufferbuilder.vertex(matrix4f, (float) (posX + textureStartX), (float) (posY + textureStartY), 0)
-//                .color(argbColor)
-//                .uv((float) (minU + xoffsetMin), (float) (minV + yoffsetMin))
-//                .endVertex();
-//        bufferbuilder.vertex(matrix4f, (float) (posX + textureStartX), (float) (posY + textureEndY), 0)
-//                .color(argbColor)
-//                .uv((float) (minU + xoffsetMin), (float) (minV + yoffsetMax))
-//                .endVertex();
-//        bufferbuilder.vertex(matrix4f, (float) (posX + textureEndX), (float) (posY + textureEndY), 0)
-//                .color(argbColor)
-//                .uv((float) (minU + xoffsetMax), (float) (minV + yoffsetMax))
-//                .endVertex();
-//        bufferbuilder.vertex(matrix4f, (float) (posX + textureEndX), (float) (posY + textureStartY), 0)
-//                .color(argbColor)
-//                .uv((float) (minU + xoffsetMax), (float) (minV + yoffsetMin))
-//                .endVertex();
-//        BufferUploader.drawWithShader(bufferbuilder.end());
-//    }
 
-    public void blit(PoseStack pPoseStack, float drawStartX, float drawStartY, float uOffset, float vOffset, float uWidth, float vHeight) {
-        blit(pPoseStack, drawStartX, drawStartY, this.getBlitOffset(), uOffset, vOffset, uWidth, vHeight, 256, 256);
+    public static void blit(PoseStack pPoseStack, float drawStartX, float drawStartY, float uOffset, float vOffset, float uWidth, float vHeight) {
+        blit(pPoseStack, drawStartX, drawStartY, getBlitOffset(), uOffset, vOffset, uWidth, vHeight, 256, 256);
     }
 
-    public void blit(PoseStack pPoseStack, float drawStartX, float drawStartY, float uOffset, float vOffset, float uWidth, float vHeight, Color color) {
-        blit(pPoseStack, drawStartX, drawStartY, this.getBlitOffset(), uOffset, vOffset, uWidth, vHeight, 256, 256, color);
+    public static void blit(PoseStack pPoseStack, float drawStartX, float drawStartY, float uOffset, float vOffset, float uWidth, float vHeight, Color color) {
+        blit(pPoseStack, drawStartX, drawStartY, getBlitOffset(), uOffset, vOffset, uWidth, vHeight, 256, 256, color);
     }
 
     public static void blit(PoseStack pPoseStack, float drawStartX, float drawStartY, float uOffset, float vOffset, float uWidth, float vHeight, float textureWidth, float textureHeight) {
@@ -521,7 +402,7 @@ public enum IconUtils {
         BufferUploader.drawWithShader(bufferbuilder.end());
     }
 
-    float getBlitOffset() {
+    static float getBlitOffset() {
         return 0;
     }
 

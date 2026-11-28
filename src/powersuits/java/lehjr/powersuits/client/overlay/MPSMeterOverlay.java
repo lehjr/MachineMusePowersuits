@@ -4,6 +4,7 @@ import lehjr.numina.client.gui.meter.EnergyMeter;
 import lehjr.numina.client.gui.meter.HeatMeter;
 import lehjr.numina.client.gui.meter.PlasmaChargeMeter;
 import lehjr.numina.client.gui.meter.WaterMeter;
+import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.*;
@@ -109,6 +110,9 @@ public class MPSMeterOverlay {
             numMeters++;
             if (energyMeter == null) {
                 energyMeter = new EnergyMeter(MPSClientConfig::getEnergyMeterConfig);
+
+                NuminaLogger.logDebug("energy meter debugValue: " + MPSClientConfig.getEnergyMeterConfig().getDebugValue());
+
             }
 //            } else energyMeter = null;
 
@@ -116,6 +120,8 @@ public class MPSMeterOverlay {
             numMeters++;
             if (heatMeter == null) {
                 heatMeter = new HeatMeter(MPSClientConfig::getHeatMeterConfig);
+
+                NuminaLogger.logDebug("heat meter debugValue: " + MPSClientConfig.getHeatMeterConfig().getDebugValue());
             }
 //            } else heatMeter = null;
 

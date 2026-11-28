@@ -43,8 +43,7 @@ public class ModularItemTabToggleWidget extends Clickable {
         this.type = type;
         Player player = getMinecraft().player;
         ItemStack test = ItemUtils.getItemFromEntitySlot(player, type);
-        IModularItem iModularItem = NuminaCapabilities.getModularItem(test);
-
+        IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(test);
         this.icon = iModularItem == null ? ItemStack.EMPTY : test;
     }
 

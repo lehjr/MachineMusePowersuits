@@ -87,38 +87,35 @@ public class VanillaButton extends Clickable {
     }
 
     public void renderButton(GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        Minecraft minecraft = Minecraft.getInstance();
-        Font fontrenderer = minecraft.font;
+        if(this.isEnabled() && this.isVisible()) {
+            Minecraft minecraft = Minecraft.getInstance();
+            Font fontrenderer = minecraft.font;
 
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, AbstractWidget.WIDGETS_LOCATION);
-        int i = this.getYImage(containsPoint(mouseX, mouseY));
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.enableDepthTest();
+            RenderSystem.setShader(GameRenderer::getPositionTexShader);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderTexture(0, AbstractWidget.WIDGETS_LOCATION);
+            int i = this.getYImage(containsPoint(mouseX, mouseY));
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.enableDepthTest();
 
-        // Calculate Y offset: 46 (disabled), 66 (normal), or 86 (highlighted)
-        int yOffset = !isEnabled() ? 46 : (this.containsPoint(mouseX, mouseY) ? 86 : 66);
+            // Calculate Y offset: 46 (disabled), 66 (normal), or 86 (highlighted)
+            int yOffset = !isEnabled() ? 46 : (this.containsPoint(mouseX, mouseY) ? 86 : 66);
 
+            gfx.blitNineSliced(
+                    AbstractWidget.WIDGETS_LOCATION,
+                    (int) this.left(), (int) this.top(),
+                    (int) this.width(), (int) this.height(),
+                    20, 4,       // sliceWidth = 20, sliceHeight = 4
+                    200, 20,     // uWidth = 200, vHeight = 20
+                    0, yOffset   // uOffset = 0, vOffset = 46 / 66 / 86
+            );
 
-        gfx.blitNineSliced(
-                AbstractWidget.WIDGETS_LOCATION,
-                (int)this.left(), (int)this.top(),
-                (int)this.width(), (int)this.height(),
-                20, 4,       // sliceWidth = 20, sliceHeight = 4
-                200, 20,     // uWidth = 200, vHeight = 20
-                0, yOffset   // uOffset = 0, vOffset = 46 / 66 / 86
-        );
+            this.renderBg(gfx, mouseX, mouseY, partialTicks);
+            int j = getFGColor();
 
-
-        // FIXME: still needed or able to use screen version?
-//        IconUtils.getIcon().blit(gfx.pose(), this.left(), this.top(), 0, 46 + i * 20, this.width() / 2, this.height());
-//        IconUtils.getIcon().blit(gfx.pose(), this.left() + this.width() / 2, this.top(), 200 - this.width() / 2, 46 + i * 20, this.width() / 2, this.height());
-        this.renderBg(gfx, mouseX, mouseY, partialTicks);
-        int j = getFGColor();
-
-        gfx.drawCenteredString(fontrenderer, this.getLabel(), (int) (this.left() + this.width() / 2), (int) (this.top() + (this.height() - 8) / 2), j | Mth.ceil(this.alpha * 255.0F) << 24);
+            gfx.drawCenteredString(fontrenderer, this.getLabel(), (int) (this.left() + this.width() / 2), (int) (this.top() + (this.height() - 8) / 2), j | Mth.ceil(this.alpha * 255.0F) << 24);
+        }
     }
 
     protected void renderBg(GuiGraphics gfx, int pMouseX, int pMouseY, float frameTime) {
@@ -132,14 +129,15 @@ public class VanillaButton extends Clickable {
         return label;
     }
 
-
     @Override
     public List<Component> getToolTip(int x, int y) {
-        if (this.containsPoint(x, y)) {
-            if (toolTip.isEmpty()) {
-                return super.getToolTip(x, y);
+        if(this.isEnabled() && this.isVisible())  {
+            if (this.containsPoint(x, y)) {
+                if (toolTip.isEmpty()) {
+                    return super.getToolTip(x, y);
+                }
+                return toolTip;
             }
-            return toolTip;
         }
         return null;
     }

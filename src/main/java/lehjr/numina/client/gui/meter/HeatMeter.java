@@ -58,7 +58,12 @@ public class HeatMeter {
     }
 
     public void draw(GuiGraphics gfx, float left, float top, float value) {
-        value = Mth.clamp(value + getConfig().getDebugValue(), 0F, 1F);
+        float debugValue = getConfig().getDebugValue();
+        if(debugValue > 0.0F) {
+            value = debugValue;
+        }
+
+        value = Mth.clamp(value, 0F, 1F);
 
         ShaderInstance oldShader = RenderSystem.getShader();
         try {
