@@ -1,5 +1,6 @@
 package lehjr.powersuits.common.capability.tool;
 
+import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.heat.IHeatStorage;
 import lehjr.numina.common.capabilities.heat.ModularItemHeatWrapper;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
@@ -34,6 +35,10 @@ public class PowerFistCap implements ICapabilityProvider {
         this.itemStack = itemStackIn;
         this.targetSlot = EquipmentSlot.MAINHAND;
         int slots = getSlots(tier);
+
+        NuminaLogger.logDebug("itemStack: " + itemStackIn +", slots: " + slots);
+
+
         double maxHeat = getMaxHeat(tier);
 
         this.modularItem = new PowerFistModeChangingWrapper(itemStack, tier, slots);

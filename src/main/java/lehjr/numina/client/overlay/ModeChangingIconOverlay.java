@@ -1,4 +1,4 @@
-package lehjr.numina.client.gui.overlay;
+package lehjr.numina.client.overlay;
 
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.module.externalitems.IOtherModItemsAsModules;

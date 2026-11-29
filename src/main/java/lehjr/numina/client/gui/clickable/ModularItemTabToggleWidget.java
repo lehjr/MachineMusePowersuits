@@ -93,7 +93,7 @@ public class ModularItemTabToggleWidget extends Clickable {
             k -= 2;
         }
 
-        IconUtils.INSTANCE.blit(gfx.pose(), k, (float)this.top(), i, j, (float) this.width(), (float) this.height());
+        IconUtils.blit(gfx.pose(), k, (float)this.top(), i, j, (float) this.width(), (float) this.height());
         RenderSystem.enableDepthTest();
         this.renderIcon(gfx);
         if (this.animationTime > 0.0F) {

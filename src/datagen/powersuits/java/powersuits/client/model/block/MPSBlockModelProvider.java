@@ -27,7 +27,7 @@ public class MPSBlockModelProvider extends BlockModelProvider {
                     new CustomLoaderBuilder<>(ResourceLocation.fromNamespaceAndPath("numina", "obj"), parent, existingFileHelper) {
                         @Override
                         public com.google.gson.JsonObject toJson(com.google.gson.JsonObject json) {
-                            // Always call super to ensure the loader slotType and visibility arrays are included
+                            // Always call super to ensure the loader type and visibility arrays are included
                             super.toJson(json);
 
                             // Manually append your custom loader parameters directly into the JSON root

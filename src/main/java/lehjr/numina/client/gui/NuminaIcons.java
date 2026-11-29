@@ -135,7 +135,7 @@ public class NuminaIcons {
 
         public void draw(PoseStack matrixStack, double x, double y, Color color) {
             ShaderInstance oldShader = RenderSystem.getShader();
-            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+            RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
             RenderSystem.enableBlend();
             draw(matrixStack, x, y, 0, 0, 0, 0, color);
             RenderSystem.disableBlend();
@@ -162,7 +162,7 @@ public class NuminaIcons {
             bindTexture();
             TextureAtlasSprite icon = getSprite();
             ShaderInstance oldShader = RenderSystem.getShader();
-            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+            RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
             RenderSystem.enableBlend();
             innerBlit(matrixStack.last().pose(), posLeft, posLeft + width, posTop, posTop + height, zLevel, icon.getU0(), icon.getU1(), icon.getV0(), icon.getV1(), color);
             RenderSystem.disableBlend();

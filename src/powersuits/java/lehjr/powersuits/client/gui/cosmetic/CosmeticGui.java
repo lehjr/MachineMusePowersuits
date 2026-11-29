@@ -124,30 +124,6 @@ public class CosmeticGui extends ContainerlessGui {
         tabSelectFrame.setPosition(center());
         tabSelectFrame.setBottom(topPos);
         addFrame(tabSelectFrame);
-
-        /** for selecting modular item to adjust settings for ---------------------------------- */
-//        partframe.setWH(new MusePoint2D(201, 195));
-//        partframe.setUL(new MusePoint2D(leftPos + 7, topPos + 13));
-
-        // TODO
-//        // if not using presets then only the reset button is displayed
-//        loadSaveResetSubFrame = new LoadSaveResetSubFrame(
-//                colorpicker,
-//                player,
-//                new Rect(
-//                        absX(0.18f),
-//                        absY(-0.23f),
-//                        absX(0.95f),
-//                        absY(-0.025f)),
-//                Color.LIGHTBLUE.withAlpha(0.8F),
-//                Color.DARKBLUE.withAlpha(0.8F),
-//                itemSelect,
-//                usingCosmeticPresets,
-//                allowCosmeticPresetCreation,
-//                partframe,
-//                cosmeticFrame);
-//        frames.add(loadSaveResetSubFrame);
-
     }
 
     @Override
@@ -161,7 +137,6 @@ public class CosmeticGui extends ContainerlessGui {
         super.renderBackground(gfx);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-//        RenderSystem.setShaderTexture(0, BACKGROUND);
         int i = this.leftPos;
         int j = this.topPos;
         gfx.blit(BACKGROUND, i, j, 0, 0, this.imageWidth, this.imageHeight, 512, 512);

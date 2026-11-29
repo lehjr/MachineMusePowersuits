@@ -34,6 +34,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.ComputeFovModifierEvent;
@@ -57,7 +58,7 @@ public class NuminaFOVUpdateEventHandler {
     @SubscribeEvent
     public static void onFOVUpdate(ComputeFovModifierEvent e) {
         if (NuminaClientConfig.useFovFix) {
-            LocalPlayer player = Minecraft.getInstance().player;
+            Player player = e.getPlayer();
             if (fovToggleKey.get().consumeClick()) {
                 fovIsActive = !fovIsActive;
                 if (fovIsActive) {
@@ -68,9 +69,10 @@ public class NuminaFOVUpdateEventHandler {
             }
 
             if (fovIsActive) {
-                AttributeInstance attributeinstance = e.getPlayer().getAttribute(Attributes.MOVEMENT_SPEED);
-                e.setNewFovModifier((float) (e.getNewFovModifier() / ((attributeinstance.getValue() / e.getPlayer().getAbilities().getWalkingSpeed() + 1.0) / 2.0)));if (NuminaClientConfig.useFovNormalize) {
-                    if (e.getPlayer().isSprinting()) {
+                AttributeInstance attributeinstance = player.getAttribute(Attributes.MOVEMENT_SPEED);
+                assert attributeinstance != null;
+                e.setNewFovModifier((float) (e.getNewFovModifier() / ((attributeinstance.getValue() / player.getAbilities().getWalkingSpeed() + 1.0) / 2.0)));if (NuminaClientConfig.useFovNormalize) {
+                    if (player.isSprinting() && !player.isInWaterOrBubble()) {
                         e.setNewFovModifier(e.getNewFovModifier() + 0.15F);
                     }
                 }

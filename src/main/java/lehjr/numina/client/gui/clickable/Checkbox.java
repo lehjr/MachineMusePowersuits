@@ -142,7 +142,7 @@ public class Checkbox extends Clickable {
         @Override
         public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
 //            ShaderInstance oldShader = RenderSystem.getShader();
-            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+            RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
             RenderSystem.enableBlend();
             NuminaIcons.DrawableIcon.renderTextureWithColor(TEXTURE, gfx.pose(),
                     left(), right(), top(), bottom(), getZLevel(),

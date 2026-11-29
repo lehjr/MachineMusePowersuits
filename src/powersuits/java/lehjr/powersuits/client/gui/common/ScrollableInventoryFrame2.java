@@ -44,18 +44,6 @@ public class ScrollableInventoryFrame2 <C extends AbstractContainerMenu> extends
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        NuminaLogger.logDebug("renderingscrollable frame2");
-        super.render(gfx, mouseX, mouseY, partialTick);
-    }
-
-    @Override
-    public void renderBackgroundRect(GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        NuminaLogger.logDebug("renderingscrollable frame2 background");
-        super.renderBackgroundRect(gfx, mouseX, mouseY, partialTicks);
-    }
-
-    @Override
     public void update(double mouseX, double mouseY) {
         modularItemSelectionFrame.getSelectedTab().ifPresent(tab->{
             if (selected != tab) {

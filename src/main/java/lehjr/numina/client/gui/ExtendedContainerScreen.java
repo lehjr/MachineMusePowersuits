@@ -92,8 +92,6 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
      */
     @Override
     protected void renderBg(GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
-        NuminaLogger.logDebug("rendering bg in extended container screen");
-
         update(mouseX, mouseY);
         renderFrames(gfx, mouseX, mouseY, partialTick);
     }

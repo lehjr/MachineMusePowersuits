@@ -7,7 +7,6 @@ import lehjr.numina.client.gui.geometry.DrawableTile;
 import lehjr.numina.client.gui.geometry.IRect;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.client.gui.geometry.Rect;
-import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaCapabilities;
@@ -136,8 +135,6 @@ public class ModularItemSelectionFrame extends AbstractGuiFrame {
     public ItemStack getModularItemOrEmpty() {
         return getSelectedTab().map(tab -> {
             ItemStack stack = getStack(tab.getSlotType());
-            NuminaLogger.logDebug("itemstack here in modular item selection frame: " + stack);
-
             return getModularItemCapability(tab.getSlotType()) != null ? stack : ItemStack.EMPTY;
         }).orElse(ItemStack.EMPTY);
     }

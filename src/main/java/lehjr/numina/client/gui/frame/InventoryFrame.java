@@ -207,8 +207,6 @@ public abstract class InventoryFrame extends ScrollableFrame implements IContain
 
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        NuminaLogger.logDebug("Rendering Inventory Frame");
-
         if (this.tiles != null && !this.tiles.isEmpty()) {
             for (SlotRect tile : tiles) {
                 // add slight offset so the lines show up (this is why the param was added)

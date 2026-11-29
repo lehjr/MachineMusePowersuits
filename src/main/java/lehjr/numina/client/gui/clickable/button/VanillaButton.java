@@ -87,7 +87,7 @@ public class VanillaButton extends Clickable {
     }
 
     public void renderButton(GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        if(this.isEnabled() && this.isVisible()) {
+        if(this.isVisible()) {
             Minecraft minecraft = Minecraft.getInstance();
             Font fontrenderer = minecraft.font;
 

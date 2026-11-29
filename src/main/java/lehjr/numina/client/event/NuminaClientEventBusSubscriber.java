@@ -28,7 +28,7 @@ package lehjr.numina.client.event;
 
 
 import lehjr.numina.client.gui.NuminaIcons;
-import lehjr.numina.client.gui.overlay.ModeChangingIconOverlay;
+import lehjr.numina.client.overlay.ModeChangingIconOverlay;
 import lehjr.numina.client.render.entity.NuminaArmorStandRenderer;
 import lehjr.numina.client.render.item.NuminaArmorLayer;
 import lehjr.numina.client.screen.ArmorStandScreen;
@@ -53,11 +53,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.*;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 import javax.annotation.Nullable;
 import java.util.Map;
@@ -140,10 +138,8 @@ public class NuminaClientEventBusSubscriber {
     @SubscribeEvent
     public static void onAddAdditional(ModelEvent.RegisterAdditional e) {
         NuminaLogger.logDebug("adding additional models");
-        ModelBakeEventHandler.INSTANCE.onAddAdditional(e);
+        ModelBakeEventHandler.onAddAdditional(e);
     }
-
-
 
     @SubscribeEvent
     public static void doClientStuff(final FMLClientSetupEvent event) {
@@ -152,13 +148,6 @@ public class NuminaClientEventBusSubscriber {
             MenuScreens.register(NuminaMenus.CHARGING_BASE_CONTAINER_TYPE.get(), ChargingBaseScreen::new);
             MenuScreens.register(NuminaMenus.ARMOR_STAND_CONTAINER_TYPE.get(), ArmorStandScreen::new);
         });
-        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
-        modEventBus.register(NuminaClientEventBusSubscriber.class);
-        modEventBus.addListener(ModelBakeEventHandler.INSTANCE::onAddAdditional);
-
-//        MinecraftForge.EVENT_BUS.addListener((InputEvent.Key e) -> {
-////            ModelTransformCalibration.CALIBRATION.transformCalibration(e);
-//        });
     }
 }
 

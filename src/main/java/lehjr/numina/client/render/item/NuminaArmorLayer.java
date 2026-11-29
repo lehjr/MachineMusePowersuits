@@ -46,6 +46,7 @@ import lehjr.numina.common.tags.NBTTagAccessor;
 import lehjr.numina.common.utils.ItemUtils;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -58,10 +59,12 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.Optional;
 
@@ -71,12 +74,6 @@ public class NuminaArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
     public NuminaArmorLayer(RenderLayerParent<T, M> entityRenderer, A modelLeggings, A modelArmor, ModelManager modelManager) {
         super(entityRenderer, modelLeggings, modelArmor, modelManager);
         this.CALIBRATION = ModelTransformCalibration.CALIBRATION;
-    }
-
-    Optional<IModelSpec> getRenderCapability(ItemStack itemStack) {
-        return itemStack.getCapability(NuminaCapabilities.RENDER)
-                .filter(IModelSpec.class::isInstance)
-                .map(IModelSpec.class::cast);
     }
 
     @Override
@@ -119,85 +116,77 @@ public class NuminaArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
     }
 
     @Override
-    public void renderArmorPiece(PoseStack poseStack, MultiBufferSource bufferIn, T entityIn, EquipmentSlot slotIn, int packedLightIn, A model) {
-        ItemStack itemstack = ItemUtils.getItemFromEntitySlot(entityIn, slotIn);
-        Optional<IModelSpec> renderCapabity = getRenderCapability(itemstack);
-        if (itemstack.getItem() instanceof ArmorItem armoritem && itemstack.getCapability(NuminaCapabilities.RENDER).isPresent()) {
-            if (armoritem.getType().getSlot() == slotIn) {
+    public void renderArmorPiece(PoseStack poseStack, MultiBufferSource bufferSource, T entityIn, EquipmentSlot slot, int packedLight, A model) {
+        ItemStack itemstack = ItemUtils.getItemFromEntitySlot(entityIn, slot);
+        Item item  = itemstack.getItem();
+        IModelSpec renderCapability = getRenderCapability(itemstack);
+        if (item instanceof ArmorItem armoritem && renderCapability != null) {
+            if (armoritem.getType().getSlot() == slot) {
                 if (doesBypassRender(itemstack)) {
                     return;
                 }
 
-                renderCapabity.ifPresent(renderCap->{
-                    CompoundTag renderTag = renderCap.getRenderTagOrDefault();
-//                    if (renderTag == null || renderTag.isEmpty()) {
-//                        renderTag = renderCap.getDefaultRenderTag();
-//                        if (renderTag != null && !renderTag.isEmpty()) {
-//                            NuminaPackets.CHANNEL_INSTANCE.sendToServer(new CosmeticInfoPacketServerBound(slotIn, TagConstants.RENDER, renderTag));
-//                        }
-//                    }
+                CompoundTag renderTag = renderCapability.getRenderTagOrDefault();
 
-                    if (renderTag != null && !renderTag.isEmpty()) {
-                        int[] colors = renderTag.getIntArray(TagConstants.COLORS);
-                        if (colors.length == 0) {
-                            colors = new int[]{Color.WHITE.getARGBInt()};
-                        }
+                if (renderTag != null && !renderTag.isEmpty()) {
+                    int[] colors = renderTag.getIntArray(TagConstants.COLORS);
+                    if (colors.length == 0) {
+                        colors = new int[]{Color.WHITE.getARGBInt()};
+                    }
 
-                        for (CompoundTag tag : NBTTagAccessor.getValues(renderTag)) {
-                            PartSpecBase partSpec = NuminaModelSpecRegistry.getInstance().getPart(tag);
-                            if (partSpec != null) {
+                    for (CompoundTag tag : NBTTagAccessor.getValues(renderTag)) {
+                        PartSpecBase partSpec = NuminaModelSpecRegistry.getInstance().getPart(tag);
+                        if (partSpec != null) {
 //                                NuminaLogger.logDebug("partSpec class: " + partSpec.getClass());
 
-                                int partColor;
-                                int ix = partSpec.getColorIndex(tag);
-                                // checks the range of the index to avoid errors OpenGL or crashing
-                                if (ix < colors.length && ix >= 0) {
-                                    partColor = colors[ix];
-                                } else {
-                                    partColor = -1;
+                            int partColor;
+                            int ix = partSpec.getColorIndex(tag);
+                            // checks the range of the index to avoid errors OpenGL or crashing
+                            if (ix < colors.length && ix >= 0) {
+                                partColor = colors[ix];
+                            } else {
+                                partColor = -1;
+                            }
+                            Color color = new Color(partColor);
+                            boolean glow = partSpec.getGlow(tag);
+
+                            if (partSpec instanceof JavaPartSpec) {
+                                ResourceLocation location = ((JavaPartSpec) partSpec).getTextureLocation();
+                                this.getParentModel().copyPropertiesTo(model);
+                                ModelPart part = partSpec.getBinding().getTarget().apply(model);
+                                poseStack.pushPose();
+                                if (part != null) {
+                                    part.translateAndRotate(poseStack);
+                                    VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityTranslucentCull(location));
+                                    part.compile(poseStack.last(), consumer,
+                                            glow ? LightTexture.FULL_BRIGHT : packedLight,
+                                            OverlayTexture.NO_OVERLAY,
+                                            color.r, color.g, color.b, color.a);
                                 }
-                                Color color = new Color(partColor);
-                                boolean glow = partSpec.getGlow(tag);
+                                poseStack.popPose();
+                            } else if (partSpec instanceof ObjPartSpec) {
+                                Transformation transform = CALIBRATION.getTransform();
+                                if (transform != Transformation.identity()) {
+                                    poseStack.pushTransformation(transform);
+                                }
 
-                                if (partSpec instanceof JavaPartSpec) {
-                                    ResourceLocation location = ((JavaPartSpec) partSpec).getTextureLocation();
-                                    this.getParentModel().copyPropertiesTo(model);
-                                    ModelPart part = partSpec.getBinding().getTarget().apply(model);
-                                    poseStack.pushPose();
-                                    if (part != null) {
-                                        part.translateAndRotate(poseStack);
-                                        VertexConsumer consumer = bufferIn.getBuffer((RenderType.entityTranslucentCull(InventoryMenu.BLOCK_ATLAS)));
-                                        part.compile(poseStack.last(), consumer,
-                                                glow ? NuminaConstants.FULL_BRIGHTNESS : packedLightIn,
-                                                OverlayTexture.NO_OVERLAY,
-                                                color.r, color.g, color.b, color.a);
-                                    }
+
+                                HighPolyArmor highPolyArmor = ArmorModelInstance.getInstance();
+                                highPolyArmor.copyPropertiesFrom(getParentModel());
+                                VertexConsumer consumer = bufferSource.getBuffer((RenderType.entityTranslucentCull(InventoryMenu.BLOCK_ATLAS)));
+                                highPolyArmor.renderToBuffer((ObjPartSpec) partSpec, tag, poseStack, consumer, glow ? NuminaConstants.FULL_BRIGHTNESS : packedLight, OverlayTexture.NO_OVERLAY, color);
+
+                                if (transform != Transformation.identity()) {
                                     poseStack.popPose();
-                                } else if (partSpec instanceof ObjPartSpec) {
-
-                                    Transformation transform = CALIBRATION.getTransform();
-                                    if (transform != Transformation.identity()) {
-                                        poseStack.pushTransformation(transform);
-                                    }
-
-
-                                    HighPolyArmor highPolyArmor = ArmorModelInstance.getInstance();
-                                    highPolyArmor.copyPropertiesFrom(getParentModel());
-                                    VertexConsumer consumer = bufferIn.getBuffer((RenderType.entityTranslucentCull(InventoryMenu.BLOCK_ATLAS)));
-                                    highPolyArmor.renderToBuffer((ObjPartSpec) partSpec, tag, poseStack, consumer, glow ? NuminaConstants.FULL_BRIGHTNESS : packedLightIn, OverlayTexture.NO_OVERLAY, color);
-
-                                    if (transform != Transformation.identity()) {
-                                        poseStack.popPose();
-                                    }
-
                                 }
                             }
                         }
                     }
-                });
+                }
             }
+
         } else {
-            super.renderArmorPiece(poseStack, bufferIn, entityIn, slotIn, packedLightIn, model);
+            super.renderArmorPiece(poseStack, bufferSource, entityIn, slot, packedLight, model);
         }
     }
 
@@ -209,6 +198,11 @@ public class NuminaArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
             return iModularItem.isModuleOnline(powersuitsTransparentArmor);
         }
         return false;
+    }
+
+    @Nullable
+    IModelSpec getRenderCapability(ItemStack itemStack) {
+        return itemStack.getCapability(NuminaCapabilities.RENDER).resolve().orElse(null);
     }
 }
 

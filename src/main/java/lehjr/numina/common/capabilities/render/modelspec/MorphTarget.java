@@ -32,6 +32,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -72,8 +73,9 @@ public enum MorphTarget {
         this.slot = slots;
     }
 
+    @Nullable
     public static MorphTarget getMorph(final String name) {
-        return Arrays.stream(values()).filter(morph -> name.toLowerCase().equals(morph.name)).findAny().orElseGet(null);
+        return Arrays.stream(values()).filter(morph -> name.equalsIgnoreCase(morph.name)).findAny().orElseGet(null);
     }
 
     public HumanoidArm getHandFromEquipmentSlot(LivingEntity entity) {
@@ -104,9 +106,6 @@ public enum MorphTarget {
         return false;
     }
 
-
-
-
     public static List<MorphTarget> getMorphTargetsFromEquipmentSlot(EquipmentSlot slot) {
         switch (slot) {
             case HEAD -> {
@@ -129,32 +128,14 @@ public enum MorphTarget {
     }
 
     public ModelPart apply(HumanoidModel m) {
-        switch (this) {
-            case Hat:
-            case Head:
-                return m.head;
-
-            case Body:
-                return m.body;
-
-            case RightHand:
-            case RightArm:
-                return m.rightArm;
-
-            case Lefthand:
-            case LeftArm:
-                return m.leftArm;
-
-            case RightFoot:
-            case RightLeg:
-                return m.rightLeg;
-
-            case LeftFoot:
-            case LeftLeg:
-                return m.leftLeg;
-
-            default:
-                return null;
-        }
+        return switch (this) {
+            case Hat, Head -> m.head;
+            case Body -> m.body;
+            case RightHand, RightArm -> m.rightArm;
+            case Lefthand, LeftArm -> m.leftArm;
+            case RightFoot, RightLeg -> m.rightLeg;
+            case LeftFoot, LeftLeg -> m.leftLeg;
+            default -> null;
+        };
     }
 }

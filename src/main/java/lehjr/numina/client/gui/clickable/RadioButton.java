@@ -30,7 +30,7 @@ public class RadioButton extends AbstractIconButton {
 
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        if (isEnabled() && isVisible()) {
+        if (isVisible()) {
             getIcon().draw(gfx.pose(), this.left(), this.top(), color);
             if (isSelected) {
                 IconUtils.getIcon().armordisplayselect.draw(gfx.pose(), this.left(), this.top(), Color.WHITE);

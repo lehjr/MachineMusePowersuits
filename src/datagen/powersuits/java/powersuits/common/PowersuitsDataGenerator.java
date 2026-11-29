@@ -30,7 +30,6 @@ public class PowersuitsDataGenerator {
         DataGenerator generator = event.getGenerator();
         PackOutput output = generator.getPackOutput();
         CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
-
         ExistingFileHelper helper = event.getExistingFileHelper();
 
         //Client side data generators

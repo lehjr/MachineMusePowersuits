@@ -9,22 +9,24 @@ import net.minecraftforge.client.event.ModelEvent;
 import java.util.ArrayList;
 import java.util.List;
 
-public enum ModelBakeEventHandler {
-    INSTANCE;
-
-    public void onAddAdditional(ModelEvent.RegisterAdditional e) {
+/**
+ *  Caution:
+ *  ResourceLocations are used here instead of ModelResourceLocations, as those will cause path and lookup issues,
+ *  because they resolve to a BlockState. This behavior changes later on so be mindful
+ */
+public class ModelBakeEventHandler {
+    public static void onAddAdditional(ModelEvent.RegisterAdditional e) {
         ModelSpecLoader.INSTANCE.parse();
-
-        INSTANCE.locations.forEach(e::register);
+        locations.forEach(e::register);
     }
 
-    public void addLocation(ResourceLocation location) {
-        INSTANCE.locations.add(location);
+    public static void addLocation(ResourceLocation location) {
+        locations.add(location);
     }
 
-    private List<ResourceLocation> locations = new ArrayList<>();
+    private static final List<ResourceLocation> locations = new ArrayList<>();
 
-    public BakedModel getBakedItemModel(ResourceLocation location) {
+    public static BakedModel getBakedItemModel(ResourceLocation location) {
         return  Minecraft.getInstance().getItemRenderer().getItemModelShaper().getModelManager().getModel(location);
     }
 }

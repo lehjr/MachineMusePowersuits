@@ -389,10 +389,10 @@ public enum IconUtils {
     }
 
     public static void innerBlit(Matrix4f matrix4f, float drawStartX, float drawEndX, float drawStartY, float drawEndY, float blitOffset, float minU, float maxU, float minV, float maxV, Color color) {
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferbuilder = tesselator.getBuilder();
-        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
 
 
         bufferbuilder.vertex(matrix4f, drawStartX, drawEndY, blitOffset).uv(minU, maxV).color(color.r, color.g, color.b, color.a).endVertex();
