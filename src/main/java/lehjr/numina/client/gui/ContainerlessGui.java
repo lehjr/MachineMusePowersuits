@@ -3,12 +3,14 @@ package lehjr.numina.client.gui;
 import lehjr.numina.client.gui.frame.IGuiFrame;
 import lehjr.numina.client.gui.geometry.IRect;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
+import lehjr.numina.common.base.NuminaLogger;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-import java.util.ArrayList;
+import javax.annotation.Nullable;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -22,11 +24,11 @@ public class ContainerlessGui extends Screen implements IRect {
     /** Starting Y position for the Gui. Inconsistent use for Gui backgrounds. */
     public int topPos;
 
-    protected List<IGuiFrame> frames;
+//    protected List<IGuiFrame> frames;
 
     protected ContainerlessGui(Component titleIn) {
         super(titleIn);
-        frames = new ArrayList();
+//        frames = new ArrayList();
     }
 
     public ContainerlessGui(Component titleIn, int guiWidth, int guiHeight) {
@@ -48,33 +50,31 @@ public class ContainerlessGui extends Screen implements IRect {
      * @param frame
      */
     public void addFrame(IGuiFrame frame) {
-        frames.add(frame);
+        renderables.add(frame);
+    }
+
+    public void removeFrame(IGuiFrame frame) {
+        renderables.remove(frame);
+    }
+
+    public void clearFrames() {
+        renderables.clear();
     }
 
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float frameTime) {
-        this.renderBackground(gfx);
-        update(mouseX, mouseY);
-        gfx.pose().pushPose();
-        gfx.pose().translate(0, 0, 10);
-        renderFrames(gfx, mouseX, mouseY, frameTime);
-        gfx.pose().translate(0, 0, 10);
+       update(mouseX, mouseY);
+        renderBackground(gfx);
         super.render(gfx, mouseX, mouseY, frameTime);
-        gfx.pose().translate(0, 0, 100);
         renderLabels(gfx, mouseX, mouseY);
-        gfx.pose().popPose();
         this.renderTooltip(gfx, mouseX, mouseY);
     }
 
-    public void update(double x, double y) {
-        for (IGuiFrame frame : frames) {
-            frame.update(x, y);
-        }
-    }
-
-    public void renderFrames(GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        for (IGuiFrame frame : frames) {
-            frame.render(gfx, mouseX, mouseY, partialTicks);
+    public void update(double mouseX, double mouseY) {
+        for (Renderable renderable : renderables) {
+            if (renderable instanceof IGuiFrame frame) {
+                frame.update(mouseX, mouseY);
+            }
         }
     }
 
@@ -83,9 +83,12 @@ public class ContainerlessGui extends Screen implements IRect {
     }
 
     public void renderFrameLabels(GuiGraphics gfx, int mouseX, int mouseY) {
-        frames.forEach(frame -> frame.renderLabels(gfx, mouseX, mouseY));
+        for (Renderable renderable : renderables) {
+            if (renderable instanceof IGuiFrame frame) {
+                frame.renderLabels(gfx, mouseX, mouseY);
+            }
+        }
     }
-
     /**
      * Does gui pause the game in single player.
      */
@@ -97,9 +100,11 @@ public class ContainerlessGui extends Screen implements IRect {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double dWheel) {
-        for (IGuiFrame frame : frames) {
-            if (frame.mouseScrolled(mouseX, mouseY, dWheel)) {
-                return true;
+        for (Renderable renderable : renderables) {
+            if (renderable instanceof IGuiFrame frame) {
+                if (frame.mouseScrolled(mouseX, mouseY, dWheel)) {
+                    return true;
+                }
             }
         }
         return false;
@@ -109,11 +114,15 @@ public class ContainerlessGui extends Screen implements IRect {
      * Called when the mouse is clicked.
      */
     @Override
-    public boolean mouseClicked(double x, double y, int button) {
-        for (IGuiFrame frame : frames) {
-            frame.mouseClicked(x, y, button);
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        for (Renderable renderable : renderables) {
+            if (renderable instanceof IGuiFrame frame) {
+                if (frame.mouseClicked(mouseX, mouseY, button)) {
+                    return true;
+                }
+            }
         }
-        return true;
+        return false;
     }
 
     /**
@@ -124,12 +133,12 @@ public class ContainerlessGui extends Screen implements IRect {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int which) {
-        for (IGuiFrame frame : frames) {
-            if(frame.mouseReleased(mouseX, mouseY, which)) {
-                return true;
+        for (Renderable renderable : renderables) {
+            if (renderable instanceof IGuiFrame frame) {
+                frame.mouseReleased(mouseX, mouseY, which);
             }
         }
-        return false;
+        return true;
     }
 
     public void renderTooltip(GuiGraphics gfx, int mouseX, int mouseY) {
@@ -140,12 +149,15 @@ public class ContainerlessGui extends Screen implements IRect {
         }
     }
 
-    public List<Component> getToolTip(int x, int y) {
+    @Nullable
+    public List<Component> getToolTip(int mouseX, int mouseY) {
         List<Component> hitTip;
-        for (IGuiFrame frame : frames) {
-            hitTip = frame.getToolTip(x, y);
-            if (hitTip != null) {
-                return hitTip;
+        for (Renderable renderable : renderables) {
+            if (renderable instanceof IGuiFrame frame) {
+                hitTip = frame.getToolTip(mouseX, mouseY);
+                if (hitTip != null) {
+                    return hitTip;
+                }
             }
         }
         return null;

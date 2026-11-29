@@ -43,17 +43,19 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 public class Battery extends Item {
-    public Battery() {
+    final int tier;
+    public Battery(int tier) {
         super(new Item.Properties()
                 .stacksTo(1)
                 .defaultDurability(-1)
                 .setNoRepair());
+        this.tier = tier;
     }
 
     @Nullable
     @Override
     public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-        return new BatteryCapabilityProvider(stack);
+        return new BatteryCapabilityProvider(stack, tier);
     }
 
     @Override
@@ -78,7 +80,7 @@ public class Battery extends Item {
 
     @Override
     public int getBarColor(ItemStack stack) {
-        IEnergyStorage energy = stack.getCapability(ForgeCapabilities.ENERGY).orElse(null);
+        IEnergyStorage energy = stack.getCapability(ForgeCapabilities.ENERGY).resolve().orElse(null);
         if (energy == null) {
             return super.getBarColor(stack);
         }

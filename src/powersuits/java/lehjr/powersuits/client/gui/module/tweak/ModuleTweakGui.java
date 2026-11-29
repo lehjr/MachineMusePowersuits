@@ -69,8 +69,6 @@ public class ModuleTweakGui extends ContainerlessGui {
     @Override
     public void init() {
         super.init();
-//        frames.clear();
-
         /** for selecting the item to manipulate ------------------------------------------------ */
         EquipmentSlot type;
         if (itemSelectFrame != null) {
@@ -80,19 +78,21 @@ public class ModuleTweakGui extends ContainerlessGui {
         }
         itemSelectFrame = new ModularItemSelectionFrame(new MusePoint2D(leftPos - 30, topPos), type);
         itemSelectFrame.refreshRects();
-        addFrame(itemSelectFrame);
 
         /** for selecting GUI ------------------------------------------------------------------ */
         tabSelectFrame = new TabSelectFrame(this.leftPos, this.topPos, this.imageWidth, player, 1);
         tabSelectFrame.setPosition(center());
         tabSelectFrame.setBottom(topPos);
-        addFrame(tabSelectFrame);
+
 
         /** frame to display and allow selecting of installed modules -------------------------------------------------- */
-        boolean keepOnReload = moduleSelectFrame != null;
+        boolean keepOnReload = false;
+        if(moduleSelectFrame != null) {
+            keepOnReload = true;
+        }
         moduleSelectFrame = new ModuleSelectionFrame(itemSelectFrame, new Rect(leftPos + 8, topPos + 13, leftPos + 172, topPos + 207));
         moduleSelectFrame.loadModules(keepOnReload); // <- this probably won't make any difference
-        addFrame(moduleSelectFrame);
+
 
         /** setup call to make the modules reload when new button pressed */
         itemSelectFrame.setOnChanged(()-> {
@@ -103,17 +103,24 @@ public class ModuleTweakGui extends ContainerlessGui {
 
         summaryFrame = new DetailedSummaryFrame(new Rect(leftPos + 176, topPos + 12, leftPos + 344,topPos + 46),
                 itemSelectFrame);
-        addFrame(summaryFrame);
+
 
         tweakFrame = new ModuleTweakFrame(new Rect(leftPos + 176, topPos + 58, leftPos + 345, topPos + 208),
                 itemSelectFrame,
                 moduleSelectFrame);
-        addFrame(tweakFrame);
+
 
         moduleSelectFrame.setDoOnNewSelect(doThis -> {
 //            NuminaLogger.logDebug("module cap: " + moduleSelectFrame.getModuleCap());
             tweakFrame.setRefresh();//loadTweaks(moduleSelectFrame.getModuleCap());
         });
+
+        clearFrames();
+        addFrame(itemSelectFrame);
+        addFrame(tabSelectFrame);
+        addFrame(moduleSelectFrame);
+        addFrame(summaryFrame);
+        addFrame(tweakFrame);
     }
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {

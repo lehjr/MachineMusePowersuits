@@ -109,10 +109,10 @@ public class NuminaItems {
 
     // Modules ------------------------------------------------------------------------------------
     // Energy Storage
-    public static final RegistryObject<Item> BATTERY_1 = NUMINA_ITEMS.register(NuminaConstants.MODULE_BATTERY_1__REGNAME, Battery::new);
-    public static final RegistryObject<Item> BATTERY_2 = NUMINA_ITEMS.register(NuminaConstants.MODULE_BATTERY_2__REGNAME, Battery::new);
-    public static final RegistryObject<Item> BATTERY_3 = NUMINA_ITEMS.register(NuminaConstants.MODULE_BATTERY_3__REGNAME, Battery::new);
-    public static final RegistryObject<Item> BATTERY_4 = NUMINA_ITEMS.register(NuminaConstants.MODULE_BATTERY_4__REGNAME, Battery::new);
+    public static final RegistryObject<Item> BATTERY_1 = NUMINA_ITEMS.register(NuminaConstants.MODULE_BATTERY_1__REGNAME, ()-> new Battery(1));
+    public static final RegistryObject<Item> BATTERY_2 = NUMINA_ITEMS.register(NuminaConstants.MODULE_BATTERY_2__REGNAME, ()-> new Battery(2));
+    public static final RegistryObject<Item> BATTERY_3 = NUMINA_ITEMS.register(NuminaConstants.MODULE_BATTERY_3__REGNAME, ()-> new Battery(3));
+    public static final RegistryObject<Item> BATTERY_4 = NUMINA_ITEMS.register(NuminaConstants.MODULE_BATTERY_4__REGNAME, ()-> new Battery(4));
 
     // Block Items --------------------------------------------------------------------------------
     // Charging base

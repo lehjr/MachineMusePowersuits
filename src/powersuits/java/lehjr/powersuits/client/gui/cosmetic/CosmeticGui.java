@@ -74,7 +74,7 @@ public class CosmeticGui extends ContainerlessGui {
     @Override
     public void init() {
         super.init();
-        frames.clear();
+        clearFrames();
         usingCosmeticPresets = false; //todo: !MPSClientConfig.useLegacyCosmeticSystem();
         if (usingCosmeticPresets) {
             // check if player is the server owner

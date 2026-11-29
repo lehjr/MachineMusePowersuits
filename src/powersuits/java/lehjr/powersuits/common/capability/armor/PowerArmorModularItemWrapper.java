@@ -16,8 +16,6 @@ public class PowerArmorModularItemWrapper extends ModularItem {
 
     public PowerArmorModularItemWrapper(ItemStack modularItem, ArmorItem.Type type, int tier, int size) {
         super(modularItem, tier, size);
-        NuminaLogger.logDebug("size: " + size);
-
         this.type = type;
         Map<ModuleCategory, RangedWrapper> rangedWrapperMap = new HashMap<>();
         int numSlots = getSlots();

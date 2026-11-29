@@ -47,8 +47,6 @@ public class InstallSalvageGui extends ExtendedContainerScreen<InstallSalvageMen
     public InstallSalvageGui(InstallSalvageMenu container, Inventory playerInventory, Component title) {
         super(container, playerInventory, title, 352, 217);
         this.playerInventory = playerInventory;
-        NuminaLogger.logDebug("container slots: " + container.slots.size());
-
     }
 
     public void restoreMouse() {

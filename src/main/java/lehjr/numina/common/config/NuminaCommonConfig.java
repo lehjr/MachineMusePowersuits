@@ -32,7 +32,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 
-@Mod.EventBusSubscriber(modid = NuminaConstants.MOD_ID)
+@Mod.EventBusSubscriber(modid = NuminaConstants.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class NuminaCommonConfig {
         /**
          * Charging Base ------------------------------------------------------------------------------
@@ -107,7 +107,7 @@ public class NuminaCommonConfig {
         public static boolean keepModularItemsOnDeath;
 
         @SubscribeEvent
-        static void onLoad(final ModConfigEvent event) {
+        public static void onLoad(final ModConfigEvent event) {
                 if (event.getConfig().getSpec() == COMMON_SPEC) {
                         chargingBaseMaxEnergy = CHARGING_BASE_MAX_ENERGY.get();
                         chargingBaseMaxTransfer = CHARGING_BASE_MAX_TRANSFER.get();

@@ -67,7 +67,7 @@ public class TinkerKeymapGui extends ContainerlessGui {
     @Override
     public void init() {
         super.init();
-        frames.clear();
+        clearFrames();
         tabSelectFrame = new TabSelectFrame(this.leftPos, this.topPos, this.imageWidth, player, 2);
         tabSelectFrame.setPosition(center());
         tabSelectFrame.setBottom(topPos);

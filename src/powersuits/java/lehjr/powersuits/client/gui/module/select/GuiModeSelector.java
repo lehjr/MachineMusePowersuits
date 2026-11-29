@@ -53,7 +53,7 @@ public class GuiModeSelector extends ContainerlessGui {
     @Override
     public void init() {
         super.init();
-        frames.clear();
+        clearFrames();
         radialSelect = new RadialModeSelectionFrame(
                 new MusePoint2D(absX(-0.5), absY(-0.5)),
                 new MusePoint2D(absX(0.5), absY(0.5)),
@@ -67,7 +67,8 @@ public class GuiModeSelector extends ContainerlessGui {
         this.update(mouseX, mouseY);
         gfx.pose().pushPose();
         gfx.pose().translate(0.0D, 0.0D, 10.0D);
-        this.renderFrames(gfx, mouseX, mouseY, frameTime);
+        super.render(gfx, mouseX, mouseY, frameTime);
+//        this.renderFrames(gfx, mouseX, mouseY, frameTime);
         gfx.pose().translate(0.0D, 0.0D, 10.0D);
         gfx.pose().translate(0.0D, 0.0D, 100.0D);
         this.renderLabels(gfx, mouseX, mouseY);

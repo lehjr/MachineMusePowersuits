@@ -41,6 +41,12 @@ public class AttachCapabilityEventHandler {
 
     public static void attachCapability(AttachCapabilitiesEvent<ItemStack> event) {
         final ItemStack itemStack = event.getObject();
+        if(itemStack.isEmpty()) {
+            return;
+        }
+
+
+
         final ResourceLocation regName = ItemUtils.getRegistryName(itemStack);
 //
 //        Map<ResourceLocation, ResourceLocation> externalTools = MPSSettings.getExternalModItemsAsToolModules();

@@ -96,7 +96,7 @@ public class ModularPowersuits {
     private void setup(final FMLCommonSetupEvent event) {
         NuminaLogger.logDebug("Loaded ModularPowersuits setup!!!!");
 
-        MPSPackets.registerMPAPackets();
+        MPSPackets.registerMPSPackets();
     }
 
 

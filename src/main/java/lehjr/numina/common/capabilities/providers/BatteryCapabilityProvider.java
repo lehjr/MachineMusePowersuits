@@ -36,10 +36,10 @@ public class BatteryCapabilityProvider implements ICapabilityProvider {
     final int tier;
     final int maxTransfer;
 
-    public BatteryCapabilityProvider(final ItemStack module) {//, int tier, int maxEnergy, int maxTransfer) {
-        tier = getTier(module);
-        maxEnergy = getMaxEnergy(module);
-        maxTransfer = getMaxTransfer(module);
+    public BatteryCapabilityProvider(final ItemStack module, int tier) {//, int tier, int maxEnergy, int maxTransfer) {
+        this.tier = tier;
+        maxEnergy = getMaxEnergy(tier);
+        maxTransfer = getMaxTransfer(tier);
 
         powerModule = new PowerModule(module, ModuleCategory.ENERGY_STORAGE, ModuleTarget.ALLITEMS) {
 
@@ -84,52 +84,24 @@ public class BatteryCapabilityProvider implements ICapabilityProvider {
         });
     }
 
-    static int getTier(ItemStack module) {
-        if(module.is(NuminaItems.BATTERY_1.get())) {
-            return 1;
-        }
-        if(module.is(NuminaItems.BATTERY_2.get())) {
-            return 2;
-        }
-        if(module.is(NuminaItems.BATTERY_3.get())) {
-            return 3;
-        }
-        if(module.is(NuminaItems.BATTERY_4.get())) {
-            return 4;
-        }
-        return 0;
+    static int getMaxEnergy(int tier) {
+        return switch (tier) {
+            case 1 -> NuminaCommonConfig.batteryMaxEnergy1;
+            case 2 -> NuminaCommonConfig.batteryMaxEnergy2;
+            case 3 -> NuminaCommonConfig.batteryMaxEnergy3;
+            case 4 -> NuminaCommonConfig.batteryMaxEnergy4;
+            default -> 0;
+        };
     }
 
-    static int getMaxEnergy(ItemStack module) {
-        if(module.is(NuminaItems.BATTERY_1.get())) {
-            return NuminaCommonConfig.batteryMaxEnergy1;
-        }
-        if(module.is(NuminaItems.BATTERY_2.get())) {
-            return NuminaCommonConfig.batteryMaxEnergy2;
-        }
-        if(module.is(NuminaItems.BATTERY_3.get())) {
-            return NuminaCommonConfig.batteryMaxEnergy3;
-        }
-        if(module.is(NuminaItems.BATTERY_4.get())) {
-            return NuminaCommonConfig.batteryMaxEnergy4;
-        }
-        return 0;
-    }
-
-    static int getMaxTransfer(ItemStack module) {
-        if(module.is(NuminaItems.BATTERY_1.get())) {
-            return NuminaCommonConfig.batteryMaxTransfer1;
-        }
-        if(module.is(NuminaItems.BATTERY_2.get())) {
-            return NuminaCommonConfig.batteryMaxTransfer2;
-        }
-        if(module.is(NuminaItems.BATTERY_3.get())) {
-            return NuminaCommonConfig.batteryMaxTransfer3;
-        }
-        if(module.is(NuminaItems.BATTERY_4.get())) {
-            return NuminaCommonConfig.batteryMaxTransfer4;
-        }
-        return 0;
+    static int getMaxTransfer(int tier) {
+        return switch (tier) {
+            case 1 -> NuminaCommonConfig.batteryMaxTransfer1;
+            case 2 -> NuminaCommonConfig.batteryMaxTransfer2;
+            case 3 -> NuminaCommonConfig.batteryMaxTransfer3;
+            case 4 -> NuminaCommonConfig.batteryMaxTransfer4;
+            default -> 0;
+        };
     }
 
     /** ICapabilityProvider ----------------------------------------------------------------------- */
@@ -148,12 +120,7 @@ public class BatteryCapabilityProvider implements ICapabilityProvider {
         return LazyOptional.empty();
     }
 
-    public void setMaxEnergy(){
-        energyStorage.deserializeNBT(IntTag.valueOf(maxEnergy));
-        energyStorage.onValueChanged();
-    }
-
-    class ModuleEnergyWrapper extends EnergyStorage implements CapabilityUpdate {
+    static class ModuleEnergyWrapper extends EnergyStorage implements CapabilityUpdate {
         @Nonnull ItemStack module;
         public ModuleEnergyWrapper(@Nonnull ItemStack module, int maxEnergy, int maxTransfer) {
             super(maxEnergy, maxTransfer);
@@ -186,7 +153,6 @@ public class BatteryCapabilityProvider implements ICapabilityProvider {
         public int receiveEnergy(final int maxReceive, final boolean simulate) {
             final int energyReceived = super.receiveEnergy(maxReceive, simulate);
             if (!simulate && energyReceived != 0) {
-                energy += energyReceived;
                 onValueChanged();
             }
             return energyReceived;
@@ -196,15 +162,14 @@ public class BatteryCapabilityProvider implements ICapabilityProvider {
         public int extractEnergy(final int maxExtract, final boolean simulate) {
             final int energyExtracted = super.extractEnergy(maxExtract, simulate);
             if (!simulate && energyExtracted != 0) {
-                energy -= energyExtracted;
                 onValueChanged();
             }
             return energyExtracted;
         }
 
-        @Override
-        public int getMaxEnergyStored() {
-            return maxEnergy;
-        }
+//        @Override
+//        public int getMaxEnergyStored() {
+//            return maxEnergy;
+//        }
     }
 }

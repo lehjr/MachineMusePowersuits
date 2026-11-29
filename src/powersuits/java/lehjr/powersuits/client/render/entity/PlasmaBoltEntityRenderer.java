@@ -62,8 +62,6 @@ public class PlasmaBoltEntityRenderer extends EntityRenderer<PlasmaBallEntity> {
     public void render(PlasmaBallEntity entityIn, float entityYaw, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn) {
         super.render(entityIn, entityYaw, partialTicks, matrixStackIn, bufferIn, packedLightIn);
         float size = entityIn.getChargePercent();//.getActualSize();
-//        NuminaLogger.logDebug("size: " + size);
-
         if(size > 0) {
             renderPlasma(matrixStackIn, bufferIn, size);//12.5F);
         }
