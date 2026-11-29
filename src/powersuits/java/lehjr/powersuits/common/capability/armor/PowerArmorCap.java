@@ -42,9 +42,6 @@ public class PowerArmorCap implements ICapabilityProvider {
         this.targetType = type;
         this.tier = tier;
         int size = getActualSize(this.tier, type);
-        NuminaLogger.logDebug("slotType:" + type + ", tier: " + this.tier + ", size: " + size + ", itemStack: " + itemStackIn);
-
-
         this.modularItem = new PowerArmorModularItemWrapper(itemStackIn, type, this.tier, size);
 
         this.modularItemHolder = LazyOptional.of(()-> {

@@ -1,13 +1,11 @@
 package lehjr.powersuits.common.capability.tool;
 
-import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.heat.IHeatStorage;
 import lehjr.numina.common.capabilities.heat.ModularItemHeatWrapper;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.render.IModelSpec;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.powersuits.common.config.PowerFistConfig;
-import lehjr.powersuits.common.registration.MPSItems;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +13,6 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
 
 import javax.annotation.Nullable;
 
@@ -35,9 +32,6 @@ public class PowerFistCap implements ICapabilityProvider {
         this.itemStack = itemStackIn;
         this.targetSlot = EquipmentSlot.MAINHAND;
         int slots = getSlots(tier);
-
-        NuminaLogger.logDebug("itemStack: " + itemStackIn +", slots: " + slots);
-
 
         double maxHeat = getMaxHeat(tier);
 

@@ -45,20 +45,9 @@ public class InstallSalvageMenu extends AbstractContainerMenu {
         int parentSlot = slotType == EquipmentSlot.MAINHAND ? playerInventory.selected : equipmentSlotToParent(slotType);
         ItemStack modularItemStack = playerInventory.player.getItemBySlot(slotType);
 
-        IModularItem modularItemCapability = modularItemStack.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM).resolve().orElse(null);
-        IModeChangingItem iModeChangingItem = modularItemStack.getCapability(NuminaCapabilities.Inventory.MODE_CHANGING_MODULAR_ITEM).resolve().orElse(null);
-
-        NuminaLogger.logDebug("is modularItem null; " + (modularItemCapability == null));
-        NuminaLogger.logDebug("is iModeChangingItem;" + (iModeChangingItem == null));
-
-
-
+        IModularItem modularItemCapability= NuminaCapabilities.getModularItemOrModeChangingCapability(modularItemStack);
         if (modularItemCapability != null) {
             addSlots(modularItemCapability, parentSlot);
-
-            NuminaLogger.logDebug("adding slots");
-        } else {
-            NuminaLogger.logDebug("no modularItemCapability detected" );
         }
 
         mainInventoryStart = this.slots.size();
