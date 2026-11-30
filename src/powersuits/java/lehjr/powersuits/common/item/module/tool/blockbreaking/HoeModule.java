@@ -69,7 +69,7 @@ import java.util.function.Predicate;
 
 public class HoeModule extends AbstractPowerModule {
 //    protected static final Map<Block, BlockState> HOE_LOOKUP = Maps.newHashMap(ImmutableMap.of(Blocks.field_196658_i, Blocks.field_150458_ak.defaultBlockState(), Blocks.field_185774_da, Blocks.field_150458_ak.defaultBlockState(), Blocks.field_150346_d, Blocks.field_150458_ak.defaultBlockState(), Blocks.field_196660_k, Blocks.field_150346_d.defaultBlockState()));
-    static int tier;
+    private final int tier;
     private HoeModule(){
         tier = 0;
     }
@@ -81,7 +81,7 @@ public class HoeModule extends AbstractPowerModule {
     @Nullable
     @Override
     public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-        return new CapProvider(stack);
+        return new CapProvider(stack, this.tier);
     }
 
     public class CapProvider implements ICapabilityProvider {
@@ -89,9 +89,9 @@ public class HoeModule extends AbstractPowerModule {
         private final RightClickie rightClickie;
         private final LazyOptional<IPowerModule> powerModuleHolder;
 
-        public CapProvider(@Nonnull ItemStack module) {
+        public CapProvider(@Nonnull ItemStack module, int tier) {
             this.module = module;
-            this.rightClickie = new RightClickie(module);
+            this.rightClickie = new RightClickie(module, tier);
             powerModuleHolder = LazyOptional.of(() -> {
                 rightClickie.loadCapValues();
                 return rightClickie;
@@ -99,8 +99,10 @@ public class HoeModule extends AbstractPowerModule {
         }
 
         public static class RightClickie extends ToggleableModule implements IBlockBreakingModule, IRightClickModule {
-            public RightClickie(@Nonnull ItemStack module) {
+            int tier;
+            public RightClickie(@Nonnull ItemStack module, int tier) {
                 super(module, ModuleCategory.HOE, ModuleTarget.TOOLONLY);
+                this.tier = tier;
                 switch (tier) {
                     case 1:{
                         addBaseProperty(MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.stoneRototillerModuleEnergyConsumptionBase, "FE"); // 500

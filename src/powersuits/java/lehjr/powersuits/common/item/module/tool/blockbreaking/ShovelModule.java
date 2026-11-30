@@ -63,7 +63,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import javax.annotation.Nullable;
 
 public class ShovelModule extends AbstractPowerModule {
-    static int tier;
+    private final int tier;
     private ShovelModule(){
         tier = 0;
     }
@@ -71,11 +71,10 @@ public class ShovelModule extends AbstractPowerModule {
         tier = tierIn;
     }
 
-
     @Nullable
     @Override
     public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-        return new CapProvider(stack);
+        return new CapProvider(stack, this.tier);
     }
 
     public static class CapProvider implements ICapabilityProvider {
@@ -83,15 +82,17 @@ public class ShovelModule extends AbstractPowerModule {
         private final BlockBreaker blockBreaking;
         private final LazyOptional<IPowerModule> powerModuleHolder;
 
-        public CapProvider(ItemStack module) {
+        public CapProvider(ItemStack module, int tier) {
             this.module = module;
-            this.blockBreaking = new BlockBreaker(module);
+            this.blockBreaking = new BlockBreaker(module, tier);
             powerModuleHolder = LazyOptional.of(() -> blockBreaking);
         }
 
         public static class BlockBreaker extends ToggleableModule implements IBlockBreakingModule, IRightClickModule {
-            public BlockBreaker(ItemStack module) {
+            int tier;
+            public BlockBreaker(ItemStack module, int tier) {
                 super(module, ModuleCategory.SHOVEL, ModuleTarget.TOOLONLY);
+                this.tier = tier;
                 switch(tier) {
                     case 1 -> {
                         addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, ShovelModuleConfig.stoneShovelModuleEnergyConsumptionBase, "FE");

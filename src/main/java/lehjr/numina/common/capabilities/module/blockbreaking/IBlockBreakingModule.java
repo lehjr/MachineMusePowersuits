@@ -29,7 +29,6 @@ package lehjr.numina.common.capabilities.module.blockbreaking;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -40,8 +39,8 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import javax.annotation.Nonnull;
 
 public interface IBlockBreakingModule extends IPowerModule {
-    default boolean canHarvestBlock(@Nonnull ItemStack stack, BlockState state, Player player, BlockPos pos, double playerEnergy) {
-        return (playerEnergy >= this.getEnergyUsage() && isToolEffective(player.level(), pos));
+    default boolean canHarvestBlock(@Nonnull ItemStack stack, BlockState state, LivingEntity entityLiving, BlockPos pos, double playerEnergy) {
+        return (playerEnergy >= this.getEnergyUsage() && isToolEffective(entityLiving.level(), pos));
     }
 
     boolean mineBlock(@Nonnull ItemStack powerFist, Level worldIn, BlockState state, BlockPos pos, LivingEntity entityLiving, double playerEnergy);

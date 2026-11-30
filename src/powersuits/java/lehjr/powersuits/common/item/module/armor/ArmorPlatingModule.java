@@ -21,8 +21,9 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class ArmorPlatingModule extends AbstractPowerModule {
-    static int tier;
+    private final int tier;
     private ArmorPlatingModule(){
+        this.tier = 0;
     }
 
     public ArmorPlatingModule(int tierIn) {
@@ -32,7 +33,7 @@ public class ArmorPlatingModule extends AbstractPowerModule {
     @Nullable
     @Override
     public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-        return new CapProvider(stack);
+        return new CapProvider(stack, this.tier);
     }
 
     public static class CapProvider implements ICapabilityProvider {
@@ -40,15 +41,17 @@ public class ArmorPlatingModule extends AbstractPowerModule {
         private final LazyOptional<IPowerModule> powerModuleHolder;
         ItemStack module;
 
-        public CapProvider(final ItemStack module) {
+        public CapProvider(final ItemStack module, int tier){
             this.module = module;
-            powerModule = new ArmorPlatingCapabilityWrapper(module);
+            powerModule = new ArmorPlatingCapabilityWrapper(module, tier);
             powerModuleHolder = LazyOptional.of(() -> powerModule);
         }
 
         public static class ArmorPlatingCapabilityWrapper extends PowerModule {
-            public ArmorPlatingCapabilityWrapper(ItemStack module) {
+            int tier;
+            public ArmorPlatingCapabilityWrapper(ItemStack module, int tier) {
                 super(module, ModuleCategory.ARMOR, ModuleTarget.ARMORONLY);
+                this.tier = tier;
                 switch (tier) {
                     case 1 -> {
                         addBaseProperty(MPSConstants.ARMOR_VALUE_PHYSICAL, ArmorModuleConfig.ironPlatingArmorPhysical, NuminaConstants.MODULE_TRADEOFF_PREFIX + MPSConstants.ARMOR_POINTS);

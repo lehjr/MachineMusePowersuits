@@ -31,7 +31,7 @@ public class AxeModuleConfig {
     private static final ForgeConfigSpec.DoubleValue DIAMOND_AXE_MODULE__HARVEST_SPEED_OVERCLOCK_MULTIPLIER = DIAMOND_AXE_MODULE_BUILDER.defineInRange(MPSConstants.HARVEST_SPEED_OVERCLOCK_MULTIPLIER, 40, 0, 100.0D);
 
     // Netherite Axe ----------------------------------------------------------
-    private static final ForgeConfigSpec.Builder NETHERITE_AXE_MODULE_BUILDER = DIAMOND_AXE_MODULE_BUILDER.pop().push("Netherite Axe");
+    private static final ForgeConfigSpec.Builder NETHERITE_AXE_MODULE_BUILDER = DIAMOND_AXE_MODULE_BUILDER.pop().push("Netherite_Axe_Module");
     private static final ForgeConfigSpec.BooleanValue NETHERITE_AXE_MODULE__IS_ALLOWED = NETHERITE_AXE_MODULE_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
     private static final ForgeConfigSpec.DoubleValue NETHERITE_AXE_MODULE__ENERGY_CONSUMPTION_BASE = NETHERITE_AXE_MODULE_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 600, 0, 100000.0D);
     private static final ForgeConfigSpec.DoubleValue NETHERITE_AXE_MODULE__ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER = NETHERITE_AXE_MODULE_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION__OVERCLOCK_MULTIPLIER, 1000, 0, 100000.0D);

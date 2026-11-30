@@ -66,7 +66,7 @@ import javax.annotation.Nullable;
 import java.util.Optional;
 
 public class AxeModule extends AbstractPowerModule {
-    static int tier;
+    private final int tier;
     private AxeModule(){
         tier = 0;
     }
@@ -78,7 +78,7 @@ public class AxeModule extends AbstractPowerModule {
     @Nullable
     @Override
     public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-        return new CapProvider(stack);
+        return new CapProvider(stack, this.tier);
     }
 
     public class CapProvider implements ICapabilityProvider {
@@ -86,10 +86,10 @@ public class AxeModule extends AbstractPowerModule {
         private final BlockBreaker blockBreaking;
         private final LazyOptional<IPowerModule> powerModuleHolder;
 
-        public CapProvider(ItemStack module) {
+        public CapProvider(ItemStack module, int tier) {
             this.module = module;
 
-            this.blockBreaking = new BlockBreaker(module);
+            this.blockBreaking = new BlockBreaker(module, tier);
             powerModuleHolder = LazyOptional.of(() -> {
                 blockBreaking.loadCapValues();
                 return blockBreaking;
@@ -97,8 +97,10 @@ public class AxeModule extends AbstractPowerModule {
         }
 
         public static class BlockBreaker extends ToggleableModule implements IBlockBreakingModule, IRightClickModule {
-            public BlockBreaker(ItemStack module) {
+            int tier;
+            public BlockBreaker(ItemStack module, int tier) {
                 super(module, ModuleCategory.AXE, ModuleTarget.TOOLONLY);
+                this.tier = tier;
                 switch(tier) {
                     case 1 -> {
                         addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, AxeModuleConfig.stoneAxeModuleEnergyConsumptionBase, "FE");
@@ -187,7 +189,7 @@ public class AxeModule extends AbstractPowerModule {
 
             @Override
             public boolean mineBlock(ItemStack powerFist, Level worldIn, BlockState state, BlockPos pos, LivingEntity entityLiving, double playerEnergy) {
-                if (this.canHarvestBlock(powerFist, state, (Player) entityLiving, pos, playerEnergy)) {
+                if (this.canHarvestBlock(powerFist, state, entityLiving, pos, playerEnergy)) {
                     ElectricItemUtils.drainPlayerEnergy(entityLiving, getEnergyUsage(), false);
                     return true;
                 }

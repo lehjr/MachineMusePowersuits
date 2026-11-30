@@ -57,7 +57,7 @@ import javax.annotation.Nullable;
 
 
 public class PickaxeModule extends AbstractPowerModule {
-    static int tier;
+    private final int tier;
     private PickaxeModule(){
         tier = 0;
     }
@@ -69,7 +69,7 @@ public class PickaxeModule extends AbstractPowerModule {
     @Nullable
     @Override
     public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-        return new CapProvider(stack);
+        return new CapProvider(stack, this.tier);
     }
 
     public class CapProvider implements ICapabilityProvider {
@@ -77,9 +77,9 @@ public class PickaxeModule extends AbstractPowerModule {
         private final BlockBreaker blockBreaking;
         private final LazyOptional<IPowerModule> powerModuleHolder;
 
-        public CapProvider(ItemStack module) {
+        public CapProvider(ItemStack module, int tier) {
             this.module = module;
-            this.blockBreaking = new BlockBreaker(module);
+            this.blockBreaking = new BlockBreaker(module, tier);
             powerModuleHolder = LazyOptional.of(() -> {
                 blockBreaking.loadCapValues();
                 return blockBreaking;
@@ -87,9 +87,10 @@ public class PickaxeModule extends AbstractPowerModule {
         }
 
         public static class BlockBreaker extends ToggleableModule implements IBlockBreakingModule {
-            public BlockBreaker(ItemStack module) {
+            int tier;
+            public BlockBreaker(ItemStack module, int tier) {
                 super(module, ModuleCategory.PICKAXE, ModuleTarget.TOOLONLY);
-
+                this.tier = tier;
                 switch(tier) {
                     case 1 -> {
                         addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, PickaxeModuleConfig.stonePickAxeModuleEnergyConsumptionBase, "FE");

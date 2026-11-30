@@ -27,6 +27,8 @@
 package lehjr.numina.common.capabilities.inventory.modularitem;
 
 import com.mojang.datafixers.util.Pair;
+import lehjr.numina.common.base.Numina;
+import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.CapabilityUpdate;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
@@ -483,12 +485,14 @@ public class ModularItem extends ItemStackHandler implements IModularItem, Capab
     /**
      * IItemHandler ------------------------------------------------------------------------------
      */
-     @Override
+    @Override
     public int getStackLimit(final int slot, final ItemStack module) {
         // allow empty slots, else empty slots will crash on opening container
         if (module.isEmpty()) {
             return 1;
         }
+
+        NuminaLogger.logDebug("checking stack limit 1");
 
         if (isModuleValid(module)) {
             //  Check if the module is already in this slot instead of just blindly
@@ -496,7 +500,7 @@ public class ModularItem extends ItemStackHandler implements IModularItem, Capab
             // on loading to check if the module is valid for the given slot.
             int isInstalled = findInstalledModule(module);
             if (isSlotValid(isInstalled) && isInstalled != slot) {
-//                NuminaLogger.logDebug("module already installed in slot: " + isInstalled);
+                NuminaLogger.logDebug("module already installed in slot: " + isInstalled);
                 return 0;
             }
 
@@ -504,10 +508,10 @@ public class ModularItem extends ItemStackHandler implements IModularItem, Capab
             IPowerModule pm = getModuleCapability(module);
             ModuleCategory category = pm == null ? ModuleCategory.NONE : pm.getCategory();
 
-            // Specfic module slotType for limited modules
+            // Specfic module type for limited modules
             RangedWrapper wrapper = getRangedWrappers().get(category);
-
-            // fallback on generic slotType if null
+            NuminaLogger.logDebug("wrapper: " + wrapper);
+            // fallback on generic type if null
             if (wrapper == null) {
                 wrapper = getRangedWrappers().get(ModuleCategory.NONE);
             }
@@ -519,6 +523,7 @@ public class ModularItem extends ItemStackHandler implements IModularItem, Capab
                 }
                 return getStackInSlot(slot).isEmpty() ? 1: 0;
             }
+            NuminaLogger.logDebug("checking stack limit 2");
         }
         return 0;
     }

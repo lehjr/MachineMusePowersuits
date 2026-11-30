@@ -24,8 +24,8 @@ public class PowerFistCap implements ICapabilityProvider {
     final PowerFistModeChangingWrapper modularItem;
     final LazyOptional<IModeChangingItem> modularItemHolder;
 
-    ModularItemEnergyWrapper energy;
-    LazyOptional<IEnergyStorage> energyStorage;
+    ModularItemEnergyWrapper energyStorage;
+    LazyOptional<IEnergyStorage> energyHolder;
 
     final PowerFistRenderWrapper modelSpec;
     final LazyOptional<IModelSpec> modelSpecHolder;
@@ -41,16 +41,15 @@ public class PowerFistCap implements ICapabilityProvider {
         double maxHeat = getMaxHeat(tier);
 
         this.modularItem = new PowerFistModeChangingWrapper(itemStack, tier, slots);
-
         this.modularItemHolder = LazyOptional.of(()-> {
             modularItem.loadCapValues();
             return modularItem;
         });
 
-        this.energy = new ModularItemEnergyWrapper(itemStackIn);
-        energyStorage = LazyOptional.of(() -> {
+        this.energyStorage = new ModularItemEnergyWrapper(itemStackIn);
+        energyHolder = LazyOptional.of(() -> {
             modularItem.loadCapValues();
-            return energy;
+            return energyStorage;
         });
 
         this.modelSpec = new PowerFistRenderWrapper(itemStack);
@@ -106,7 +105,7 @@ public class PowerFistCap implements ICapabilityProvider {
         }
 
         // update item handler to gain access to the battery module if installed
-        LazyOptional<T> energyCapability = ForgeCapabilities.ENERGY.orEmpty(cap, energyStorage);
+        LazyOptional<T> energyCapability = ForgeCapabilities.ENERGY.orEmpty(cap, energyHolder);
         if(energyCapability.isPresent()) {
             return energyCapability;
         }
