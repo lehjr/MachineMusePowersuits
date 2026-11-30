@@ -92,9 +92,9 @@ public class MPSItems {
      * Modules ------------------------------------------------------------------------------------
      */
     // Armor --------------------------------------------------------------------------------------
-    public static final RegistryObject<Item> IRON_PLATING_MODULE = MPS_ITEMS.register(MPSConstants.IRON_PLATING_MODULE.getPath(), ArmorPlatingModule::new);
-    public static final RegistryObject<Item> DIAMOND_PLATING_MODULE = MPS_ITEMS.register(MPSConstants.DIAMOND_PLATING_MODULE.getPath(), ArmorPlatingModule::new);
-    public static final RegistryObject<Item> NETHERITE_PLATING_MODULE = MPS_ITEMS.register(MPSConstants.NETHERITE_PLATING_MODULE.getPath(), ArmorPlatingModule::new);
+    public static final RegistryObject<Item> IRON_PLATING_MODULE = MPS_ITEMS.register(MPSConstants.IRON_PLATING_MODULE.getPath(), ()-> new ArmorPlatingModule(1));
+    public static final RegistryObject<Item> DIAMOND_PLATING_MODULE = MPS_ITEMS.register(MPSConstants.DIAMOND_PLATING_MODULE.getPath(), ()-> new ArmorPlatingModule(2));
+    public static final RegistryObject<Item> NETHERITE_PLATING_MODULE = MPS_ITEMS.register(MPSConstants.NETHERITE_PLATING_MODULE.getPath(), ()-> new ArmorPlatingModule(3));
     public static final RegistryObject<Item> ENERGY_SHIELD_MODULE = MPS_ITEMS.register(MPSConstants.ENERGY_SHIELD_MODULE.getPath(), EnergyShieldModule::new);
 
     // Cosmetic -----------------------------------------------------------------------------------
@@ -102,25 +102,25 @@ public class MPSItems {
 
     // Energy Generation --------------------------------------------------------------------------
     // Heat Generators
-    public static RegistryObject<Item> THERMAL_GENERATOR_MODULE_1 = MPS_ITEMS.register(MPSConstants.THERMAL_GENERATOR_MODULE_1.getPath(), ThermalGeneratorModule::new);
-    public static RegistryObject<Item> THERMAL_GENERATOR_MODULE_2 = MPS_ITEMS.register(MPSConstants.THERMAL_GENERATOR_MODULE_2.getPath(), ThermalGeneratorModule::new);
-    public static RegistryObject<Item> THERMAL_GENERATOR_MODULE_3 = MPS_ITEMS.register(MPSConstants.THERMAL_GENERATOR_MODULE_3.getPath(), ThermalGeneratorModule::new);
-    public static RegistryObject<Item> THERMAL_GENERATOR_MODULE_4 = MPS_ITEMS.register(MPSConstants.THERMAL_GENERATOR_MODULE_4.getPath(), ThermalGeneratorModule::new);
+    public static RegistryObject<Item> THERMAL_GENERATOR_MODULE_1 = MPS_ITEMS.register(MPSConstants.THERMAL_GENERATOR_MODULE_1.getPath(), ()-> new ThermalGeneratorModule(1));
+    public static RegistryObject<Item> THERMAL_GENERATOR_MODULE_2 = MPS_ITEMS.register(MPSConstants.THERMAL_GENERATOR_MODULE_2.getPath(), ()-> new ThermalGeneratorModule(2));
+    public static RegistryObject<Item> THERMAL_GENERATOR_MODULE_3 = MPS_ITEMS.register(MPSConstants.THERMAL_GENERATOR_MODULE_3.getPath(), ()-> new ThermalGeneratorModule(3));
+    public static RegistryObject<Item> THERMAL_GENERATOR_MODULE_4 = MPS_ITEMS.register(MPSConstants.THERMAL_GENERATOR_MODULE_4.getPath(), ()-> new ThermalGeneratorModule(4));
 
     // Solar --------------------------------------------------------------------------------------
-    public static RegistryObject<Item> SOLAR_GENERATOR_MODULE_1 = MPS_ITEMS.register(MPSConstants.SOLAR_GENERATOR_MODULE_1.getPath(), SolarGeneratorModule::new);
-    public static RegistryObject<Item> SOLAR_GENERATOR_MODULE_2 = MPS_ITEMS.register(MPSConstants.SOLAR_GENERATOR_MODULE_2.getPath(), SolarGeneratorModule::new);
-    public static RegistryObject<Item> SOLAR_GENERATOR_MODULE_3 = MPS_ITEMS.register(MPSConstants.SOLAR_GENERATOR_MODULE_3.getPath(), SolarGeneratorModule::new);
-    public static RegistryObject<Item> SOLAR_GENERATOR_MODULE_4 = MPS_ITEMS.register(MPSConstants.SOLAR_GENERATOR_MODULE_4.getPath(), SolarGeneratorModule::new);
+    public static RegistryObject<Item> SOLAR_GENERATOR_MODULE_1 = MPS_ITEMS.register(MPSConstants.SOLAR_GENERATOR_MODULE_1.getPath(), ()-> new SolarGeneratorModule(1));
+    public static RegistryObject<Item> SOLAR_GENERATOR_MODULE_2 = MPS_ITEMS.register(MPSConstants.SOLAR_GENERATOR_MODULE_2.getPath(), ()-> new SolarGeneratorModule(2));
+    public static RegistryObject<Item> SOLAR_GENERATOR_MODULE_3 = MPS_ITEMS.register(MPSConstants.SOLAR_GENERATOR_MODULE_3.getPath(), ()-> new SolarGeneratorModule(3));
+    public static RegistryObject<Item> SOLAR_GENERATOR_MODULE_4 = MPS_ITEMS.register(MPSConstants.SOLAR_GENERATOR_MODULE_4.getPath(), ()-> new SolarGeneratorModule(4));
 
     // Environmental ------------------------------------------------------------------------------
     public static RegistryObject<Item> ACTIVE_CAMOUFLAGE_MODULE = MPS_ITEMS.register(MPSConstants.ACTIVE_CAMOUFLAGE_MODULE.getPath(), ActiveCamouflageModule::new);
     public static RegistryObject<Item> AUTO_FEEDER_MODULE = MPS_ITEMS.register(MPSConstants.AUTO_FEEDER_MODULE.getPath(), AutoFeederModule::new);
 
-    public static RegistryObject<Item> COOLANT_TANK_MODULE_1 = MPS_ITEMS.register(MPSConstants.COOLANT_TANK_MODULE_1.getPath(), CoolantTankModule::new);
-    public static RegistryObject<Item> COOLANT_TANK_MODULE_2 = MPS_ITEMS.register(MPSConstants.COOLANT_TANK_MODULE_2.getPath(), CoolantTankModule::new);
-    public static RegistryObject<Item> COOLANT_TANK_MODULE_3 = MPS_ITEMS.register(MPSConstants.COOLANT_TANK_MODULE_3.getPath(), CoolantTankModule::new);
-    public static RegistryObject<Item> COOLANT_TANK_MODULE_4 = MPS_ITEMS.register(MPSConstants.COOLANT_TANK_MODULE_4.getPath(), CoolantTankModule::new);
+    public static RegistryObject<Item> COOLANT_TANK_MODULE_1 = MPS_ITEMS.register(MPSConstants.COOLANT_TANK_MODULE_1.getPath(), ()-> new CoolantTankModule(1));
+    public static RegistryObject<Item> COOLANT_TANK_MODULE_2 = MPS_ITEMS.register(MPSConstants.COOLANT_TANK_MODULE_2.getPath(), ()-> new CoolantTankModule(2));
+    public static RegistryObject<Item> COOLANT_TANK_MODULE_3 = MPS_ITEMS.register(MPSConstants.COOLANT_TANK_MODULE_3.getPath(), ()-> new CoolantTankModule(3));
+    public static RegistryObject<Item> COOLANT_TANK_MODULE_4 = MPS_ITEMS.register(MPSConstants.COOLANT_TANK_MODULE_4.getPath(), ()-> new CoolantTankModule(4));
 
     public static RegistryObject<Item> MAGNET_MODULE = MPS_ITEMS.register(MPSConstants.MAGNET_MODULE.getPath(), MagnetModule::new);
     public static RegistryObject<Item> MOB_REPULSOR_MODULE = MPS_ITEMS.register(MPSConstants.MOB_REPULSOR_MODULE.getPath(), MobRepulsorModule::new);
@@ -153,29 +153,29 @@ public class MPSItems {
 
     // Tools --------------------------------------------------------------------------------------
     // Axe
-    public static final RegistryObject<Item> STONE_AXE_MODULE = MPS_ITEMS.register(MPSConstants.STONE_AXE_MODULE.getPath(), AxeModule::new);
-    public static final RegistryObject<Item> IRON_AXE_MODULE = MPS_ITEMS.register(MPSConstants.IRON_AXE_MODULE.getPath(), AxeModule::new);
-    public static final RegistryObject<Item> DIAMOND_AXE_MODULE = MPS_ITEMS.register(MPSConstants.DIAMOND_AXE_MODULE.getPath(), AxeModule::new);
-    public static final RegistryObject<Item> NETHERITE_AXE_MODULE = MPS_ITEMS.register(MPSConstants.NETHERITE_AXE_MODULE.getPath(), AxeModule::new);
+    public static final RegistryObject<Item> STONE_AXE_MODULE = MPS_ITEMS.register(MPSConstants.STONE_AXE_MODULE.getPath(), ()-> new AxeModule(1));
+    public static final RegistryObject<Item> IRON_AXE_MODULE = MPS_ITEMS.register(MPSConstants.IRON_AXE_MODULE.getPath(), ()-> new AxeModule(2));
+    public static final RegistryObject<Item> DIAMOND_AXE_MODULE = MPS_ITEMS.register(MPSConstants.DIAMOND_AXE_MODULE.getPath(), ()-> new AxeModule(3));
+    public static final RegistryObject<Item> NETHERITE_AXE_MODULE = MPS_ITEMS.register(MPSConstants.NETHERITE_AXE_MODULE.getPath(), ()-> new AxeModule(4));
 
     // Tools --------------------------------------------------------------------------
     // Pickaxe
-    public static final RegistryObject<Item> STONE_PICKAXE_MODULE = MPS_ITEMS.register(MPSConstants.STONE_PICKAXE_MODULE.getPath(), PickaxeModule::new);
-    public static final RegistryObject<Item> IRON_PICKAXE_MODULE = MPS_ITEMS.register(MPSConstants.IRON_PICKAXE_MODULE.getPath(), PickaxeModule::new);
-    public static final RegistryObject<Item> DIAMOND_PICKAXE_MODULE = MPS_ITEMS.register(MPSConstants.DIAMOND_PICKAXE_MODULE.getPath(), PickaxeModule::new);
-    public static final RegistryObject<Item> NETHERITE_PICKAXE_MODULE = MPS_ITEMS.register(MPSConstants.NETHERITE_PICKAXE_MODULE.getPath(), PickaxeModule::new);
+    public static final RegistryObject<Item> STONE_PICKAXE_MODULE = MPS_ITEMS.register(MPSConstants.STONE_PICKAXE_MODULE.getPath(), ()-> new PickaxeModule(1));
+    public static final RegistryObject<Item> IRON_PICKAXE_MODULE = MPS_ITEMS.register(MPSConstants.IRON_PICKAXE_MODULE.getPath(), ()-> new PickaxeModule(2));
+    public static final RegistryObject<Item> DIAMOND_PICKAXE_MODULE = MPS_ITEMS.register(MPSConstants.DIAMOND_PICKAXE_MODULE.getPath(), ()-> new PickaxeModule(3));
+    public static final RegistryObject<Item> NETHERITE_PICKAXE_MODULE = MPS_ITEMS.register(MPSConstants.NETHERITE_PICKAXE_MODULE.getPath(), ()-> new PickaxeModule(4));
 
     // Shovel
-    public static final RegistryObject<Item> STONE_SHOVEL_MODULE = MPS_ITEMS.register(MPSConstants.STONE_SHOVEL_MODULE.getPath(), ShovelModule::new);
-    public static final RegistryObject<Item> IRON_SHOVEL_MODULE = MPS_ITEMS.register(MPSConstants.IRON_SHOVEL_MODULE.getPath(), ShovelModule::new);
-    public static final RegistryObject<Item> DIAMOND_SHOVEL_MODULE = MPS_ITEMS.register(MPSConstants.DIAMOND_SHOVEL_MODULE.getPath(), ShovelModule::new);
-    public static final RegistryObject<Item> NETHERITE_SHOVEL_MODULE = MPS_ITEMS.register(MPSConstants.NETHERITE_SHOVEL_MODULE.getPath(), ShovelModule::new);
+    public static final RegistryObject<Item> STONE_SHOVEL_MODULE = MPS_ITEMS.register(MPSConstants.STONE_SHOVEL_MODULE.getPath(), ()-> new ShovelModule(1));
+    public static final RegistryObject<Item> IRON_SHOVEL_MODULE = MPS_ITEMS.register(MPSConstants.IRON_SHOVEL_MODULE.getPath(), ()-> new ShovelModule(2));
+    public static final RegistryObject<Item> DIAMOND_SHOVEL_MODULE = MPS_ITEMS.register(MPSConstants.DIAMOND_SHOVEL_MODULE.getPath(), ()-> new ShovelModule(3));
+    public static final RegistryObject<Item> NETHERITE_SHOVEL_MODULE = MPS_ITEMS.register(MPSConstants.NETHERITE_SHOVEL_MODULE.getPath(), ()-> new ShovelModule(4));
 
     // Farming
-    public static final RegistryObject<Item> STONE_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSConstants.ROTOTILLER_MODULE_1.getPath(), HoeModule::new);
-    public static final RegistryObject<Item> IRON_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSConstants.ROTOTILLER_MODULE_2.getPath(), HoeModule::new);
-    public static final RegistryObject<Item> DIAMOND_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSConstants.ROTOTILLER_MODULE_3.getPath(), HoeModule::new);
-    public static final RegistryObject<Item> NETHERITE_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSConstants.ROTOTILLER_MODULE_4.getPath(), HoeModule::new);
+    public static final RegistryObject<Item> STONE_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSConstants.ROTOTILLER_MODULE_1.getPath(), ()-> new HoeModule(1));
+    public static final RegistryObject<Item> IRON_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSConstants.ROTOTILLER_MODULE_2.getPath(), ()-> new HoeModule(2));
+    public static final RegistryObject<Item> DIAMOND_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSConstants.ROTOTILLER_MODULE_3.getPath(), ()-> new HoeModule(3));
+    public static final RegistryObject<Item> NETHERITE_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSConstants.ROTOTILLER_MODULE_4.getPath(), ()-> new HoeModule(4));
 
     // Misc
     public static final RegistryObject<Item> FLINT_AND_STEEL_MODULE = MPS_ITEMS.register(MPSConstants.FLINT_AND_STEEL_MODULE.getPath(), FlintAndSteelModule::new);

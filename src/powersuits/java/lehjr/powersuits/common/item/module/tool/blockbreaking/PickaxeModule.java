@@ -57,6 +57,14 @@ import javax.annotation.Nullable;
 
 
 public class PickaxeModule extends AbstractPowerModule {
+    static int tier;
+    private PickaxeModule(){
+        tier = 0;
+    }
+
+    public PickaxeModule(int tierIn){
+        tier = tierIn;
+    }
 
     @Nullable
     @Override
@@ -69,9 +77,9 @@ public class PickaxeModule extends AbstractPowerModule {
         private final BlockBreaker blockBreaking;
         private final LazyOptional<IPowerModule> powerModuleHolder;
 
-        public CapProvider(@Nonnull ItemStack module) {
+        public CapProvider(ItemStack module) {
             this.module = module;
-            this.blockBreaking = new BlockBreaker(module, getTier(module));
+            this.blockBreaking = new BlockBreaker(module);
             powerModuleHolder = LazyOptional.of(() -> {
                 blockBreaking.loadCapValues();
                 return blockBreaking;
@@ -79,12 +87,8 @@ public class PickaxeModule extends AbstractPowerModule {
         }
 
         public static class BlockBreaker extends ToggleableModule implements IBlockBreakingModule {
-            int tier;
-
-            public BlockBreaker(ItemStack module, int tier) {
+            public BlockBreaker(ItemStack module) {
                 super(module, ModuleCategory.PICKAXE, ModuleTarget.TOOLONLY);
-                this.tier = tier;
-                //            NuminaLogger.logDebug("module: " + module + ", tier: " + tier + ", isAllowed: " + isAllowed());
 
                 switch(tier) {
                     case 1 -> {
@@ -166,24 +170,8 @@ public class PickaxeModule extends AbstractPowerModule {
 
             @Override
             public int getTier() {
-                return this.tier;
+                return tier;
             }
-        }
-
-        static int getTier(ItemStack stack) {
-            if(stack.is(MPSItems.STONE_PICKAXE_MODULE.get())) {
-                return 1;
-            }
-            if(stack.is(MPSItems.IRON_PICKAXE_MODULE.get())) {
-                return 2;
-            }
-            if(stack.is(MPSItems.DIAMOND_PICKAXE_MODULE.get())) {
-                return 3;
-            }
-            if (stack.is(MPSItems.NETHERITE_PICKAXE_MODULE.get())) {
-                return 4;
-            }
-            return 0;
         }
 
         /** ICapabilityProvider ----------------------------------------------------------------------- */

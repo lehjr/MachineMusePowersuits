@@ -3,6 +3,7 @@ package lehjr.powersuits.client.event;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import lehjr.numina.client.sound.Musique;
+import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.blockbreaking.IBlockBreakingModule;
@@ -71,18 +72,15 @@ public class ClientEventBusSubscriber {
         MinecraftForge.EVENT_BUS.addListener(ClientEventBusSubscriber::onClientTick);
         MinecraftForge.EVENT_BUS.addListener(ClientEventBusSubscriber::onPlayerLogout);
         MinecraftForge.EVENT_BUS.addListener(ClientEventBusSubscriber::onScreenInitPost);
-
         event.enqueueWork(ClientEventBusSubscriber::registerScreen);
     }
 
     @SubscribeEvent
     public static void registerKeyBinding(RegisterKeyMappingsEvent event) {
-//        NuminaLogger.logDebug("keymappingevent loaded");
+        KeymappingKeyHandler.loadKeyBindings(); // populate the list
         KeyMappingReaderWriter.INSTANCE.readInKeybinds(); // read existing keybindings
-        KeymappingKeyHandler.loadKeyBindings(); // check for possible additional
         KeymappingKeyHandler.keyMappings.values().forEach(event::register); // register keybinds
         Arrays.stream(KeymappingKeyHandler.keybindArray).forEach(event::register);
-
         MPSOverlay.makeKBDisplayList();
     }
 

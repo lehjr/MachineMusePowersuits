@@ -21,6 +21,13 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class ArmorPlatingModule extends AbstractPowerModule {
+    static int tier;
+    private ArmorPlatingModule(){
+    }
+
+    public ArmorPlatingModule(int tierIn) {
+        tier = tierIn;
+    }
 
     @Nullable
     @Override
@@ -28,23 +35,20 @@ public class ArmorPlatingModule extends AbstractPowerModule {
         return new CapProvider(stack);
     }
 
-    public class CapProvider implements ICapabilityProvider {
+    public static class CapProvider implements ICapabilityProvider {
         private final ArmorPlatingCapabilityWrapper powerModule;
         private final LazyOptional<IPowerModule> powerModuleHolder;
         ItemStack module;
 
         public CapProvider(final ItemStack module) {
             this.module = module;
-            powerModule = new ArmorPlatingCapabilityWrapper(module, getTier(module));
+            powerModule = new ArmorPlatingCapabilityWrapper(module);
             powerModuleHolder = LazyOptional.of(() -> powerModule);
         }
 
         public static class ArmorPlatingCapabilityWrapper extends PowerModule {
-            int tier;
-
-            public ArmorPlatingCapabilityWrapper(ItemStack module, int tier) {
+            public ArmorPlatingCapabilityWrapper(ItemStack module) {
                 super(module, ModuleCategory.ARMOR, ModuleTarget.ARMORONLY);
-                this.tier = tier;
                 switch (tier) {
                     case 1 -> {
                         addBaseProperty(MPSConstants.ARMOR_VALUE_PHYSICAL, ArmorModuleConfig.ironPlatingArmorPhysical, NuminaConstants.MODULE_TRADEOFF_PREFIX + MPSConstants.ARMOR_POINTS);
@@ -93,23 +97,9 @@ public class ArmorPlatingModule extends AbstractPowerModule {
             }
         }
 
-        static int getTier(ItemStack stack) {
-            if(stack.is(MPSItems.IRON_PLATING_MODULE.get())) {
-                return 1;
-            }
-            if(stack.is(MPSItems.DIAMOND_PLATING_MODULE.get())) {
-                return 2;
-            }
-            if (stack.is(MPSItems.NETHERITE_PLATING_MODULE.get())) {
-                return 3;
-            }
-            return 0;
-        }
-
         /** ICapabilityProvider ----------------------------------------------------------------------- */
         @Override
-        @Nonnull
-        public <T> LazyOptional<T> getCapability(@Nonnull final Capability<T> capability, final @Nullable Direction side) {
+        public <T> LazyOptional<T> getCapability(final Capability<T> capability, final @Nullable Direction side) {
             final LazyOptional<T> powerModuleCapability = NuminaCapabilities.Module.POWER_MODULE.orEmpty(capability, powerModuleHolder);
             if (powerModuleCapability.isPresent()) {
                 return powerModuleCapability;

@@ -4,14 +4,11 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.rightclick.IRightClickModule;
 import lehjr.numina.common.capabilities.module.rightclick.RightClickModule;
-import lehjr.numina.common.capabilities.module.toggleable.IToggleableModule;
 import lehjr.numina.common.capabilities.render.hud.HudModule;
 import lehjr.numina.common.capabilities.render.hud.IHudModule;
 import lehjr.numina.common.registration.NuminaCapabilities;
-import lehjr.numina.common.utils.ItemUtils;
 import lehjr.powersuits.common.constants.MPSRegistryNames;
 import net.minecraft.core.Direction;
-import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,20 +34,11 @@ import net.minecraftforge.registries.ForgeRegistries;
 import javax.annotation.Nullable;
 
 public class AttachCapabilityEventHandler {
-    public static NonNullList<ResourceLocation> toggleable = NonNullList.create();
-
     public static void attachCapability(AttachCapabilitiesEvent<ItemStack> event) {
         final ItemStack itemStack = event.getObject();
         if(itemStack.isEmpty()) {
             return;
         }
-
-
-
-        final ResourceLocation regName = ItemUtils.getRegistryName(itemStack);
-//
-//        Map<ResourceLocation, ResourceLocation> externalTools = MPSSettings.getExternalModItemsAsToolModules();
-//        Map<ResourceLocation, ResourceLocation> externalWeapons = MPSSettings.getExternalModItemsAsWeaponModules();
 
         // Clock
         if (!event.getCapabilities().containsKey(MPSRegistryNames.CLOCK_MODULE) && event.getObject().getItem().equals(Items.CLOCK)) {
@@ -225,21 +213,6 @@ public class AttachCapabilityEventHandler {
                 }
             });
         }
-
-        event.getCapabilities().forEach((resourceLocation, iCapabilityProvider) ->
-            iCapabilityProvider.getCapability(NuminaCapabilities.Module.POWER_MODULE).filter(IToggleableModule.class::isInstance).ifPresent(cap -> {
-                if(!toggleable.contains(resourceLocation)) {
-                    toggleable.add(resourceLocation);
-                }
-            }));
-
-
-//        ResourceLocation capName = MPSRegistryNames.getRegName(ItemUtils.getRegistryName(itemStack).getPath());
-//        if (externalTools.containsKey(regName) && !event.getCapabilities().containsKey(capName)) {
-//            addCapabilityToItem(event, capName, itemStack, ModuleCategory.TOOL);
-//        } else if (externalWeapons.containsKey(regName) && !event.getCapabilities().containsKey(capName)) {
-//            addCapabilityToItem(event, capName, itemStack, ModuleCategory.WEAPON);
-//        }
     }
 
 //    static void addCapabilityToItem(AttachCapabilitiesEvent<ItemStack> event, ModuleTarget target, ResourceLocation capName, @Nonnull ItemStack module, ModuleCategory category) {

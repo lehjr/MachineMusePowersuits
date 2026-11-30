@@ -5,6 +5,7 @@ import lehjr.numina.common.capabilities.heat.ModularItemHeatWrapper;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.render.IModelSpec;
 import lehjr.numina.common.registration.NuminaCapabilities;
+import lehjr.powersuits.common.capability.armor.ModularItemEnergyWrapper;
 import lehjr.powersuits.common.config.PowerFistConfig;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -13,6 +14,7 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.energy.IEnergyStorage;
 
 import javax.annotation.Nullable;
 
@@ -21,6 +23,9 @@ public class PowerFistCap implements ICapabilityProvider {
     final EquipmentSlot targetSlot;
     final PowerFistModeChangingWrapper modularItem;
     final LazyOptional<IModeChangingItem> modularItemHolder;
+
+    ModularItemEnergyWrapper energy;
+    LazyOptional<IEnergyStorage> energyStorage;
 
     final PowerFistRenderWrapper modelSpec;
     final LazyOptional<IModelSpec> modelSpecHolder;
@@ -40,6 +45,12 @@ public class PowerFistCap implements ICapabilityProvider {
         this.modularItemHolder = LazyOptional.of(()-> {
             modularItem.loadCapValues();
             return modularItem;
+        });
+
+        this.energy = new ModularItemEnergyWrapper(itemStackIn);
+        energyStorage = LazyOptional.of(() -> {
+            modularItem.loadCapValues();
+            return energy;
         });
 
         this.modelSpec = new PowerFistRenderWrapper(itemStack);
@@ -95,10 +106,9 @@ public class PowerFistCap implements ICapabilityProvider {
         }
 
         // update item handler to gain access to the battery module if installed
-        if (cap == ForgeCapabilities.ENERGY) {
-            modularItem.loadCapValues();
-            // armor first slot is armor plating, second slot is energy
-            return modularItem.getStackInSlot(0).getCapability(cap, side);
+        LazyOptional<T> energyCapability = ForgeCapabilities.ENERGY.orEmpty(cap, energyStorage);
+        if(energyCapability.isPresent()) {
+            return energyCapability;
         }
 
         return LazyOptional.empty();

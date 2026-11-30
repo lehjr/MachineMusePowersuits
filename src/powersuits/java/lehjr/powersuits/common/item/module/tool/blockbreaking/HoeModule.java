@@ -69,6 +69,14 @@ import java.util.function.Predicate;
 
 public class HoeModule extends AbstractPowerModule {
 //    protected static final Map<Block, BlockState> HOE_LOOKUP = Maps.newHashMap(ImmutableMap.of(Blocks.field_196658_i, Blocks.field_150458_ak.defaultBlockState(), Blocks.field_185774_da, Blocks.field_150458_ak.defaultBlockState(), Blocks.field_150346_d, Blocks.field_150458_ak.defaultBlockState(), Blocks.field_196660_k, Blocks.field_150346_d.defaultBlockState()));
+    static int tier;
+    private HoeModule(){
+        tier = 0;
+    }
+
+    public HoeModule(int tierIn){
+        tier = tierIn;
+    }
 
     @Nullable
     @Override
@@ -83,7 +91,7 @@ public class HoeModule extends AbstractPowerModule {
 
         public CapProvider(@Nonnull ItemStack module) {
             this.module = module;
-            this.rightClickie = new RightClickie(module, getTier(module));
+            this.rightClickie = new RightClickie(module);
             powerModuleHolder = LazyOptional.of(() -> {
                 rightClickie.loadCapValues();
                 return rightClickie;
@@ -91,11 +99,8 @@ public class HoeModule extends AbstractPowerModule {
         }
 
         public static class RightClickie extends ToggleableModule implements IBlockBreakingModule, IRightClickModule {
-            int tier;
-            public RightClickie(@Nonnull ItemStack module, int tier) {
+            public RightClickie(@Nonnull ItemStack module) {
                 super(module, ModuleCategory.HOE, ModuleTarget.TOOLONLY);
-                this.tier = tier;
-
                 switch (tier) {
                     case 1:{
                         addBaseProperty(MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.stoneRototillerModuleEnergyConsumptionBase, "FE"); // 500
@@ -255,22 +260,6 @@ public class HoeModule extends AbstractPowerModule {
                     default -> new ItemStack(Items.STICK);
                 };
             }
-        }
-
-        static int getTier(ItemStack stack) {
-            if(stack.is(MPSItems.STONE_ROTOTILLER_MODULE.get())) {
-                return 1;
-            }
-            if(stack.is(MPSItems.IRON_ROTOTILLER_MODULE.get())) {
-                return 2;
-            }
-            if(stack.is(MPSItems.DIAMOND_ROTOTILLER_MODULE.get())) {
-                return 3;
-            }
-            if (stack.is(MPSItems.NETHERITE_ROTOTILLER_MODULE.get())) {
-                return 4;
-            }
-            return 0;
         }
 
         /** ICapabilityProvider ----------------------------------------------------------------------- */

@@ -158,9 +158,11 @@ public class PlayerUpdateHandler {
     }
 
     private static boolean shouldPreserveItem(ItemStack stack) {
+        if(NuminaCapabilities.getModeChangingModularItemOrStored(stack) != null) {
+            return true;
+        }
         return NuminaCapabilities.getModularItemOrModeChangingCapability(stack) != null;
     }
-
 
     /**
      * Use this instead of the above method.

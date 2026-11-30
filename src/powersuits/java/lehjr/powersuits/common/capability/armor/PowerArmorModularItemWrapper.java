@@ -1,9 +1,7 @@
 package lehjr.powersuits.common.capability.armor;
 
-import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.inventory.modularitem.ModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
-import lehjr.powersuits.common.config.ArmorConfig;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.wrapper.RangedWrapper;

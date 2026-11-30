@@ -33,18 +33,27 @@ import javax.annotation.Nullable;
  * 6:43 PM 4/23/13
  */
 public class ThermalGeneratorModule extends AbstractPowerModule {
+    static int tier;
+    private ThermalGeneratorModule() {
+        tier = 0;
+    }
+
+    public ThermalGeneratorModule(int tierIn) {
+        tier = tierIn;
+    }
+
     @Nullable
     @Override
     public ICapabilityProvider initCapabilities (ItemStack stack, @Nullable CompoundTag nbt){
         return new CapProvider(stack);
     }
 
-    public class CapProvider implements ICapabilityProvider {
+    public static class CapProvider implements ICapabilityProvider {
         ItemStack module;
         private final ThermalGeneratorTickingCapability ticker;
         private final LazyOptional<IPowerModule> powerModuleHolder;
 
-        public CapProvider(@Nonnull ItemStack module) {
+        public CapProvider(ItemStack module) {
             this.module = module;
             this.ticker = new ThermalGeneratorTickingCapability(module);
 
@@ -56,10 +65,8 @@ public class ThermalGeneratorModule extends AbstractPowerModule {
 
 
         public static class ThermalGeneratorTickingCapability extends PlayerTickModule {
-            final int tier;
             public ThermalGeneratorTickingCapability(ItemStack module) {
                 super(module, ModuleCategory.ENERGY_GENERATION, ModuleTarget.TORSOONLY);
-                this.tier = getTier(module);
                 switch(tier) {
                     case 1 -> {
                         addBaseProperty(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_thermoelectricEnergyGeneration);
@@ -94,22 +101,6 @@ public class ThermalGeneratorModule extends AbstractPowerModule {
                         addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_steamElectricWaterConsumptionMultiplier);
                     }
                 }
-            }
-
-            static int getTier(ItemStack stack) {
-                if(stack.is(MPSItems.THERMAL_GENERATOR_MODULE_1.get())) {
-                    return 1;
-                }
-                if(stack.is(MPSItems.THERMAL_GENERATOR_MODULE_2.get())) {
-                    return 2;
-                }
-                if(stack.is(MPSItems.THERMAL_GENERATOR_MODULE_3.get())) {
-                    return 3;
-                }
-                if (stack.is(MPSItems.THERMAL_GENERATOR_MODULE_4.get())) {
-                    return 4;
-                }
-                return 0;
             }
 
             int ticksPerAction = 20; // Todo: test and implement where possible... maybe add another config for this

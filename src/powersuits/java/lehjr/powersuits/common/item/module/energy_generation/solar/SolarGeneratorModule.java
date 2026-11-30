@@ -52,6 +52,15 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class SolarGeneratorModule extends AbstractPowerModule {
+    static int tier;
+    private SolarGeneratorModule(){
+        tier = 0;
+    }
+
+    public SolarGeneratorModule(int tierIn) {
+        tier = tierIn;
+    }
+
     @Nullable
     @Override
     public ICapabilityProvider initCapabilities (ItemStack stack, @Nullable CompoundTag nbt){
@@ -63,9 +72,9 @@ public class SolarGeneratorModule extends AbstractPowerModule {
         private final SolarGeneratorTickingCapability ticker;
         private final LazyOptional<IPowerModule> powerModuleHolder;
 
-        public CapProvider(@Nonnull ItemStack module) {
+        public CapProvider(ItemStack module) {
             this.module = module;
-            this.ticker = new SolarGeneratorTickingCapability(module, getTier(module));
+            this.ticker = new SolarGeneratorTickingCapability(module);
 
             powerModuleHolder = LazyOptional.of(() -> {
                 ticker.loadCapValues();
@@ -74,11 +83,8 @@ public class SolarGeneratorModule extends AbstractPowerModule {
         }
 
         public static class SolarGeneratorTickingCapability extends PlayerTickModule {
-            int tier;
-            public SolarGeneratorTickingCapability(ItemStack module, int tier) {
+            public SolarGeneratorTickingCapability(ItemStack module) {
                 super(module, ModuleCategory.ENERGY_GENERATION, ModuleTarget.HEADONLY);
-                this.tier = tier;
-
                 switch(tier) {
                     case 1-> {
                         addBaseProperty(MPSConstants.ENERGY_GENERATION_DAY, EnergyGenerationModuleConfig.solarGeneratorModule_1_energyGenerationDay, "FE");
@@ -129,18 +135,17 @@ public class SolarGeneratorModule extends AbstractPowerModule {
             }
 
             @Override
-            public boolean onPlayerTickActive(Player player, Level level, @NotNull ItemStack item, int moduleIndex) {
-                Level world = player.level();
+            public boolean onPlayerTickActive(Player player, Level level, ItemStack item, int moduleIndex) {
                 boolean isRaining, canRain = true;
-                if (world.getGameTime() % 20 == 0) {
-                    canRain = world.getBiome(player.blockPosition()).value().hasPrecipitation();
+                if (level.getGameTime() % 20 == 0) {
+                    canRain = level.getBiome(player.blockPosition()).value().hasPrecipitation();
                 }
-                isRaining = canRain && (world.isRaining() || world.isThundering());
-                boolean sunVisible = world.isDay() && !isRaining && world.canSeeSkyFromBelowWater(player.blockPosition().above());
-                boolean moonVisible = !world.isDay() && !isRaining && world.canSeeSkyFromBelowWater(player.blockPosition().above());
+                isRaining = canRain && (level.isRaining() || level.isThundering());
+                boolean sunVisible = level.isDay() && !isRaining && level.canSeeSkyFromBelowWater(player.blockPosition().above());
+                boolean moonVisible = !level.isDay() && !isRaining && level.canSeeSkyFromBelowWater(player.blockPosition().above());
 
-                if (!world.isClientSide && world.dimensionType().hasSkyLight() && (world.getGameTime() % 80) == 0) {
-                    float lightLevelScaled = (world.getBrightness(LightLayer.SKY, player.blockPosition().above()) - world.getSkyDarken())/15F;
+                if (!level.isClientSide && level.dimensionType().hasSkyLight() && (level.getGameTime() % 80) == 0) {
+                    float lightLevelScaled = (level.getBrightness(LightLayer.SKY, player.blockPosition().above()) - level.getSkyDarken())/15F;
 
                     if (sunVisible) {
                         ElectricItemUtils.givePlayerEnergy(player, (int) (applyPropertyModifiers(MPSConstants.ENERGY_GENERATION_DAY) * lightLevelScaled), false);
@@ -164,26 +169,9 @@ public class SolarGeneratorModule extends AbstractPowerModule {
             }
         }
 
-        static int getTier(ItemStack stack) {
-            if(stack.is(MPSItems.SOLAR_GENERATOR_MODULE_1.get())) {
-                return 1;
-            }
-            if(stack.is(MPSItems.SOLAR_GENERATOR_MODULE_2.get())) {
-                return 2;
-            }
-            if(stack.is(MPSItems.SOLAR_GENERATOR_MODULE_3.get())) {
-                return 3;
-            }
-            if (stack.is(MPSItems.SOLAR_GENERATOR_MODULE_4.get())) {
-                return 4;
-            }
-            return 0;
-        }
-
         /** ICapabilityProvider ----------------------------------------------------------------------- */
         @Override
-        @Nonnull
-        public <T> LazyOptional<T> getCapability(@Nonnull final Capability<T> capability, final @Nullable Direction side) {
+        public <T> LazyOptional<T> getCapability(final Capability<T> capability, final @Nullable Direction side) {
             final LazyOptional<T> powerModuleCapability = NuminaCapabilities.Module.POWER_MODULE.orEmpty(capability, powerModuleHolder);
             if (powerModuleCapability.isPresent()) {
                 return powerModuleCapability;

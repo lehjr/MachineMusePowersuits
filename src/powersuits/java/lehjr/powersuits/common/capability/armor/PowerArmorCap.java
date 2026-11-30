@@ -15,6 +15,7 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 import net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack;
 
@@ -29,6 +30,9 @@ public class PowerArmorCap implements ICapabilityProvider {
 
     final PowerArmorRenderWrapper modelSpec;
     final LazyOptional<IModelSpec> modelSpecHolder;
+
+    final ModularItemEnergyWrapper energy;
+    final LazyOptional<IEnergyStorage> energyStorage;
 
     final LazyOptional<IHeatStorage> heatHolder;
 
@@ -49,9 +53,14 @@ public class PowerArmorCap implements ICapabilityProvider {
             return modularItem;
         });
 
+        this.energy = new ModularItemEnergyWrapper(itemStackIn);
+        energyStorage = LazyOptional.of(() -> {
+            modularItem.loadCapValues();
+            return energy;
+        });
+
         this.modelSpec = new PowerArmorRenderWrapper(itemStackIn);
         this.modelSpecHolder = LazyOptional.of(()-> modelSpec);
-
 
         heatHolder = LazyOptional.of(() -> {
             modularItem.loadCapValues();
@@ -70,66 +79,6 @@ public class PowerArmorCap implements ICapabilityProvider {
             }
         });
     }
-
-//    static int getTier(ItemStack stack, ArmorItem.Type slotType) {
-//        if(slotType == ArmorItem.Type.HELMET) {
-//            if(stack.is(MPSItems.POWER_ARMOR_HELMET_1.get())) {
-//                return 1;
-//            }
-//            if(stack.is(MPSItems.POWER_ARMOR_HELMET_2.get())) {
-//                return 2;
-//            }
-//            if(stack.is(MPSItems.POWER_ARMOR_HELMET_3.get())) {
-//                return 3;
-//            }
-//            if(stack.is(MPSItems.POWER_ARMOR_HELMET_4.get())) {
-//                return 4;
-//            }
-//
-//        } else if(slotType == ArmorItem.Type.CHESTPLATE) {
-//            if(stack.is(MPSItems.POWER_ARMOR_CHESTPLATE_1.get())) {
-//                return 1;
-//            }
-//            if(stack.is(MPSItems.POWER_ARMOR_CHESTPLATE_2.get())) {
-//                return 2;
-//            }
-//            if(stack.is(MPSItems.POWER_ARMOR_CHESTPLATE_3.get())) {
-//                return 3;
-//            }
-//            if(stack.is(MPSItems.POWER_ARMOR_CHESTPLATE_4.get())) {
-//                return 4;
-//            }
-//
-//        } else if(slotType == ArmorItem.Type.LEGGINGS) {
-//            if(stack.is(MPSItems.POWER_ARMOR_LEGGINGS_1.get())) {
-//                return 1;
-//            }
-//            if(stack.is(MPSItems.POWER_ARMOR_LEGGINGS_2.get())) {
-//                return 2;
-//            }
-//            if(stack.is(MPSItems.POWER_ARMOR_LEGGINGS_3.get())) {
-//                return 3;
-//            }
-//            if(stack.is(MPSItems.POWER_ARMOR_LEGGINGS_4.get())) {
-//                return 4;
-//            }
-//
-//        } else if(slotType == ArmorItem.Type.BOOTS) {
-//            if(stack.is(MPSItems.POWER_ARMOR_BOOTS_1.get())) {
-//                return 1;
-//            }
-//            if(stack.is(MPSItems.POWER_ARMOR_BOOTS_2.get())) {
-//                return 2;
-//            }
-//            if(stack.is(MPSItems.POWER_ARMOR_BOOTS_3.get())) {
-//                return 3;
-//            }
-//            if(stack.is(MPSItems.POWER_ARMOR_BOOTS_4.get())) {
-//                return 4;
-//            }
-//        }
-//        return 0;
-//    }
 
     public static int getActualSize(int tier, ArmorItem.Type type) {
         return switch (type) {
@@ -186,10 +135,9 @@ public class PowerArmorCap implements ICapabilityProvider {
         }
 
         // update item handler to gain access to the battery module if installed
-        if (cap == ForgeCapabilities.ENERGY) {
-            modularItem.loadCapValues();
-            // armor first slot is armor plating, second slot is energy
-            return modularItem.getStackInSlot(1).getCapability(cap, side);
+        LazyOptional<T> energyCapability = ForgeCapabilities.ENERGY.orEmpty(cap, energyStorage);
+        if(energyCapability.isPresent()) {
+            return energyCapability;
         }
 
         final LazyOptional<T> fluidCapability = ForgeCapabilities.FLUID_HANDLER_ITEM.orEmpty(cap, fluidHolder);
@@ -197,15 +145,16 @@ public class PowerArmorCap implements ICapabilityProvider {
             return fluidCapability;
         }
 
-        // Try this and see if it works
-        for (int i=0; i < modularItem.getSlots(); i++) {
-            ItemStack module = modularItem.getStackInSlot(i);
-            if (!module.isEmpty()) {
-                if (module.getCapability(cap).isPresent()) {
-                    return module.getCapability(cap);
-                }
-            }
-        }
+        // Why?
+//        // Try this and see if it works
+//        for (int i=0; i < modularItem.getSlots(); i++) {
+//            ItemStack module = modularItem.getStackInSlot(i);
+//            if (!module.isEmpty()) {
+//                if (module.getCapability(cap).isPresent()) {
+//                    return module.getCapability(cap);
+//                }
+//            }
+//        }
         return LazyOptional.empty();
     }
 

@@ -63,6 +63,14 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import javax.annotation.Nullable;
 
 public class ShovelModule extends AbstractPowerModule {
+    static int tier;
+    private ShovelModule(){
+        tier = 0;
+    }
+    public ShovelModule(int tierIn){
+        tier = tierIn;
+    }
+
 
     @Nullable
     @Override
@@ -77,17 +85,13 @@ public class ShovelModule extends AbstractPowerModule {
 
         public CapProvider(ItemStack module) {
             this.module = module;
-            this.blockBreaking = new BlockBreaker(module, getTier(module));
+            this.blockBreaking = new BlockBreaker(module);
             powerModuleHolder = LazyOptional.of(() -> blockBreaking);
         }
 
         public static class BlockBreaker extends ToggleableModule implements IBlockBreakingModule, IRightClickModule {
-            int tier;
-
-            public BlockBreaker(ItemStack module, int tier) {
+            public BlockBreaker(ItemStack module) {
                 super(module, ModuleCategory.SHOVEL, ModuleTarget.TOOLONLY);
-                this.tier = tier;
-
                 switch(tier) {
                     case 1 -> {
                         addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, ShovelModuleConfig.stoneShovelModuleEnergyConsumptionBase, "FE");
@@ -206,22 +210,6 @@ public class ShovelModule extends AbstractPowerModule {
                 }
                 return InteractionResult.PASS;
             }
-        }
-
-        static int getTier(ItemStack stack) {
-            if(stack.is(MPSItems.STONE_SHOVEL_MODULE.get())) {
-                return 1;
-            }
-            if(stack.is(MPSItems.IRON_SHOVEL_MODULE.get())) {
-                return 2;
-            }
-            if(stack.is(MPSItems.DIAMOND_SHOVEL_MODULE.get())) {
-                return 3;
-            }
-            if (stack.is(MPSItems.NETHERITE_PLATING_MODULE.get())) {
-                return 4;
-            }
-            return 0;
         }
 
         /** ICapabilityProvider ----------------------------------------------------------------------- */

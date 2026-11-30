@@ -26,8 +26,10 @@
 
 package lehjr.powersuits.client.control;
 
+import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.module.externalitems.IOtherModItemsAsModules;
+import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.rightclick.IRightClickModule;
@@ -39,9 +41,11 @@ import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.MathUtils;
 import lehjr.powersuits.client.gui.module.select.GuiModeSelector;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.item.module.tool.blockbreaking.PickaxeModule;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -58,6 +62,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import org.lwjgl.glfw.GLFW;
 
 import javax.annotation.Nullable;
+import java.awt.geom.IllegalPathStateException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -221,24 +226,15 @@ public class KeymappingKeyHandler {
     public static void loadKeyBindings() {
         for (Item item : ForgeRegistries.ITEMS.getValues()) {
             ItemStack module = new ItemStack(item);
-            module.getCapability(NuminaCapabilities.Module.POWER_MODULE)
-                    .filter(IToggleableModule.class::isInstance)
-                    .map(IToggleableModule.class::cast).ifPresentOrElse(pm->{
-                        // Tool settings are a bit odd
-                        if (pm.getTarget() == ModuleTarget.TOOLONLY) {
-                            if (pm.getCategory() == ModuleCategory.MINING_ENHANCEMENT) {
-                                registerKeybinding(ItemUtils.getRegistryName(item), false);
-                            } else if (!IRightClickModule.class.isAssignableFrom(pm.getClass())) {
-                                registerKeybinding(ItemUtils.getRegistryName(item), false);
-                            }
-                        } else {
-                            registerKeybinding(ItemUtils.getRegistryName(item), false);
-                        }
-                    },  ()-> {
-                        if (item == Items.CLOCK || item == Items.COMPASS || item == Items.RECOVERY_COMPASS || ItemUtils.getRegistryName(item).equals(ResourceLocation.fromNamespaceAndPath("ae2", "meteorite_compass"))) {
-                            registerKeybinding(ItemUtils.getRegistryName(item), false);
-                        }
-                    });
+            if(module.isEmpty()) {
+                continue;
+            }
+            IPowerModule pm = module.getCapability(NuminaCapabilities.Module.POWER_MODULE).resolve().orElse(null);
+            if(pm instanceof IToggleableModule) {
+                registerKeybinding(ItemUtils.getRegistryName(item), false);
+            } else if (item == Items.CLOCK || item == Items.COMPASS || item == Items.RECOVERY_COMPASS || ItemUtils.getRegistryName(item).equals(ResourceLocation.fromNamespaceAndPath("ae2", "meteorite_compass"))) {
+                registerKeybinding(ItemUtils.getRegistryName(item), false);
+            }
         }
     }
 

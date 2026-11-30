@@ -39,7 +39,6 @@ import lehjr.numina.imixin.common.item.IUseOnContextMixn;
 import lehjr.powersuits.common.config.module.AxeModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
-import lehjr.powersuits.common.registration.MPSItems;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -63,12 +62,18 @@ import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Optional;
 
-
 public class AxeModule extends AbstractPowerModule {
+    static int tier;
+    private AxeModule(){
+        tier = 0;
+    }
+
+    public AxeModule(int tierIn){
+        tier = tierIn;
+    }
 
     @Nullable
     @Override
@@ -81,11 +86,10 @@ public class AxeModule extends AbstractPowerModule {
         private final BlockBreaker blockBreaking;
         private final LazyOptional<IPowerModule> powerModuleHolder;
 
-        public CapProvider(@Nonnull ItemStack module) {
+        public CapProvider(ItemStack module) {
             this.module = module;
 
-
-            this.blockBreaking = new BlockBreaker(module, getTier(module));
+            this.blockBreaking = new BlockBreaker(module);
             powerModuleHolder = LazyOptional.of(() -> {
                 blockBreaking.loadCapValues();
                 return blockBreaking;
@@ -93,11 +97,8 @@ public class AxeModule extends AbstractPowerModule {
         }
 
         public static class BlockBreaker extends ToggleableModule implements IBlockBreakingModule, IRightClickModule {
-            int tier;
-            public BlockBreaker(@Nonnull ItemStack module, int tier) {
+            public BlockBreaker(ItemStack module) {
                 super(module, ModuleCategory.AXE, ModuleTarget.TOOLONLY);
-                this.tier = tier;
-
                 switch(tier) {
                     case 1 -> {
                         addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, AxeModuleConfig.stoneAxeModuleEnergyConsumptionBase, "FE");
@@ -184,26 +185,13 @@ public class AxeModule extends AbstractPowerModule {
                 }
             }
 
-
             @Override
-            public boolean mineBlock(@Nonnull ItemStack powerFist, Level worldIn, BlockState state, BlockPos pos, LivingEntity entityLiving, double playerEnergy) {
+            public boolean mineBlock(ItemStack powerFist, Level worldIn, BlockState state, BlockPos pos, LivingEntity entityLiving, double playerEnergy) {
                 if (this.canHarvestBlock(powerFist, state, (Player) entityLiving, pos, playerEnergy)) {
-                    ElectricItemUtils.drainPlayerEnergy((Player) entityLiving, getEnergyUsage(), false);
+                    ElectricItemUtils.drainPlayerEnergy(entityLiving, getEnergyUsage(), false);
                     return true;
                 }
                 return false;
-            }
-
-            @Nonnull
-            @Override
-            public ItemStack getEmulatedTool() {
-                return switch (tier) {
-                    case 1 -> new ItemStack(Items.STONE_AXE);
-                    case 2 -> new ItemStack(Items.IRON_AXE);
-                    case 3 -> new ItemStack(Items.DIAMOND_AXE);
-                    case 4 -> new ItemStack(Items.NETHERITE_AXE);
-                    default -> new ItemStack(Items.STICK);
-                };
             }
 
             @Override
@@ -214,6 +202,17 @@ public class AxeModule extends AbstractPowerModule {
                     case 3 -> AxeModuleConfig.diamondAxeModuleIsAllowed;
                     case 4 -> AxeModuleConfig.netheriteAxeModuleIsAllowed;
                     default -> false;
+                };
+            }
+
+            @Override
+            public ItemStack getEmulatedTool() {
+                return switch (tier) {
+                    case 1 -> new ItemStack(Items.STONE_AXE);
+                    case 2 -> new ItemStack(Items.IRON_AXE);
+                    case 3 -> new ItemStack(Items.DIAMOND_AXE);
+                    case 4 -> new ItemStack(Items.NETHERITE_AXE);
+                    default -> new ItemStack(Items.STICK);
                 };
             }
 
@@ -238,26 +237,9 @@ public class AxeModule extends AbstractPowerModule {
             }
         }
 
-        static int getTier(ItemStack stack) {
-            if(stack.is(MPSItems.STONE_AXE_MODULE.get())) {
-                return 1;
-            }
-            if(stack.is(MPSItems.IRON_AXE_MODULE.get())) {
-                return 2;
-            }
-            if(stack.is(MPSItems.DIAMOND_AXE_MODULE.get())) {
-                return 3;
-            }
-            if (stack.is(MPSItems.NETHERITE_AXE_MODULE.get())) {
-                return 4;
-            }
-            return 0;
-        }
-
         /** ICapabilityProvider ----------------------------------------------------------------------- */
         @Override
-        @Nonnull
-        public <T> LazyOptional<T> getCapability(@Nonnull final Capability<T> capability, final @Nullable Direction side) {
+        public <T> LazyOptional<T> getCapability(final Capability<T> capability, final @Nullable Direction side) {
             final LazyOptional<T> powerModuleCapability = NuminaCapabilities.Module.POWER_MODULE.orEmpty(capability, powerModuleHolder);
             if (powerModuleCapability.isPresent()) {
                 return powerModuleCapability;

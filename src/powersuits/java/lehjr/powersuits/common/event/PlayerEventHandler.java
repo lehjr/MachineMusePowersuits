@@ -41,22 +41,22 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
  * Ported to Java by lehjr on 10/24/16.
  */
 public class PlayerEventHandler {
-    @SubscribeEvent(priority = EventPriority.NORMAL)
-    public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        Player player = event.getEntity();
-//        for (Item item : BuiltInRegistries.ITEM.stream().toList()) {
-//            ItemStack module = new ItemStack(item);
-//            IPowerModule pm = module.getCapability(NuminaCapabilities.Module.POWER_MODULE);
-//            if (pm != null && pm.isAllowed() && pm instanceof IToggleableModule) {
-//                moduleNames.add(ItemUtils.getRegistryName(item));
-//            }
+//    @SubscribeEvent(priority = EventPriority.NORMAL)
+//    public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
+//        Player player = event.getEntity();
+////        for (Item item : BuiltInRegistries.ITEM.stream().toList()) {
+////            ItemStack module = new ItemStack(item);
+////            IPowerModule pm = module.getCapability(NuminaCapabilities.Module.POWER_MODULE);
+////            if (pm != null && pm.isAllowed() && pm instanceof IToggleableModule) {
+////                moduleNames.add(ItemUtils.getRegistryName(item));
+////            }
+////        }
+//
+//        // NOT empty and NOT client side
+//        if(!(AttachCapabilityEventHandler.toggleable.isEmpty() && player.level().isClientSide)) {
+//            MPSPackets.sendToPlayer(new ToggleableModuleListClientBound(AttachCapabilityEventHandler.toggleable), (ServerPlayer) player);
 //        }
-
-        // NOT empty and NOT client side
-        if(!(AttachCapabilityEventHandler.toggleable.isEmpty() && player.level().isClientSide)) {
-            MPSPackets.sendToPlayer(new ToggleableModuleListClientBound(AttachCapabilityEventHandler.toggleable), (ServerPlayer) player);
-        }
-    }
+//    }
 
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onPlayerUpdate(TickEvent.PlayerTickEvent event) {
