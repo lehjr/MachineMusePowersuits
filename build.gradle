@@ -375,6 +375,11 @@ obfuscation {
     reobfuscate(powersuitsJar, sourceSets.powersuits)
 }
 
+tasks.named('reobfPowersuitsJar', Jar) {
+    archiveBaseName.set('ModularPowersuits')
+    archiveClassifier.set('')
+}
+
 tasks.withType(JavaCompile).configureEach({
     options.encoding = 'UTF-8'
     options.compilerArgs.addAll(['-Xmaxerrs', '100000'])
