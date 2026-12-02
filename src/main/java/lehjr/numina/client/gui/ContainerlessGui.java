@@ -53,6 +53,10 @@ public class ContainerlessGui extends Screen implements IRect {
         renderables.add(frame);
     }
 
+    public void removeFrame(IGuiFrame frame) {
+        renderables.remove(frame);
+    }
+
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float frameTime) {
         update(mouseX, mouseY);

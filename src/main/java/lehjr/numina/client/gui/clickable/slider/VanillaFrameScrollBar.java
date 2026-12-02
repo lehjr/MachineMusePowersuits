@@ -35,7 +35,7 @@ public class VanillaFrameScrollBar extends AbstractSlider {
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             RenderSystem.enableDepthTest();
-            IconUtils.INSTANCE.blit(gfx.pose(),
+            IconUtils.blit(gfx.pose(),
                 (float)this.left(),  // left
                 (float)this.top(),   // top
                 (float)0,                  // texture start x
@@ -43,7 +43,7 @@ public class VanillaFrameScrollBar extends AbstractSlider {
                 (float)(this.width()), // texture uWidth
                 (float)(this.height() * 0.5)); // texture vHeight
 
-            IconUtils.INSTANCE.blit(
+            IconUtils.blit(
                 gfx.pose(),
                 (float)this.left(), //  left
                 (float)centerY(), // top
@@ -64,7 +64,7 @@ public class VanillaFrameScrollBar extends AbstractSlider {
             double knobTop = (this.top() + (this.sliderValue * (this.height() - getKnobSize())));
             double halfKnobSize = getKnobSize() * 0.5;
 
-            IconUtils.INSTANCE.blit(gfx.pose(),
+            IconUtils.blit(gfx.pose(),
                 // left pos
                 (float)left(),
                 // top pos
@@ -78,7 +78,7 @@ public class VanillaFrameScrollBar extends AbstractSlider {
                 // texture end y
                 (float)halfKnobSize);
 
-            IconUtils.INSTANCE.blit(gfx.pose(),
+            IconUtils.blit(gfx.pose(),
                 // left pos
                 (float) this.left(),
                 // top pos

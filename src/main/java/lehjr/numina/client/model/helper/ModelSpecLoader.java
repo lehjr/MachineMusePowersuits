@@ -126,41 +126,41 @@ public enum ModelSpecLoader {
         }
 
         switch (specType) {
-            case HANDHELD_OBJ_MODEL -> {
-//                NuminaLogger.logDebug("model spec loader spec type: HANDHELD_OBJ_MODEL " + json);
-                if (json.has(MODELS) && json.get(MODELS).isJsonArray()) {
-                    json.getAsJsonArray(MODELS).iterator().forEachRemaining(jsonElement -> {
-                        parseObjModelSpec(jsonElement.getAsJsonObject(), SpecType.HANDHELD_OBJ_MODEL, specName, isDefault, false);
-                    });
-                } else if (json.has(MODEL)) {
-                    parseObjModelSpec(json.get(MODEL).getAsJsonObject(), SpecType.HANDHELD_OBJ_MODEL, specName, isDefault, true);
-                }
+        case HANDHELD_OBJ_MODEL -> {
+            //                NuminaLogger.logDebug("model spec loader spec type: HANDHELD_OBJ_MODEL " + json);
+            if (json.has(MODELS) && json.get(MODELS).isJsonArray()) {
+                json.getAsJsonArray(MODELS).iterator().forEachRemaining(jsonElement -> {
+                    parseObjModelSpec(jsonElement.getAsJsonObject(), SpecType.HANDHELD_OBJ_MODEL, specName, isDefault, false);
+                });
+            } else if (json.has(MODEL)) {
+                parseObjModelSpec(json.get(MODEL).getAsJsonObject(), SpecType.HANDHELD_OBJ_MODEL, specName, isDefault, true);
             }
-            case ARMOR_SKIN -> {
-//                NuminaLogger.logDebug("model spec loader spec type: ARMOR_SKIN " + json);
-                JavaModelSpec javaModel = new JavaModelSpec(specName, isDefault);
-                parseArmorJavaModelSpec(json, javaModel);
+        }
+        case ARMOR_SKIN -> {
+            //                NuminaLogger.logDebug("model spec loader spec type: ARMOR_SKIN " + json);
+            JavaModelSpec javaModel = new JavaModelSpec(specName, isDefault);
+            parseArmorJavaModelSpec(json, javaModel);
+        }
+        case ARMOR_OBJ_MODEL -> {
+            //                NuminaLogger.logDebug("model spec loader spec type: ARMOR_OBJ_MODEL " + json);
+            if (json.has(MODELS) && json.get(MODELS).isJsonArray()) {
+                json.getAsJsonArray(MODELS).iterator().forEachRemaining(jsonElement -> {
+                    // multiple models, a "model spec" for each
+                    parseObjModelSpec(jsonElement.getAsJsonObject(), SpecType.ARMOR_OBJ_MODEL, specName, isDefault, false);
+                });
+            } else if (json.has(MODEL)) {
+                // a single model, possibly spread out among different body parts
+                parseObjModelSpec(json.get(MODEL).getAsJsonObject(), SpecType.ARMOR_OBJ_MODEL, specName, isDefault, true);
             }
-            case ARMOR_OBJ_MODEL -> {
-//                NuminaLogger.logDebug("model spec loader spec type: ARMOR_OBJ_MODEL " + json);
-                if (json.has(MODELS) && json.get(MODELS).isJsonArray()) {
-                    json.getAsJsonArray(MODELS).iterator().forEachRemaining(jsonElement -> {
-                        // multiple models, a "model spec" for each
-                        parseObjModelSpec(jsonElement.getAsJsonObject(), SpecType.ARMOR_OBJ_MODEL, specName, isDefault, false);
-                    });
-                } else if (json.has(MODEL)) {
-                    // a single model, possibly spread out among different body parts
-                    parseObjModelSpec(json.get(MODEL).getAsJsonObject(), SpecType.ARMOR_OBJ_MODEL, specName, isDefault, true);
-                }
-            }
-            case HANDHELD_JAVA_MODEL -> {
-//                NuminaLogger.logDebug("model spec loader spec type: HANDHELD_JAVA_MODEL " + json);
-                JavaModelSpec javaModel = new JavaModelSpec(specName, isDefault);
-                parseHandHeldJavaModel(javaModel, json);
-            }
-            case NONE -> {
-//                NuminaLogger.logDebug("model spec loader found NONE");
-            }
+        }
+        case HANDHELD_JAVA_MODEL -> {
+            //                NuminaLogger.logDebug("model spec loader spec type: HANDHELD_JAVA_MODEL " + json);
+            JavaModelSpec javaModel = new JavaModelSpec(specName, isDefault);
+            parseHandHeldJavaModel(javaModel, json);
+        }
+        case NONE -> {
+            //                NuminaLogger.logDebug("model spec loader found NONE");
+        }
         }
     }
 
@@ -225,10 +225,10 @@ public enum ModelSpecLoader {
         boolean glow = partJson.has(GLOW) && partJson.get(GLOW).getAsBoolean();
         Color color = partJson.has(COLOR) ? parseColor(partJson.get(COLOR).getAsString()) : Color.WHITE;
         getReg().addPart(new ObjPartSpec(
-                objModelSpec,
-                binding,
-                name,
-                color, glow));
+            objModelSpec,
+            binding,
+            name,
+            color, glow));
     }
 
     static void parseHandHeldJavaModel(JavaModelSpec javaModel, JsonObject json) {
@@ -249,7 +249,7 @@ public enum ModelSpecLoader {
         // parts with different bindings
         if (modelObject.getAsJsonObject().has(BINDINGS) && modelObject.get(BINDINGS).isJsonArray()) {
             modelObject.get(BINDINGS).getAsJsonArray().iterator().forEachRemaining(bindingElement ->
-                    parseJavaModelBinding(javaModel, bindingElement.getAsJsonObject()));
+                parseJavaModelBinding(javaModel, bindingElement.getAsJsonObject()));
         } else {
             // single binding in the model
             if (modelObject.has(BINDING)) {
@@ -336,15 +336,15 @@ public enum ModelSpecLoader {
         }
 
         return new ItemTransforms(
-                itemTransformMap.get(ItemDisplayContext.THIRD_PERSON_LEFT_HAND),
-                itemTransformMap.get(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND),
-                itemTransformMap.get(ItemDisplayContext.FIRST_PERSON_LEFT_HAND),
-                itemTransformMap.get(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND),
-                itemTransformMap.get(ItemDisplayContext.HEAD),
-                itemTransformMap.get(ItemDisplayContext.GUI),
-                itemTransformMap.get(ItemDisplayContext.GROUND),
-                itemTransformMap.get(ItemDisplayContext.FIXED),
-                ImmutableMap.of());
+            itemTransformMap.get(ItemDisplayContext.THIRD_PERSON_LEFT_HAND),
+            itemTransformMap.get(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND),
+            itemTransformMap.get(ItemDisplayContext.FIRST_PERSON_LEFT_HAND),
+            itemTransformMap.get(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND),
+            itemTransformMap.get(ItemDisplayContext.HEAD),
+            itemTransformMap.get(ItemDisplayContext.GUI),
+            itemTransformMap.get(ItemDisplayContext.GROUND),
+            itemTransformMap.get(ItemDisplayContext.FIXED),
+            ImmutableMap.of());
     }
 
     /**
@@ -362,14 +362,15 @@ public enum ModelSpecLoader {
         Vector3f scale = parseVector(transformationJson.get("scale"), ONE);
         return ModelHelper.getTransform(translation, rotation, scale);
     }
+
     /**
      * SpecBinding is a subset if settings for the ModelPartSpec
      */
     public static SpecBinding getBinding(JsonObject bindingJson) {
-//        NuminaLogger.logDebug("bindingJson: " + bindingJson);
+        //        NuminaLogger.logDebug("bindingJson: " + bindingJson);
         return new SpecBinding(bindingJson.has("target") ? MorphTarget.getMorph(bindingJson.get("target").getAsString()) : null,
-                bindingJson.has("itemSlot") ? EquipmentSlot.byName(bindingJson.get("itemSlot").getAsString().toLowerCase()) : null,
-                bindingJson.has("itemState") ? bindingJson.get("itemState").getAsString() : "all");
+            bindingJson.has("itemSlot") ? EquipmentSlot.byName(bindingJson.get("itemSlot").getAsString().toLowerCase()) : null,
+            bindingJson.has("itemState") ? bindingJson.get("itemState").getAsString() : "all");
     }
 
     static ItemTransform getItemTransform(JsonObject transformationJson) {

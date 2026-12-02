@@ -260,8 +260,8 @@ public enum IconUtils {
 
     /** Code below based on Minecraft's AbstractGui ------------------------------------------------------------------------------------------------------------------------ */
 
-    public void blit(PoseStack pPoseStack, float drawStartX, float drawStartY, float uOffset, float vOffset, float uWidth, float vHeight) {
-        blit(pPoseStack, drawStartX, drawStartY, this.getBlitOffset(), uOffset, vOffset, uWidth, vHeight, 256, 256);
+    public static void blit(PoseStack pPoseStack, float drawStartX, float drawStartY, float uOffset, float vOffset, float uWidth, float vHeight) {
+        blit(pPoseStack, drawStartX, drawStartY, getBlitOffset(), uOffset, vOffset, uWidth, vHeight, 256, 256);
     }
 
     public void blit(PoseStack pPoseStack, float drawStartX, float drawStartY, float uOffset, float vOffset, float uWidth, float vHeight, Color color) {
@@ -450,7 +450,7 @@ public enum IconUtils {
         BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
     }
 
-    float getBlitOffset() {
+    static float getBlitOffset() {
         return 0;
     }
 

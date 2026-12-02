@@ -4,9 +4,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 public interface ISlider {
-
-
-
     void setOnUpdated(IUpdated updated);
 
     void onUpdated();
