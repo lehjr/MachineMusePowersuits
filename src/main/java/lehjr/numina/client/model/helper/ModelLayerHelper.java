@@ -1,7 +1,6 @@
 package lehjr.numina.client.model.helper;
 
 import lehjr.numina.client.render.item.NuminaArmorLayer;
-import lehjr.numina.common.base.NuminaLogger;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;

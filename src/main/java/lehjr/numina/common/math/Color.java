@@ -1,9 +1,6 @@
 package lehjr.numina.common.math;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import lehjr.numina.common.base.NuminaLogger;
-import net.minecraft.client.gui.GuiGraphics;
 import org.joml.Vector4f;
 
 import java.util.Objects;
@@ -90,16 +87,13 @@ public class Color /*implements INBTSerializable<IntTag>*/ {
         return new float[]{r,g,b,a};
     }
 
-    public void setGuiGraphicsColor(GuiGraphics gfx) {
-        gfx.setColor(r, g, b, a);
-    }
-
-
-
-    // TODO?
-    public VertexConsumer addToVertex(VertexConsumer builderIn) {
-        return builderIn.setColor(r, g, b, a);
-    }
+//    public void setGuiGraphicsColor(GuiGraphics gfx) {
+//        gfx.setColor(r, g, b, a);
+//    }
+//
+//    public VertexConsumer addToVertex(VertexConsumer builderIn) {
+//        return builderIn.setColor(r, g, b, a);
+//    }
 
     public Vector4f getVec4F() {
         return new Vector4f(r, g, b, a);

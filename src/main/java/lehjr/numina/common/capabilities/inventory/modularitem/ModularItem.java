@@ -27,7 +27,6 @@ import net.neoforged.neoforge.items.wrapper.RangedWrapper;
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 
 public class ModularItem extends ComponentItemHandler implements IModularItem {
     final boolean isTool;
