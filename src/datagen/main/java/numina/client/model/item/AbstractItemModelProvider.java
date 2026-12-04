@@ -2,7 +2,7 @@ package numina.client.model.item;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
@@ -26,13 +26,13 @@ public abstract class AbstractItemModelProvider extends ItemModelProvider {
             Objects.requireNonNull(texturePath));
     }
 
-    public ItemModelBuilder basicItem(ResourceLocation item, String texturePath) {
+    public ItemModelBuilder basicItem(Identifier item, String texturePath) {
         return this.getBuilder(item.toString())
             .parent(new ModelFile.UncheckedModelFile("item/generated"))
-            .texture("layer0", ResourceLocation.fromNamespaceAndPath(item.getNamespace(), texturePath));
+            .texture("layer0", Identifier.fromNamespaceAndPath(item.getNamespace(), texturePath));
     }
 
-    public ItemModelBuilder basicItemMC(ResourceLocation item, String texturePath) {
+    public ItemModelBuilder basicItemMC(Identifier item, String texturePath) {
         return this.getBuilder(item.toString())
             .parent(new ModelFile.UncheckedModelFile("item/generated"))
             .texture("layer0", mcLoc(texturePath));
@@ -40,7 +40,7 @@ public abstract class AbstractItemModelProvider extends ItemModelProvider {
 
 
 
-    public ItemModelBuilder basicItem(Item item, ResourceLocation textureLocation) {
+    public ItemModelBuilder basicItem(Item item, Identifier textureLocation) {
         return basicItem(Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(item)))
             .parent(new ModelFile.UncheckedModelFile("item/generated"))
             .texture("layer0", textureLocation);
@@ -50,7 +50,7 @@ public abstract class AbstractItemModelProvider extends ItemModelProvider {
         return blockItemEntity(item, mcLoc("builtin/entity"));
     }
 
-    public ItemModelBuilder blockItemEntity(Item item, ResourceLocation parent) {
+    public ItemModelBuilder blockItemEntity(Item item, Identifier parent) {
         return this.getBuilder(item.toString())
             .parent(new ModelFile.UncheckedModelFile(parent));
     }

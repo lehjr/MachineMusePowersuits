@@ -9,11 +9,10 @@ import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.IconUtils;
-import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.StringUtils;
 import lehjr.powersuits.client.control.MPSKeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -119,13 +118,13 @@ public class KBDisplay extends DrawableRect {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         if(keybindsToRender.isEmpty()) {
             return;
         }
         float stringwidth = (float) StringUtils.getFontRenderer().width(getLabel());
         setWidth(stringwidth + 8 + keybindsToRender.keySet().stream().toList().size() * 18);
-        super.render(gfx, 0, 0, partialTick);
+        super.extractRenderState(gfx, 0, 0, partialTick);
         AtomicBoolean kbToggleVal = new AtomicBoolean(false);
         AtomicDouble x = new AtomicDouble(left() + stringwidth + 8);
 

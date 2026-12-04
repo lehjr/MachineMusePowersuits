@@ -7,11 +7,11 @@ import lehjr.numina.common.container.slot.SlotBackgrounds;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ItemUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -24,8 +24,8 @@ import java.util.List;
  * A left hand toggleable tab widget based on Minecraft's "RecipeBookTabButton"
  */
 public class ModularItemTabToggleWidget extends Clickable {
-    static final ResourceLocation TAB = ResourceLocation.withDefaultNamespace( "recipe_book/tab");
-    static final ResourceLocation SELECTED_TAB = ResourceLocation.withDefaultNamespace("recipe_book/tab_selected");
+    static final Identifier TAB = Identifier.withDefaultNamespace( "recipe_book/tab");
+    static final Identifier SELECTED_TAB = Identifier.withDefaultNamespace("recipe_book/tab_selected");
     protected boolean isStateActive;
     private static final float ANIMATION_TIME = 15.0F;
     private float animationTime;
@@ -46,7 +46,7 @@ public class ModularItemTabToggleWidget extends Clickable {
 
     float scale = 1F;
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         if (this.containsPoint(mouseX, mouseY)) {
             this.animationTime = 15.0F;
         }
@@ -85,11 +85,11 @@ public class ModularItemTabToggleWidget extends Clickable {
     /**
      * Renders the item icons for the tabs. Some tabs have 2 icons, some just one.
      */
-    private void renderIcon(GuiGraphics gfx) {
+    private void renderIcon(GuiGraphicsExtractor gfx) {
         int offset = -2;
         RenderSystem.disableDepthTest();
         if (this.icon.isEmpty()) {
-            Pair<ResourceLocation, ResourceLocation> pair = SlotBackgrounds.getSlotBackground(type);
+            Pair<Identifier, Identifier> pair = SlotBackgrounds.getSlotBackground(type);
             TextureAtlasSprite textureatlassprite = getMinecraft().getTextureAtlas(pair.getFirst()).apply(pair.getSecond());
             RenderSystem.setShaderTexture(0, textureatlassprite.atlasLocation());
             gfx.blit((int)left() + 10 + offset, (int)top() + 5, 0, 16, 16, textureatlassprite);

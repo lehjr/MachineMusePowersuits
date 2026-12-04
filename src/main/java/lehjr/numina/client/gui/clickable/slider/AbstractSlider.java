@@ -11,7 +11,7 @@ import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.utils.MathUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
@@ -73,7 +73,7 @@ public abstract class AbstractSlider extends Clickable implements ISlider {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         if (this.isVisible() && this.isEnabled()) {
             this.renderBg(gfx, mouseX, mouseY, partialTick);
             if (showTickLines && tickVal != 0) {
@@ -85,9 +85,9 @@ public abstract class AbstractSlider extends Clickable implements ISlider {
         }
     }
 
-    public abstract void renderBg(GuiGraphics gfx, int mouseX, int mouseY, float frameTime);
+    public abstract void renderBg(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float frameTime);
 
-    public abstract void renderKnob(GuiGraphics gfx, int mouseX, int mouseY, float frameTime);
+    public abstract void renderKnob(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float frameTime);
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
@@ -226,7 +226,7 @@ public abstract class AbstractSlider extends Clickable implements ISlider {
         return this;
     }
 
-    void drawSingleLine(GuiGraphics gfx, double xStart, double yStart, double xEnd, double yEnd, Color color) {
+    void drawSingleLine(GuiGraphicsExtractor gfx, double xStart, double yStart, double xEnd, double yEnd, Color color) {
         NuminaLogger.logDebug("fixme Abstract slider line");
         PoseStack poseStack = gfx.pose();
         Matrix4f matrix4f = poseStack.last().pose();

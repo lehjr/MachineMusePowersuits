@@ -1,19 +1,15 @@
 package lehjr.numina.client.gui.geometry;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.math.Axis;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import lehjr.numina.common.math.Color;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.ShaderInstance;
-import org.joml.Matrix4f;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
+import org.joml.Matrix3x2f;
+import org.jspecify.annotations.Nullable;
 
 import java.nio.FloatBuffer;
 
@@ -35,32 +31,98 @@ public class SwirlyMuseCircle {
         color = GradientAndArcCalculator.getColorGradient(c1, c2, points.limit() / 2);
     }
 
-    public void draw(PoseStack matrixStack, float radius, double x, double y, float zLevel) {
+    public void draw(GuiGraphicsExtractor gfx, float radius, double x, double y) {
         float ratio = (System.currentTimeMillis() % 2000) / 2000.0F;
-        color.rewind();
-        points.rewind();
-        matrixStack.pushPose();
-        matrixStack.translate(x, y, zLevel);
-        matrixStack.scale(radius / detail, radius / detail, 1.0F);
-//        RenderSystem.rotatef((float) (-ratio * 360.0), 0, 0, 1);
-        matrixStack.mulPose(Axis.ZP.rotationDegrees(-ratio * 360.0F));
-        ShaderInstance oldShader = RenderSystem.getShader();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-//        RenderSystem.disableTexture();
-        RenderSystem.enableBlend();
-        Lighting.setupForEntityInInventory();
-        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.DEBUG_LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
-        Matrix4f matrix4f = matrixStack.last().pose();
+        float angleRad = (float) Math.toRadians(-ratio * 360.0F);
+        float scale = radius / detail;
 
-        while (points.hasRemaining() && color.hasRemaining()) {
-            buffer.addVertex(matrix4f, points.get(), points.get(), zLevel).setColor(color.get(), color.get(), color.get(), color.get());
+        Matrix3x2f pose = new Matrix3x2f(gfx.pose());
+        pose.translate((float) x, (float) y);
+        pose.rotate(angleRad);
+        pose.scale(scale, scale);
+
+        int rInt = (int) Math.ceil(radius + 2);
+        ScreenRectangle bounds = new ScreenRectangle(
+            (int) Math.floor(x - rInt),
+            (int) Math.floor(y - rInt),
+            rInt * 2,
+            rInt * 2
+        ).transformMaxBounds(gfx.pose());
+
+        gfx.submitGuiElementRenderState(new SwirlyCircleRenderState(
+            pose,
+            points.duplicate(),
+            color.duplicate(),
+            1.0F / scale, // ~1px line thickness in screen space
+            gfx.peekScissorStack(),
+            bounds
+        ));
+    }
+
+    private record SwirlyCircleRenderState(
+        Matrix3x2f pose,
+        FloatBuffer points,
+        FloatBuffer colors,
+        float halfThickness,
+        @Nullable ScreenRectangle scissorArea,
+        @Nullable ScreenRectangle bounds
+    ) implements GuiElementRenderState {
+
+        @Override
+        public void buildVertices(VertexConsumer consumer) {
+            points.rewind();
+            colors.rewind();
+
+            int count = Math.min(points.limit() / 2, colors.limit() / 4);
+            if (count < 2) {
+                return;
+            }
+
+            float[] xs = new float[count];
+            float[] ys = new float[count];
+            float[] rs = new float[count];
+            float[] gs = new float[count];
+            float[] bs = new float[count];
+            float[] as = new float[count];
+
+            for (int i = 0; i < count; i++) {
+                xs[i] = points.get();
+                ys[i] = points.get();
+                rs[i] = colors.get();
+                gs[i] = colors.get();
+                bs[i] = colors.get();
+                as[i] = colors.get();
+            }
+
+            for (int i = 0; i < count - 1; i++) {
+                float x0 = xs[i], y0 = ys[i];
+                float x1 = xs[i + 1], y1 = ys[i + 1];
+
+                float dx = x1 - x0;
+                float dy = y1 - y0;
+                float len = (float) Math.hypot(dx, dy);
+                if (len < 1e-5F) {
+                    continue;
+                }
+
+                float nx = (-dy / len) * halfThickness;
+                float ny = (dx / len) * halfThickness;
+
+                consumer.addVertexWith2DPose(pose, x0 - nx, y0 - ny).setColor(rs[i], gs[i], bs[i], as[i]);
+                consumer.addVertexWith2DPose(pose, x0 + nx, y0 + ny).setColor(rs[i], gs[i], bs[i], as[i]);
+                consumer.addVertexWith2DPose(pose, x1 + nx, y1 + ny).setColor(rs[i + 1], gs[i + 1], bs[i + 1], as[i + 1]);
+                consumer.addVertexWith2DPose(pose, x1 - nx, y1 - ny).setColor(rs[i + 1], gs[i + 1], bs[i + 1], as[i + 1]);
+            }
         }
 
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-        matrixStack.popPose();
-        RenderSystem.disableBlend();
-//        RenderSystem.enableTexture();
-        RenderSystem.setShader(() -> oldShader);
+        @Override
+        public RenderPipeline pipeline() {
+            return RenderPipelines.GUI;
+        }
+
+        @Override
+        public TextureSetup textureSetup() {
+            return TextureSetup.noTexture();
+        }
     }
 }

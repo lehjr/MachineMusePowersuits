@@ -26,15 +26,8 @@
 
 package lehjr.numina.client.gui.geometry;
 
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import lehjr.numina.common.math.Color;
-import net.minecraft.client.gui.GuiGraphics;
-import org.joml.Matrix4f;
-import org.lwjgl.BufferUtils;
-
-import java.nio.FloatBuffer;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class DrawableTile extends Rect implements IDrawableRect {
     final float lineWidth = 1F;
@@ -88,107 +81,61 @@ public class DrawableTile extends Rect implements IDrawableRect {
         return this;
     }
 
-    public void internalDraw(GuiGraphics gfx, Color color, VertexFormat.Mode mode, double shrinkBy) {
-        internalDrawRect(gfx,
-                left() + shrinkBy,
-                top() + shrinkBy,
-                right() - shrinkBy,
-                bottom() - shrinkBy,
-                color,
-                mode);
+    public void internalDrawRect(GuiGraphicsExtractor gfx, double left, double top, double right, double bottom, Color colorIn) {
+        gfx.fill(
+            (int) Math.round(left),
+            (int) Math.round(top),
+            (int) Math.round(right),
+            (int) Math.round(bottom),
+            colorIn.getARGBInt()
+        );
     }
 
-    public void internalDrawRect(GuiGraphics gfx, double left, double top, double right, double bottom, Color colorIn, VertexFormat.Mode mode) {
-        BufferBuilder builder = preDraw(mode, DefaultVertexFormat.POSITION_COLOR);
-        FloatBuffer vertices = BufferUtils.createFloatBuffer(8);
-        Matrix4f matrix4f = gfx.pose().last().pose();
-
-        // top right
-        vertices.put((float)right);
-        vertices.put((float)top);
-
-        // top left
-        vertices.put((float)left);
-        vertices.put((float)top);
-
-        // bottom left
-        vertices.put((float)left);
-        vertices.put((float)bottom);
-
-        // bottom right
-        vertices.put((float)right);
-        vertices.put((float)bottom);
-
-        vertices.flip();
-        vertices.rewind();
-        addVerticesToBuffer(builder, matrix4f, vertices, colorIn);
-        postDraw(builder);
+    public void drawBackground(GuiGraphicsExtractor gfx) {
+        internalDrawRect(gfx, left(), top(), right(), bottom(), backgroundColor);
     }
 
-    public void drawBackground(GuiGraphics gfx) {
-        internalDraw(gfx, backgroundColor, VertexFormat.Mode.QUADS, 0);
+    public void drawBorder(GuiGraphicsExtractor gfx, double shrinkBy) {
+        drawDualColorBorder(gfx, (float) shrinkBy);
     }
 
-    public void drawBorder(GuiGraphics gfx, double shrinkBy) {
-        internalDraw(gfx, topBorderColor, VertexFormat.Mode.DEBUG_LINES, shrinkBy);
-    }
-
-    /**
-     * Unfortunately, the line drawing rounds to the nearest whole number
-     *
-     * @param gfx
-     * @param shrinkBy
-     */
-    public void drawDualColorBorder(GuiGraphics gfx, float shrinkBy) {
+    public void drawDualColorBorder(GuiGraphicsExtractor gfx, float shrinkBy) {
         float halfWidth = lineWidth * 0.5F;
 
-        //----------------------------------------
         // Top line
-        //----------------------------------------
         internalDrawRect(gfx,
-                left() + shrinkBy - halfWidth,
-                top() + shrinkBy - halfWidth,
-                right() - shrinkBy + halfWidth,
-                top() + shrinkBy + halfWidth,
-                topBorderColor,
-                VertexFormat.Mode.QUADS);
+            left() + shrinkBy - halfWidth,
+            top() + shrinkBy - halfWidth,
+            right() - shrinkBy + halfWidth,
+            top() + shrinkBy + halfWidth,
+            topBorderColor);
 
-        //----------------------------------------
         // Left line
-        //----------------------------------------
         internalDrawRect(gfx,
-                left() + shrinkBy - halfWidth,
-                top() + shrinkBy - halfWidth,
-                left() + shrinkBy + halfWidth,
-                bottom() - shrinkBy + halfWidth,
-                topBorderColor,
-                VertexFormat.Mode.QUADS);
+            left() + shrinkBy - halfWidth,
+            top() + shrinkBy - halfWidth,
+            left() + shrinkBy + halfWidth,
+            bottom() - shrinkBy + halfWidth,
+            topBorderColor);
 
-        //----------------------------------------
         // Bottom line
-        //----------------------------------------
         internalDrawRect(gfx,
-                left() + shrinkBy - halfWidth,
-                bottom() - shrinkBy - halfWidth,
-                right() - shrinkBy + halfWidth,
-                bottom() - shrinkBy + halfWidth,
-                bottomBorderColor,
-                VertexFormat.Mode.QUADS);
+            left() + shrinkBy - halfWidth,
+            bottom() - shrinkBy - halfWidth,
+            right() - shrinkBy + halfWidth,
+            bottom() - shrinkBy + halfWidth,
+            bottomBorderColor);
 
-        //----------------------------------------
         // Right line
-        //----------------------------------------
         internalDrawRect(gfx,
-                right() - shrinkBy - halfWidth,
-                top() + shrinkBy - halfWidth,
-                right() - shrinkBy + halfWidth,
-                bottom() - shrinkBy + halfWidth,
-                bottomBorderColor,
-                VertexFormat.Mode.QUADS);
+            right() - shrinkBy - halfWidth,
+            top() + shrinkBy - halfWidth,
+            right() - shrinkBy + halfWidth,
+            bottom() - shrinkBy + halfWidth,
+            bottomBorderColor);
     }
-
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
 //        ShaderInstance oldShader = RenderSystem.getShader();
         drawBackground(gfx);
         if (topBorderColor.equals(bottomBorderColor)) {

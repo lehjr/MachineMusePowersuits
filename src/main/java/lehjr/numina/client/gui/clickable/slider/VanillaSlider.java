@@ -3,9 +3,9 @@ package lehjr.numina.client.gui.clickable.slider;
 import com.mojang.blaze3d.systems.RenderSystem;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 /**
@@ -18,10 +18,10 @@ public class VanillaSlider extends AbstractSlider {
     boolean showDecimal = false;
     int precision = 2;
     boolean drawString = true;
-    private static final ResourceLocation SLIDER_SPRITE = ResourceLocation.fromNamespaceAndPath("minecraft","widget/slider");
-    private static final ResourceLocation HIGHLIGHTED_SPRITE = ResourceLocation.fromNamespaceAndPath("minecraft","widget/slider_highlighted");
-    private static final ResourceLocation SLIDER_HANDLE_SPRITE = ResourceLocation.fromNamespaceAndPath("minecraft","widget/slider_handle");
-    private static final ResourceLocation SLIDER_HANDLE_HIGHLIGHTED_SPRITE = ResourceLocation.fromNamespaceAndPath("minecraft","widget/slider_handle_highlighted");
+    private static final Identifier SLIDER_SPRITE = Identifier.fromNamespaceAndPath("minecraft","widget/slider");
+    private static final Identifier HIGHLIGHTED_SPRITE = Identifier.fromNamespaceAndPath("minecraft","widget/slider_highlighted");
+    private static final Identifier SLIDER_HANDLE_SPRITE = Identifier.fromNamespaceAndPath("minecraft","widget/slider_handle");
+    private static final Identifier SLIDER_HANDLE_HIGHLIGHTED_SPRITE = Identifier.fromNamespaceAndPath("minecraft","widget/slider_handle_highlighted");
 
     public VanillaSlider(double left, double top, double width, String id) {
         super(left, top, left + width, top + 20, id, true);
@@ -43,7 +43,7 @@ public class VanillaSlider extends AbstractSlider {
     float alpha = 1F;
 
     @Override
-    public void renderBg(GuiGraphics gfx, int mouseX, int mouseY, float frameTime) {
+    public void renderBg(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float frameTime) {
         gfx.setColor(1.0F, 1.0F, 1.0F, this.alpha);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -59,7 +59,7 @@ public class VanillaSlider extends AbstractSlider {
     }
 
     @Override
-    public void renderKnob(GuiGraphics gfx, int mouseX, int mouseY, float frameTime) {
+    public void renderKnob(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float frameTime) {
         gfx.blitSprite(this.containsPoint(mouseX, mouseY) ? SLIDER_HANDLE_HIGHLIGHTED_SPRITE : SLIDER_HANDLE_SPRITE, (int)this.left() + (int)(this.sliderValue * (this.width()- 8)), (int)this.top(), 8, (int)this.height());
         gfx.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         updateSlider();

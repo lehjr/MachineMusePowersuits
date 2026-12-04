@@ -4,16 +4,17 @@ import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem
 import lehjr.numina.common.capabilities.module.externalitems.IOtherModItemsAsModules;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nonnull;
@@ -24,11 +25,11 @@ public class ItemUtils {
      * ItemStacks are now more like items with a single instance for all. Data storage is now a separate concept
      * So remember to keep this in mind when working with tags
      */
-    public static ResourceLocation getRegistryName(Item item) {
+    public static Identifier getRegistryName(Item item) {
         return BuiltInRegistries.ITEM.getKey(item);
     }
 
-    public static ResourceLocation getRegistryName(@Nonnull ItemStack itemStack) {
+    public static Identifier getRegistryName(@Nonnull ItemStack itemStack) {
         return getRegistryName(itemStack.getItem());
     }
 
@@ -46,20 +47,11 @@ public class ItemUtils {
     }
 
     public static EquipmentSlot getEquipmentSlotForItem(ItemStack itemStack) {
-        EquipmentSlot slot = itemStack.getEquipmentSlot();
-        if (slot != null) {
-            return slot;
-        } else {
-            Equipable equipable = Equipable.get(itemStack);
-            if (equipable != null) {
-                EquipmentSlot equipmentslot = equipable.getEquipmentSlot();
-                if (equipmentslot != EquipmentSlot.BODY) {
-                    return equipmentslot;
-                }
-            }
-
-            return EquipmentSlot.MAINHAND;
+        Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
+        if (equippable != null && equippable.slot() != EquipmentSlot.BODY) {
+            return equippable.slot();
         }
+        return EquipmentSlot.MAINHAND;
     }
 
     /**
@@ -69,8 +61,8 @@ public class ItemUtils {
     public static boolean setModeAndSwapIfNeeded(Player player, int mode) {
         boolean updated = false;
         Level level = player.level();
-        int selected = player.getInventory().selected;
-        ItemStack itemStack = player.getInventory().getSelected();
+        int selected = player.getInventory().getSelectedSlot();
+        ItemStack itemStack = player.getInventory().getSelectedItem();
         ItemStack host;
         ItemStack newModule;
         ItemStack stackToSet = ItemStack.EMPTY;
@@ -110,33 +102,23 @@ public class ItemUtils {
             }
             updated = true;
         }
-        if (updated && !level.isClientSide) {
+        if (updated && !level.isClientSide()) {
             player.getInventory().setItem(selected, stackToSet);
             player.containerMenu.broadcastChanges();
         }
         return updated;
     }
 
-    public static ArmorItem.Type getArmorType(ItemStack stack) {
+    public static ArmorType getArmorType(ItemStack stack) {
         EquipmentSlot slot = getEquipmentSlotForItem(stack);
-        if (slot.isArmor()) {
-            switch (slot) {
-                case HEAD -> {
-                    return ArmorItem.Type.HELMET;
-                }
-
-                case CHEST -> {
-                    return ArmorItem.Type.CHESTPLATE;
-                }
-
-                case LEGS -> {
-                    return ArmorItem.Type.LEGGINGS;
-                }
-
-                case FEET -> {
-                    return ArmorItem.Type.BOOTS;
-                }
-            }
+        if (slot != null && slot.isArmor()) {
+            return switch (slot) {
+                case HEAD -> ArmorType.HELMET;
+                case CHEST -> ArmorType.CHESTPLATE;
+                case LEGS -> ArmorType.LEGGINGS;
+                case FEET -> ArmorType.BOOTS;
+                default -> throw new RuntimeException("Invalid ItemStack for armor capability");
+            };
         }
         throw new RuntimeException("Invalid ItemStack for armor capability");
     }

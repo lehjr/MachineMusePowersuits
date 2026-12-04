@@ -30,7 +30,7 @@ import com.mojang.blaze3d.platform.Window;
 import lehjr.numina.client.gui.ContainerlessGui;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
@@ -62,7 +62,7 @@ public class GuiModeSelector extends ContainerlessGui {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         super.render(gfx, mouseX, mouseY, partialTick);
 //        this.renderBackground(gfx, mouseX, mouseY, partialTick);
 //        this.update(mouseX, mouseY);

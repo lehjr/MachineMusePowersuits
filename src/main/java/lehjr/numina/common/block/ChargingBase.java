@@ -8,9 +8,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -19,6 +21,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -35,14 +38,16 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public class ChargingBase extends Block implements EntityBlock, SimpleWaterloggedBlock {
     private static final Component title = Component.translatable("gui.numina.chargingbase");
@@ -51,32 +56,27 @@ public class ChargingBase extends Block implements EntityBlock, SimpleWaterlogge
 
     protected static final VoxelShape BASE_SHAPE = Block.box(
         0.0D, // West
-        0.0D, // down?
+        0.0D, // down
         0.0D, // north
         16.0D, // east
-        1.0D, // up?
+        1.0D, // up
         16.0D);
 
-    public ChargingBase() {
-        super(Properties.of()
+    public ChargingBase(Properties props) {
+        super(props
             .strength(0.5F, 4.0F)
             .sound(SoundType.ANVIL)
             .requiresCorrectToolForDrops());
         registerDefaultState(this.stateDefinition.any().setValue(BlockStateProperties.WATERLOGGED, false).setValue(BlockStateProperties.POWERED, false));
     }
 
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> components, TooltipFlag flag) {
-        components.add(Component.translatable(NuminaConstants.TOOLTIP_CHARGING_BASE, Integer.toString(1000)));
-    }
-
     // temporary fix for armor stand spawned below the block
     @Override
-    public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn) {
-        if (!worldIn.isClientSide && entityIn instanceof ArmorStand && pos.getY() > (int)entityIn.position().y) {
+    protected void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
+        if (!worldIn.isClientSide() && entityIn instanceof ArmorStand && pos.getY() > (int) entityIn.position().y) {
             entityIn.teleportTo(pos.getX() + 0.5, entityIn.position().y + 1, pos.getZ() + 0.5);
         }
-        super.entityInside(state, worldIn, pos, entityIn);
+        super.entityInside(state, worldIn, pos, entityIn, effectApplier, isPrecise);
     }
 
     @Override
@@ -101,7 +101,7 @@ public class ChargingBase extends Block implements EntityBlock, SimpleWaterlogge
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         } else {
             MenuProvider containerProvider =
@@ -129,7 +129,9 @@ public class ChargingBase extends Block implements EntityBlock, SimpleWaterlogge
             Level level = params.getLevel();
             BlockItem blockItem = (BlockItem) NuminaBlocks.CHARGING_BASE_BLOCK.get().asItem();
             ItemStack itemStack = new ItemStack(blockItem);
-            chargingBaseBlockEntity.saveToItem(itemStack, level.registryAccess());
+            TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+            chargingBaseBlockEntity.saveCustomOnly(output);
+            BlockItem.setBlockEntityData(itemStack, chargingBaseBlockEntity.getType(), output);
             return NonNullList.of(ItemStack.EMPTY, itemStack);
         }
 
@@ -141,8 +143,8 @@ public class ChargingBase extends Block implements EntityBlock, SimpleWaterlogge
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         FluidState ifluidstate = context.getLevel().getFluidState(context.getClickedPos());
         return this.defaultBlockState()
-            .setValue(BlockStateProperties.POWERED, false) // fixme: should indicate if item placed has stored power
-            .setValue(WATERLOGGED, Boolean.valueOf(ifluidstate.is(FluidTags.WATER) && ifluidstate.getAmount() == 8));
+            .setValue(BlockStateProperties.POWERED, false)
+            .setValue(WATERLOGGED, ifluidstate.is(FluidTags.WATER) && ifluidstate.getAmount() == 8);
     }
 
     @Nullable
@@ -151,6 +153,7 @@ public class ChargingBase extends Block implements EntityBlock, SimpleWaterlogge
         return new ChargingBaseBlockEntity(pos, state);
     }
 
+    @Override
     public FluidState getFluidState(BlockState pState) {
         return pState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(pState);
     }
@@ -158,9 +161,7 @@ public class ChargingBase extends Block implements EntityBlock, SimpleWaterlogge
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        //        return type == NuminaObjects.CHARGING_BASE_BLOCK_ENTITY.get() ? ChargingBaseBlockEntity::tick : null;
-
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return null;
         } else {
             return (lvl, pos, st, be) -> {

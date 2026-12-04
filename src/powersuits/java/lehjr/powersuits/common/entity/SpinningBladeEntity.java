@@ -110,7 +110,7 @@ public class SpinningBladeEntity extends ThrowableProjectile {
                     // onSheared(@Nullable Player player, @Nonnull ItemStack item, Level world, BlockPos pos, int fortune)
 
                     List<ItemStack> drops = target.onSheared((Player) this.getOwner(), this.shootingItem, world, result.getBlockPos());//,
-                    //                            EnchantmentHelper.getItemEnchantmentLevel(BuiltInRegistries.ENCHANTMENT.get(ResourceLocation.fromNamespaceAndPath("fortune")), this.shootingItem));
+                    //                            EnchantmentHelper.getItemEnchantmentLevel(BuiltInRegistries.ENCHANTMENT.get(Identifier.fromNamespaceAndPath("fortune")), this.shootingItem));
                     Random rand = new Random();
 
                     for (ItemStack stack : drops) {
@@ -142,7 +142,7 @@ public class SpinningBladeEntity extends ThrowableProjectile {
                 //                if (target.isShearable(this.shootingItem, entity.level(), entity.blockPosition()) && this.getOwner() instanceof Player) {
                 //                    List<ItemStack> drops = target.onSheared((Player) getOwner(), this.shootingItem, entity.level(),
                 //                            entity.blockPosition(),
-                //                            EnchantmentHelper.getItemEnchantmentLevel(BuiltInRegistries.ENCHANTMENT.get(ResourceLocation.fromNamespaceAndPath("fortune")), this.shootingItem));
+                //                            EnchantmentHelper.getItemEnchantmentLevel(BuiltInRegistries.ENCHANTMENT.get(Identifier.fromNamespaceAndPath("fortune")), this.shootingItem));
                 //
                 //                    Random rand = new Random();
                 //                    for (ItemStack drop : drops) {

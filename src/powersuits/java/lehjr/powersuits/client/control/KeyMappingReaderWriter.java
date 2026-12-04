@@ -38,7 +38,7 @@ import lehjr.numina.common.utils.ItemUtils;
 import lehjr.powersuits.client.overlay.MPSOverlay;
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
 
@@ -164,7 +164,7 @@ public enum KeyMappingReaderWriter {
                     JsonObject data = entry.getValue().getAsJsonObject();
                     boolean showOnHud = data.get(showOnHudKey).getAsBoolean();
                     int defaultKey = data.get(defaultKeyKey).getAsInt();
-                    ResourceLocation registryName = ResourceLocation.parse(data.get(registryNameKey).getAsString());
+                    Identifier registryName = Identifier.parse(data.get(registryNameKey).getAsString());
                     KeymappingKeyHandler.registerKeyBinding(registryName, name, defaultKey, MPSConstants.MPS_ITEM_GROUP, showOnHud, true);
                 }
 
@@ -228,7 +228,7 @@ public enum KeyMappingReaderWriter {
                     // bind modules to it
                 } else if (line.contains("~") && id != null) {
                     String[] exploded = line.split("~");
-                    ResourceLocation regName = ResourceLocation.fromNamespaceAndPath(MPSConstants.MOD_ID, exploded[0]);
+                    Identifier regName = Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, exploded[0]);
                     boolean finalDisplayOnHUD = displayOnHUD;
                     InputConstants.Key finalId = id;
                     boolean finalToggleVal = toggleval;

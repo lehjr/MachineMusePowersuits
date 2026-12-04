@@ -61,16 +61,12 @@ public class NuminaCodecs {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, NuminaConstants.MOD_ID);
 
     public static final Supplier<AttachmentType<Integer>> COLOR_ATTACHMENT = ATTACHMENT_TYPES.register(
-        // ID of the attachment type
         "color",
         () -> AttachmentType
-            // A supplier for your default value, e.g. zero
             .builder(() -> 0)
-            // A codec for serialization, this can be omitted if you don't want to serialize anything
-            .serialize(Codec.INT)
-            // Build the builder
+            .serialize(Codec.INT.fieldOf("color"))
             .build()
-    );
+    );;
 
 
     // Serialization via INBTSerializable
@@ -85,7 +81,7 @@ public class NuminaCodecs {
 
     public static final Supplier<AttachmentType<CompoundTag>> INVENTORY_BACKUP =
         ATTACHMENT_TYPES.register("inventory_backup", () -> AttachmentType.builder(() -> new CompoundTag())
-            .serialize(CompoundTag.CODEC)
-            .copyOnDeath() // Automatically copies data from old dead entity to new alive entity
+            .serialize(CompoundTag.CODEC.fieldOf("data"))
+            .copyOnDeath()
             .build());
 }

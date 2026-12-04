@@ -8,7 +8,7 @@ import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ItemUtils;
 import lehjr.powersuits.common.constants.MPSConstants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -84,7 +84,7 @@ public class ItemEvent {
         ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder();
 //        ItemAttributeModifiers modifiers = stack.getAttributeModifiers();
         EquipmentSlotGroup equipmentslotgroup = EquipmentSlotGroup.bySlot(slot);
-        ResourceLocation resourcelocation = MovementManager.getArmorAttributeResourceLocationBySlot(slot);
+        Identifier Identifier = MovementManager.getArmorAttributeIdentifierBySlot(slot);
 
         // ItemAttributeModifiers[modifiers=[Entry[attribute=Reference{ResourceKey[minecraft:attribute / minecraft:generic.armor]=
         // net.minecraft.world.entity.ai.attributes.RangedAttribute@2b7c21cc},
@@ -176,23 +176,23 @@ public class ItemEvent {
 
 
         if (armorVal > 0) {
-            builder.add(Attributes.ARMOR, new AttributeModifier(resourcelocation, armorVal, AttributeModifier.Operation.ADD_VALUE),
+            builder.add(Attributes.ARMOR, new AttributeModifier(Identifier, armorVal, AttributeModifier.Operation.ADD_VALUE),
                 EquipmentSlotGroup.bySlot(slot));
         }
 
         if (knockbackResistance > 0) {
             builder.add(Attributes.KNOCKBACK_RESISTANCE,
-                new AttributeModifier(resourcelocation, knockbackResistance, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.bySlot(slot));
+                new AttributeModifier(Identifier, knockbackResistance, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.bySlot(slot));
         }
 
         if (toughnessVal > 0) {
-            builder.add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(resourcelocation, toughnessVal, AttributeModifier.Operation.ADD_VALUE),
+            builder.add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(Identifier, toughnessVal, AttributeModifier.Operation.ADD_VALUE),
                 EquipmentSlotGroup.bySlot(slot));
             ;
         }
 
         if (stepHeight > 0.5001F) {
-            builder.add(Attributes.STEP_HEIGHT, new AttributeModifier(resourcelocation, stepHeight, AttributeModifier.Operation.ADD_VALUE),
+            builder.add(Attributes.STEP_HEIGHT, new AttributeModifier(Identifier, stepHeight, AttributeModifier.Operation.ADD_VALUE),
                 EquipmentSlotGroup.bySlot(slot));
         }
 
@@ -230,11 +230,11 @@ public class ItemEvent {
             //FIXME!!!!!!!!! this only seems to be setting when player is both sprinting and jumping
 
             // up to 80% walking speed restriction
-            builder.add(Attributes.MOVEMENT_SPEED, new AttributeModifier(resourcelocation, (speed - movementResistance * 0.16), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.bySlot(slot));
+            builder.add(Attributes.MOVEMENT_SPEED, new AttributeModifier(Identifier, (speed - movementResistance * 0.16), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.bySlot(slot));
         }
 
 //        if (swimBoost > 0) {
-//            builder.add(NeoForgeMod.SWIM_SPEED, new AttributeModifier(resourcelocation, swimBoost, AttributeModifier.Operation.ADD_VALUE),
+//            builder.add(NeoForgeMod.SWIM_SPEED, new AttributeModifier(Identifier, swimBoost, AttributeModifier.Operation.ADD_VALUE),
 //                EquipmentSlotGroup.bySlot(slot));
 //        }
 

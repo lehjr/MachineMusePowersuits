@@ -28,7 +28,7 @@ package lehjr.powersuits.client.sound;
 
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -52,6 +52,6 @@ public class MPSSoundDictionary {
 
     static Supplier<SoundEvent> registerSoundEvent(String name) {
         return MPS_SOUND_EVENTS.register(name,
-            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MPSConstants.MOD_ID, name)));
+            () -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, name)));
     }
 }

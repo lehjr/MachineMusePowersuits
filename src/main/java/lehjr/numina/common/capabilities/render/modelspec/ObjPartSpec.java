@@ -15,7 +15,7 @@ import java.util.Optional;
  */
 @OnlyIn(Dist.CLIENT)
 public class ObjPartSpec extends PartSpecBase {
-    private Transformation partTransform = Transformation.identity();
+    private Transformation partTransform = Transformation.IDENTITY;
 
     public ObjPartSpec(final ObjModelSpec objModelSpec,
                        final SpecBinding binding,
@@ -59,7 +59,7 @@ public class ObjPartSpec extends PartSpecBase {
     }
 
     public void apply(boolean pLeftHand, PoseStack pPoseStack) {
-        if (this.partTransform != Transformation.identity()) {
+        if (this.partTransform != Transformation.IDENTITY) {
             float f = this.partTransform.getLeftRotation().x; // x
             float f1 = this.partTransform.getLeftRotation().y; // y
             float f2 = this.partTransform.getLeftRotation().z; // z

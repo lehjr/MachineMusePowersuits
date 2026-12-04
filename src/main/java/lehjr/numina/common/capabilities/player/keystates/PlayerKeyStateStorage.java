@@ -1,11 +1,11 @@
 package lehjr.numina.common.capabilities.player.keystates;
 
 import lehjr.numina.common.utils.MathUtils;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.ByteTag;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.common.util.ValueIOSerializable;
 
-public class PlayerKeyStateStorage implements IPlayerKeyStates , INBTSerializable<ByteTag> {
+public class PlayerKeyStateStorage implements IPlayerKeyStates, ValueIOSerializable {
     private boolean forwardKeyState = false;
     private boolean reverseKeyState = false;
     private boolean strafeLeftKeyState = false;
@@ -143,16 +143,14 @@ public class PlayerKeyStateStorage implements IPlayerKeyStates , INBTSerializabl
                 ", jumpKeyState: " + getJumpKeyState();
     }
 
+    // ... your existing fields & methods ...
     @Override
-    public ByteTag serializeNBT(HolderLookup.Provider provider) {
-        return ByteTag.valueOf(getStates());
+    public void serialize(ValueOutput output) {
+        output.putByte("key_states", getStates()); // or whatever byte field/getter you serialize
     }
 
     @Override
-    public void deserializeNBT(HolderLookup.Provider provider, ByteTag nbt) {
-        if (nbt instanceof ByteTag) {
-            byte byteOut = ((ByteTag) nbt).getAsByte();
-            setStates(byteOut);
-        }
-    }
-}
+    public void deserialize(ValueInput input) {
+        byte states = input.getByteOr("key_states", (byte) 0);
+        setStates(states); // restore your key states from that byte
+    }}

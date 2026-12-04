@@ -1,25 +1,20 @@
 package lehjr.numina.client.gui.clickable;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
+import lehjr.numina.client.gui.geometry.NuminaGuiShapes;
 import lehjr.numina.common.math.Color;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.GameRenderer;
-import org.joml.Matrix4f;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import org.lwjgl.BufferUtils;
+
+import java.nio.FloatBuffer;
 
 public class ClickableIndicatorArrow extends Clickable {
     public float zLevel = 0;
     ArrowDirection arrowDirection = ArrowDirection.RIGHT;
 
     public ClickableIndicatorArrow() {
-        super(MusePoint2D.ZERO, new MusePoint2D(8,8));
+        super(MusePoint2D.ZERO, new MusePoint2D(8, 8));
     }
 
     public void setDirection(ArrowDirection arrowDirection) {
@@ -27,106 +22,39 @@ public class ClickableIndicatorArrow extends Clickable {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-//        ShaderInstance oldShader = RenderSystem.getShader();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-//        RenderSystem.disableTexture();
-        RenderSystem.enableBlend();
-        Lighting.setupForEntityInInventory();
-        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-
-        Tesselator tessellator = Tesselator.getInstance();
-        BufferBuilder buffer = tessellator.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR_LIGHTMAP);
-        Matrix4f matrix4f = gfx.pose().last().pose();
-
-        // DOWN
-        switch (arrowDirection) {
-
-            case UP: {
-                // top
-                buffer.addVertex(matrix4f, (float) this.left() + 5, (float) this.top() + 2, zLevel)
-                        .setColor(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .setLight(0x00F000F0);
-
-
-                // bottom left
-                buffer.addVertex(matrix4f, (float) this.left() + 3, (float) this.top() + 6, zLevel)
-                        .setColor(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .setLight(0x00F000F0);
-
-                // bottom right
-                buffer.addVertex(matrix4f, (float) this.left() + 7, (float) this.top() + 6, zLevel)
-                        .setColor(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .setLight(0x00F000F0);
-
-                break;
-            }
-
-            case RIGHT: {
-                // top
-                buffer.addVertex(matrix4f, (float) this.left() + 3, (float) this.top() + 2, zLevel)
-                        .setColor(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .setLight(0x00F000F0);
-
-                // bottom
-                buffer.addVertex(matrix4f, (float) this.left() + 3, (float)this.top() + 6, zLevel)
-                        .setColor(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .setLight(0x00F000F0);
-
-                // right
-                buffer.addVertex(matrix4f, (float) this.left() + 7, (float) this.top() + 4, zLevel)
-                        .setColor(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .setLight(0x00F000F0);
-                break;
-            }
-
-            case DOWN: {
-                // top left
-                buffer.addVertex(matrix4f, (float) this.left() + 3, (float) this.top() + 2, zLevel)
-                        .setColor(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .setLight(0x00F000F0);
-
-                // bottom
-                buffer.addVertex(matrix4f, (float) this.left() + 5, (float) this.top() + 6, zLevel)
-                        .setColor(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .setLight(0x00F000F0);
-
-                // top right
-                buffer.addVertex(matrix4f, (float) this.left() + 7, (float) this.top() + 2, zLevel)
-                        .setColor(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .setLight(0x00F000F0);
-
-                break;
-            }
-
-            case LEFT: {
-                // top
-                buffer.addVertex(matrix4f, (float) this.left() + 7, (float) this.top() + 2, zLevel)
-                        .setColor(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .setLight(0x00F000F0);
-
-                // bottom
-                buffer.addVertex(matrix4f, (float) this.left() + 7, (float) this.top() + 6, zLevel)
-                        .setColor(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .setLight(0x00F000F0);
-
-                // right
-                buffer.addVertex(matrix4f, (float) this.left() + 3, (float) this.top() + 4, zLevel)
-                        .setColor(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .setLight(0x00F000F0);
-            }
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        if (!isVisible()) {
+            return;
         }
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
 
-        RenderSystem.disableBlend();
-//        RenderSystem.enableTexture();
-//        RenderSystem.setShader(() -> oldShader);
+        FloatBuffer tri = BufferUtils.createFloatBuffer(6);
+        float l = (float) this.left();
+        float t = (float) this.top();
+
+        switch (arrowDirection) {
+        case UP -> tri.put(l + 5).put(t + 2)
+            .put(l + 3).put(t + 6)
+            .put(l + 7).put(t + 6);
+        case RIGHT -> tri.put(l + 3).put(t + 2)
+            .put(l + 3).put(t + 6)
+            .put(l + 7).put(t + 4);
+        case DOWN -> tri.put(l + 3).put(t + 2)
+            .put(l + 5).put(t + 6)
+            .put(l + 7).put(t + 2);
+        case LEFT -> tri.put(l + 7).put(t + 2)
+            .put(l + 7).put(t + 6)
+            .put(l + 3).put(t + 4);
+        }
+        tri.flip();
+
+        ScreenRectangle bounds = new ScreenRectangle((int) l, (int) t, (int) this.width(), (int) this.height());
+        NuminaGuiShapes.submitPolygon(gfx, tri, Color.LIGHT_BLUE, bounds);
     }
 
     public enum ArrowDirection {
         UP,
         RIGHT,
         DOWN,
-        LEFT;
+        LEFT
     }
 }

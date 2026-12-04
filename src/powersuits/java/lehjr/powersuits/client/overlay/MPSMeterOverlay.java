@@ -14,7 +14,7 @@ import lehjr.numina.common.utils.StringUtils;
 import lehjr.powersuits.client.config.MPSClientConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -40,7 +40,7 @@ public class MPSMeterOverlay {
      * @param scaledWidth
      * @param scaledHeight
      */
-    public static void render(Player player, GuiGraphics gfx, DeltaTracker deltaTracker, float scaledWidth, float scaledHeight) {
+    public static void render(Player player, GuiGraphicsExtractor gfx, DeltaTracker deltaTracker, float scaledWidth, float scaledHeight) {
         float top = scaledHeight / 2.0F - 16F;
         float left = scaledWidth - 36;
         double stringX = left - 2;

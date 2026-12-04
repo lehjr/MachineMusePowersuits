@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.neoforged.jarjar.nio.util.Lazy;
 
@@ -42,7 +42,7 @@ public class PlasmaBoltEntityRenderer extends EntityRenderer<PlasmaBallEntity> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(PlasmaBallEntity entity) {
+    public Identifier getTextureLocation(PlasmaBallEntity entity) {
         return NuminaConstants.TEXTURE_WHITE;
     }
 

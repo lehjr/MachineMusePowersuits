@@ -13,7 +13,7 @@ import lehjr.numina.common.utils.ItemUtils;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.registration.MPSArmorMaterial;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -48,12 +48,12 @@ public class AbstractElectricArmor extends ArmorItem {
     //    }
 
     //    @Override
-    //    public @Nullable ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+    //    public @Nullable Identifier getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
     //        return super.getArmorTexture(stack, entity, slot, layer, innerModel);
     //    }
 
     @Override
-    public @Nullable ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+    public @Nullable Identifier getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
         return NuminaConstants.BLANK_ARMOR_MODEL_PATH;
     }
 
@@ -71,7 +71,7 @@ public class AbstractElectricArmor extends ArmorItem {
             EquipmentSlot slotType = ItemUtils.getEquipmentSlotForItem(stack);
 
             EquipmentSlotGroup equipmentslotgroup = EquipmentSlotGroup.bySlot(type.getSlot());
-            ResourceLocation resourcelocation = ResourceLocation.withDefaultNamespace("armor." + type.getName());
+            Identifier Identifier = Identifier.withDefaultNamespace("armor." + type.getName());
 
             double armorVal = 0;
             double toughness = 0;
@@ -140,19 +140,19 @@ public class AbstractElectricArmor extends ArmorItem {
             }
 
             if (armorVal > 0) {
-                builder.add(Attributes.ARMOR, new AttributeModifier(resourcelocation, armorVal, AttributeModifier.Operation.ADD_VALUE), equipmentslotgroup);
+                builder.add(Attributes.ARMOR, new AttributeModifier(Identifier, armorVal, AttributeModifier.Operation.ADD_VALUE), equipmentslotgroup);
             }
 
             if (knockbackResistance > 0) {
-                builder.add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(resourcelocation, knockbackResistance, AttributeModifier.Operation.ADD_VALUE), equipmentslotgroup);
+                builder.add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(Identifier, knockbackResistance, AttributeModifier.Operation.ADD_VALUE), equipmentslotgroup);
             }
 
             if (toughness > 0) {
-                builder.add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(resourcelocation, toughness, AttributeModifier.Operation.ADD_VALUE), equipmentslotgroup);
+                builder.add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(Identifier, toughness, AttributeModifier.Operation.ADD_VALUE), equipmentslotgroup);
             }
 
             if(stepHeight > 0.5001F) {
-                builder.add(Attributes.STEP_HEIGHT, new AttributeModifier(resourcelocation, stepHeight, AttributeModifier.Operation.ADD_VALUE), equipmentslotgroup);
+                builder.add(Attributes.STEP_HEIGHT, new AttributeModifier(Identifier, stepHeight, AttributeModifier.Operation.ADD_VALUE), equipmentslotgroup);
             }
 
 /*
@@ -161,12 +161,12 @@ public class AbstractElectricArmor extends ArmorItem {
             float f = ((ArmorMaterial)material.value()).toughness();
             ItemAttributeModifiers.Builder itemattributemodifiers$builder = ItemAttributeModifiers.builder();
             EquipmentSlotGroup equipmentslotgroup = EquipmentSlotGroup.bySlot(type.getSlot());
-            ResourceLocation resourcelocation = ResourceLocation.withDefaultNamespace("armor." + type.getName());
-            itemattributemodifiers$builder.add(Attributes.ARMOR, new AttributeModifier(resourcelocation, (double)i, Operation.ADD_VALUE), equipmentslotgroup);
+            Identifier Identifier = Identifier.withDefaultNamespace("armor." + type.getName());
+            itemattributemodifiers$builder.add(Attributes.ARMOR, new AttributeModifier(Identifier, (double)i, Operation.ADD_VALUE), equipmentslotgroup);
 
             float f1 = ((ArmorMaterial)material.value()).knockbackResistance();
             if (f1 > 0.0F) {
-                itemattributemodifiers$builder.add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(resourcelocation, (double)f1, Operation.ADD_VALUE), equipmentslotgroup);
+                itemattributemodifiers$builder.add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(Identifier, (double)f1, Operation.ADD_VALUE), equipmentslotgroup);
             }
 
             return itemattributemodifiers$builder.build();

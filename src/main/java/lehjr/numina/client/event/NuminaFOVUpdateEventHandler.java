@@ -26,12 +26,12 @@
 
 package lehjr.numina.client.event;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import lehjr.numina.client.config.NuminaClientConfig;
 import lehjr.numina.common.constants.NuminaConstants;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -40,7 +40,6 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.common.util.Lazy;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Author: MachineMuse (Claire Semple)
@@ -51,7 +50,12 @@ import org.lwjgl.glfw.GLFW;
 
 @OnlyIn(Dist.CLIENT)
 public class NuminaFOVUpdateEventHandler {
-    public static final Lazy<KeyMapping> fovToggleKey = Lazy.of(()-> new KeyMapping("key..numina.fovfixtoggle", GLFW.GLFW_KEY_UNKNOWN, "key.categories." + NuminaConstants.MOD_ID));
+    public static final KeyMapping.Category NUMINA_CATEGORY =
+        new KeyMapping.Category(Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "main"));
+
+    public static final Lazy<KeyMapping> fovToggleKey = Lazy.of(() ->
+        new KeyMapping("key.numina.fovfixtoggle", InputConstants.UNKNOWN.getValue(), NUMINA_CATEGORY)
+    );
 
     public static boolean fovIsActive = NuminaClientConfig.fovFixDefaultState;
 
@@ -72,7 +76,7 @@ public class NuminaFOVUpdateEventHandler {
                 AttributeInstance attributeinstance = player.getAttribute(Attributes.MOVEMENT_SPEED);
                 assert attributeinstance != null;
                 e.setNewFovModifier((float) (e.getNewFovModifier() / ((attributeinstance.getValue() / player.getAbilities().getWalkingSpeed() + 1.0) / 2.0)));if (NuminaClientConfig.useFovNormalize) {
-                    if (player.isSprinting() && !player.isInWaterOrBubble()) {
+                    if (player.isSprinting() && !player.isInWater()) {
                         e.setNewFovModifier(e.getNewFovModifier() + 0.15F);
                     }
                 }

@@ -6,7 +6,7 @@ import lehjr.numina.common.utils.ItemUtils;
 import lehjr.powersuits.common.network.packets.clientbound.CreativeInstallPacketClientBound;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -19,7 +19,7 @@ public class CreativeInstallPacketClientHandler {
     public static void handlePacket(CreativeInstallPacketClientBound data, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             EquipmentSlot slotType = data.slotType();
-            ResourceLocation regName = data.regName();
+            Identifier regName = data.regName();
 
             Player player = Minecraft.getInstance().player;
             if (player == null) {

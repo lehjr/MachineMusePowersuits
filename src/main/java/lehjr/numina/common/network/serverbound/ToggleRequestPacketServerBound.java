@@ -6,14 +6,14 @@ import lehjr.numina.common.registration.NuminaCapabilities;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import javax.annotation.Nonnull;
 
-public record ToggleRequestPacketServerBound(ResourceLocation registryName, boolean toggleval) implements CustomPacketPayload {
-    public static final Type<ToggleRequestPacketServerBound> ID = new Type<>(ResourceLocation.fromNamespaceAndPath(NuminaConstants.MOD_ID, "toggle_request_to_server"));
+public record ToggleRequestPacketServerBound(Identifier registryName, boolean toggleval) implements CustomPacketPayload {
+    public static final Type<ToggleRequestPacketServerBound> ID = new Type<>(Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "toggle_request_to_server"));
 
     @Override
     @Nonnull
@@ -25,12 +25,12 @@ public record ToggleRequestPacketServerBound(ResourceLocation registryName, bool
             StreamCodec.ofMember(ToggleRequestPacketServerBound::write, ToggleRequestPacketServerBound::new);
 
     public void write(FriendlyByteBuf packetBuffer) {
-        packetBuffer.writeResourceLocation(registryName);
+        packetBuffer.writeIdentifier(registryName);
         packetBuffer.writeBoolean(toggleval);
     }
 
     public ToggleRequestPacketServerBound(FriendlyByteBuf packetBuffer) {
-            this(packetBuffer.readResourceLocation(), packetBuffer.readBoolean()
+            this(packetBuffer.readIdentifier(), packetBuffer.readBoolean()
         );
     }
 

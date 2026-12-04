@@ -6,9 +6,11 @@ import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.client.gui.geometry.Rect;
 import lehjr.numina.common.utils.StringUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
@@ -20,9 +22,9 @@ import java.util.List;
 public class VanillaButton extends Clickable {
     List<Component> toolTip = new ArrayList<>();
     Component label;
-    static final ResourceLocation BUTTON = ResourceLocation.fromNamespaceAndPath("minecraft", "widget/button");
-    static final ResourceLocation BUTTON_DISABLED = ResourceLocation.fromNamespaceAndPath("minecraft","widget/button_disabled");
-    static final ResourceLocation BUTTON_HIGHLIGHTED = ResourceLocation.fromNamespaceAndPath("minecraft","widget/button_highlighted");
+    static final Identifier BUTTON = Identifier.fromNamespaceAndPath("minecraft", "widget/button");
+    static final Identifier BUTTON_DISABLED = Identifier.fromNamespaceAndPath("minecraft","widget/button_disabled");
+    static final Identifier BUTTON_HIGHLIGHTED = Identifier.fromNamespaceAndPath("minecraft","widget/button_highlighted");
 
     /**
      * For a button with a set width
@@ -50,7 +52,7 @@ public class VanillaButton extends Clickable {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         if (isVisible()) {
             renderButton(gfx, mouseX, mouseY, partialTick);
             renderBg(gfx, mouseX, mouseY, partialTick);
@@ -86,25 +88,34 @@ public class VanillaButton extends Clickable {
         return i;
     }
 
-    protected void renderButton(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        Minecraft minecraft = Minecraft.getInstance();
-        gfx.setColor(1.0F, 1.0F, 1.0F, this.alpha);
-        RenderSystem.enableBlend();
-        RenderSystem.enableDepthTest();
-        ResourceLocation resourceLocation;
+    protected void renderButton(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        Identifier sprite;
         if (this.isEnabled()) {
-            resourceLocation = this.containsPoint(mouseX, mouseY) ? BUTTON_HIGHLIGHTED : BUTTON;
+            sprite = this.containsPoint(mouseX, mouseY) ? BUTTON_HIGHLIGHTED : BUTTON;
         } else {
-            resourceLocation = BUTTON_DISABLED;
+            sprite = BUTTON_DISABLED;
         }
-        gfx.blitSprite(resourceLocation, (int)this.left(), (int)this.top(), (int)this.width(), (int)this.height());
-        gfx.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-        int i = getFGColor();
+        gfx.blitSprite(
+            RenderPipelines.GUI_TEXTURED,
+            sprite,
+            (int) this.left(),
+            (int) this.top(),
+            (int) this.width(),
+            (int) this.height(),
+            ARGB.white(this.alpha)
+        );
 
-        gfx.drawCenteredString(StringUtils.getFontRenderer(), this.getLabel(), (int) (this.left() + this.width() / 2), (int) (this.top() + (this.height() - 8) / 2), i | Mth.ceil(this.alpha * 255.0F) << 24);
+        int fgColor = getFGColor();
+        gfx.centeredText(
+            StringUtils.getFontRenderer(),
+            this.getLabel(),
+            (int) (this.left() + this.width() / 2),
+            (int) (this.top() + (this.height() - 8) / 2),
+            fgColor | Mth.ceil(this.alpha * 255.0F) << 24
+        );
     }
 
-    protected void renderBg(GuiGraphics gfx, int pMouseX, int pMouseY, float frameTime) {
+    protected void renderBg(GuiGraphicsExtractor gfx, int pMouseX, int pMouseY, float frameTime) {
     }
 
     public void setLabel(Component label) {

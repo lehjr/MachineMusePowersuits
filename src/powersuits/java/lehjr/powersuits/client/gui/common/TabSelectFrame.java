@@ -12,7 +12,7 @@ import lehjr.powersuits.client.gui.module.tweak.ModuleTweakGui;
 import lehjr.powersuits.common.network.MPSPackets;
 import lehjr.powersuits.common.network.packets.serverbound.ContainerGuiOpenPacketServerBound;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -98,8 +98,8 @@ public class TabSelectFrame extends AbstractGuiFrame {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        buttons.stream().forEach(b->b.render(gfx, mouseX, mouseY, partialTick));
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        buttons.stream().forEach(b->b.extractRenderState(gfx, mouseX, mouseY, partialTick));
     }
 
 

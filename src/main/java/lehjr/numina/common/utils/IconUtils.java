@@ -11,12 +11,10 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.MatrixUtil;
-import lehjr.numina.client.gui.NuminaIcons;
-import lehjr.numina.client.gui.NuminaSpriteUploader;
 import lehjr.numina.client.gui.geometry.SwirlyMuseCircle;
 import lehjr.numina.common.math.Color;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ItemModelShaper;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -50,16 +48,6 @@ import java.util.List;
 // FIXME: sort this mess out and merge redundant code with NuminaIcons
 public enum IconUtils {
     INSTANCE;
-    private NuminaIcons icon;
-    public static NuminaIcons getIcon() {
-        if (INSTANCE.icon == null) {
-            Minecraft minecraft = Minecraft.getInstance();
-            TextureManager textureManager = minecraft.getTextureManager();
-            NuminaSpriteUploader spriteUploader = new NuminaSpriteUploader(textureManager);
-            INSTANCE.icon = new NuminaIcons(spriteUploader);
-        }
-        return INSTANCE.icon;
-    }
 
     /**
      * Does the rotating green circle around the selection, e.g. in GUI.
@@ -87,7 +75,7 @@ public enum IconUtils {
         return getItemRenderer().getItemModelShaper();
     }
 
-    public static void drawItemAt(GuiGraphics gfx, double x, double y, @Nonnull ItemStack itemStack, Color color) {
+    public static void drawItemAt(GuiGraphicsExtractor gfx, double x, double y, @Nonnull ItemStack itemStack, Color color) {
         if (!itemStack.isEmpty()) {
             gfx.renderItem(itemStack, (int) x, (int) y);
             gfx.renderItemDecorations(StringUtils.getFontRenderer(), itemStack, (int) x, (int) y, null);
@@ -98,7 +86,7 @@ public enum IconUtils {
         return getItemRenderer().getModel(itemStack, Minecraft.getInstance().level, Minecraft.getInstance().player, 0);
     }
 
-    public static void drawModuleAt(GuiGraphics gfx, double x, double y, @Nonnull ItemStack itemStack, boolean active) {
+    public static void drawModuleAt(GuiGraphicsExtractor gfx, double x, double y, @Nonnull ItemStack itemStack, boolean active) {
         if (!itemStack.isEmpty()) {
             BakedModel model = getModel(itemStack);
             renderGuiItem(itemStack, gfx.pose(), (float)x, (float) y, model, active? Color.WHITE : Color.DARK_GRAY.withAlpha(0.5F));
@@ -496,7 +484,7 @@ public enum IconUtils {
      * @param displacement
      * @param detail
      */
-    public static void drawMPDLightning(GuiGraphics gfx, float x1, float y1, float z1, float x2, float y2, float z2, Color color, double displacement, double detail) {
+    public static void drawMPDLightning(GuiGraphicsExtractor gfx, float x1, float y1, float z1, float x2, float y2, float z2, Color color, double displacement, double detail) {
         drawMPDLightning(gfx.pose(), x1, y1, z1, x2, y2, z2, color, displacement, detail);
     }
 

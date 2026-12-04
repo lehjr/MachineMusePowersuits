@@ -1,50 +1,21 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.numina.client.model.obj;
 
-import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import lehjr.numina.common.capabilities.render.modelspec.ObjPartSpec;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.utils.MathUtils;
-import net.forge.client.QuadTransformers;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.model.geom.builders.UVPair;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.RandomSource;
+import net.minecraft.util.LightCoordsUtil;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.client.model.IQuadTransformer;
-import net.neoforged.neoforge.common.util.TransformationHelper;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.joml.Vector4f;
 
 import java.util.ArrayList;
@@ -62,12 +33,11 @@ public class RenderOBJPart extends ModelPart {
 
     ModelPart parent;
 
-    public RenderOBJPart(Model base, ModelPart parent) {
+    public RenderOBJPart(Model<?> base, ModelPart parent) {
         super(new ArrayList<>(), new HashMap<>());
         this.parent = parent;
     }
 
-    @Override
     public void copyFrom(ModelPart pModelPart) {
         this.xScale = pModelPart.xScale;
         this.yScale = pModelPart.yScale;
@@ -83,17 +53,13 @@ public class RenderOBJPart extends ModelPart {
     public void render(ObjPartSpec partSpec, CompoundTag tag, PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, Color color, boolean glow) {
         partSpec.getPart().ifPresent(objBakedPart -> {
             if (this.visible) {
-                ImmutableList.Builder<BakedQuad> builder = ImmutableList.builder();
-                RandomSource random = RandomSource.create(42L);
-                builder.addAll(objBakedPart.getQuads(null, null, random));
-
                 poseStack.pushPose();
                 translateAndRotate(poseStack);
 
                 renderQuads(poseStack.last(),
                     buffer,
-                    builder.build(),
-                    glow ? LightTexture.FULL_BRIGHT : packedLight,
+                    objBakedPart.getQuads(),
+                    glow ? LightCoordsUtil.FULL_BRIGHT : packedLight,
                     packedOverlay,
                     color.getARGBInt(),
                     glow);
@@ -106,7 +72,7 @@ public class RenderOBJPart extends ModelPart {
     public void translateAndRotate(PoseStack matrixStackIn) {
         matrixStackIn.translate(0, -yOffset * MathUtils.DIV_16F, 0);
         super.translateAndRotate(matrixStackIn);
-        matrixStackIn.mulPose(TransformationHelper.quatFromXYZ(new Vector3f(180, 0, 0), true));
+        matrixStackIn.mulPose(new Matrix4f().rotationX((float) Math.PI));
         matrixStackIn.translate(0, -yOffset * MathUtils.DIV_16F, 0);
     }
 
@@ -117,25 +83,8 @@ public class RenderOBJPart extends ModelPart {
         int combinedOverlayIn,
         int color,
         boolean glow) {
-        for (BakedQuad bakedquad : quadsIn) {
-            BakedQuad quadToRender = bakedquad;
-
-            // CRUCIAL: Intercept the hardcoded material attributes by copying the primitive data array
-            if (glow) {
-                int[] clonedVertices = java.util.Arrays.copyOf(bakedquad.getVertices(), bakedquad.getVertices().length);
-                quadToRender = new BakedQuad(
-                    clonedVertices,
-                    bakedquad.getTintIndex(),
-                    bakedquad.getDirection(),
-                    bakedquad.getSprite(),
-                    false // Force block shadow occlusion to false
-                );
-
-                // Inject the packed lighting parameter natively into the quad index stride
-                QuadTransformers.applyingLightmap(combinedLightIn).processInPlace(quadToRender); //
-            }
-
-            addVertexData(bufferIn, entry, quadToRender, combinedLightIn, combinedOverlayIn, color, glow);
+        for (BakedQuad bakedQuad : quadsIn) {
+            addVertexData(bufferIn, entry, bakedQuad, combinedLightIn, combinedOverlayIn, color, glow);
         }
     }
 
@@ -146,37 +95,21 @@ public class RenderOBJPart extends ModelPart {
         int packedOverlay,
         int color,
         boolean glow) {
-        int[] vertices = bakedQuad.getVertices();
         Matrix4f matrix4f = pose.pose();
         float scale = 0.0625F;
+        int packedLight = glow ? LightCoordsUtil.FULL_BRIGHT : lightmapCoordIn;
 
-        // Process vertices safely using explicit structural index extractions
+        Vector3fc dirNormal = bakedQuad.direction().getUnitVec3f();
+        Vector3f normal = pose.transformNormal(dirNormal.x(), dirNormal.y(), dirNormal.z(), new Vector3f());
+
         for (int i = 0; i < 4; i++) {
-            int offset = i * IQuadTransformer.STRIDE; //
+            Vector3fc vertPos = bakedQuad.position(i);
+            long packedUV = bakedQuad.packedUV(i);
+            float u = UVPair.unpackU(packedUV);
+            float v = UVPair.unpackV(packedUV);
 
-            // 1. Position Coordinates
-            float x = Float.intBitsToFloat(vertices[offset + IQuadTransformer.POSITION]); //
-            float y = Float.intBitsToFloat(vertices[offset + IQuadTransformer.POSITION + 1]); //
-            float z = Float.intBitsToFloat(vertices[offset + IQuadTransformer.POSITION + 2]); //
+            Vector4f pos = matrix4f.transform(new Vector4f(vertPos.x() * scale, vertPos.y() * scale, vertPos.z() * scale, 1.0F));
 
-            // 2. Texture Maps (UV)
-            float u = Float.intBitsToFloat(vertices[offset + IQuadTransformer.UV0]); //
-            float v = Float.intBitsToFloat(vertices[offset + IQuadTransformer.UV0 + 1]); //
-
-            // 3. Normal Vector Transformation
-            int normalIn = vertices[offset + IQuadTransformer.NORMAL]; //
-            float nx = ((byte) (normalIn & 0xFF)) / 127.0f; //
-            float ny = ((byte) ((normalIn >> 8) & 0xFF)) / 127.0f; //
-            float nz = ((byte) ((normalIn >> 16) & 0xFF)) / 127.0f; //
-            Vector3f normal = pose.transformNormal(nx, ny, nz, new Vector3f());
-
-            // 4. Fallback Light Configuration
-            int packedLight = glow ? LightTexture.FULL_BRIGHT : lightmapCoordIn;
-
-            // 5. Apply the standard PoseStack changes
-            Vector4f pos = matrix4f.transform(new Vector4f(x * scale, y * scale, z * scale, 1.0F));
-
-            // 6. Push safely to the entity buffer pipeline
             bufferIn.addVertex(
                 pos.x(), pos.y(), pos.z(),
                 color,

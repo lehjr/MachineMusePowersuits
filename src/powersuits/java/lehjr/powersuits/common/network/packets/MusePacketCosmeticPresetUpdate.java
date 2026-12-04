@@ -81,7 +81,7 @@ package lehjr.powersuits.common.network.packets;//package lehjr.powersuits.netwo
 ////            }
 ////            if(allowCosmeticPresetCreation) {
 ////                ctx.get().enqueueWork(() -> {
-////                    ResourceLocation registryName = message.registryName;
+////                    Identifier registryName = message.registryName;
 ////                    String name = message.name;
 ////                    CompoundTag cosmeticSettings = message.cosmeticSettings;
 ////                    MPSServerSettings settings = MPASettings::getModuleConfig.getServerSettings();
@@ -99,7 +99,7 @@ package lehjr.powersuits.common.network.packets;//package lehjr.powersuits.netwo
 ////            }
 ////        } else {
 ////            Minecraft.getInstance().addScheduledTask(() -> {
-////                ResourceLocation registryName = message.registryName;
+////                Identifier registryName = message.registryName;
 ////                String name = message.name;
 ////                CompoundTag cosmeticSettings = message.cosmeticSettings;
 ////                MPSServerSettings settings = MPASettings::getModuleConfig.getServerSettings();

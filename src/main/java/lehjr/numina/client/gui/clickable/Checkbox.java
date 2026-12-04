@@ -35,22 +35,20 @@ import lehjr.numina.client.gui.geometry.Rect;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.utils.StringUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 
 public class Checkbox extends Clickable {
     // From Minecraft's own Checkbox
-    private static final ResourceLocation CHECKBOX_SELECTED_HIGHLIGHTED_SPRITE = ResourceLocation.fromNamespaceAndPath("minecraft","textures/gui/sprites/widget/checkbox_selected_highlighted.png");
-
-//    /gui/sprites/widget/checkbox.png
-
-    private static final ResourceLocation CHECKBOX_SELECTED_SPRITE = ResourceLocation.fromNamespaceAndPath("minecraft","textures/gui/sprites/widget/checkbox_selected.png");
-    private static final ResourceLocation CHECKBOX_HIGHLIGHTED_SPRITE = ResourceLocation.fromNamespaceAndPath("minecraft","textures/gui/sprites/widget/checkbox_highlighted.png");
-    private static final ResourceLocation CHECKBOX_SPRITE = ResourceLocation.fromNamespaceAndPath("minecraft","textures/gui/sprites/widget/checkbox.png");
+    private static final Identifier CHECKBOX_SELECTED_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("widget/checkbox_selected_highlighted");
+    private static final Identifier CHECKBOX_SELECTED_SPRITE = Identifier.withDefaultNamespace("widget/checkbox_selected");
+    private static final Identifier CHECKBOX_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("widget/checkbox_highlighted");
+    private static final Identifier CHECKBOX_SPRITE = Identifier.withDefaultNamespace("widget/checkbox");
 
     private final boolean showLabel;
     protected boolean isChecked;
@@ -93,12 +91,12 @@ public class Checkbox extends Clickable {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        super.render(gfx, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(gfx, mouseX, mouseY, partialTick);
 
         if (this.isVisible()) {
             makeNewTile();
-            this.tile.render(gfx, mouseX, mouseY, partialTick);
+            this.tile.extractRenderState(gfx, mouseX, mouseY, partialTick);
             if (showLabel) {
                 StringUtils.drawShadowedString(gfx, this.label, this.tile.centerX() + 10.0D, this.tile.centerY() - 4.0D, Color.WHITE);
             }
@@ -148,32 +146,22 @@ public class Checkbox extends Clickable {
         }
 
         @Override
-        public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-//            ShaderInstance oldShader = RenderSystem.getShader();
-            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-            RenderSystem.enableBlend();
-            ResourceLocation texture;
+        public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+            Identifier sprite;
             if (Checkbox.this.containsPoint(mouseX, mouseY)) {
-                texture = isChecked? CHECKBOX_SELECTED_HIGHLIGHTED_SPRITE : CHECKBOX_HIGHLIGHTED_SPRITE;
+                sprite = isChecked ? CHECKBOX_SELECTED_HIGHLIGHTED_SPRITE : CHECKBOX_HIGHLIGHTED_SPRITE;
             } else {
-                texture = isChecked? CHECKBOX_SELECTED_SPRITE : CHECKBOX_SPRITE;
+                sprite = isChecked ? CHECKBOX_SELECTED_SPRITE : CHECKBOX_SPRITE;
             }
 
-//            gfx.blitSprite(texture, (int)this.left(), (int)this.top(), 17, 17);
-            NuminaIcons.renderTextureWithColor(texture,
-                    gfx.pose(),
-                (float)left(), (float)right(), (float)top(), (float)bottom(), getZLevel(),
-                    // int uWidth,
-                    17,
-                    // int vHeight,
-                    17,
-                    0,
-                    0,
-                    17,
-                    17,
-                    Color.WHITE);
-            RenderSystem.disableBlend();
-//            RenderSystem.setShader(() -> oldShader);
+            gfx.blitSprite(
+                RenderPipelines.GUI_TEXTURED,
+                sprite,
+                (int) left(),
+                (int) top(),
+                (int) width(),
+                (int) height()
+            );
         }
 
         @Override

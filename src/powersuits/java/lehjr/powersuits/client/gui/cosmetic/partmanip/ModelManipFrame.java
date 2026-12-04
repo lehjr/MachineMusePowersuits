@@ -37,7 +37,7 @@ import lehjr.numina.common.capabilities.render.modelspec.SpecBase;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.powersuits.client.gui.cosmetic.colorpicker.ColorPickerFrame;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
@@ -287,16 +287,16 @@ public class ModelManipFrame extends ScrollableFrame {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        super.render(gfx, mouseX, mouseY, partialTick);
-        scrollBar.render(gfx, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(gfx, mouseX, mouseY, partialTick);
+        scrollBar.extractRenderState(gfx, mouseX, mouseY, partialTick);
 
         if (this.isVisible() && !modelframes.isEmpty()) {
             super.preRender(gfx, mouseX, mouseY, partialTick);
             gfx.pose().pushPose();
             gfx.pose().translate(0.0, -this.currentScrollPixels, 0.0);
             for (ModelManipSubframe f : modelframes) {
-                f.render(gfx, mouseX, (int)(this.currentScrollPixels + mouseY), partialTick);
+                f.extractRenderState(gfx, mouseX, (int)(this.currentScrollPixels + mouseY), partialTick);
             }
             gfx.pose().popPose();
             super.postRender(gfx, mouseX, mouseY, partialTick);

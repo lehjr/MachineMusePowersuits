@@ -11,10 +11,10 @@ import lehjr.powersuits.common.registration.MPSItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.client.resources.model.ModelIdentifier;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.RenderTypeGroup;
@@ -28,22 +28,22 @@ import java.util.Map;
 
 public enum ModelBakeEventHandler {
     INSTANCE;
-    public static final ModelResourceLocation plasmaBall = new ModelResourceLocation(ResourceLocation.fromNamespaceAndPath(MPSConstants.MOD_ID, "item/" + MPSConstants.PLASMA_BALL.getPath()), "standalone");
+    public static final ModelIdentifier plasmaBall = new ModelIdentifier(Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, "item/" + MPSConstants.PLASMA_BALL.getPath()), "standalone");
 
     public final MPSBEWLR MPSBERINSTANCE = new MPSBEWLR();
 
-    public static final ModelResourceLocation powerFistIconLocation1 = new ModelResourceLocation(MPSConstants.POWER_FIST_1, "inventory");
-    public static final ModelResourceLocation powerFistIconLocation2 = new ModelResourceLocation(MPSConstants.POWER_FIST_2, "inventory");
-    public static final ModelResourceLocation powerFistIconLocation3 = new ModelResourceLocation(MPSConstants.POWER_FIST_3, "inventory");
-    public static final ModelResourceLocation powerFistIconLocation4 = new ModelResourceLocation(MPSConstants.POWER_FIST_4, "inventory");
+    public static final ModelIdentifier powerFistIconLocation1 = new ModelIdentifier(MPSConstants.POWER_FIST_1, "inventory");
+    public static final ModelIdentifier powerFistIconLocation2 = new ModelIdentifier(MPSConstants.POWER_FIST_2, "inventory");
+    public static final ModelIdentifier powerFistIconLocation3 = new ModelIdentifier(MPSConstants.POWER_FIST_3, "inventory");
+    public static final ModelIdentifier powerFistIconLocation4 = new ModelIdentifier(MPSConstants.POWER_FIST_4, "inventory");
 
     RandomSource rand = RandomSource.create();
 
     @SubscribeEvent
     public void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
-        Map<ModelResourceLocation, BakedModel> registry = event.getModels();
+        Map<ModelIdentifier, BakedModel> registry = event.getModels();
         for (Direction facing : Direction.values()) {
-            BakedModel model = registry.get(new ModelResourceLocation(BuiltInRegistries.ITEM.getKey(MPSItems.LUX_CAPACITOR_ITEM.get()), "facing=" + facing + ",waterlogged=true"));
+            BakedModel model = registry.get(new ModelIdentifier(BuiltInRegistries.ITEM.getKey(MPSItems.LUX_CAPACITOR_ITEM.get()), "facing=" + facing + ",waterlogged=true"));
             if(model instanceof OBJBakedCompositeModel) {
                 HashMap<DIR, List<BakedQuad>> map = new HashMap<>();
                 for (DIR dir : DIR.values()) {
@@ -52,11 +52,11 @@ public enum ModelBakeEventHandler {
             }
         }
 
-        event.getModels().keySet().stream().filter(resourceLocation -> resourceLocation.toString().contains("powersuits:luxcapacitor")).forEach(resourceLocation -> {
+        event.getModels().keySet().stream().filter(Identifier -> Identifier.toString().contains("powersuits:luxcapacitor")).forEach(Identifier -> {
 //            System.out.println("fixme model bake event mps");
-            BakedModel model = event.getModels().get(resourceLocation);
+            BakedModel model = event.getModels().get(Identifier);
             if (model instanceof OBJBakedCompositeModel) {
-                event.getModels().put(resourceLocation, new LuxCapacitorModelWrapper((OBJBakedCompositeModel)model));
+                event.getModels().put(Identifier, new LuxCapacitorModelWrapper((OBJBakedCompositeModel)model));
             }
         });
 
@@ -94,9 +94,9 @@ public enum ModelBakeEventHandler {
         locations.forEach(e::register);
     }
 
-    public static final List<ModelResourceLocation> locations = new ArrayList<>();
+    public static final List<ModelIdentifier> locations = new ArrayList<>();
 
-    public BakedModel getBakedItemModel(ModelResourceLocation location) {
+    public BakedModel getBakedItemModel(ModelIdentifier location) {
         return  Minecraft.getInstance().getItemRenderer().getItemModelShaper().getModelManager().getModel(location);
     }
 }

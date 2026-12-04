@@ -5,14 +5,14 @@ import lehjr.numina.client.gui.meter.EnergyMeter;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.container.ChargingBaseMenu;
 import lehjr.numina.common.utils.StringUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 public class ChargingBaseScreen extends AbstractContainerScreen<ChargingBaseMenu> {
-    public static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(NuminaConstants.MOD_ID, "textures/gui/container/chargingbase.png");
+    public static final Identifier BACKGROUND = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "textures/gui/container/chargingbase.png");
     static final Component ENERGYSTRING = Component.translatable("numina.energy").append(": ");
     EnergyMeter energyMeter;
 
@@ -22,7 +22,7 @@ public class ChargingBaseScreen extends AbstractContainerScreen<ChargingBaseMenu
     }
 
     @Override
-    public void render(GuiGraphics gfx, int pMouseX, int pMouseY, float pPartialTick) {
+    public void render(GuiGraphicsExtractor gfx, int pMouseX, int pMouseY, float pPartialTick) {
         renderBackground(gfx, pMouseX, pMouseY, pPartialTick);
         super.render(gfx, pMouseX, pMouseY, pPartialTick);
         this.renderTooltip(gfx, pMouseX, pMouseY);
@@ -30,14 +30,14 @@ public class ChargingBaseScreen extends AbstractContainerScreen<ChargingBaseMenu
     }
 
     @Override
-    protected void renderBg(GuiGraphics gfx, float pPartialTick, int pMouseX, int pMouseY) {
+    protected void renderBg(GuiGraphicsExtractor gfx, float pPartialTick, int pMouseX, int pMouseY) {
         int i = this.leftPos;
         int j = this.topPos;
         gfx.blit(BACKGROUND, i, j, 0, 0, this.imageWidth, this.imageHeight);
     }
 
     @Override
-    public void renderLabels(GuiGraphics gfx, int mouseX, int mouseY) {
+    public void renderLabels(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
         super.renderLabels(gfx, mouseX, mouseY);
         gfx.drawString(this.font,
                 ENERGYSTRING,

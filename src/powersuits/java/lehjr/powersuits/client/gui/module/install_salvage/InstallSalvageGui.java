@@ -16,10 +16,10 @@ import lehjr.powersuits.common.container.InstallSalvageMenu;
 import lehjr.powersuits.common.network.MPSPackets;
 import lehjr.powersuits.common.network.packets.serverbound.CreativeInstallPacketServerBound;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -33,7 +33,7 @@ import java.util.Objects;
 public class InstallSalvageGui extends ExtendedContainerScreen<InstallSalvageMenu> {
     Component modularItemInventoryLabel = Component.translatable("gui." + MPSConstants.MOD_ID + ".modularitem.inventory");
     Component moduleSelectionFrameLabel = Component.translatable(MPSConstants.GUI_COMPATIBLE_MODULES);
-    public static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(MPSConstants.MOD_ID, "textures/gui/background/install_salvage.png");
+    public static final Identifier BACKGROUND = Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, "textures/gui/background/install_salvage.png");
     protected TabSelectFrame tabSelectFrame;
     ModularItemSelectionFrameContainered<InstallSalvageMenu> itemSelectFrame;
 
@@ -148,14 +148,14 @@ public class InstallSalvageGui extends ExtendedContainerScreen<InstallSalvageMen
     }
 
     @Override
-    public void render(@Nonnull GuiGraphics gfx, int mouseX, int mouseY, float frameTime) {
+    public void render(@Nonnull GuiGraphicsExtractor gfx, int mouseX, int mouseY, float frameTime) {
         //        this.renderBackground(gfx, mouseX, mouseY, frameTime);
         super.render(gfx, mouseX, mouseY, frameTime);
         this.renderTooltip(gfx, mouseX, mouseY);
     }
 
     @Override
-    public void renderLabels(GuiGraphics gfx, int mouseX, int mouseY) {
+    public void renderLabels(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
         gfx.drawString(this.font,
             this.moduleSelectionFrameLabel,
             this.titleLabelX,
@@ -176,7 +176,7 @@ public class InstallSalvageGui extends ExtendedContainerScreen<InstallSalvageMen
     }
 
     @Override
-    protected void renderBg(GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
+    protected void renderBg(GuiGraphicsExtractor gfx, float partialTick, int mouseX, int mouseY) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         int i = this.leftPos;
         int j = this.topPos;

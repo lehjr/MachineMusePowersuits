@@ -40,7 +40,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.util.TransformationHelper;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -48,7 +48,7 @@ import org.joml.Vector3f;
 import java.util.Random;
 
 public class TinkerTableModel extends Model {
-    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(MPSConstants.MOD_ID, "textures/models/tinkertable_tx.png");
+    public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, "textures/models/tinkertable_tx.png");
     private final ModelPart root;
     private static Random random = new Random();
     public TinkerTableModel(ModelPart root) {

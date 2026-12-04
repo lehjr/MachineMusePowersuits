@@ -2,6 +2,7 @@ package lehjr.numina.common.entity;
 
 import lehjr.numina.client.sound.SoundDictionary;
 import lehjr.numina.common.container.ArmorStandMenu;
+import lehjr.numina.common.registration.NuminaEntities;
 import lehjr.numina.common.registration.NuminaItems;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -26,12 +27,11 @@ public class NuminaArmorStand extends ArmorStand {
     public NuminaArmorStand(EntityType<? extends ArmorStand> entityType, Level level) {
         super(entityType, level);
         setShowArms(true);
-        createAttributes();
     }
 
     public NuminaArmorStand(Level level, double x, double y, double z) {
-        super(level, x, y, z);
-        setShowArms(true);
+        this(NuminaEntities.ARMOR_STAND__ENTITY_TYPE.get(), level);
+        this.setPos(x, y, z);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -39,28 +39,30 @@ public class NuminaArmorStand extends ArmorStand {
     }
 
     @Override
-    public void brokenByPlayer(ServerLevel level, DamageSource source) {
-        ItemStack itemstack = new ItemStack(NuminaItems.ARMOR_STAND_ITEM);
-        itemstack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
-        Block.popResource(this.level(), this.blockPosition(), itemstack);
-        this.brokenByAnything(level, source);
+    public void brokenByAnything(ServerLevel level, DamageSource source) {
+        if (source.getEntity() instanceof Player) {
+            ItemStack itemstack = new ItemStack(NuminaItems.ARMOR_STAND_ITEM.get());
+            itemstack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
+            Block.popResource(this.level(), this.blockPosition(), itemstack);
+        }
+        super.brokenByAnything(level, source);
     }
 
     @Override
-    public InteractionResult interactAt(Player player, Vec3 vec, InteractionHand hand) {
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         ItemStack itemstack = player.getItemInHand(hand);
         if (!this.isMarker() && itemstack.getItem() != Items.NAME_TAG) {
             if (player.isSpectator()) {
                 return InteractionResult.SUCCESS;
-            } else if (player.level().isClientSide) {
+            } else if (player.level().isClientSide()) {
                 return InteractionResult.CONSUME;
             } else {
                 player.playSound(SoundDictionary.SOUND_EVENT_GUI_SELECT.get(), 16.0F, 1.0F);
                 player.openMenu(
-                        new SimpleMenuProvider((windowID, playerInventory, playerEntity) ->
-                                new ArmorStandMenu(windowID, playerInventory,this),
-                                Component.translatable("screen.numina.armor_stand")),
-                        buf -> buf.writeInt(getId()));
+                    new SimpleMenuProvider((windowID, playerInventory, playerEntity) ->
+                        new ArmorStandMenu(windowID, playerInventory, this),
+                        Component.translatable("screen.numina.armor_stand")),
+                    buf -> buf.writeInt(getId()));
                 return InteractionResult.SUCCESS;
             }
         } else {

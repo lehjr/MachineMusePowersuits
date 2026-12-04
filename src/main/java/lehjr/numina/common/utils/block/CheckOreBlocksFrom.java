@@ -11,11 +11,10 @@ import net.neoforged.neoforge.common.Tags;
 import java.util.Objects;
 
 public class CheckOreBlocksFrom extends CheckBlocksFrom {
-    static final TagKey<Block> ORE_TAG = Tags.Blocks.ORES;
+    static final TagKey<Block> ORE_TAG = Tags.BlockItems.ORES.block();
     static final String ORE_TAG_PATH_PREFIX = ORE_TAG.location().getPath().concat("/");
     static final String ORE_TAG_DOMAIN = ORE_TAG.location().getNamespace();
     NonNullList<TagKey<Block>> oreKeys = NonNullList.create();
-
 
     public CheckOreBlocksFrom(BlockPos startPos, int blockLimit) {
         super(startPos, blockLimit);
@@ -27,10 +26,10 @@ public class CheckOreBlocksFrom extends CheckBlocksFrom {
         return super.startCheck(level);
     }
 
-    NonNullList<TagKey<Block>> getOreTagList(BlockPos pos, Level level){
+    NonNullList<TagKey<Block>> getOreTagList(BlockPos pos, Level level) {
         NonNullList<TagKey<Block>> retList = NonNullList.create();
-        level.getBlockState(pos).getTags().forEach(blockTagKey -> {
-            if(Objects.equals(ORE_TAG_DOMAIN, blockTagKey.location().getNamespace()) && blockTagKey.location().getPath().startsWith(ORE_TAG_PATH_PREFIX)) {
+        level.getBlockState(pos).tags().forEach(blockTagKey -> {
+            if (Objects.equals(ORE_TAG_DOMAIN, blockTagKey.location().getNamespace()) && blockTagKey.location().getPath().startsWith(ORE_TAG_PATH_PREFIX)) {
                 retList.add(blockTagKey);
             }
         });
@@ -40,16 +39,16 @@ public class CheckOreBlocksFrom extends CheckBlocksFrom {
     @Override
     boolean isMatch(BlockPos pos, Level level) {
         BlockState state2 = level.getBlockState(pos);
-        if(state2.isAir()) {
+        if (state2.isAir()) {
             return false;
         }
 
-        if(super.isMatch(pos, level)) {
+        if (super.isMatch(pos, level)) {
             return true;
         }
 
-        for(TagKey<Block> key : oreKeys) {
-            if(state2.is(key)) {
+        for (TagKey<Block> key : oreKeys) {
+            if (state2.is(key)) {
                 return true;
             }
         }

@@ -9,7 +9,7 @@ import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -50,19 +50,19 @@ public class SmithingUpgradeRecipeBuilder {
     }
 
     public void save(RecipeOutput recipeOutput) {
-        ResourceLocation loc = getDefaultRecipeId(result);
-        this.save(recipeOutput, ResourceLocation.fromNamespaceAndPath(loc.getNamespace(), loc.getPath() + "_smithing_upgrade"));
+        Identifier loc = getDefaultRecipeId(result);
+        this.save(recipeOutput, Identifier.fromNamespaceAndPath(loc.getNamespace(), loc.getPath() + "_smithing_upgrade"));
     }
 
-    static ResourceLocation getDefaultRecipeId(ItemLike itemLike) {
+    static Identifier getDefaultRecipeId(ItemLike itemLike) {
         return BuiltInRegistries.ITEM.getKey(itemLike.asItem());
     }
 
     public void save(RecipeOutput recipeOutput, String recipeId) {
-        this.save(recipeOutput, ResourceLocation.parse(recipeId));
+        this.save(recipeOutput, Identifier.parse(recipeId));
     }
 
-    public void save(RecipeOutput recipeOutput, ResourceLocation recipeId) {
+    public void save(RecipeOutput recipeOutput, Identifier recipeId) {
         this.ensureValid(recipeId);
         Advancement.Builder advancementBuilder = recipeOutput.advancement()
             .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
@@ -73,7 +73,7 @@ public class SmithingUpgradeRecipeBuilder {
         recipeOutput.accept(recipeId, smithingtransformrecipe, advancementBuilder.build(recipeId.withPrefix("recipes/" + this.category.getFolderName() + "/")));
     }
 
-    private void ensureValid(ResourceLocation location) {
+    private void ensureValid(Identifier location) {
         if (this.criteria.isEmpty()) {
             throw new IllegalStateException("No way of obtaining recipe " + location);
         }

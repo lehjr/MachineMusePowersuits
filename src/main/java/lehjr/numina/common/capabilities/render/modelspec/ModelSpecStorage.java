@@ -110,7 +110,7 @@ public class ModelSpecStorage implements IModelSpec {
 
     @Override
     public int[] getColorArray() {
-        return  getRenderTag().getIntArray(NuminaConstants.COLORS);
+        return getRenderTag().getIntArray(NuminaConstants.COLORS).orElseGet(() -> new int[0]);
     }
 
     /**

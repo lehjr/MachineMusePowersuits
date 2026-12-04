@@ -64,7 +64,7 @@ public abstract class PartSpecBase {
     }
 
     public boolean getGlow(CompoundTag nbt) {
-        return nbt.contains(NuminaConstants.GLOW) ? nbt.getBoolean(NuminaConstants.GLOW) : this.defaultglow;
+        return nbt.getBooleanOr(NuminaConstants.GLOW, this.defaultglow);
     }
 
     public void setGlow(CompoundTag nbt, boolean g) {
@@ -88,7 +88,7 @@ public abstract class PartSpecBase {
     }
 
     public int getColorIndex(CompoundTag nbt) {
-        return nbt.contains(NuminaConstants.COLOUR_INDEX) ? nbt.getInt(NuminaConstants.COLOUR_INDEX) : this.defaultcolorindex;
+        return nbt.getIntOr(NuminaConstants.COLOUR_INDEX, this.defaultcolorindex);
     }
 
     public void setColorIndex(CompoundTag nbt, int c) {

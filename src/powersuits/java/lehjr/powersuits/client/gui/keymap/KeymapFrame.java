@@ -13,7 +13,7 @@ import lehjr.powersuits.client.control.MPSKeyMapping;
 import lehjr.powersuits.client.overlay.MPSOverlay;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -66,19 +66,19 @@ public class KeymapFrame extends ScrollableFrame {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        super.render(gfx, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(gfx, mouseX, mouseY, partialTick);
         if (this.isEnabled() && this.isVisible()) {
             super.preRender(gfx, mouseX, mouseY, partialTick);
             gfx.pose().pushPose();
             gfx.pose().translate(0.0, -this.currentScrollPixels, 0.0);
 
             for (KeyBindSubFrame subframe : keyBindSubFrames) {
-                subframe.render(gfx, mouseX, (int) (currentScrollPixels + mouseY), partialTick);
+                subframe.extractRenderState(gfx, mouseX, (int) (currentScrollPixels + mouseY), partialTick);
             }
             gfx.pose().popPose();
             super.postRender(gfx, mouseX, mouseY, partialTick);
-            scrollBar.render(gfx, mouseX, mouseY, partialTick);
+            scrollBar.extractRenderState(gfx, mouseX, mouseY, partialTick);
         } else {
             super.preRender(gfx, mouseX, mouseY, partialTick);
             super.postRender(gfx, mouseX, mouseY, partialTick);
@@ -162,16 +162,16 @@ public class KeymapFrame extends ScrollableFrame {
         }
 
         @Override
-        public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-            super.render(gfx, mouseX, mouseY, partialTick);
+        public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+            super.extractRenderState(gfx, mouseX, mouseY, partialTick);
             IconUtils.drawModuleAt(gfx, left() + 2, top() + 3, module, true);
-            checkbox.render(gfx, mouseX, mouseY, partialTick);
+            checkbox.extractRenderState(gfx, mouseX, mouseY, partialTick);
             if (keybindingToRemap != null && keybindingToRemap == kb) {
                 button.setLabel((Component.literal("> ")).append(kb.getKey().getDisplayName().copy().withStyle(ChatFormatting.YELLOW)).append(" <").withStyle(ChatFormatting.YELLOW));
             } else {
                 button.setLabel(kb.getKey().getDisplayName().copy().withStyle( /* keyCodeModifierConflict ? */ ChatFormatting.WHITE /*: ChatFormatting.RED*/));
             }
-            button.render(gfx, mouseX, mouseY, partialTick);
+            button.extractRenderState(gfx, mouseX, mouseY, partialTick);
         }
 
         @Override

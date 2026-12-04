@@ -4,7 +4,7 @@ import lehjr.numina.client.gui.NuminaIcons;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.utils.IconUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class RadioButton extends AbstractIconButton {
     public boolean isSelected = false;
@@ -29,7 +29,7 @@ public class RadioButton extends AbstractIconButton {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         if (isEnabled() && isVisible()) {
             getIcon().draw(gfx.pose(), this.left(), this.top(), color);
             if (isSelected) {

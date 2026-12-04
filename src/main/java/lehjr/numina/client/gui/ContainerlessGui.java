@@ -4,7 +4,7 @@ import lehjr.numina.client.gui.frame.IGuiFrame;
 import lehjr.numina.client.gui.geometry.IRect;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -58,7 +58,7 @@ public class ContainerlessGui extends Screen implements IRect {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float frameTime) {
+    public void render(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float frameTime) {
         update(mouseX, mouseY);
         super.render(gfx, mouseX, mouseY, frameTime);
 //        renderFrames(gfx, mouseX, mouseY, frameTime);
@@ -74,28 +74,28 @@ public class ContainerlessGui extends Screen implements IRect {
         }
     }
 
-    public void renderBg(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+    public void renderBg(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
 
     }
 
     @Override
-    public void renderBackground(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(gfx, mouseX, mouseY, partialTick);
-        super.renderTransparentBackground(gfx);
+    public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(gfx, mouseX, mouseY, partialTick);
+        super.extractBlurredBackground(gfx);
         renderBg(gfx, mouseX, mouseY, partialTick);
     }
 
-//    public void renderFrames(GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
+//    public void renderFrames(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTicks) {
 //        for (IGuiFrame frame : frames) {
 //            frame.render(gfx, mouseX, mouseY, partialTicks);
 //        }
 //    }
 
-    public void renderLabels(GuiGraphics gfx, int mouseX, int mouseY) {
+    public void renderLabels(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
         renderFrameLabels(gfx, mouseX, mouseY);
     }
 
-    public void renderFrameLabels(GuiGraphics gfx, int mouseX, int mouseY) {
+    public void renderFrameLabels(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
         for (Renderable renderable : renderables) {
             if (renderable instanceof IGuiFrame frame) {
                 frame.renderLabels(gfx, mouseX, mouseY);
@@ -159,10 +159,10 @@ public class ContainerlessGui extends Screen implements IRect {
         return true;
     }
 
-    public void renderTooltip(GuiGraphics gfx, int mouseX, int mouseY) {
+    public void renderTooltip(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
         List<Component> tooltip = getToolTip(mouseX, mouseY);
         if (tooltip != null) {
-            // TODO: test this and if it doesn't work use the GuiGraphics version
+            // TODO: test this and if it doesn't work use the GuiGraphicsExtractor version
             setTooltipForNextRenderPass(tooltip.stream().map(Component::getVisualOrderText).collect(Collectors.toList()));
         }
     }

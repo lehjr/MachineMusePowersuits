@@ -35,7 +35,6 @@ import lehjr.numina.client.gui.frame.ModularItemSelectionFrame;
 import lehjr.numina.client.gui.frame.ScrollableFrame;
 import lehjr.numina.client.gui.geometry.IRect;
 import lehjr.numina.client.gui.geometry.Rect;
-import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.render.modelspec.IModelSpec;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.math.Color;
@@ -47,7 +46,7 @@ import lehjr.numina.common.utils.IconUtils;
 import lehjr.numina.common.utils.StringUtils;
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.network.chat.Component;
@@ -247,10 +246,10 @@ public class ColorPickerFrame extends ScrollableFrame {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         double scrolledY = mouseY + currentScrollPixels;
-        super.render(gfx, mouseX, mouseY, partialTick);
-        scrollBar.render(gfx, mouseX, mouseY, partialTick);
+        super.extractRenderState(gfx, mouseX, mouseY, partialTick);
+        scrollBar.extractRenderState(gfx, mouseX, mouseY, partialTick);
 
         if (this.isVisible() && this.isEnabled()) {
             if (colors.size() > selectedColor) {
@@ -261,9 +260,9 @@ public class ColorPickerFrame extends ScrollableFrame {
             gfx.pose().translate(0.0, -this.currentScrollPixels, 0.0);
 
             rects.stream().filter(VanillaSlider.class::isInstance).map(VanillaSlider.class::cast).forEach(slider->
-                slider.render(gfx, mouseX, (int) scrolledY, partialTick));
-            this.colorBox.render(gfx, mouseX, (int) scrolledY, partialTick);
-            this.colorLabel.render(gfx, mouseX, (int) scrolledY, partialTick);
+                slider.extractRenderState(gfx, mouseX, (int) scrolledY, partialTick));
+            this.colorBox.extractRenderState(gfx, mouseX, (int) scrolledY, partialTick);
+            this.colorLabel.extractRenderState(gfx, mouseX, (int) scrolledY, partialTick);
             gfx.pose().popPose();
             super.postRender(gfx, mouseX, mouseY, partialTick);
         } else {
@@ -373,7 +372,7 @@ public class ColorPickerFrame extends ScrollableFrame {
         }
 
         @Override
-        public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+        public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
             NuminaIcons icon = IconUtils.getIcon();
 
             // colors

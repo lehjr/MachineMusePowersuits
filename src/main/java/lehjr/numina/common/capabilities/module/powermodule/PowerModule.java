@@ -20,7 +20,7 @@ public abstract class PowerModule implements IPowerModule {
         this.module = module;
         this.category = category;
         this.target = target;
-        this.categoryTitle = category.getConfigTitle().trim().replaceAll(" ", "_");
+        this.categoryTitle = category.getConfigTitle().trim().replace(" ", "_");
         this.propertyModifiers = new HashMap<>();
     }
 

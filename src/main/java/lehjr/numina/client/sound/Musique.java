@@ -6,7 +6,7 @@ import lehjr.numina.client.config.NuminaClientConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -38,10 +38,10 @@ public class Musique {
     }
 
     public static String makeSoundString(Player player, SoundEvent soundEvt) {
-        return makeSoundString(player, soundEvt.getLocation());
+        return makeSoundString(player, soundEvt.location());
     }
 
-    public static String makeSoundString(Player player, ResourceLocation soundname) {
+    public static String makeSoundString(Player player, Identifier soundname) {
         return player.getUUID().toString() + soundname;
     }
 

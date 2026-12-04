@@ -26,51 +26,12 @@
 
 package lehjr.numina.client.model.obj;
 
-import lehjr.numina.client.model.helper.ModelHelper;
-import lehjr.numina.common.math.Color;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 
-import javax.annotation.Nonnull;
-import java.util.ArrayList;
 import java.util.List;
 
-public class OBJBakedPart extends BakedModelWrapper {
-    public OBJBakedPart(BakedModel originalModel) {
-        super(originalModel);
-    }
-
-    @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand) {
-        return super.getQuads(state, side, rand);
-    }
-
-    @Override
-    public @Nonnull List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, @Nonnull RandomSource rand, @Nonnull ModelData extraData, @Nullable RenderType renderType) {
-        // no extra data
-        if (extraData == ModelData.EMPTY) {
-            return originalModel.getQuads(state, side, rand, extraData, renderType);
-        } else {
-            // part is visibile
-            boolean visible = extraData.has(OBJPartData.VISIBLE) ? extraData.get(OBJPartData.VISIBLE) : true;
-            if (visible) {
-                // glow is opposite ambient occlusion
-                boolean glow = (extraData.has(OBJPartData.GLOW) ? extraData.get(OBJPartData.GLOW) : false);
-                // color applied to all quads in the part
-                Color color = extraData.has(OBJPartData.COLOR) ? new Color(extraData.get(OBJPartData.COLOR)) : Color.WHITE;
-
-//                NuminaLogger.logError("color in baked part: " + color);
-
-                return ModelHelper.getColoredQuadsWithGlow(originalModel.getQuads(state, side, rand, extraData, renderType), color, glow);
-            }
-        }
-        return new ArrayList<>();
+public record OBJBakedPart(List<BakedQuad> quads) {
+    public List<BakedQuad> getQuads() {
+        return quads;
     }
 }

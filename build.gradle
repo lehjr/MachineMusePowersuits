@@ -278,24 +278,38 @@ neoForge {
             server()
             gameDirectory.value(runsFolder.dir('server'))
         }
-        data {
-            data()
-            gameDirectory.value(runsFolder.dir('data'))
-            programArguments.addAll('--all', '--output', file('src/datagen/generated/').absolutePath,
+
+        // Helper closure to share arguments between clientData and serverData
+        def configureDataRun = { run ->
+            run.gameDirectory.value(runsFolder.dir('data'))
+            run.programArguments.addAll('--all', '--output', file('src/datagen/generated/').absolutePath,
                     '--mod', 'numina', '--existing', file('src/main/resources/').absolutePath)
+            run.sourceSet = sourceSets.runData
+            run.loadedMods = [mods.numinaData, mods.powersuitsData]
+            run.programArguments.addAll('--mod', 'powersuits', '--existing', file('src/powersuits/resources/').absolutePath)
+        }
 
-            sourceSet = sourceSets.runData
-            loadedMods = [mods.numinaData, mods.powersuitsData]
-            programArguments.addAll('--mod', 'powersuits', '--existing', file("src/powersuits/resources/").absolutePath)
+        clientData {
+            clientData()
+            configureDataRun(it)
+        }
 
+        serverData {
+            serverData()
+            configureDataRun(it)
         }
     }
 }
 
-// Ensure any jar without the necessary FML manifest attributes gets picked up via legacy classpath.
-// This configuration only exists after setting the neoForge version above.
-configurations.dataAdditionalRuntimeClasspath.extendsFrom configurations.datagenNonMod
+tasks.register('runData') {
+    group = 'moddev'
+    description = 'Runs both clientData and serverData generation tasks'
+    dependsOn('runClientData', 'runServerData')
+}
 
+// Ensure any jar without the necessary FML manifest attributes gets picked up via legacy classpath.
+configurations.clientDataAdditionalRuntimeClasspath.extendsFrom configurations.datagenNonMod
+configurations.serverDataAdditionalRuntimeClasspath.extendsFrom configurations.datagenNonMod
 
 static void exclusiveRepo(RepositoryHandler handler, String url, Consumer<InclusiveRepositoryContentDescriptor> filterSetup) {
     handler.exclusiveContent {

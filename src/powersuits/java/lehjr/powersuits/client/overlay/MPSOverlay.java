@@ -36,7 +36,7 @@ public class MPSOverlay {
                     kbDisplay.setLeft(MPSClientConfig.hud_keybind_x);
                     kbDisplay.setTop(top);
                     kbDisplay.setBottom(top + 16);
-                    kbDisplay.render(gfx, 0, 0, 0);
+                    kbDisplay.extractRenderState(gfx, 0, 0, 0);
                     top += 16;
                 }
             }

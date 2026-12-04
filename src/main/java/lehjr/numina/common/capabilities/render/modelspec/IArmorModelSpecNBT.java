@@ -26,8 +26,8 @@
 
 package lehjr.numina.common.capabilities.render.modelspec;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public interface IArmorModelSpecNBT extends IModelSpec {
-    public ResourceLocation getArmorTexture(PartSpecBase part); // fixme: find texture based on part
+    public Identifier getArmorTexture(PartSpecBase part); // fixme: find texture based on part
 }

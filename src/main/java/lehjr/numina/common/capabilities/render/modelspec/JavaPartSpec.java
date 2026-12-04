@@ -3,20 +3,20 @@ package lehjr.numina.common.capabilities.render.modelspec;
 import com.google.common.base.Objects;
 import lehjr.numina.common.math.Color;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 
 /**
  * This just provides a way to tie the armor skin for vanilla armor
  */
 public class JavaPartSpec extends PartSpecBase {
-    final ResourceLocation textureLocation;
+    final Identifier textureLocation;
 
     public JavaPartSpec(final SpecBase spec,
                         final SpecBinding binding,
                         final Color color,
                         final String partName,
-                        final ResourceLocation textureLocation) {
+                        final Identifier textureLocation) {
         this(spec, binding, color, partName, textureLocation, false);
     }
 
@@ -24,7 +24,7 @@ public class JavaPartSpec extends PartSpecBase {
                         final SpecBinding binding,
                         final Color color,
                         final String partName,
-                        final ResourceLocation textureLocation,
+                        final Identifier textureLocation,
                         boolean glow) {
         super(spec, binding, partName, color, glow);
         this.textureLocation = textureLocation;
@@ -45,7 +45,7 @@ public class JavaPartSpec extends PartSpecBase {
         return super.getDisaplayName();
     }
 
-    public ResourceLocation getTextureLocation() {
+    public Identifier getTextureLocation() {
         return textureLocation;
     }
 

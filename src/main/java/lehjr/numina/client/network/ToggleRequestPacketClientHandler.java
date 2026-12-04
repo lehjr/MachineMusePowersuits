@@ -3,11 +3,11 @@ package lehjr.numina.client.network;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
 public class ToggleRequestPacketClientHandler {
-    public static void handlePacket(ResourceLocation registryName, boolean toggleval) {
+    public static void handlePacket(Identifier registryName, boolean toggleval) {
             Player player = Minecraft.getInstance().player;
             if (player == null) {
                 return;

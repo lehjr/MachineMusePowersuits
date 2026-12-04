@@ -20,12 +20,12 @@ public interface IModelSpec {
             renderTag = getDefaultRenderTag();
         }
         NonNullList<SpecBase> specs = NonNullList.create();
-        for (String key : renderTag.getAllKeys()) {
+        for (String key : renderTag.keySet()) {
             if (key.equals(NuminaConstants.COLORS)) {
                 continue;
             }
             if (renderTag.get(key) instanceof CompoundTag) {
-                SpecBase testSpec = NuminaModelSpecRegistry.getInstance().getModel(renderTag.getCompound(key));
+                SpecBase testSpec = NuminaModelSpecRegistry.getInstance().getModel(renderTag.getCompound(key).orElseGet(CompoundTag::new));
                 if (isSpecValid(testSpec)) {
                     specs.add(testSpec);
                 }
@@ -63,7 +63,7 @@ public interface IModelSpec {
     int[] getColorArray();
 
     default int[] getColorArrayOrDefault() {
-        return getRenderTagOrDefault().getIntArray(NuminaConstants.COLORS);
+        return getRenderTagOrDefault().getIntArray(NuminaConstants.COLORS).orElseGet(() -> new int[0]);
     }
 
     int getNewColorIndex(List<Integer> colors, List<Integer> oldColors, Integer index);

@@ -44,16 +44,16 @@ import lehjr.numina.common.capabilities.render.modelspec.SpecType;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.math.Color;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.model.ItemTransform;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.resources.model.cuboid.ItemTransform;
+import net.minecraft.client.resources.model.cuboid.ItemTransforms;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import org.gradle.tooling.internal.protocol.ModelIdentifier;
 import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
@@ -98,8 +98,8 @@ public enum ModelSpecLoader {
     public void parse() {
         ResourceManager manager = getManager();
         try {
-            Map<ResourceLocation, Resource> modelSpecFiles = manager.listResources("modelspec", (resourceLocation) -> resourceLocation.getPath().endsWith(".json"));
-            for (Map.Entry<ResourceLocation, Resource> entry : modelSpecFiles.entrySet()) {
+            Map<Identifier, Resource> modelSpecFiles = manager.listResources("modelspec", (Identifier) -> Identifier.getPath().endsWith(".json"));
+            for (Map.Entry<Identifier, Resource> entry : modelSpecFiles.entrySet()) {
                 BufferedReader reader = entry.getValue().openAsReader();
                 Object object = JsonParser.parseReader(reader);
                 if (object instanceof JsonObject && ((JsonObject) object).has(MODEL_SPEC)) {
@@ -169,10 +169,10 @@ public enum ModelSpecLoader {
      */
     void parseObjModelSpec(JsonObject modelJson, SpecType specType, String specName, boolean isDefault, boolean isSingle) {
         // Load model location
-        ResourceLocation modelLocation = ResourceLocation.parse(modelJson.get(FILE).getAsString());
-        ModelResourceLocation modelResourceLocation = new ModelResourceLocation(modelLocation, "standalone");
+        Identifier modelLocation = Identifier.parse(modelJson.get(FILE).getAsString());
+//        ModelIdentifier modelIdentifier = new ModelIdentifier(modelLocation, "standalone");
 
-        ModelBakeEventHandler.addLocation(modelResourceLocation);
+        ModelBakeEventHandler.addLocation(modelLocation);
         if (!isSingle) {
             specName = specName(modelLocation);
         }
@@ -180,8 +180,8 @@ public enum ModelSpecLoader {
         parseObjModelSpec(modelJson, specType, specName, isDefault, modelLocation);
     }
 
-    void parseObjModelSpec(JsonObject modelJson, SpecType specType, String specName, boolean isDefault, ResourceLocation modelLocation) {
-        Transformation modelTransform = Transformation.identity();
+    void parseObjModelSpec(JsonObject modelJson, SpecType specType, String specName, boolean isDefault, Identifier modelLocation) {
+        Transformation modelTransform = Transformation.IDENTITY;
         ItemTransforms itemTransforms = ItemTransforms.NO_TRANSFORMS;
 
         // check for item camera transforms
@@ -269,7 +269,7 @@ public enum ModelSpecLoader {
         }
     }
 
-    static final ResourceLocation ignored = ResourceLocation.fromNamespaceAndPath(NuminaConstants.MOD_ID, "ignored");
+    static final Identifier ignored = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "ignored");
     static void parseJavaModelPart(JavaModelSpec javaModel, JsonObject partJson, SpecBinding binding) {
         String name = partJson.get(NAME).getAsString();
         boolean glow = partJson.has(GLOW) && partJson.get(GLOW).getAsBoolean();
@@ -290,8 +290,8 @@ public enum ModelSpecLoader {
         Color bodyColor = bodyJson.has(COLOR) ? parseColor(bodyJson.get(COLOR).getAsString()) : Color.WHITE;
         Color legsColor = legsJson.has(COLOR) ? parseColor(legsJson.get(COLOR).getAsString()) : Color.WHITE;
 
-        ResourceLocation bodyTexture = ResourceLocation.parse(bodyJson.get(TEXTURE).getAsString());
-        ResourceLocation legsTexture = ResourceLocation.parse(legsJson.get(TEXTURE).getAsString());
+        Identifier bodyTexture = Identifier.parse(bodyJson.get(TEXTURE).getAsString());
+        Identifier legsTexture = Identifier.parse(legsJson.get(TEXTURE).getAsString());
 
         putJavaModelPartSpecs(false, existingspec, bodyTexture, bodyColor);
         putJavaModelPartSpecs(true, existingspec, legsTexture, legsColor);
@@ -301,7 +301,7 @@ public enum ModelSpecLoader {
         return slot.getName() + "." + target.name();
     }
 
-    static void putJavaModelPartSpecs(boolean isLegs, JavaModelSpec javaModelSpec, ResourceLocation textureLocation, Color color) {
+    static void putJavaModelPartSpecs(boolean isLegs, JavaModelSpec javaModelSpec, Identifier textureLocation, Color color) {
         if (isLegs) {
             EquipmentSlot slot = EquipmentSlot.LEGS;
             for (MorphTarget target : MorphTarget.getMorphTargetsFromEquipmentSlot(slot)) {
@@ -402,7 +402,7 @@ public enum ModelSpecLoader {
         return NuminaModelSpecRegistry.getInstance();
     }
 
-    String specName(ResourceLocation location) {
+    String specName(Identifier location) {
         String path = location.getPath();
         if (path.contains("/")) {
             path = location.getPath().substring(path.lastIndexOf("/") + 1);

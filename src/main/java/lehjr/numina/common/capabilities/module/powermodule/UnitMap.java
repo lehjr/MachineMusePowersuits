@@ -16,7 +16,7 @@ public enum UnitMap {
     MAP;
     protected Map<String, String> units = new HashMap<>();
 
-    public static void addUnitLabel(@Nonnull String propertyName, String unit) {
+    public static void addUnitLabel(String propertyName, String unit) {
         if (unit != null && !unit.isEmpty()) {
             if (!MAP.units.containsKey(propertyName)) {
                 if (unit.startsWith(NuminaConstants.MODULE_TRADEOFF_PREFIX)) {
@@ -28,7 +28,7 @@ public enum UnitMap {
         }
     }
 
-    public static String getUnit(@Nonnull String propertyName) {
+    public static String getUnit(String propertyName) {
         return MAP.units.getOrDefault(propertyName, "");
     }
 }

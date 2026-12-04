@@ -13,7 +13,7 @@ import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.serverbound.ModeChangeRequestPacketServerBound;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.IconUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
@@ -67,10 +67,10 @@ public class RadialModeSelectionFrame extends AbstractGuiFrame<DrawableTile> {
     }
 
     @Override
-    public void render(GuiGraphics matrixStackIn, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor matrixStackIn, int mouseX, int mouseY, float partialTick) {
         //Draw the installed power fist modes
         for (ClickableModule mode : modeButtons) {
-            mode.render(matrixStackIn, mouseX, mouseY, partialTick);
+            mode.extractRenderState(matrixStackIn, mouseX, mouseY, partialTick);
         }
         //Draw the selected mode indicator
         drawSelection(matrixStackIn);
@@ -121,7 +121,7 @@ public class RadialModeSelectionFrame extends AbstractGuiFrame<DrawableTile> {
         return selectedModule;
     }
 
-    public void drawSelection(GuiGraphics gfx) {
+    public void drawSelection(GuiGraphicsExtractor gfx) {
         ClickableModule module = getSelectedModule();
         if (module != null) {
             MusePoint2D pos = module.center();

@@ -5,7 +5,7 @@ import lehjr.powersuits.common.network.packets.clienthandlers.SetSprintAssistDou
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import javax.annotation.Nonnull;
 
 public record SetSprintAssistDoubleClientBound(double boost) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<SetSprintAssistDoubleClientBound> ID = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(MPSConstants.MOD_ID, "sprint_assist_value_request_to_client"));
+    public static final CustomPacketPayload.Type<SetSprintAssistDoubleClientBound> ID = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, "sprint_assist_value_request_to_client"));
 
     @Nonnull
     public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {

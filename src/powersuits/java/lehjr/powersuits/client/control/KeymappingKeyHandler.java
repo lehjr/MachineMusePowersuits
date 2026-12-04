@@ -16,7 +16,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -209,13 +209,13 @@ public class KeymappingKeyHandler {
         }
     }
 
-    public static void registerKeybinding(ResourceLocation registryName, boolean showOnHud) {
+    public static void registerKeybinding(Identifier registryName, boolean showOnHud) {
 //        NuminaLogger.logDebug("trying to register kb for : " + registryName);
         String keybindingName = "keybinding." + registryName.getNamespace() + "." + registryName.getPath();
         registerKeyBinding(registryName, keybindingName, GLFW.GLFW_KEY_UNKNOWN, MPSConstants.MPS_ITEM_GROUP, showOnHud, false);
     }
 
-    public static void registerKeyBinding(ResourceLocation registryName, String  keybindingName, int keyIn, String category, boolean showOnHud, boolean overwrite) {
+    public static void registerKeyBinding(Identifier registryName, String  keybindingName, int keyIn, String category, boolean showOnHud, boolean overwrite) {
         if (overwrite || !keyMappings.containsKey(keybindingName) ) {
 //            NuminaLogger.logDebug("actually registering kb for : " + registryName);
             keyMappings.put(keybindingName, new MPSKeyMapping(registryName, keybindingName, keyIn, category, showOnHud));

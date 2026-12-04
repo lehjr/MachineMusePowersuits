@@ -1,5 +1,6 @@
 package lehjr.numina.common.math;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import lehjr.numina.common.base.NuminaLogger;
 import org.joml.Vector4f;
 
@@ -87,7 +88,7 @@ public class Color /*implements INBTSerializable<IntTag>*/ {
         return new float[]{r,g,b,a};
     }
 
-//    public void setGuiGraphicsColor(GuiGraphics gfx) {
+//    public void setGuiGraphicsExtractorColor(GuiGraphicsExtractor gfx) {
 //        gfx.setColor(r, g, b, a);
 //    }
 //
@@ -157,11 +158,6 @@ public class Color /*implements INBTSerializable<IntTag>*/ {
         val = val | ((int) (b * 255) << 8);
         val = val | ((int) (r * 255));
         return val;
-    }
-
-
-    public void setShaderColor() {
-        RenderSystem.setShaderColor(r, g, b, a);
     }
 
     /**

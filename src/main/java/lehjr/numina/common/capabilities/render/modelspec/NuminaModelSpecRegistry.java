@@ -65,12 +65,12 @@ public class NuminaModelSpecRegistry extends NuminaRegistry<SpecBase> {
     }
 
     public SpecBase getModel(CompoundTag nbt) {
-        return get(nbt.getString(NuminaConstants.MODEL));
+        return get(nbt.getStringOr(NuminaConstants.MODEL, ""));
     }
 
     public PartSpecBase getPart(CompoundTag nbt, SpecBase model) {
         if (model == null) return null;
-        return model.get(nbt.getString(NuminaConstants.PART));
+        return model.get(nbt.getStringOr(NuminaConstants.PART, ""));
     }
 
     public PartSpecBase getPart(CompoundTag nbt) {
@@ -91,11 +91,10 @@ public class NuminaModelSpecRegistry extends NuminaRegistry<SpecBase> {
         }
     }
 
-
     @Nullable
     public CompoundTag getSpecTag(CompoundTag renderTag, PartSpecBase spec) {
         String name = makeName(spec);
-        return (renderTag.contains(name)) ? (renderTag.getCompound(name)) : null;
+        return renderTag.getCompound(name).orElse(null);
     }
 
     public String makeName(PartSpecBase spec) {

@@ -3,7 +3,7 @@ package lehjr.powersuits.common.registration;
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraft.Util;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
@@ -25,7 +25,7 @@ public class MPSArmorMaterial {
         map.put(ArmorItem.Type.HELMET, 0);
         map.put(ArmorItem.Type.BODY, 0);
     }), 15, SoundEvents.ARMOR_EQUIP_GENERIC, () -> Ingredient.of(Items.AIR),
-            List.of(new ArmorMaterial.Layer(ResourceLocation.parse("leather"), "", true),
-                    new ArmorMaterial.Layer(ResourceLocation.parse("leather"), "_overlay", false)),
+            List.of(new ArmorMaterial.Layer(Identifier.parse("leather"), "", true),
+                    new ArmorMaterial.Layer(Identifier.parse("leather"), "_overlay", false)),
             0F, 0.0F));
 }

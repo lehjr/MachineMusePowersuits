@@ -6,6 +6,7 @@ import lehjr.numina.common.registration.NuminaCapabilities;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -40,31 +41,41 @@ public class HeatUtils {
     }
 
     public static double coolPlayer(LivingEntity entity, double coolJoules) {
-        if (entity.level().isClientSide /*|| entity.abilities.instabuild */) {
+        if (entity.level().isClientSide() || !(coolJoules > 0)) {
             return 0;
         }
 
         double coolingLeft = coolJoules;
-        if (entity instanceof Player) {
-            Player player = (Player) entity;
-            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-                ItemStack stack = player.getInventory().getItem(i);
-                if (entity.isUsingItem() && player.getInventory().getSelected() == stack) {
-                    continue;
-                }
-                if (coolingLeft > 0) {
-                    coolingLeft -= coolItem(stack, coolingLeft);
-                } else {
+        if (entity instanceof Player player) {
+            int size = player.getInventory().getContainerSize();
+            ItemStack activeUseStack = entity.isUsingItem() ? entity.getUseItem() : ItemStack.EMPTY;
+
+            for (int i = 0; i != size; i++) {
+                if (!(coolingLeft > 0)) {
                     break;
                 }
+                ItemStack stack = player.getInventory().getItem(i);
+                if (stack.isEmpty()) {
+                    continue;
+                }
+                // Skip whichever stack (mainhand OR offhand) is actively being used
+                if (!activeUseStack.isEmpty() && (stack == activeUseStack || ItemStack.matches(stack, activeUseStack))) {
+                    continue;
+                }
+                coolingLeft -= coolItem(stack, coolingLeft);
             }
         } else {
             for (EquipmentSlot slot : EquipmentSlot.values()) {
-                if (coolingLeft > 0) {
-                    coolingLeft -= coolItem(ItemUtils.getItemFromEntitySlot(entity, slot), coolingLeft);
-                } else {
+                if (!(coolingLeft > 0)) {
                     break;
                 }
+                if (entity.isUsingItem() && entity.getUsedItemHand() == InteractionHand.MAIN_HAND && slot == EquipmentSlot.MAINHAND) {
+                    continue;
+                }
+                if (entity.isUsingItem() && entity.getUsedItemHand() == InteractionHand.OFF_HAND && slot == EquipmentSlot.OFFHAND) {
+                    continue;
+                }
+                coolingLeft -= coolItem(ItemUtils.getItemFromEntitySlot(entity, slot), coolingLeft);
             }
         }
         return coolJoules - coolingLeft;
@@ -74,7 +85,7 @@ public class HeatUtils {
      * Should only be called server side
      */
     public static double heatPlayer(LivingEntity entity, double heatJoules) {
-        if (entity.level().isClientSide /*|| entity.abilities.instabuild */) {
+        if (entity.level().isClientSide() /*|| entity.abilities.instabuild */) {
             return 0;
         }
 

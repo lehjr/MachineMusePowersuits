@@ -14,8 +14,8 @@ import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.item.Battery;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -25,45 +25,78 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.EntityCapability;
 import net.neoforged.neoforge.capabilities.ItemCapability;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.energy.ComponentEnergyStorage;
-import net.neoforged.neoforge.items.ComponentItemHandler;
-
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.energy.ItemAccessEnergyHandler;
+import net.neoforged.neoforge.transfer.item.ItemAccessItemHandler;
+import org.jspecify.annotations.Nullable;
 
 public class NuminaCapabilities {
     public static final class Inventory {
-        public static final ItemCapability<IModularItem, Void> MODULAR_ITEM = ItemCapability.createVoid(create("modular_item"), IModularItem.class);
-        public static final ItemCapability<IModeChangingItem, Void> MODE_CHANGING_MODULAR_ITEM = ItemCapability.createVoid(create("mode_changing_modular_tem"), IModeChangingItem.class);
+        public static final ItemCapability<IModularItem, ItemAccess> MODULAR_ITEM =
+            ItemCapability.create(create("modular_item"), IModularItem.class, ItemAccess.class);
+        public static final ItemCapability<IModeChangingItem, ItemAccess> MODE_CHANGING_MODULAR_ITEM =
+            ItemCapability.create(create("mode_changing_modular_tem"), IModeChangingItem.class, ItemAccess.class);
     }
 
     public static final class Module {
-        public static final ItemCapability<IPowerModule, Void> POWER_MODULE = ItemCapability.createVoid(create("powermodule"), IPowerModule.class);
-        public static final ItemCapability<IOtherModItemsAsModules, Void> EXTERNAL_MOD_ITEMS_AS_MODULES = ItemCapability.createVoid(create("external_mod_items"), IOtherModItemsAsModules.class);
+        public static final ItemCapability<IPowerModule, @Nullable Void> POWER_MODULE =
+            ItemCapability.createVoid(create("powermodule"), IPowerModule.class);
+        public static final ItemCapability<IOtherModItemsAsModules, @Nullable Void> EXTERNAL_MOD_ITEMS_AS_MODULES =
+            ItemCapability.createVoid(create("external_mod_items"), IOtherModItemsAsModules.class);
     }
 
-    //    public static final ItemCapability<IHighlight, Void> HIGHLIGHT = ItemCapability.createVoid(create("highlight"), IHighlight.class);
-    public static final ItemCapability<IChameleon, Void> CHAMELEON = ItemCapability.createVoid(create("chameleon"), IChameleon.class);
+    public static final ItemCapability<IModelSpec, @Nullable Void> RENDER =
+        ItemCapability.createVoid(create("render"), IModelSpec.class);
 
-    public static final ItemCapability<IModelSpec, Void> RENDER = ItemCapability.createVoid(create("render"), IModelSpec.class);
+    public static final EntityCapability<IPlayerKeyStates,  @Nullable Void> PLAYER_KEYSTATES =
+        EntityCapability.createVoid(create("keystates"), IPlayerKeyStates.class);
 
-    public static final EntityCapability<IPlayerKeyStates, Void> PLAYER_KEYSTATES = EntityCapability.createVoid(create("keystates"), IPlayerKeyStates.class);
-
-    public static final ItemCapability<IHeatStorage, Void> HEAT = ItemCapability.createVoid(create("heat"), IHeatStorage.class);
+    public static final ItemCapability<IHeatStorage, @Nullable Void> HEAT =
+        ItemCapability.createVoid(create("heat"), IHeatStorage.class);
 
     public static final class ColorCap {
-        public static final ItemCapability<IColorTag, Void> COLOR_ITEM = ItemCapability.createVoid(create("color"), IColorTag.class);
-        public static final BlockCapability<IColorTag, Void> COLOR_BLOCK = BlockCapability.createVoid(create("color"), IColorTag.class);
-        public static final EntityCapability<IColorTag, Void> COLOR_ENTITY = EntityCapability.createVoid(create("color"), IColorTag.class);
+        public static final ItemCapability<IColorTag,  @Nullable Void> COLOR_ITEM =
+            ItemCapability.createVoid(create("color"), IColorTag.class);
+        public static final BlockCapability<IColorTag,  @Nullable Void> COLOR_BLOCK =
+            BlockCapability.createVoid(create("color"), IColorTag.class);
+        public static final EntityCapability<IColorTag,  @Nullable Void> COLOR_ENTITY =
+            EntityCapability.createVoid(create("color"), IColorTag.class);
     }
 
+    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        // Batteries --------------------------------------------------------------------------------------------------
+        event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new ItemAccessEnergyHandler(access, NuminaCodecs.ENERGY, NuminaCommonConfig.batteryMaxEnergy1, NuminaCommonConfig.batteryMaxTransfer1), NuminaItems.BATTERY_1.get());
+        event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new ItemAccessEnergyHandler(access, NuminaCodecs.ENERGY, NuminaCommonConfig.batteryMaxEnergy2, NuminaCommonConfig.batteryMaxTransfer2), NuminaItems.BATTERY_2.get());
+        event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new ItemAccessEnergyHandler(access, NuminaCodecs.ENERGY, NuminaCommonConfig.batteryMaxEnergy3, NuminaCommonConfig.batteryMaxTransfer3), NuminaItems.BATTERY_3.get());
+        event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new ItemAccessEnergyHandler(access, NuminaCodecs.ENERGY, NuminaCommonConfig.batteryMaxEnergy4, NuminaCommonConfig.batteryMaxTransfer4), NuminaItems.BATTERY_4.get());
+
+        event.registerItem(Module.POWER_MODULE, (stack, ctx) -> new Battery.BatteryPowerModule(stack, 1), NuminaItems.BATTERY_1.get());
+        event.registerItem(Module.POWER_MODULE, (stack, ctx) -> new Battery.BatteryPowerModule(stack, 2), NuminaItems.BATTERY_2.get());
+        event.registerItem(Module.POWER_MODULE, (stack, ctx) -> new Battery.BatteryPowerModule(stack, 3), NuminaItems.BATTERY_3.get());
+        event.registerItem(Module.POWER_MODULE, (stack, ctx) -> new Battery.BatteryPowerModule(stack, 4), NuminaItems.BATTERY_4.get());
+
+        // Blocks -----------------------------------------------------------------------------------------------------
+        event.registerBlockEntity(Capabilities.Item.BLOCK, NuminaBlockEntities.CHARGING_BASE_BLOCK_ENTITY.get(), (o, direction) -> o.getItemHandler());
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, NuminaBlockEntities.CHARGING_BASE_BLOCK_ENTITY.get(), (o, direction) -> o.getEnergyHandler());
+        event.registerItem(Capabilities.Item.ITEM, (stack, access) -> new ItemAccessItemHandler(access, DataComponents.CONTAINER, 1), NuminaBlocks.CHARGING_BASE_BLOCK.get().asItem());
+
+        // Entities ---------------------------------------------------------------------------------------------------
+        event.registerEntity(NuminaCapabilities.PLAYER_KEYSTATES, EntityTypes.PLAYER, (player, context) -> player.getData(NuminaCodecs.KEYSTATE_HANDLER));
+    }
+
+    @Nullable
     public static IPowerModule getPowerModuleCapability(ItemStack module) {
-        return module.getCapability(Module.POWER_MODULE, null);
+        return module.getCapability(Module.POWER_MODULE);
+    }
+
+    @Nullable
+    public static IModeChangingItem getModeChangingModularItem(ItemStack modularItem, ItemAccess access) {
+        return modularItem.getCapability(Inventory.MODE_CHANGING_MODULAR_ITEM, access);
     }
 
     @Nullable
     public static IModeChangingItem getModeChangingModularItem(ItemStack modularItem) {
-        return modularItem.getCapability(Inventory.MODE_CHANGING_MODULAR_ITEM);
+        return getModeChangingModularItem(modularItem, ItemAccess.forStack(modularItem));
     }
 
     @Nullable
@@ -74,22 +107,27 @@ public class NuminaCapabilities {
     @Nullable
     public static IModeChangingItem getModeChangingModularItemOrStored(ItemStack modularItem, HolderLookup.Provider provider) {
         IModeChangingItem mcmi = getModeChangingModularItem(modularItem);
-        if(mcmi != null) {
+        if (mcmi != null) {
             return mcmi;
         }
         IOtherModItemsAsModules foreignModuleCap = modularItem.getCapability(Module.EXTERNAL_MOD_ITEMS_AS_MODULES);
-        if(foreignModuleCap != null) {
+        if (foreignModuleCap != null) {
             return foreignModuleCap.getStoredModeChangingModuleCapInStorage(provider);
         }
         return null;
     }
 
     @Nullable
-    public static IModularItem getModularItem(ItemStack modularItem) {
-        return modularItem.getCapability(Inventory.MODULAR_ITEM);
+    public static IModularItem getModularItem(ItemStack modularItem, ItemAccess access) {
+        return modularItem.getCapability(Inventory.MODULAR_ITEM, access);
     }
 
-    public static boolean modularItemCapIsPresent(@Nonnull ItemStack itemStack) {
+    @Nullable
+    public static IModularItem getModularItem(ItemStack modularItem) {
+        return getModularItem(modularItem, ItemAccess.forStack(modularItem));
+    }
+
+    public static boolean modularItemCapIsPresent(ItemStack itemStack) {
         return getModularItem(itemStack) != null;
     }
 
@@ -97,7 +135,7 @@ public class NuminaCapabilities {
         return modularItemCapIsPresent(player.getItemBySlot(slot));
     }
 
-    public static boolean modeChangingModularItemCapIsPresent(@Nonnull ItemStack modularItem) {
+    public static boolean modeChangingModularItemCapIsPresent(ItemStack modularItem) {
         return getModeChangingModularItem(modularItem) != null;
     }
 
@@ -107,7 +145,7 @@ public class NuminaCapabilities {
         if (cap != null) {
             return cap;
         }
-        return modularItem.getCapability(Inventory.MODULAR_ITEM);
+        return getModularItem(modularItem);
     }
 
     @Nullable
@@ -116,36 +154,17 @@ public class NuminaCapabilities {
         if (cap != null) {
             return cap;
         }
-        return modularItem.getCapability(Inventory.MODULAR_ITEM);
+        return getModularItem(modularItem);
     }
 
     // Note: path can only be lower case or underscore
-    private static ResourceLocation create(String path) {
-        return ResourceLocation.fromNamespaceAndPath(NuminaConstants.MOD_ID, path);
+    private static Identifier create(String path) {
+        return Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, path);
     }
 
-    public static HolderLookup.Provider getProvider(@Nonnull Level level) {
+    public static HolderLookup.Provider getProvider(Level level) {
         return level.registryAccess();
     }
 
-    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        // Batteries --------------------------------------------------------------------------------------------------
-        event.registerItem(Capabilities.EnergyStorage.ITEM, (stack, ctx) -> new ComponentEnergyStorage(stack, NuminaCodecs.ENERGY, NuminaCommonConfig.batteryMaxEnergy1, NuminaCommonConfig.batteryMaxTransfer1), NuminaItems.BATTERY_1.get());
-        event.registerItem(Capabilities.EnergyStorage.ITEM, (stack, ctx) -> new ComponentEnergyStorage(stack, NuminaCodecs.ENERGY, NuminaCommonConfig.batteryMaxEnergy2, NuminaCommonConfig.batteryMaxTransfer2), NuminaItems.BATTERY_2.get());
-        event.registerItem(Capabilities.EnergyStorage.ITEM, (stack, ctx) -> new ComponentEnergyStorage(stack, NuminaCodecs.ENERGY, NuminaCommonConfig.batteryMaxEnergy3, NuminaCommonConfig.batteryMaxTransfer3), NuminaItems.BATTERY_3.get());
-        event.registerItem(Capabilities.EnergyStorage.ITEM, (stack, ctx) -> new ComponentEnergyStorage(stack, NuminaCodecs.ENERGY, NuminaCommonConfig.batteryMaxEnergy4, NuminaCommonConfig.batteryMaxTransfer4), NuminaItems.BATTERY_4.get());
 
-        event.registerItem(Module.POWER_MODULE, (stack, ctx) -> new Battery.BatteryPowerModule(stack, 1), NuminaItems.BATTERY_1.get());
-        event.registerItem(Module.POWER_MODULE, (stack, ctx) -> new Battery.BatteryPowerModule(stack, 2), NuminaItems.BATTERY_2.get());
-        event.registerItem(Module.POWER_MODULE, (stack, ctx) -> new Battery.BatteryPowerModule(stack, 3), NuminaItems.BATTERY_3.get());
-        event.registerItem(Module.POWER_MODULE, (stack, ctx) -> new Battery.BatteryPowerModule(stack, 4), NuminaItems.BATTERY_4.get());
-
-        // Blocks -----------------------------------------------------------------------------------------------------
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, NuminaBlockEntities.CHARGING_BASE_BLOCK_ENTITY.get(), (o, direction) -> o.getItemHandler());
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, NuminaBlockEntities.CHARGING_BASE_BLOCK_ENTITY.get(), (o, direction) -> o.getEnergyHandler());
-        event.registerItem(Capabilities.ItemHandler.ITEM, (stack, ctx)-> new ComponentItemHandler(stack, DataComponents.CONTAINER, 1), NuminaBlocks.CHARGING_BASE_BLOCK.get().asItem());
-
-        // Entities ---------------------------------------------------------------------------------------------------
-        event.registerEntity(NuminaCapabilities.PLAYER_KEYSTATES, EntityType.PLAYER, (player, context)-> player.getData(NuminaCodecs.KEYSTATE_HANDLER));
-    }
 }

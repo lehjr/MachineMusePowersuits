@@ -1,16 +1,16 @@
 package lehjr.numina.client.gui.geometry;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
 public interface IDrawableRect extends IRect, IDrawable {
-    default void preRender(GuiGraphics gfx, int mouseX, int mouseY, float frameTIme) {
+    default void preRender(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float frameTIme) {
 
     }
 
-    default void postRender(GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
+    default void postRender(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTicks) {
 
     }
 

@@ -9,15 +9,15 @@ import lehjr.powersuits.client.overlay.MPSOverlay;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
 public class MPSKeyMapping extends KeyMapping {
-    public final ResourceLocation registryName;
+    public final Identifier registryName;
     public boolean showOnHud = true;
     public boolean toggleVal = false; // fixme: get value on load?
 
-    public MPSKeyMapping(ResourceLocation registryName, String name, int key, String category, boolean showOnHud) {
+    public MPSKeyMapping(Identifier registryName, String name, int key, String category, boolean showOnHud) {
         super(name, key, category);
         this.registryName = registryName;
         this.showOnHud = showOnHud;

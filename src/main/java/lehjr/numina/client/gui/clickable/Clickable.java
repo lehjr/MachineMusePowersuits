@@ -6,18 +6,13 @@ import lehjr.numina.client.gui.geometry.IRect;
 import lehjr.numina.client.gui.geometry.IRectWrapper;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.client.gui.geometry.Rect;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import org.jspecify.annotations.Nullable;
 
-/**
- * Defines a generic clickable itemStack for a MuseGui.
- *
- * @author MachineMuse
- */
+@SuppressWarnings("unchecked")
 public abstract class Clickable<T extends IRect> implements IClickable, IRectWrapper {
-    /** run this extra code when pressed */
-    IPressable onPressed;
-    /** run this extra code when released */
-    IReleasable onReleased;
+    @Nullable IPressable onPressed;
+    @Nullable IReleasable onReleased;
     boolean isEnabled = true;
     boolean isVisible = true;
     float blitOffset = 0;
@@ -29,19 +24,19 @@ public abstract class Clickable<T extends IRect> implements IClickable, IRectWra
     }
 
     public Clickable(double left, double top, double right, double bottom) {
-        this.rect = (T) new Rect(left, top, right, bottom);
+        this((T) new Rect(left, top, right, bottom));
     }
 
     public Clickable(double left, double top, double right, double bottom, boolean growFromMiddle) {
-        this.rect = (T) new Rect(left, top, right, bottom, growFromMiddle);
+        this((T) new Rect(left, top, right, bottom, growFromMiddle));
     }
 
     public Clickable(MusePoint2D ul, MusePoint2D br) {
-        this.rect = (T) new Rect(ul, br);
+        this((T) new Rect(ul, br));
     }
 
     public Clickable(MusePoint2D ul, MusePoint2D br, boolean growFromMiddle) {
-        this.rect = (T) new Rect(ul, br, growFromMiddle);
+        this((T) new Rect(ul, br, growFromMiddle));
     }
 
     @Override
@@ -65,15 +60,10 @@ public abstract class Clickable<T extends IRect> implements IClickable, IRectWra
         return this;
     }
 
-//    @Override
-//    public void moveBy(double x, double y) {
-//        IClickable.super.moveBy(x, y);
-//    }
-
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        if (rect instanceof IDrawableRect) {
-            ((IDrawableRect) rect).render(gfx, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        if (rect instanceof IDrawableRect drawableRect) {
+            drawableRect.extractRenderState(gfx, mouseX, mouseY, partialTick);
         }
     }
 
@@ -130,12 +120,12 @@ public abstract class Clickable<T extends IRect> implements IClickable, IRectWra
     }
 
     @Override
-    public void setOnPressed(IPressable onPressed) {
+    public void setOnPressed(@Nullable IPressable onPressed) {
         this.onPressed = onPressed;
     }
 
     @Override
-    public void setOnReleased(IReleasable onReleased) {
+    public void setOnReleased(@Nullable IReleasable onReleased) {
         this.onReleased = onReleased;
     }
 

@@ -2,7 +2,7 @@ package lehjr.numina.client.gui.frame;
 
 import lehjr.numina.client.gui.geometry.Rect;
 import lehjr.numina.common.utils.MathUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import javax.annotation.Nonnull;
 
@@ -17,10 +17,10 @@ public class ScrollableFrame extends AbstractGuiFrame implements IScrollable {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         if (isVisible()) {
             renderBackgroundRect(gfx, mouseX, mouseY, partialTick);
-            super.render(gfx, mouseX, mouseY, partialTick);
+            super.extractRenderState(gfx, mouseX, mouseY, partialTick);
             preRender(gfx, mouseX, mouseY, partialTick);
             postRender(gfx, mouseX, mouseY, partialTick);
         }

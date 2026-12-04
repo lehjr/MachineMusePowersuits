@@ -17,7 +17,7 @@ import lehjr.numina.common.network.serverbound.TweakRequestDoublePacketServerBou
 import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.StringUtils;
 import lehjr.numina.common.utils.TagUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 
@@ -101,14 +101,14 @@ public class ModuleTweakFrame extends ScrollableFrame {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         double scrolledY = mouseY + currentScrollPixels;
-        super.render(gfx, mouseX, mouseY, partialTick);
-        scrollBar.render(gfx, mouseX, mouseY, partialTick);
+        super.extractRenderState(gfx, mouseX, mouseY, partialTick);
+        scrollBar.extractRenderState(gfx, mouseX, mouseY, partialTick);
         super.preRender(gfx, mouseX, mouseY, partialTick);
         gfx.pose().pushPose();
         gfx.pose().translate(0, (float) -currentScrollPixels, 0);
-        sliders.forEach(slider->  slider.render(gfx, mouseX, (int)scrolledY, partialTick));
+        sliders.forEach(slider->  slider.extractRenderState(gfx, mouseX, (int)scrolledY, partialTick));
         int nexty = !sliders.isEmpty() ? (int) sliders.getLast().bottom() + 9 : 4;
 
         for (Map.Entry<String, Double> property : propertyStrings.entrySet()) {

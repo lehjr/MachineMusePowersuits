@@ -3,7 +3,7 @@ package lehjr.numina.client.gui.frame;
 import lehjr.numina.client.gui.geometry.IDrawable;
 import lehjr.numina.client.gui.geometry.Rect;
 import lehjr.numina.common.utils.MathUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -113,7 +113,7 @@ public class EntityRenderFrame extends AbstractGuiFrame implements IGuiFrame {
 
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         if (isVisible) {
             double i = (left() + offsetx);
             double j = (top() - 5 + offsety);
@@ -121,7 +121,7 @@ public class EntityRenderFrame extends AbstractGuiFrame implements IGuiFrame {
         }
     }
 
-    public void renderEntityInInventory(GuiGraphics gfx, double posX, double posY, float scale, LivingEntity entity) {
+    public void renderEntityInInventory(GuiGraphicsExtractor gfx, double posX, double posY, float scale, LivingEntity entity) {
         InventoryScreen.renderEntityInInventoryFollowsAngle(gfx, (int)posX, (int)posY, (int)(posX + width()), (int)(posY + height()), (int)scale, 0.0625F, (int)rotx, (int)roty, entity);
     }
 

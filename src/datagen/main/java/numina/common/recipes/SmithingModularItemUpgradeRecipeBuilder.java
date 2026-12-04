@@ -8,7 +8,7 @@
 //import net.minecraft.data.recipes.RecipeCategory;
 //import net.minecraft.data.recipes.RecipeOutput;
 //import net.minecraft.data.recipes.SmithingTransformRecipeBuilder;
-//import net.minecraft.resources.ResourceLocation;
+//import net.minecraft.resources.Identifier;
 //import net.minecraft.world.item.Item;
 //import net.minecraft.world.item.ItemStack;
 //import net.minecraft.world.item.crafting.Ingredient;
@@ -27,7 +27,7 @@
 //import net.minecraft.advancements.AdvancementRewards;
 //import net.minecraft.advancements.Criterion;
 //import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
-//import net.minecraft.resources.ResourceLocation;
+//import net.minecraft.resources.Identifier;
 //import net.minecraft.world.item.Item;
 //import net.minecraft.world.item.ItemStack;
 //import net.minecraft.world.item.crafting.Ingredient;
@@ -61,10 +61,10 @@
 //        }
 //
 //        public void save(RecipeOutput recipeOutput, String recipeId) {
-//            this.save(recipeOutput, ResourceLocation.parse(recipeId));
+//            this.save(recipeOutput, Identifier.parse(recipeId));
 //        }
 //
-//        public void save(RecipeOutput recipeOutput, ResourceLocation recipeId) {
+//        public void save(RecipeOutput recipeOutput, Identifier recipeId) {
 //            this.ensureValid(recipeId);
 //            Advancement.Builder advancement$builder = recipeOutput.advancement()
 //                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
@@ -75,7 +75,7 @@
 //            recipeOutput.accept(recipeId, smithingtransformrecipe, advancement$builder.build(recipeId.withPrefix("recipes/" + this.category.getFolderName() + "/")));
 //        }
 //
-//        private void ensureValid(ResourceLocation location) {
+//        private void ensureValid(Identifier location) {
 //            if (this.criteria.isEmpty()) {
 //                throw new IllegalStateException("No way of obtaining recipe " + location);
 //            }

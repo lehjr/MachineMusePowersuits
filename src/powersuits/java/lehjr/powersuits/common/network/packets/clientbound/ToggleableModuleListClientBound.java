@@ -7,15 +7,15 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.List;
 
-public record ToggleableModuleListClientBound(NonNullList<ResourceLocation> moduleNames) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<ToggleableModuleListClientBound> ID = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(MPSConstants.MOD_ID, "toggleable_module_list_to_client"));
+public record ToggleableModuleListClientBound(NonNullList<Identifier> moduleNames) implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<ToggleableModuleListClientBound> ID = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, "toggleable_module_list_to_client"));
 
     @Override
     public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
@@ -30,11 +30,11 @@ public record ToggleableModuleListClientBound(NonNullList<ResourceLocation> modu
     }
 
     public void write(RegistryFriendlyByteBuf packetBuffer) {
-        packetBuffer.writeCollection(moduleNames, FriendlyByteBuf::writeResourceLocation);
+        packetBuffer.writeCollection(moduleNames, FriendlyByteBuf::writeIdentifier);
     }
 
-    static NonNullList<ResourceLocation> getModuleList(RegistryFriendlyByteBuf packetBuffer) {
-        List<ResourceLocation> list = packetBuffer.readList(FriendlyByteBuf::readResourceLocation);
+    static NonNullList<Identifier> getModuleList(RegistryFriendlyByteBuf packetBuffer) {
+        List<Identifier> list = packetBuffer.readList(FriendlyByteBuf::readIdentifier);
         return NonNullList.copyOf(list);
     }
 

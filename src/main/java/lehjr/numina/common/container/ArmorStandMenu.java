@@ -4,7 +4,7 @@ import com.mojang.datafixers.util.Pair;
 import lehjr.numina.common.container.slot.SlotBackgrounds;
 import lehjr.numina.common.registration.NuminaMenus;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -16,6 +16,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import org.jspecify.annotations.Nullable;
 
 public class ArmorStandMenu extends AbstractContainerMenu {
     private final SimpleContainer armorStandInventory;
@@ -81,8 +82,9 @@ public class ArmorStandMenu extends AbstractContainerMenu {
 
                 @OnlyIn(Dist.CLIENT)
                 @Override
-                public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                    return Pair.of(InventoryMenu.BLOCK_ATLAS, SlotBackgrounds.ARMOR_SLOT_TEXTURES.get(equipmentSlot));
+                @Nullable
+                public Identifier getNoItemIcon() {
+                    return SlotBackgrounds.getSlotSprite(equipmentSlot);
                 }
             });
         }
@@ -91,8 +93,9 @@ public class ArmorStandMenu extends AbstractContainerMenu {
         this.addSlot(new Slot(armorStandInventory, 1, 83, 8) {
             @OnlyIn(Dist.CLIENT)
             @Override
-            public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                return SlotBackgrounds.getSlotBackground(EquipmentSlot.OFFHAND);
+            @Nullable
+            public Identifier getNoItemIcon() {
+                return SlotBackgrounds.getSlotSprite(EquipmentSlot.OFFHAND);
             }
 
             @Override
@@ -112,8 +115,9 @@ public class ArmorStandMenu extends AbstractContainerMenu {
         this.addSlot(new Slot(armorStandInventory, 0, 83, 26) {
             @OnlyIn(Dist.CLIENT)
             @Override
-            public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                return SlotBackgrounds.getSlotBackground(EquipmentSlot.MAINHAND);
+            @Nullable
+            public Identifier getNoItemIcon() {
+                return SlotBackgrounds.getSlotSprite(EquipmentSlot.MAINHAND);
             }
 
             @Override
@@ -161,8 +165,9 @@ public class ArmorStandMenu extends AbstractContainerMenu {
 
                 @OnlyIn(Dist.CLIENT)
                 @Override
-                public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                    return Pair.of(InventoryMenu.BLOCK_ATLAS, SlotBackgrounds.ARMOR_SLOT_TEXTURES.get(equipmentSlot));
+                @Nullable
+                public Identifier getNoItemIcon() {
+                    return SlotBackgrounds.getSlotSprite(equipmentSlot);
                 }
             });
         }
@@ -183,8 +188,8 @@ public class ArmorStandMenu extends AbstractContainerMenu {
         this.addSlot(new Slot(playerInventory, 40, 77, 62) {
             @OnlyIn(Dist.CLIENT)
             @Override
-            public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                return Pair.of(InventoryMenu.BLOCK_ATLAS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD);
+            public Identifier getNoItemIcon() {
+                return InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD;
             }
         });
     }

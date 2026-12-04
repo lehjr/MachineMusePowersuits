@@ -35,10 +35,10 @@ import lehjr.powersuits.client.gui.common.TabSelectFrame;
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 
 /**
@@ -51,7 +51,7 @@ public class ModuleTweakGui extends ContainerlessGui {
     Component TINKER_FRAME_LABEL = Component.translatable("gui.powersuits.tinker");
     Component SUMMARY_FRAME_LABEL = Component.translatable(MPSConstants.GUI_EQUIPPED_TOTALS);
 
-    public static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(MPSConstants.MOD_ID, "textures/gui/background/module_tweak.png");
+    public static final Identifier BACKGROUND = Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, "textures/gui/background/module_tweak.png");
     protected ModularItemSelectionFrame itemSelectFrame;
     protected ModuleSelectionFrame moduleSelectFrame;
     protected DetailedSummaryFrame summaryFrame;
@@ -119,7 +119,7 @@ public class ModuleTweakGui extends ContainerlessGui {
    }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
+    public void render(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTicks) {
 
 
         super.render(gfx, mouseX, mouseY, partialTicks);
@@ -128,14 +128,14 @@ public class ModuleTweakGui extends ContainerlessGui {
     }
 
     @Override
-    public void renderBg(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+    public void renderBg(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         int i = this.leftPos;
         int j = this.topPos;
         gfx.blit(BACKGROUND, i, j, 0, 0, imageWidth, imageHeight, 512, 512);
     }
 
     @Override
-    public void renderLabels(GuiGraphics gfx, int mouseX, int mouseY) {
+    public void renderLabels(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
         Font font = Minecraft.getInstance().font;
 
         gfx.drawString(font,

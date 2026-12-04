@@ -8,322 +8,241 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import java.util.Optional;
-
 public class TagUtils {
-    @Nonnull
     static CompoundTag getTag(ItemStack stack, DataComponentType<CompoundTag> dataComponent, String tagKey) {
-        if (stack.isEmpty()) {
+        if (stack.isEmpty() || !stack.has(dataComponent)) {
             return new CompoundTag();
         }
-
-        if (stack.has(dataComponent)) {
-            @Nullable var data = stack.getOrDefault(dataComponent, new CompoundTag());
-            CompoundTag tag = data.copy();
-            if (tag.contains(tagKey, Tag.TAG_COMPOUND)) {
-                return tag.getCompound(tagKey);
-            }
-        }
-        return new CompoundTag();
+        CompoundTag outer = stack.getOrDefault(dataComponent, new CompoundTag());
+        return outer.getCompound(tagKey).map(CompoundTag::copy).orElseGet(CompoundTag::new);
     }
 
-    static ItemStack setTag(@Nonnull ItemStack stack, DataComponentType<CompoundTag> dataComponent, String tagKey, @Nonnull CompoundTag nbt) {
-        CompoundTag tagCompound = getTag(stack, dataComponent, tagKey);
-        tagCompound.put(tagKey, nbt);
-        stack.set(dataComponent, tagCompound);
+    static ItemStack setTag(ItemStack stack, DataComponentType<CompoundTag> dataComponent, String tagKey, CompoundTag nbt) {
+        CompoundTag outer = stack.getOrDefault(dataComponent, new CompoundTag()).copy();
+        outer.put(tagKey, nbt.copy());
+        stack.set(dataComponent, outer);
         return stack;
     }
 
     // Module ---------------------------------------------------------------------------------------------------------
-    public static CompoundTag getModuleTag(@Nonnull ItemStack module) {
+    public static CompoundTag getModuleTag(ItemStack module) {
         return getTag(module, NuminaCodecs.POWERMODULE_ITEM_CODEC, NuminaConstants.MODULES_TAG);
     }
 
-    public static ItemStack setModuleTag(@Nonnull ItemStack module, @Nonnull CompoundTag nbt) {
+    public static ItemStack setModuleTag(ItemStack module, CompoundTag nbt) {
         return setTag(module, NuminaCodecs.POWERMODULE_ITEM_CODEC, NuminaConstants.MODULES_TAG, nbt);
     }
 
-    public static String getModuleString(@Nonnull ItemStack module, String tagName) {
+    public static String getModuleString(ItemStack module, String tagName) {
         return getString(getModuleTag(module), tagName);
     }
 
-    public static ItemStack setModuleString(@Nonnull ItemStack module, String tagName, String value) {
+    public static ItemStack setModuleString(ItemStack module, String tagName, String value) {
         return setModuleTag(module, setString(getModuleTag(module), tagName, value));
     }
 
-    public static float getModuleFloat(@Nonnull ItemStack module, String tagName) {
+    public static float getModuleFloat(ItemStack module, String tagName) {
         return getFloatOrZero(getModuleTag(module), tagName);
     }
 
-    public static ItemStack setModuleFloat(@Nonnull ItemStack module, String tagName, float value) {
+    public static ItemStack setModuleFloat(ItemStack module, String tagName, float value) {
         return setModuleTag(module, setFloat(getModuleTag(module), tagName, value));
     }
 
-    public static ItemStack setModuleDouble(@Nonnull ItemStack module, String tagName, double value) {
-        CompoundTag tag = getModuleTag(module);
-        return setModuleTag(module, setDouble(tag, tagName, value));
+    public static ItemStack setModuleDouble(ItemStack module, String tagName, double value) {
+        return setModuleTag(module, setDouble(getModuleTag(module), tagName, value));
     }
 
-    public static double getModuleDouble(@Nonnull ItemStack module, String tagName) {
+    public static double getModuleDouble(ItemStack module, String tagName) {
         return getDoubleOrZero(getModuleTag(module), tagName);
     }
 
-    public static ItemStack setModuleInt(@Nonnull ItemStack module, String tagName, int value) {
-        CompoundTag tag = getModuleTag(module);
-        return setModuleTag(module, setInt(tag, tagName, value));
+    public static ItemStack setModuleInt(ItemStack module, String tagName, int value) {
+        return setModuleTag(module, setInt(getModuleTag(module), tagName, value));
     }
 
-    public static int getModuleInt(@Nonnull ItemStack module, String tagName) {
+    public static int getModuleInt(ItemStack module, String tagName) {
         return getIntOrZero(getModuleTag(module), tagName);
     }
 
-    public static ItemStack setModuleBoolean(@Nonnull ItemStack module, String tagName, boolean value) {
-        CompoundTag tag = getModuleTag(module);
-        return setModuleTag(module, setBool(tag, tagName, value));
+    public static ItemStack setModuleBoolean(ItemStack module, String tagName, boolean value) {
+        return setModuleTag(module, setBool(getModuleTag(module), tagName, value));
     }
 
-    public static boolean getModuleIsOnline(@Nonnull ItemStack module) {
-        var tmp =  module.getOrDefault(NuminaCodecs.ONLINE, false);
-        if (tmp instanceof Boolean ret) {
-            return ret;
-        }
-        return false;
+    public static boolean getModuleIsOnline(ItemStack module) {
+        return module.getOrDefault(NuminaCodecs.ONLINE, false);
     }
 
-    public static ItemStack setModuleIsOnline(@Nonnull ItemStack module, boolean isOnline) {
+    public static ItemStack setModuleIsOnline(ItemStack module, boolean isOnline) {
         module.set(NuminaCodecs.ONLINE, isOnline);
         return module;
     }
 
-    public static boolean getModuleBoolean(@Nonnull ItemStack module, String tagName) {
+    public static boolean getModuleBoolean(ItemStack module, String tagName) {
         return getBool(getModuleTag(module), tagName);
     }
 
-    public static ItemStack setModuleBlockState(@Nonnull ItemStack stack, BlockState mimicBlock) {
+    public static ItemStack setModuleBlockState(ItemStack stack, BlockState mimicBlock) {
         CompoundTag tagCompound = getModuleTag(stack);
-        CompoundTag nbt = NbtUtils.writeBlockState(mimicBlock);
-        tagCompound.put("blockState", nbt);
+        tagCompound.put("blockState", NbtUtils.writeBlockState(mimicBlock));
         return setModuleTag(stack, tagCompound);
     }
 
-    public static BlockState getModuleBlockState(@Nonnull ItemStack stack) {
-        CompoundTag tagCompound = getModuleTag(stack);
-        if(tagCompound.contains("blockState")) {
-            return NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), tagCompound.getCompound("blockState"));
-        }
-        return Blocks.AIR.defaultBlockState();
-    }
-
-    public static void setModuleResourceLocation(@Nonnull ItemStack module, String string, ResourceLocation value) {
-//        CompoundTag tagCompound = new CompoundTag();
-//        CompoundTag nbt = NbtUtils.writeBlockState(mimicBlock);
-//        tagCompound.put("mimic", nbt);
-//        item.set(DataComponents.CUSTOM_DATA, CustomData.of(tagCompound.copy()));
-//        if (value == null) {
-//            value = ResourceLocation.fromNamespaceAndPath("air");
-//        }
-//        getTag(module).putString(string, value.toString());
-    }
-
-    public static Optional<ResourceLocation> getModuleResourceLocation(@Nonnull ItemStack module, String string) {
-//        CompoundTag moduleTag = getTag(module);
-//        if (moduleTag.contains(string, Tag.TAG_STRING)) {
-//            return Optional.of(ResourceLocation.fromNamespaceAndPath(moduleTag.getString(string)));
-//        }
-        return Optional.empty();
+    public static BlockState getModuleBlockState(ItemStack stack) {
+        return getModuleTag(stack).getCompound("blockState")
+            .map(tag -> NbtUtils.readBlockState(BuiltInRegistries.BLOCK, tag))
+            .orElseGet(Blocks.AIR::defaultBlockState);
     }
 
     // Modular Item ---------------------------------------------------------------------------------------------------
-    public static CompoundTag getModularItemTag(@Nonnull ItemStack stack) {
+    public static CompoundTag getModularItemTag(ItemStack stack) {
         return getTag(stack, NuminaCodecs.MODULAR_ITEM_CODEC, NuminaConstants.MODULAR_ITEM_TAG);
     }
 
-    public static ItemStack setModularItemTag(@Nonnull ItemStack stack, @Nonnull CompoundTag nbt) {
+    public static ItemStack setModularItemTag(ItemStack stack, CompoundTag nbt) {
         return setTag(stack, NuminaCodecs.MODULAR_ITEM_CODEC, NuminaConstants.MODULAR_ITEM_TAG, nbt);
     }
 
-    public static ItemStack setAttributes(@Nonnull ItemStack stack, ItemAttributeModifiers modifiers) {
+    public static ItemStack setAttributes(ItemStack stack, ItemAttributeModifiers modifiers) {
         stack.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers);
         return stack;
     }
 
-    public static float getModularItemFloat(@Nonnull ItemStack stack, String tagName) {
+    public static float getModularItemFloat(ItemStack stack, String tagName) {
         return getFloatOrZero(getModularItemTag(stack), tagName);
     }
 
-    public static ItemStack setModularItemFloat(@Nonnull ItemStack stack, String tagName, float value) {
-        CompoundTag tag = getModularItemTag(stack);
-        return setModularItemTag(stack, setFloat(tag, tagName, value));
+    public static ItemStack setModularItemFloat(ItemStack stack, String tagName, float value) {
+        return setModularItemTag(stack, setFloat(getModularItemTag(stack), tagName, value));
     }
 
-    public static double getModularItemDouble(@Nonnull ItemStack stack, String tagName) {
+    public static double getModularItemDouble(ItemStack stack, String tagName) {
         return getDoubleOrZero(getModularItemTag(stack), tagName);
     }
 
-    public static ItemStack setModularItemDouble(@Nonnull ItemStack stack, String tagName, double value) {
-        CompoundTag tag = getModularItemTag(stack);
-        return setModularItemTag(stack, setDouble(tag, tagName, value));
+    public static ItemStack setModularItemDouble(ItemStack stack, String tagName, double value) {
+        return setModularItemTag(stack, setDouble(getModularItemTag(stack), tagName, value));
     }
 
-    public static int getModularItemInt(@Nonnull ItemStack stack, String tagName) {
+    public static int getModularItemInt(ItemStack stack, String tagName) {
         return getIntOrZero(getModularItemTag(stack), tagName);
     }
 
-    public static ItemStack setModularItemInt(@Nonnull ItemStack stack, String tagName, int value) {
-        CompoundTag tag = getModularItemTag(stack);
-        return setModularItemTag(stack, setInt(tag, tagName, value));
+    public static ItemStack setModularItemInt(ItemStack stack, String tagName, int value) {
+        return setModularItemTag(stack, setInt(getModularItemTag(stack), tagName, value));
     }
 
-    public static int getModularItemIntOrDefault(@Nonnull ItemStack stack, String tagName, int defVal) {
+    public static int getModularItemIntOrDefault(ItemStack stack, String tagName, int defVal) {
         return getIntOrDefault(getModularItemTag(stack), tagName, defVal);
     }
 
-    public static ItemStack setModularItemBoolean(@Nonnull ItemStack stack, String tagName, boolean value) {
-        CompoundTag tag = getModularItemTag(stack);
-        tag = setBool(tag, tagName, value);
-        return setModularItemTag(stack, tag);
+    public static ItemStack setModularItemBoolean(ItemStack stack, String tagName, boolean value) {
+        return setModularItemTag(stack, setBool(getModularItemTag(stack), tagName, value));
     }
 
-    public static boolean getModularItemBoolean(@Nonnull ItemStack stack, String tagName) {
+    public static boolean getModularItemBoolean(ItemStack stack, String tagName) {
         return getBool(getModularItemTag(stack), tagName);
     }
 
     // Render ---------------------------------------------------------------------------------------------------------
-    public static CompoundTag getRenderTag(@Nonnull ItemStack stack) {
+    public static CompoundTag getRenderTag(ItemStack stack) {
         return getTag(stack, NuminaCodecs.MODEL_SPEC_ITEM_CODEC, NuminaConstants.RENDER_TAG);
     }
 
-    public static ItemStack setRenderTag(@Nonnull ItemStack stack, @Nonnull CompoundTag nbt) {
+    public static ItemStack setRenderTag(ItemStack stack, CompoundTag nbt) {
         return setTag(stack, NuminaCodecs.MODEL_SPEC_ITEM_CODEC, NuminaConstants.RENDER_TAG, nbt);
     }
 
-    public static int[] getColors(@Nonnull ItemStack stack) {
+    public static int[] getColors(ItemStack stack) {
         CompoundTag renderTag = getRenderTag(stack);
-        if(renderTag.contains(NuminaConstants.COLORS)) {
-            return renderTag.getIntArray(NuminaConstants.COLORS);
+        if (renderTag.contains(NuminaConstants.COLORS)) {
+            return renderTag.getIntArray(NuminaConstants.COLORS).orElse(new int[]{-1});
         }
         int[] colors = new int[]{-1};
-
         setColorArray(stack, colors);
         return colors;
     }
 
-    public static ItemStack setColorArray(@Nonnull ItemStack stack, int[] colors) {
+    public static ItemStack setColorArray(ItemStack stack, int[] colors) {
         CompoundTag renderTag = getRenderTag(stack);
         renderTag.putIntArray(NuminaConstants.COLORS, colors);
         return setRenderTag(stack, renderTag);
     }
 
-
     // Color ---------------------------------------------------------------------------------------------------------
-    public static Color getColorOrDefault(@Nonnull ItemStack itemStack, Color color) {
-        if (itemStack.has(NuminaCodecs.COLOR)) {
-            var colorInt = itemStack.get(NuminaCodecs.COLOR);
-            if (colorInt != null) {
-                return new Color(colorInt);
-            }
-        }
-        return color;
+    public static Color getColorOrDefault(ItemStack itemStack, Color color) {
+        Integer colorInt = itemStack.get(NuminaCodecs.COLOR);
+        return colorInt != null ? new Color(colorInt) : color;
     }
 
-    public static Color getColor(@Nonnull ItemStack itemStack) {
+    public static Color getColor(ItemStack itemStack) {
         return getColorOrDefault(itemStack, Color.WHITE);
     }
 
-    public static ItemStack setColor(@Nonnull ItemStack itemStack, Color color) {
-        int colorInt = color.getARGBInt();
-        itemStack.set(NuminaCodecs.COLOR, colorInt);
+    public static ItemStack setColor(ItemStack itemStack, Color color) {
+        itemStack.set(NuminaCodecs.COLOR, color.getARGBInt());
         return itemStack;
     }
 
     // Heat -----------------------------------------------------------------------------------------------------------
-    public static double getHeat(@Nonnull ItemStack itemStack) {
-        var tmp =  itemStack.getOrDefault(NuminaCodecs.HEAT, 0);
-        if (tmp instanceof Double ret) {
-            return ret;
-        }
-        return 0;
+    public static double getHeat(ItemStack itemStack) {
+        return itemStack.getOrDefault(NuminaCodecs.HEAT, 0.0D);
     }
 
-    public static ItemStack setHeat(@Nonnull ItemStack itemStack, double heat) {
+    public static ItemStack setHeat(ItemStack itemStack, double heat) {
         itemStack.set(NuminaCodecs.HEAT, heat);
         return itemStack;
     }
 
-    // String --------------------------------------------------------------------------------------------------------
-    public static String getString(@Nonnull CompoundTag nbt, String tagName) {
-        if(nbt.contains(tagName, Tag.TAG_STRING)) {
-            return nbt.getString(tagName);
-        }
-        return "";
+    // Primitives -----------------------------------------------------------------------------------------------------
+    public static String getString(CompoundTag nbt, String tagName) {
+        return nbt.getString(tagName).orElse("");
     }
 
-    public static CompoundTag setString(@Nonnull CompoundTag nbt, String tagName, String value) {
+    public static CompoundTag setString(CompoundTag nbt, String tagName, String value) {
         nbt.putString(tagName, value);
         return nbt;
     }
 
-    // Float ---------------------------------------------------------------------------------------------------------
-    public static float getFloatOrZero(@Nonnull CompoundTag nbt, String tagName) {
-        if(nbt.contains(tagName, Tag.TAG_FLOAT)) {
-            return nbt.getFloat(tagName);
-        }
-        return 0;
+    public static float getFloatOrZero(CompoundTag nbt, String tagName) {
+        return nbt.getFloat(tagName).orElse(0F);
     }
 
-    public static CompoundTag setFloat(@Nonnull CompoundTag nbt, String tagName, float value) {
+    public static CompoundTag setFloat(CompoundTag nbt, String tagName, float value) {
         nbt.putFloat(tagName, value);
         return nbt;
     }
 
-    // Double ---------------------------------------------------------------------------------------------------------
-    public static double getDoubleOrZero(@Nonnull CompoundTag nbt, String tagName) {
-        if(nbt.contains(tagName, Tag.TAG_DOUBLE)) {
-            return nbt.getDouble(tagName);
-        }
-        return 0;
+    public static double getDoubleOrZero(CompoundTag nbt, String tagName) {
+        return nbt.getDouble(tagName).orElse(0D);
     }
 
-    public static CompoundTag setDouble(@Nonnull CompoundTag nbt, String tagName, double value) {
+    public static CompoundTag setDouble(CompoundTag nbt, String tagName, double value) {
         nbt.putDouble(tagName, value);
         return nbt;
     }
 
-    // Integer --------------------------------------------------------------------------------------------------------
-    public static int getIntOrDefault(@Nonnull CompoundTag nbt, String tagName, int defVal) {
-        if(nbt.contains(tagName, Tag.TAG_INT)) {
-            return nbt.getInt(tagName);
-        }
-        return defVal;
+    public static int getIntOrDefault(CompoundTag nbt, String tagName, int defVal) {
+        return nbt.getInt(tagName).orElse(defVal);
     }
 
-    public static int getIntOrZero(@Nonnull CompoundTag nbt, String tagName) {
+    public static int getIntOrZero(CompoundTag nbt, String tagName) {
         return getIntOrDefault(nbt, tagName, 0);
     }
 
-    public static CompoundTag setInt(@Nonnull CompoundTag nbt, String tagName, int value) {
+    public static CompoundTag setInt(CompoundTag nbt, String tagName, int value) {
         nbt.putInt(tagName, value);
         return nbt;
     }
-
-    // Boolean --------------------------------------------------------------------------------------------------------
-    public static boolean getBool(@Nonnull CompoundTag nbt, String tagName) {
-        if(nbt.contains(tagName, Tag.TAG_BYTE)) {
-            return nbt.getBoolean(tagName);
-        }
-        return false;
+    public static boolean getBool(CompoundTag nbt, String tagName) {
+        return nbt.getBoolean(tagName).orElse(false);
     }
-
-    public static CompoundTag setBool(@Nonnull CompoundTag nbt, String tagName, boolean value) {
+    public static CompoundTag setBool(CompoundTag nbt, String tagName, boolean value) {
         nbt.putBoolean(tagName, value);
         return nbt;
     }

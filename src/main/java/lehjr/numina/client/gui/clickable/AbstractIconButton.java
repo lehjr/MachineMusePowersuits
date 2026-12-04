@@ -4,7 +4,7 @@ import lehjr.numina.client.gui.NuminaIcons;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 
 public abstract class AbstractIconButton extends Clickable {
-    NuminaIcons.DrawableIcon icon;
+    NuminaIcons icon;
 
     public AbstractIconButton(NuminaIcons.DrawableIcon icon, double width, double height, double leftPos, double topPos) {
         this(icon, new MusePoint2D(width, height), new MusePoint2D(leftPos, topPos));

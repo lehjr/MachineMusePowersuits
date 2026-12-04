@@ -38,7 +38,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -57,7 +57,7 @@ public class LuxCapacitorEntityRenderer extends EntityRenderer<LuxCapacitorEntit
 
     @Nullable
     @Override
-    public ResourceLocation getTextureLocation(LuxCapacitorEntity luxCapacitorEntity) {
+    public Identifier getTextureLocation(LuxCapacitorEntity luxCapacitorEntity) {
         return null;
     }
 

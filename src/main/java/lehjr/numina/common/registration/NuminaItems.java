@@ -1,131 +1,160 @@
 package lehjr.numina.common.registration;
 
 import lehjr.numina.common.constants.NuminaConstants;
-import lehjr.numina.common.container.slot.SlotBackgrounds;
+import lehjr.numina.common.constants.NuminaSlotBackgrounds;
 import lehjr.numina.common.item.Battery;
 import lehjr.numina.common.item.ComponentItem;
 import lehjr.numina.common.item.NuminaArmorStandItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SmithingTemplateItem;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemContainerContents;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-import javax.annotation.Nonnull;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class NuminaItems {
     public static final DeferredRegister.Items NUMINA_ITEMS = DeferredRegister.createItems(NuminaConstants.MOD_ID);
 
     // Block Items --------------------------------------------------------------------------------
-    // Charging base
-    public static final DeferredHolder<Item, BlockItem> CHARGING_BASE_ITEM = NUMINA_ITEMS.register(NuminaConstants.CHARGING_BASE_REGNAME,
-            () -> new BlockItem(NuminaBlocks.CHARGING_BASE_BLOCK.get(), new Item.Properties().stacksTo(1)
+    public static final DeferredItem<BlockItem> CHARGING_BASE_ITEM = NUMINA_ITEMS.registerItem(
+        NuminaConstants.CHARGING_BASE_REGNAME,
+        props -> new BlockItem(
+            NuminaBlocks.CHARGING_BASE_BLOCK.get(),
+            props.stacksTo(1)
                 .component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-                .component(NuminaCodecs.ENERGY, 0)));
+                .component(NuminaCodecs.ENERGY, 0)
+        ) {
+            @Override
+            public void appendHoverText(
+                ItemStack stack,
+                Item.TooltipContext context,
+                TooltipDisplay display,
+                Consumer<Component> tooltipAdder,
+                TooltipFlag flag
+            ) {
+                super.appendHoverText(stack, context, display, tooltipAdder, flag);
+                tooltipAdder.accept(Component.translatable(NuminaConstants.TOOLTIP_CHARGING_BASE, Integer.toString(1000)));
+            }
+        }
+    );
+
     // Armor Stand --------------------------------------------------------------------------------
-    public static final DeferredHolder<Item, NuminaArmorStandItem> ARMOR_STAND_ITEM = NUMINA_ITEMS.register(NuminaConstants.ARMORSTAND_REGNAME,
-            () -> new NuminaArmorStandItem(new Item.Properties()));//.setISTER(() -> NuminaArmorStandItemRenderer::new)));
+    public static final DeferredItem<NuminaArmorStandItem> ARMOR_STAND_ITEM = NUMINA_ITEMS.registerItem(
+        NuminaConstants.ARMORSTAND_REGNAME,
+        NuminaArmorStandItem::new
+    );
 
     // Modules ------------------------------------------------------------------------------------
-    // Energy Storage
-    public static final DeferredHolder<Item, Battery> BATTERY_1 = registerBattery(NuminaConstants.MODULE_BATTERY_1__REGNAME);
-    public static final DeferredHolder<Item, Battery> BATTERY_2 = registerBattery(NuminaConstants.MODULE_BATTERY_2__REGNAME);
-    public static final DeferredHolder<Item, Battery> BATTERY_3 = registerBattery(NuminaConstants.MODULE_BATTERY_3__REGNAME);
-    public static final DeferredHolder<Item, Battery> BATTERY_4 = registerBattery(NuminaConstants.MODULE_BATTERY_4__REGNAME);
+    public static final DeferredItem<Battery> BATTERY_1 = registerBattery(NuminaConstants.MODULE_BATTERY_1__REGNAME);
+    public static final DeferredItem<Battery> BATTERY_2 = registerBattery(NuminaConstants.MODULE_BATTERY_2__REGNAME);
+    public static final DeferredItem<Battery> BATTERY_3 = registerBattery(NuminaConstants.MODULE_BATTERY_3__REGNAME);
+    public static final DeferredItem<Battery> BATTERY_4 = registerBattery(NuminaConstants.MODULE_BATTERY_4__REGNAME);
 
     // Components ---------------------------------------------------------------------------------
-    public static final DeferredHolder<Item, ComponentItem> ARTIFICIAL_MUSCLE = registerComponent(NuminaConstants.COMPONENT__ARTIFICIAL_MUSCLE__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> CARBON_MYOFIBER = registerComponent(NuminaConstants.COMPONENT__CARBON_MYOFIBER__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> CAPACITOR_1 = registerComponent(NuminaConstants.COMPONENT__CAPACAITOR_1__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> CAPACITOR_2 = registerComponent(NuminaConstants.COMPONENT__CAPACAITOR_2__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> CAPACITOR_3 = registerComponent(NuminaConstants.COMPONENT__CAPACAITOR_3__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> CAPACITOR_4 = registerComponent(NuminaConstants.COMPONENT__CAPACAITOR_4__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> COMPUTER_CHIP = registerComponent(NuminaConstants.COMPONENT__COMPUTER_CHIP__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> CONTROL_CIRCUIT_1 = registerComponent(NuminaConstants.COMPONENT__CONTROL_CIRCUIT_1__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> CONTROL_CIRCUIT_2 = registerComponent(NuminaConstants.COMPONENT__CONTROL_CIRCUIT_2__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> CONTROL_CIRCUIT_3 = registerComponent(NuminaConstants.COMPONENT__CONTROL_CIRCUIT_3__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> CONTROL_CIRCUIT_4 = registerComponent(NuminaConstants.COMPONENT__CONTROL_CIRCUIT_4__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> FIELD_EMITTER = registerComponent(NuminaConstants.COMPONENT__FIELD_EMITTER__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> GLIDER_WING = registerComponent(NuminaConstants.COMPONENT__GLIDER_WING__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> ION_THRUSTER = registerComponent(NuminaConstants.COMPONENT__ION_THRUSTER__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> LASER_EMITTER = registerComponent(NuminaConstants.COMPONENT__LASER_EMITTER__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> MAGNET = registerComponent(NuminaConstants.COMPONENT__MAGNET__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> MYOFIBER_GEL = registerComponent(NuminaConstants.COMPONENT__MYOFIBER_GEL__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> PARACHUTE = registerComponent(NuminaConstants.COMPONENT__PARACHUTE__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> PLATING_IRON = registerComponent(NuminaConstants.COMPONENT__PLATING_IRON__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> PLATING_DIAMOND = registerComponent(NuminaConstants.COMPONENT__PLATING_DIAMOND__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> PLATING_NETHERITE = registerComponent(NuminaConstants.COMPONENT__PLATING_NETHERITE__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> RUBBER_HOSE = registerComponent(NuminaConstants.COMPONENT__RUBBER_HOSE__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> SERVO = registerComponent(NuminaConstants.COMPONENT__SERVO__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> SOLAR_PANEL = registerComponent(NuminaConstants.COMPONENT__SOLAR_PANEL__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> SOLENOID = registerComponent(NuminaConstants.COMPONENT__SOLENOID__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> WIRING_COPPER = registerComponent(NuminaConstants.COMPONENT__WIRING_COPPER__REGNAME);
-    public static final DeferredHolder<Item, ComponentItem> WIRING_GOLD = registerComponent(NuminaConstants.COMPONENT__WIRING_GOLD__REGNAME);
+    public static final DeferredItem<ComponentItem> ARTIFICIAL_MUSCLE = registerComponent(NuminaConstants.COMPONENT__ARTIFICIAL_MUSCLE__REGNAME);
+    public static final DeferredItem<ComponentItem> CARBON_MYOFIBER = registerComponent(NuminaConstants.COMPONENT__CARBON_MYOFIBER__REGNAME);
+    public static final DeferredItem<ComponentItem> CAPACITOR_1 = registerComponent(NuminaConstants.COMPONENT__CAPACAITOR_1__REGNAME);
+    public static final DeferredItem<ComponentItem> CAPACITOR_2 = registerComponent(NuminaConstants.COMPONENT__CAPACAITOR_2__REGNAME);
+    public static final DeferredItem<ComponentItem> CAPACITOR_3 = registerComponent(NuminaConstants.COMPONENT__CAPACAITOR_3__REGNAME);
+    public static final DeferredItem<ComponentItem> CAPACITOR_4 = registerComponent(NuminaConstants.COMPONENT__CAPACAITOR_4__REGNAME);
+    public static final DeferredItem<ComponentItem> COMPUTER_CHIP = registerComponent(NuminaConstants.COMPONENT__COMPUTER_CHIP__REGNAME);
+    public static final DeferredItem<ComponentItem> CONTROL_CIRCUIT_1 = registerComponent(NuminaConstants.COMPONENT__CONTROL_CIRCUIT_1__REGNAME);
+    public static final DeferredItem<ComponentItem> CONTROL_CIRCUIT_2 = registerComponent(NuminaConstants.COMPONENT__CONTROL_CIRCUIT_2__REGNAME);
+    public static final DeferredItem<ComponentItem> CONTROL_CIRCUIT_3 = registerComponent(NuminaConstants.COMPONENT__CONTROL_CIRCUIT_3__REGNAME);
+    public static final DeferredItem<ComponentItem> CONTROL_CIRCUIT_4 = registerComponent(NuminaConstants.COMPONENT__CONTROL_CIRCUIT_4__REGNAME);
+    public static final DeferredItem<ComponentItem> FIELD_EMITTER = registerComponent(NuminaConstants.COMPONENT__FIELD_EMITTER__REGNAME);
+    public static final DeferredItem<ComponentItem> GLIDER_WING = registerComponent(NuminaConstants.COMPONENT__GLIDER_WING__REGNAME);
+    public static final DeferredItem<ComponentItem> ION_THRUSTER = registerComponent(NuminaConstants.COMPONENT__ION_THRUSTER__REGNAME);
+    public static final DeferredItem<ComponentItem> LASER_EMITTER = registerComponent(NuminaConstants.COMPONENT__LASER_EMITTER__REGNAME);
+    public static final DeferredItem<ComponentItem> MAGNET = registerComponent(NuminaConstants.COMPONENT__MAGNET__REGNAME);
+    public static final DeferredItem<ComponentItem> MYOFIBER_GEL = registerComponent(NuminaConstants.COMPONENT__MYOFIBER_GEL__REGNAME);
+    public static final DeferredItem<ComponentItem> PARACHUTE = registerComponent(NuminaConstants.COMPONENT__PARACHUTE__REGNAME);
+    public static final DeferredItem<ComponentItem> PLATING_IRON = registerComponent(NuminaConstants.COMPONENT__PLATING_IRON__REGNAME);
+    public static final DeferredItem<ComponentItem> PLATING_DIAMOND = registerComponent(NuminaConstants.COMPONENT__PLATING_DIAMOND__REGNAME);
+    public static final DeferredItem<ComponentItem> PLATING_NETHERITE = registerComponent(NuminaConstants.COMPONENT__PLATING_NETHERITE__REGNAME);
+    public static final DeferredItem<ComponentItem> RUBBER_HOSE = registerComponent(NuminaConstants.COMPONENT__RUBBER_HOSE__REGNAME);
+    public static final DeferredItem<ComponentItem> SERVO = registerComponent(NuminaConstants.COMPONENT__SERVO__REGNAME);
+    public static final DeferredItem<ComponentItem> SOLAR_PANEL = registerComponent(NuminaConstants.COMPONENT__SOLAR_PANEL__REGNAME);
+    public static final DeferredItem<ComponentItem> SOLENOID = registerComponent(NuminaConstants.COMPONENT__SOLENOID__REGNAME);
+    public static final DeferredItem<ComponentItem> WIRING_COPPER = registerComponent(NuminaConstants.COMPONENT__WIRING_COPPER__REGNAME);
+    public static final DeferredItem<ComponentItem> WIRING_GOLD = registerComponent(NuminaConstants.COMPONENT__WIRING_GOLD__REGNAME);
 
     // Smithing Upgrades ==============================================================================================
-    public static final DeferredHolder<Item, SmithingTemplateItem> TIER_2_SMITHING_UPGRADE_TEMPLATE = NUMINA_ITEMS.register(NuminaConstants.TIER_2_SMITHING_TEMPLATE.getPath(),
-        ()-> new SmithingTemplateItem(
+    public static final DeferredItem<SmithingTemplateItem> TIER_2_SMITHING_UPGRADE_TEMPLATE = NUMINA_ITEMS.registerItem(
+        NuminaConstants.TIER_2_SMITHING_TEMPLATE.getPath(),
+        props -> new SmithingTemplateItem(
             NuminaConstants.TIER_2_UPGRADE_APPLIES_TO,
             NuminaConstants.TIER_2_UPGRADE_INGREDIENTS,
-            NuminaConstants.TIER_2_UPGRADE,
             NuminaConstants.TIER_2_UPGRADE_BASE_SLOT_DESCRIPTION,
             NuminaConstants.TIER_2_UPGRADE_ADDITIONS_SLOT_DESCRIPTION,
             createItemUpgradeIconList(),
-            createNetheriteUpgradeMaterialList()));
-    public static final DeferredHolder<Item, SmithingTemplateItem> TIER_3_SMITHING_UPGRADE_TEMPLATE = NUMINA_ITEMS.register(NuminaConstants.TIER_3_SMITHING_TEMPLATE.getPath(),
-        ()-> new SmithingTemplateItem(
+            createNetheriteUpgradeMaterialList(),
+            props
+        )
+    );
+
+    public static final DeferredItem<SmithingTemplateItem> TIER_3_SMITHING_UPGRADE_TEMPLATE = NUMINA_ITEMS.registerItem(
+        NuminaConstants.TIER_3_SMITHING_TEMPLATE.getPath(),
+        props -> new SmithingTemplateItem(
             NuminaConstants.TIER_3_UPGRADE_APPLIES_TO,
             NuminaConstants.TIER_3_UPGRADE_INGREDIENTS,
-            NuminaConstants.TIER_3_UPGRADE,
             NuminaConstants.TIER_3_UPGRADE_BASE_SLOT_DESCRIPTION,
             NuminaConstants.TIER_3_UPGRADE_ADDITIONS_SLOT_DESCRIPTION,
             createItemUpgradeIconList(),
-            createNetheriteUpgradeMaterialList()));
+            createNetheriteUpgradeMaterialList(),
+            props
+        )
+    );
 
-    public static final DeferredHolder<Item, SmithingTemplateItem> TIER_4_SMITHING_UPGRADE_TEMPLATE = NUMINA_ITEMS.register(NuminaConstants.TIER_4_SMITHING_TEMPLATE.getPath(),
-        ()-> new SmithingTemplateItem(
+    public static final DeferredItem<SmithingTemplateItem> TIER_4_SMITHING_UPGRADE_TEMPLATE = NUMINA_ITEMS.registerItem(
+        NuminaConstants.TIER_4_SMITHING_TEMPLATE.getPath(),
+        props -> new SmithingTemplateItem(
             NuminaConstants.TIER_4_UPGRADE_APPLIES_TO,
             NuminaConstants.TIER_4_UPGRADE_INGREDIENTS,
-            NuminaConstants.TIER_4_UPGRADE,
             NuminaConstants.TIER_4_UPGRADE_BASE_SLOT_DESCRIPTION,
             NuminaConstants.TIER_4_UPGRADE_ADDITIONS_SLOT_DESCRIPTION,
             createItemUpgradeIconList(),
-            createNetheriteUpgradeMaterialList()));
+            createNetheriteUpgradeMaterialList(),
+            props
+        )
+    );
 
-    private static List<ResourceLocation> createItemUpgradeIconList() {
+
+    private static List<Identifier> createItemUpgradeIconList() {
         return List.of(
-            NuminaConstants.EMPTY_SLOT_HELMET,
-            SlotBackgrounds.EMPTY_SLOT_SWORD,
-            NuminaConstants.EMPTY_SLOT_CHESTPLATE,
-            SlotBackgrounds.EMPTY_SLOT_PICKAXE,
-            NuminaConstants.EMPTY_SLOT_LEGGINGS,
-            SlotBackgrounds.EMPTY_SLOT_AXE,
-            NuminaConstants.EMPTY_SLOT_BOOTS,
-            SlotBackgrounds.EMPTY_SLOT_HOE,
-            SlotBackgrounds.EMPTY_SLOT_SHOVEL);
+            NuminaSlotBackgrounds.EMPTY_ARMOR_SLOT_HELMET,
+            NuminaSlotBackgrounds.EMPTY_SLOT_SWORD,
+            NuminaSlotBackgrounds.EMPTY_ARMOR_SLOT_CHESTPLATE,
+            NuminaSlotBackgrounds.EMPTY_SLOT_PICKAXE,
+            NuminaSlotBackgrounds.EMPTY_ARMOR_SLOT_LEGGINGS,
+            NuminaSlotBackgrounds.EMPTY_SLOT_AXE,
+            NuminaSlotBackgrounds.EMPTY_ARMOR_SLOT_BOOTS,
+            NuminaSlotBackgrounds.EMPTY_SLOT_HOE,
+            NuminaSlotBackgrounds.EMPTY_SLOT_SHOVEL);
     }
 
-    private static List<ResourceLocation> createNetheriteUpgradeMaterialList() {
-        return List.of(SlotBackgrounds.EMPTY_SLOT_INGOT);
+    private static List<Identifier> createNetheriteUpgradeMaterialList() {
+        return List.of(NuminaSlotBackgrounds.EMPTY_SLOT_INGOT);
     }
 
-    static DeferredHolder<Item, ComponentItem> registerComponent(String name) {
-        return NUMINA_ITEMS.register(name, ComponentItem::new);
+    static DeferredItem<ComponentItem> registerComponent(String name) {
+        return NUMINA_ITEMS.registerItem(name, ComponentItem::new);
     }
 
-    static DeferredHolder<Item, Battery> registerBattery(String name) {
-        return NUMINA_ITEMS.register(name, Battery::new);
+    static DeferredItem<Battery> registerBattery(String name) {
+        return NUMINA_ITEMS.registerItem(name, Battery::new);
     }
 
     public static final DeferredRegister<CreativeModeTab> NUMINA_CREATIVE_MODE_TAB =
@@ -190,17 +219,4 @@ public class NuminaItems {
                         output.accept(CHARGING_BASE_ITEM.get());
                     })
                     .build());
-
-    @Nonnull
-    static ItemStack getBattery(Item item) {
-        ItemStack out = new ItemStack(item);
-        IEnergyStorage energyStorage = out.getCapability(Capabilities.EnergyStorage.ITEM);
-        if(energyStorage != null) {
-            int max = energyStorage.getMaxEnergyStored();
-            while (energyStorage.getEnergyStored() < energyStorage.getMaxEnergyStored()) {
-                energyStorage.receiveEnergy(max, false);
-            }
-        }
-        return out;
-    }
 }

@@ -11,7 +11,7 @@ import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.utils.IconUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -137,9 +137,9 @@ public class ModuleSelectionFrame extends ScrollableFrame {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        super.render(gfx, mouseX, mouseY, partialTick);
-        this.scrollBar.render(gfx, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(gfx, mouseX, mouseY, partialTick);
+        this.scrollBar.extractRenderState(gfx, mouseX, mouseY, partialTick);
 
         IModularItem iModularItem = target.getModularItemCapability();
 
@@ -162,18 +162,18 @@ public class ModuleSelectionFrame extends ScrollableFrame {
             gfx.pose().popPose();
             super.postRender(gfx, mouseX, mouseY, partialTick);
         } else {
-            super.render(gfx, mouseX, mouseY, partialTick);
+            super.extractRenderState(gfx, mouseX, mouseY, partialTick);
         }
     }
 
-    private void drawItems(GuiGraphics gfx, float partialTicks) {
+    private void drawItems(GuiGraphicsExtractor gfx, float partialTicks) {
         for (ModuleSelectionSubFrame frame : categories.values()) {
             frame.drawPartial(gfx, (int) (this.currentScrollPixels + top() + 4),
                     (int) (this.currentScrollPixels + top() + height() - 4), partialTicks);
         }
     }
 
-    public void drawSelection(GuiGraphics gfx) {
+    public void drawSelection(GuiGraphicsExtractor gfx) {
         if (selectedModule != null) {
             MusePoint2D pos = selectedModule.center();
             if (pos.y() > this.currentScrollPixels + top() + 4 && pos.y() < this.currentScrollPixels + top() + height() - 4) {

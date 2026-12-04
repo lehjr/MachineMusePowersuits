@@ -7,7 +7,7 @@ import lehjr.numina.common.container.slot.IHideableSlot;
 import lehjr.numina.common.container.slot.IIConProvider;
 import lehjr.numina.common.math.Color;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -48,7 +48,7 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
     }
 
     @Override
-    public void renderSlot(GuiGraphics gfx, Slot slot) {
+    public void renderSlot(GuiGraphicsExtractor gfx, Slot slot) {
         if (slot!= null && slot instanceof IHideableSlot) {
             if (slot.isActive()) {
                 super.renderSlot(gfx, slot);
@@ -99,7 +99,7 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
      * @param mouseY
      */
     @Override
-    protected void renderBg(GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
+    protected void renderBg(GuiGraphicsExtractor gfx, float partialTick, int mouseX, int mouseY) {
         update(mouseX, mouseY);
         renderFrames(gfx, mouseX, mouseY, partialTick);
     }
@@ -108,17 +108,17 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
         frames.forEach(frame->frame.update(x, y));
     }
 
-    public void renderFrames(GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        frames.forEach(frame->frame.render(gfx, mouseX, mouseY, partialTicks));
+    public void renderFrames(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTicks) {
+        frames.forEach(frame->frame.extractRenderState(gfx, mouseX, mouseY, partialTicks));
     }
 
     @Override
-    public void renderLabels(GuiGraphics gfx, int mouseX, int mouseY) {
+    public void renderLabels(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
         super.renderLabels(gfx, mouseX, mouseY);
         renderFrameLabels(gfx, mouseX, mouseY);
     }
 
-    public void renderFrameLabels(GuiGraphics gfx, int mouseX, int mouseY) {
+    public void renderFrameLabels(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
         frames.forEach(frame -> frame.renderLabels(gfx, mouseX, mouseY));
     }
 
@@ -160,7 +160,7 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
     }
 
     @Override
-    public void renderTooltip(GuiGraphics gfx, int mouseX, int mouseY) {
+    public void renderTooltip(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
         super.renderTooltip(gfx, mouseX, mouseY);
         List<Component> tooltip = getToolTip(mouseX, mouseY);
         if (tooltip != null) {
@@ -169,7 +169,7 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
     }
 
     // FIXME: Temporary method for rendering tooltips for slots until I fix the GUI's using workarounds, or until I forget
-    public void superRenderTooltip(GuiGraphics gfx, int mouseX, int mouseY) {
+    public void superRenderTooltip(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
             if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
                 ItemStack itemstack = this.hoveredSlot.getItem();
                 gfx.renderTooltip(this.font, this.getTooltipFromContainerItem(itemstack), itemstack.getTooltipImage(), itemstack, mouseX, mouseY);

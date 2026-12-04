@@ -13,7 +13,7 @@ import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -36,7 +36,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 // FIXME IShearable ?? pretty much a dead thing now?
 public class ShearsModule extends AbstractPowerModule {
-    static final ResourceLocation CABLE_INSULATOR = ResourceLocation.fromNamespaceAndPath("energizedpower","cable_insulator");
+    static final Identifier CABLE_INSULATOR = Identifier.fromNamespaceAndPath("energizedpower","cable_insulator");
     //new ResourceLoITEMS.register(, () -> new CableInsulatorItem(new Item.Properties()));
     
     public static class BlockBreaker extends RightClickModule implements IBlockBreakingModule, IToggleableModule {

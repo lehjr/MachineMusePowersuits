@@ -36,10 +36,10 @@ import lehjr.powersuits.client.gui.cosmetic.colorpicker.ColorPickerFrame;
 import lehjr.powersuits.client.gui.cosmetic.partmanip.ModelManipFrame;
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.players.ServerOpListEntry;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
@@ -52,7 +52,7 @@ import net.minecraft.world.entity.player.Player;
  * Ported to Java by lehjr on 10/19/16.
  */
 public class CosmeticGui extends ContainerlessGui {
-    public static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(MPSConstants.MOD_ID, "textures/gui/background/cosmetic.png");
+    public static final Identifier BACKGROUND = Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, "textures/gui/background/cosmetic.png");
     Player player;
     ModularItemSelectionFrame itemSelectFrame;
     EntityRenderFrame renderframe;
@@ -151,14 +151,14 @@ public class CosmeticGui extends ContainerlessGui {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
+    public void render(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTicks) {
         super.render(gfx, mouseX, mouseY, partialTicks);
         renderTooltip(gfx, mouseX, mouseY);
     }
 
     @Override
-    public void renderBackground(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(gfx, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(gfx, mouseX, mouseY, partialTick);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 //        RenderSystem.setShaderTexture(0, BACKGROUND);

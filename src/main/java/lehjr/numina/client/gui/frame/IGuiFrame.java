@@ -28,7 +28,7 @@ package lehjr.numina.client.gui.frame;
 
 import lehjr.numina.client.gui.geometry.IDrawableRect;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 import javax.annotation.Nullable;
@@ -82,7 +82,7 @@ public interface IGuiFrame extends IDrawableRect {
      * @param mouseY
      * @param partialTick
      */
-    default void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+    default void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
     }
 
     /**
@@ -129,7 +129,7 @@ public interface IGuiFrame extends IDrawableRect {
         hide();
     }
 
-    default void renderLabels(GuiGraphics gfx, int mouseX, int mouseY) {
+    default void renderLabels(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
 
     }
 

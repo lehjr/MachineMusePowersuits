@@ -11,7 +11,7 @@ import lehjr.numina.common.utils.StringUtils;
 import lehjr.powersuits.client.config.MPSClientConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.environmental.AutoFeederModule;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class MPSHUD {
     static final ItemStack food = new ItemStack(Items.COOKED_BEEF);
 
-    public static void render(Player player, GuiGraphics gfx, float top , float left) {
+    public static void render(Player player, GuiGraphicsExtractor gfx, float top , float left) {
         Level level = player.level();
         int yOffsetString = 18;
         float yOffsetIcon = 16.0F;

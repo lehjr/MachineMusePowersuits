@@ -5,7 +5,7 @@ import lehjr.numina.client.gui.geometry.IDrawableRect;
 import lehjr.numina.client.gui.geometry.IRect;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.client.gui.geometry.Rect;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import javax.annotation.Nonnull;
 
@@ -19,9 +19,9 @@ public class AbstractGuiFrame<T extends Rect> implements IGuiFrame {
         this.backgrountRect = backgrountRect;
     }
 
-    public void renderBackgroundRect(GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
+    public void renderBackgroundRect(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTicks) {
         if (backgrountRect instanceof IDrawableRect) {
-            ((IDrawableRect) backgrountRect).render(gfx, mouseX, mouseY, partialTicks);
+            ((IDrawableRect) backgrountRect).extractRenderState(gfx, mouseX, mouseY, partialTicks);
         }
     }
 

@@ -10,7 +10,7 @@ import lehjr.powersuits.common.container.InstallSalvageMenu;
 import lehjr.powersuits.common.network.MPSPackets;
 import lehjr.powersuits.common.network.packets.serverbound.ContainerGuiOpenPacketServerBound;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -44,12 +44,12 @@ public class ScrollableInventoryFrame2 <C extends AbstractContainerMenu> extends
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        super.render(gfx, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(gfx, mouseX, mouseY, partialTick);
     }
 
     @Override
-    public void renderBackgroundRect(GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
+    public void renderBackgroundRect(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTicks) {
         super.renderBackgroundRect(gfx, mouseX, mouseY, partialTicks);
     }
 

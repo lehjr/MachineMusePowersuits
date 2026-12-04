@@ -6,7 +6,7 @@ import lehjr.powersuits.common.registration.MPSItems;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -113,9 +113,9 @@ public class MPSItemModelProvider extends AbstractItemModelProvider {
         // Append this inside your registerModels() method
         getBuilder(MPSEntities.PLASMA_BALL_ENTITY_TYPE.get())
             .parent(new ModelFile.UncheckedModelFile("builtin/entity"))
-            .texture("particle", ResourceLocation.fromNamespaceAndPath("numina", "block/white"))
+            .texture("particle", Identifier.fromNamespaceAndPath("numina", "block/white"))
             .customLoader((parent, existingFileHelper) ->
-                new CustomLoaderBuilder<>(ResourceLocation.fromNamespaceAndPath("numina", "obj"), parent, existingFileHelper, false) {
+                new CustomLoaderBuilder<>(Identifier.fromNamespaceAndPath("numina", "obj"), parent, existingFileHelper, false) {
                     @Override
                     public com.google.gson.JsonObject toJson(com.google.gson.JsonObject json) {
                         super.toJson(json);
@@ -139,7 +139,7 @@ public class MPSItemModelProvider extends AbstractItemModelProvider {
         builder
             .customLoader((parent, existingFileHelper) ->
                 new net.neoforged.neoforge.client.model.generators.CustomLoaderBuilder<>(
-                    ResourceLocation.fromNamespaceAndPath("neoforge", "elements"), parent, existingFileHelper, false) {
+                    Identifier.fromNamespaceAndPath("neoforge", "elements"), parent, existingFileHelper, false) {
                     @Override
                     public com.google.gson.JsonObject toJson(com.google.gson.JsonObject json) {
                         super.toJson(json);

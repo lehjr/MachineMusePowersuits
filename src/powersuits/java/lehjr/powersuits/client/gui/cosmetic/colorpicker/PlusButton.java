@@ -4,7 +4,7 @@ import lehjr.numina.client.gui.clickable.RadioButton;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.utils.IconUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class PlusButton extends RadioButton {
     public PlusButton(double leftPos, double topPos) {
@@ -16,7 +16,7 @@ public class PlusButton extends RadioButton {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         getIcon().draw(gfx.pose(), this.left(), this.top(), Color.GREEN);
     }
 }

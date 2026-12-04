@@ -5,10 +5,10 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import lehjr.numina.common.math.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 
 import javax.annotation.Nullable;
@@ -213,7 +213,7 @@ yocto	y	0.000 000 000 000 000 000 000 001
         return true;
     }
 
-    public static String extractName(ResourceLocation resource) {
+    public static String extractName(Identifier resource) {
         return extractName(resource.toString());
     }
 
@@ -407,188 +407,64 @@ yocto	y	0.000 000 000 000 000 000 000 001
         }
     }
 
-    public static void drawLeftAlignedText(GuiGraphics gfx, Component text, double x, double y, Color color) {
+    public static void drawLeftAlignedText(GuiGraphicsExtractor gfx, Component text, double x, double y, Color color) {
         drawText(gfx, text, x, y - (getStringHeight() * 0.5), color);
     }
 
-    public static void drawLeftAlignedText(GuiGraphics gfx, String s, double x, double y, Color color) {
-        drawText(gfx, s, x, y - (getStringHeight() * 0.5), color);
-    }
-
-    public static void drawRightAlignedText(GuiGraphics gfx, Component text, double x, double y, Color color) {
+    public static void drawRightAlignedText(GuiGraphicsExtractor gfx, Component text, double x, double y, Color color) {
         drawText(gfx, text, x - getStringWidth(text), y - (getStringHeight() * 0.5), color);
     }
 
-    public static void drawRightAlignedText(GuiGraphics gfx, String s, double x, double y, Color color) {
-        drawText(gfx, s, x - getStringWidth(s), y - (getStringHeight() * 0.5), color);
+    public static void drawCenteredText(GuiGraphicsExtractor gfx, Component component, double x, double y, Color color) {
+        drawText(gfx, component, x - (getStringWidth(component) * 0.5), y - (getStringHeight() * 0.5), color);
     }
 
-    public static void drawCenteredText(GuiGraphics gfx, Component component, double x, double y, Color color) {
-        drawCenteredText(gfx, component, (float) x, (float) y, color);
+    public static void drawCenteredText(GuiGraphicsExtractor gfx, String s, float x, float y, Color color) {
+        drawText(gfx, s, x - (getFontRenderer().width(s) * 0.5F), y - (getStringHeight() * 0.5F), color);
     }
 
-    public static void drawCenteredText(GuiGraphics gfx, Component component, float x, float y, Color color) {
-        drawText(gfx, component, ((x - getFontRenderer().width(component) / 2)), (y - (getStringHeight() * 0.5F)), color);
+    public static void drawText(GuiGraphicsExtractor gfx, Component component, double x, double y, Color color) {
+        gfx.text(getFontRenderer(), component.getVisualOrderText(), (int) Math.round(x), (int) Math.round(y), color.getARGBInt(), false);
     }
 
-    public static void drawCenteredText(GuiGraphics gfx, String s, double x, double y, Color color) {
-        drawText(gfx, s, ((x - getFontRenderer().width(s) / 2)), (y - (getStringHeight() * 0.5F)), color);
+    public static void drawText(GuiGraphicsExtractor gfx, String s, double x, double y, Color color) {
+        gfx.text(getFontRenderer(), s, (int) Math.round(x), (int) Math.round(y), color.getARGBInt(), false);
     }
 
-    public static void drawCenteredText(GuiGraphics gfx, String s, float x, float y, Color color) {
-        drawText(gfx, s, ((x - getFontRenderer().width(s) / 2)), (y - (getStringHeight() * 0.5F)), color);
-    }
-
-    public static void drawText(GuiGraphics gfx, Component component, double x, double y, Color color) {
-        gfx.drawString(getFontRenderer(), component.getVisualOrderText(), (float) x, (float) y, color.getARGBInt(), false);
-    }
-
-    public static void drawText(GuiGraphics gfx, String s, double x, double y, Color color) {
-        gfx.drawString(getFontRenderer(), s, (float) x, (float) y, color.getARGBInt(), false);
-    }
-
-    /**
-     * Does the necessary openGL calls and calls the Minecraft font renderer to draw a string such that the xcoord is halfway through the string
-     */
-    public static void drawRightAlignedShadowedString(GuiGraphics gfx, Component text, double x, double y) {
-        drawShadowedString(gfx, text, x - getStringWidth(text), y - (getStringHeight() * 0.5));
-    }
-
-    /**
-     * Does the necessary openGL calls and calls the Minecraft font renderer to draw a string such that the xcoord is halfway through the string
-     */
-    public static void drawRightAlignedShadowedString(GuiGraphics gfx, Component s, double x, double y, Color color) {
+    public static void drawRightAlignedShadowedString(GuiGraphicsExtractor gfx, Component s, double x, double y, Color color) {
         drawShadowedString(gfx, s, x - getStringWidth(s), y - (getStringHeight() * 0.5), color);
     }
 
-    /**
-     * Does the necessary openGL calls and calls the Minecraft font renderer to draw a string such that the xcoord is halfway through the string
-     */
-    public static void drawRightAlignedShadowedString(GuiGraphics gfx, String s, double x, double y, Color color) {
-        drawShadowedString(gfx, s, x - getStringWidth(s), y - (getStringHeight() * 0.5), color);
+    public static void drawShadowedStringCentered(GuiGraphicsExtractor gfx, Component text, double x, double y, Color color) {
+        drawShadowedString(gfx, text, x - getStringWidth(text) * 0.5, y - (getStringHeight() * 0.5), color);
     }
 
-    /**
-     * Does the necessary openGL calls and calls the Minecraft font renderer to draw a string such that the xcoord is halfway through the string
-     */
-    public static void drawShadowedStringCentered(GuiGraphics gfx, Component text, double x, double y, Color color) {
-        drawShadowedString(gfx, text, x - getStringWidth(text) / 2, y - (getStringHeight() * 0.5), color);
+    public static void drawRightAlignedShadowedString(GuiGraphicsExtractor gfx, String s, double x, double y) {
+        drawShadowedString(gfx, s, x - getStringWidth(s), y);
     }
 
-    /**
-     * Does the necessary openGL calls and calls the Minecraft font renderer to draw a string such that the xcoord is halfway through the string
-     */
-    public static void drawShadowedStringCentered(GuiGraphics gfx, Component text, double x, double y) {
-        drawShadowedString(gfx, text, x - getStringWidth(text) / 2, y - (getStringHeight() * 0.5));
-    }
-
-    /**
-     * Does the necessary openGL calls and calls the Minecraft font renderer to draw a string such that the xcoord is halfway through the string
-     */
-    public static void drawShadowedStringCentered(GuiGraphics gfx, String s, double x, double y, Color color) {
-        drawShadowedString(gfx, s, x - getStringWidth(s) / 2, y - (getStringHeight() * 0.5), color);
-    }
-
-    /**
-     * Does the necessary openGL calls and calls the Minecraft font renderer to draw a string such that the xcoord is halfway through the string
-     */
-    public static void drawShadowedStringCentered(GuiGraphics gfx, String s, double x, double y) {
-        drawShadowedString(gfx, s, x - getStringWidth(s) / 2, y - (getStringHeight() * 0.5));
-    }
-
-    /**
-     * Does the necessary openGL calls and calls the Minecraft font renderer to draw a string such that the xcoord is halfway through the string
-     */
-    public static void drawRightAlignedShadowedString(GuiGraphics gfx, String s, double x, double y) {
-        drawShadowedString(gfx, s, x - getStringWidth(s), y /*- (getStringHeight() * 0.5)*/);
-    }
-
-    public static void drawLeftAlignedShadowedString(GuiGraphics gfx, Component text, double x, double y) {
+    public static void drawLeftAlignedShadowedString(GuiGraphicsExtractor gfx, Component text, double x, double y) {
         drawShadowedString(gfx, text, x, y - (getStringHeight() * 0.5));
     }
 
-    public static void drawLeftAlignedShadowedString(GuiGraphics gfx, Component text, double x, double y, Color color) {
+    public static void drawLeftAlignedShadowedString(GuiGraphicsExtractor gfx, Component text, double x, double y, Color color) {
         drawShadowedString(gfx, text, x, y - (getStringHeight() * 0.5), color);
     }
 
-    public static void drawLeftAlignedShadowedString(GuiGraphics gfx, String s, double x, double y) {
-        drawShadowedString(gfx, s, x, y - (getStringHeight() * 0.5));
-    }
-
-    public static void drawLeftAlignedShadowedString(GuiGraphics gfx, String s, double x, double y, final Color color) {
-        drawShadowedString(gfx, s, x, y - (getStringHeight() * 0.5), color);
-    }
-
-    public static void drawShadowedString(GuiGraphics gfx, Component s, double x, double y) {
+    public static void drawShadowedString(GuiGraphicsExtractor gfx, Component s, double x, double y) {
         drawShadowedString(gfx, s, x, y, Color.WHITE);
     }
 
-    public static void drawShadowedString(GuiGraphics gfx, String s, double x, double y) {
+    public static void drawShadowedString(GuiGraphicsExtractor gfx, String s, double x, double y) {
         drawShadowedString(gfx, s, x, y, Color.WHITE);
     }
 
-    /**
-     * Does the necessary openGL calls and calls the Minecraft font renderer to draw a string at the specified coords
-     */
-    public static void drawShadowedString(GuiGraphics gfx, Component s, double x, double y, final Color color) {
-        gfx.pose().pushPose();
-        gfx.pose().translate(0.0F, 0.0F, 32.0F);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        Lighting.setupFor3DItems();
-        RenderSystem.disableDepthTest();
-        RenderSystem.disableBlend();
-        gfx.drawString(getFontRenderer(), s.getVisualOrderText(), (float)x, (float)y, color.getARGBInt()/*16777215*/, true);
-        RenderSystem.enableDepthTest();
-        RenderSystem.enableBlend();
-        gfx.pose().popPose();
+    public static void drawShadowedString(GuiGraphicsExtractor gfx, Component s, double x, double y, final Color color) {
+        gfx.text(getFontRenderer(), s.getVisualOrderText(), (int) Math.round(x), (int) Math.round(y), color.getARGBInt(), true);
     }
 
-    /**
-     * Does the necessary openGL calls and calls the Minecraft font renderer to draw a string at the specified coords
-     */
-    public static void drawShadowedString(
-            GuiGraphics gfx,
-            String txt,
-            double x,
-            double y,
-            Color color) {
-        gfx.pose().pushPose();
-        gfx.pose().translate(0.0F, 0.0F, 32.0F);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        Lighting.setupFor3DItems();
-        RenderSystem.disableDepthTest();
-        RenderSystem.disableBlend();
-        gfx.drawString(getFontRenderer(), txt, (float)x, (float)y, color.getARGBInt()/*16777215*/, true);
-        RenderSystem.enableDepthTest();
-        RenderSystem.enableBlend();
-        gfx.pose().popPose();
-    }
-
-    public static void drawShadowedStringsJustified(GuiGraphics gfx, List<String> words, double x1, double x2, double y) {
-        int totalwidth = 0;
-        for (String word : words) {
-            totalwidth += getStringWidth(word);
-        }
-
-        double spacing = (x2 - x1 - totalwidth) / (words.size() - 1);
-
-        double currentwidth = 0;
-        for (String word : words) {
-            drawShadowedString(gfx, word, x1 + currentwidth, y);
-            currentwidth += getStringWidth(word) + spacing;
-        }
-    }
-
-    public static boolean resourceLocationsMatch(@Nullable ResourceLocation location1, @Nullable ResourceLocation location2) {
-        if(location1 == null && location2 == null) {
-            return true;
-        }
-
-        if(location1 == null || location2 == null) {
-            return false;
-        }
-
-        return location1.getNamespace().equals(location2.getNamespace()) && location1.getPath().equals(location2.getPath());
+    public static void drawShadowedString(GuiGraphicsExtractor gfx, String txt, double x, double y, Color color) {
+        gfx.text(getFontRenderer(), txt, (int) Math.round(x), (int) Math.round(y), color.getARGBInt(), true);
     }
 
     public static Font getFontRenderer() {

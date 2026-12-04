@@ -4,7 +4,7 @@ import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.registration.MPSBlocks;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
 import net.neoforged.neoforge.client.model.generators.BlockModelProvider;
@@ -20,11 +20,11 @@ public class MPSBlockModelProvider extends BlockModelProvider {
     @Override
     protected void registerModels() {
         getBuilder(MPSBlocks.LUX_CAPACITOR_BLOCK.get())
-            .parent(getExistingFile(ResourceLocation.withDefaultNamespace("block/block")))
-            .texture("particle", ResourceLocation.fromNamespaceAndPath("neoforge", "white"))
+            .parent(getExistingFile(Identifier.withDefaultNamespace("block/block")))
+            .texture("particle", Identifier.fromNamespaceAndPath("neoforge", "white"))
             // Pass a custom anonymous builder that manually appends extra properties to the json output
             .customLoader((parent, existingFileHelper) ->
-                    new CustomLoaderBuilder<>(ResourceLocation.fromNamespaceAndPath("numina", "obj"), parent, existingFileHelper, false) {
+                    new CustomLoaderBuilder<>(Identifier.fromNamespaceAndPath("numina", "obj"), parent, existingFileHelper, false) {
                         @Override
                         public com.google.gson.JsonObject toJson(com.google.gson.JsonObject json) {
                             // Always call super to ensure the loader type and visibility arrays are included

@@ -35,7 +35,7 @@ import lehjr.numina.client.sound.SoundDictionary;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.utils.StringUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -67,15 +67,15 @@ public class ModuleSelectionSubFrame {
         return clickie;
     }
 
-    public void drawPartial(GuiGraphics gfx, int min, int max, float partialTicks) {
+    public void drawPartial(GuiGraphicsExtractor gfx, int min, int max, float partialTicks) {
         if (border instanceof IDrawableRect) {
-            ((IDrawableRect) border).render(gfx, min, max, partialTicks);
+            ((IDrawableRect) border).extractRenderState(gfx, min, max, partialTicks);
         }
 
         refreshButtonPositions();
         StringUtils.drawShadowedString(gfx, this.category.getTranslation().getString(), border.left(), border.top(), Color.WHITE);
         for (ClickableModule clickie : moduleButtons) {
-            clickie.render(gfx, min, max, partialTicks);
+            clickie.extractRenderState(gfx, min, max, partialTicks);
         }
     }
 

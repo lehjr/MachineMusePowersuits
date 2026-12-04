@@ -18,7 +18,7 @@ import lehjr.powersuits.common.config.MPSCommonConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -119,7 +119,7 @@ public enum MovementManager {
 
         //        NuminaLogger.logDebug("setting speed as: " + additive);
 
-        //        builder.add(Attributes.MOVEMENT_SPEED, new AttributeModifier(getArmorAttributeResourceLocationBySlot(EquipmentSlot.LEGS), additive, AttributeModifier.Operation.ADD_VALUE),
+        //        builder.add(Attributes.MOVEMENT_SPEED, new AttributeModifier(getArmorAttributeIdentifierBySlot(EquipmentSlot.LEGS), additive, AttributeModifier.Operation.ADD_VALUE),
         //            EquipmentSlotGroup.bySlot(EquipmentSlot.LEGS));
         //        TagUtils.setAttributes(itemStack, builder.build());
 
@@ -188,8 +188,8 @@ public enum MovementManager {
         //        }
     }
 
-    public static ResourceLocation getArmorAttributeResourceLocationBySlot(EquipmentSlot slot) {
-        return ResourceLocation.fromNamespaceAndPath(MPSConstants.MOD_ID, "armor." + slot.getName());
+    public static Identifier getArmorAttributeIdentifierBySlot(EquipmentSlot slot) {
+        return Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, "armor." + slot.getName());
     }
 
     public static void removeModifiers(@Nonnull ItemStack itemStack) {

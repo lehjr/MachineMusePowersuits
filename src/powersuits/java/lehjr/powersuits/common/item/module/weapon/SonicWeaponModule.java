@@ -17,7 +17,7 @@
 //import net.minecraft.client.renderer.RenderType;
 //import net.minecraft.client.renderer.texture.OverlayTexture;
 //import net.minecraft.core.particles.ParticleTypes;
-//import net.minecraft.resources.ResourceLocation;
+//import net.minecraft.resources.Identifier;
 //import net.minecraft.sounds.SoundEvents;
 //import net.minecraft.sounds.SoundSource;
 //import net.minecraft.util.Mth;
@@ -43,7 +43,7 @@
 // TODO: On hold until I figure out how to render the beam
 //
 //public class SonicWeaponModule extends AbstractPowerModule {
-//    private static final ResourceLocation GUARDIAN_BEAM_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/guardian_beam.png");
+//    private static final Identifier GUARDIAN_BEAM_LOCATION = Identifier.withDefaultNamespace("textures/entity/guardian_beam.png");
 //    private static final RenderType BEAM_RENDER_TYPE = RenderType.entityCutoutNoCull(GUARDIAN_BEAM_LOCATION);
 //
 //
@@ -498,7 +498,7 @@
 ////
 ////
 ////
-////            private final ResourceLocation GUARDIAN_BEAM_TEXTURE = ResourceLocation.fromNamespaceAndPath("textures/entity/guardian_beam.png");
+////            private final Identifier GUARDIAN_BEAM_TEXTURE = Identifier.fromNamespaceAndPath("textures/entity/guardian_beam.png");
 ////
 ////
 ////            public void doRender(Player source, double x, double y, double z, float entityYaw, float partialTicks) {

@@ -66,7 +66,7 @@ import lehjr.powersuits.common.item.module.weapon.MeleeAssistModule;
 import lehjr.powersuits.common.item.module.weapon.PlasmaCannonModule;
 import lehjr.powersuits.common.item.module.weapon.RailgunModule;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -380,10 +380,10 @@ public class MPSCapabilities {
         registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new RailgunModule.Ticker(stack), MPSItems.RAILGUN_MODULE.get());
 
         // External Mod Items ---------------------------------------------------------------------
-        final ResourceLocation COPPER_WAND = ResourceLocation.fromNamespaceAndPath("wands", "copper_wand");
-        final ResourceLocation IRON_WAND = ResourceLocation.fromNamespaceAndPath("wands", "iron_wand");
-        final ResourceLocation DIAMOND_WAND = ResourceLocation.fromNamespaceAndPath("wands", "diamond_wand");
-        final ResourceLocation NETHERITE_WAND = ResourceLocation.fromNamespaceAndPath("wands", "netherite_wand");
+        final Identifier COPPER_WAND = Identifier.fromNamespaceAndPath("wands", "copper_wand");
+        final Identifier IRON_WAND = Identifier.fromNamespaceAndPath("wands", "iron_wand");
+        final Identifier DIAMOND_WAND = Identifier.fromNamespaceAndPath("wands", "diamond_wand");
+        final Identifier NETHERITE_WAND = Identifier.fromNamespaceAndPath("wands", "netherite_wand");
 
         Item copper_wand = BuiltInRegistries.ITEM.get(COPPER_WAND);
         if(copper_wand != Items.AIR) {

@@ -1,32 +1,5 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.numina.client.gui.frame;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import lehjr.numina.client.gui.IContainerULOffSet;
 import lehjr.numina.client.gui.geometry.IDrawable;
 import lehjr.numina.client.gui.geometry.IDrawableRect;
@@ -34,14 +7,12 @@ import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.client.gui.geometry.Rect;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.container.slot.IHideableSlot;
-import lehjr.numina.common.utils.IconUtils;
 import lehjr.numina.common.utils.MathUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -206,11 +177,11 @@ public abstract class InventoryFrame extends ScrollableFrame implements IContain
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         if (this.tiles != null && !this.tiles.isEmpty()) {
             for (SlotRect tile : tiles) {
                 // add slight offset so the lines show up (this is why the param was added)
-                tile.render(gfx, mouseX, mouseY, partialTick);
+                tile.extractRenderState(gfx, mouseX, mouseY, partialTick);
             }
         }
     }
@@ -222,10 +193,10 @@ public abstract class InventoryFrame extends ScrollableFrame implements IContain
                 Slot slot = container.getSlot(rect.slot);
                 if (!slot.getItem().isEmpty()){
                     return slot.getItem()
-                            .getTooltipLines(Item.TooltipContext.of(Minecraft.getInstance().level),
-                                    Minecraft.getInstance().player, Screen.hasShiftDown() ?
-                                            TooltipFlag.Default.ADVANCED :
-                                            TooltipFlag.Default.NORMAL);
+                        .getTooltipLines(Item.TooltipContext.of(Minecraft.getInstance().level),
+                            Minecraft.getInstance().player, Minecraft.getInstance().hasShiftDown() ?
+                                TooltipFlag.Default.ADVANCED :
+                                TooltipFlag.Default.NORMAL);
                 }
             }
         }
@@ -254,7 +225,7 @@ public abstract class InventoryFrame extends ScrollableFrame implements IContain
 
 
     class SlotRect extends Rect implements IDrawableRect {
-        public final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(NuminaConstants.MOD_ID, "textures/gui/container/slot_rect.png");
+        public final Identifier BACKGROUND = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "textures/gui/container/slot_rect.png");
         float zLevel = 0;
         int slot;
 
@@ -264,11 +235,19 @@ public abstract class InventoryFrame extends ScrollableFrame implements IContain
         }
 
         @Override
-        public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.setShaderTexture(0, BACKGROUND);
-            IconUtils.blit(gfx.pose(), (float)left(), (float)top(), this.getZLevel(), 0, 0, (float)width(), (float)height(), 18, 18);
+        public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+            gfx.blit(
+                RenderPipelines.GUI_TEXTURED,
+                BACKGROUND,
+                (int) left(),
+                (int) top(),
+                0.0F,
+                0.0F,
+                (int) width(),
+                (int) height(),
+                18,
+                18
+            );
         }
 
         @Override

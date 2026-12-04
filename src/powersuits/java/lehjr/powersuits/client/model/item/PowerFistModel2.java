@@ -41,7 +41,7 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -60,7 +60,7 @@ import java.util.Map;
  */
 @OnlyIn(Dist.CLIENT)
 public class PowerFistModel2 extends Model implements IJavaModelNBTParser {
-    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(MPSConstants.MOD_ID, "textures/models/powerfist.png");
+    public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, "textures/models/powerfist.png");
 
     public int boltSize = 0;
     ModelPart mainarm;
@@ -306,7 +306,7 @@ public class PowerFistModel2 extends Model implements IJavaModelNBTParser {
     }
 
 
-//    public PowerFistModel2(Function<ResourceLocation, RenderType> renderTypeIn) {
+//    public PowerFistModel2(Function<Identifier, RenderType> renderTypeIn) {
 //        super(RenderType::getEntitySolid);
 //    }
 }

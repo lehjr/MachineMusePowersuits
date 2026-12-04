@@ -5,7 +5,7 @@ import lehjr.powersuits.common.network.MPSPackets;
 import lehjr.powersuits.common.network.packets.clientbound.ToggleableModuleListClientBound;
 import lehjr.powersuits.common.registration.MPSCapabilities;
 import net.minecraft.core.NonNullList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -20,7 +20,7 @@ public class PlayerEventHandler {
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         Player player = event.getEntity();
-        NonNullList<ResourceLocation> moduleNames = NonNullList.create();
+        NonNullList<Identifier> moduleNames = NonNullList.create();
 //        for (Item item : BuiltInRegistries.ITEM.stream().toList()) {
 //            ItemStack module = new ItemStack(item);
 //            IPowerModule pm = module.getCapability(NuminaCapabilities.Module.POWER_MODULE);

@@ -6,7 +6,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * A packet for sending a containerGui open request from the client side.
  */
 public record ContainerGuiOpenPacketServerBound(EquipmentSlot slotType, boolean shouldpreserve, double mouseX, double mouseY) implements CustomPacketPayload {
-    public static final Type<ContainerGuiOpenPacketServerBound> ID = new Type<>(ResourceLocation.fromNamespaceAndPath(MPSConstants.MOD_ID, "container_gui_open_to_server"));
+    public static final Type<ContainerGuiOpenPacketServerBound> ID = new Type<>(Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, "container_gui_open_to_server"));
 
     @Override
     public Type<? extends CustomPacketPayload> type() {

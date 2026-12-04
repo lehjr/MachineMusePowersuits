@@ -5,19 +5,18 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
-
-import javax.annotation.Nonnull;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 public class ElectricItemUtils {
+
     /**
-     * returns the sum of the energy of the entity's equipped items
-     *
-     * Note here we filter out foreign items so the entity available/ usableenergy isn't wrong
+     * Returns the sum of the energy of the entity's equipped items.
      */
     public static double getPlayerEnergy(LivingEntity entity) {
-        double avail = 0;
-
+        long avail = 0;
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             avail += getItemEnergy(ItemUtils.getItemFromEntitySlot(entity, slot));
         }
@@ -25,12 +24,10 @@ public class ElectricItemUtils {
     }
 
     /**
-     * returns the total possible amount of energy the entity's equipped items can hold
-     *
-     * Note here we filter out foreign items so the entity available/ usableenergy isn't wrong
+     * Returns the total possible amount of energy the entity's equipped items can hold.
      */
     public static double getMaxPlayerEnergy(LivingEntity entity) {
-        double avail = 0;
+        long avail = 0;
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             avail += getMaxItemEnergy(ItemUtils.getItemFromEntitySlot(entity, slot));
         }
@@ -38,121 +35,155 @@ public class ElectricItemUtils {
     }
 
     /**
-     * returns the total amount of energy drained from the entity's equipped items
-     *
-     * Note that charging held items while in use causes issues so they are skipped
+     * Drains energy across the entity's equipped items inside a single atomic transaction.
      */
-    public static double drainPlayerEnergy(LivingEntity entity, double drainAmount, boolean simulate){
-        double drainleft = drainAmount;
-        if (entity.level().isClientSide || (entity instanceof Player && ((Player) entity).getAbilities().instabuild)) {
+    public static double drainPlayerEnergy(LivingEntity entity, double drainAmount, boolean simulate) {
+        if (!(drainAmount > 0)) {
+            return 0;
+        }
+        if (entity.level().isClientSide() || (entity instanceof Player player && player.getAbilities().instabuild)) {
             return drainAmount;
         }
 
-        for (EquipmentSlot slot : EquipmentSlot.values()) {
-            if (drainleft <= 0) {
-                break;
+        double drainLeft = drainAmount;
+        try (Transaction tx = Transaction.openRoot()) {
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                if (!(drainLeft > 0)) {
+                    break;
+                }
+                ItemStack stack = ItemUtils.getItemFromEntitySlot(entity, slot);
+                if (stack.isEmpty()) {
+                    continue;
+                }
+                drainLeft -= drainItem(stack, ItemAccess.forStack(stack), drainLeft, tx);
             }
 
-            ItemStack stack = ItemUtils.getItemFromEntitySlot(entity, slot);
-            drainleft = drainleft - drainItem(stack, (int)drainleft, simulate);
+            if (!simulate && drainAmount - drainLeft > 0) {
+                tx.commit();
+            }
         }
-
-        if (!simulate && drainAmount - drainleft > 0 && entity instanceof Player player) {
-            player.getInventory().setChanged();
-        }
-        return drainAmount - drainleft;
+        return drainAmount - drainLeft;
     }
 
     /**
-     * returns the total amount of energy given to a entity's equipped items
-     *
-     * Note that charging held items while in use causes issues so they are skipped
+     * Charges the entity's equipped items first, then compatible inventory items, inside a single atomic transaction.
      */
     public static double givePlayerEnergy(LivingEntity entity, double rfToGive, boolean simulate) {
-        if(rfToGive <= 0) {
+        if (!(rfToGive > 0)) {
             return 0;
         }
 
         double rfLeft = rfToGive;
-        // Charges equipped items first
-        for (EquipmentSlot slot : EquipmentSlot.values()) {
-            if (rfLeft > 0) {
+        try (Transaction tx = Transaction.openRoot()) {
+            // 1. Charge equipped items first
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                if (!(rfLeft > 0)) {
+                    break;
+                }
                 ItemStack stack = ItemUtils.getItemFromEntitySlot(entity, slot);
-                rfLeft = rfLeft - chargeItem(stack, (int)rfLeft, simulate);
-            } else {
-                break;
+                if (stack.isEmpty()) {
+                    continue;
+                }
+                rfLeft -= chargeItem(stack, ItemAccess.forStack(stack), rfLeft, tx);
             }
-        }
-        // charge other compatible items in inventory
-        if(entity instanceof Player player) {
-            if (rfLeft > 0) {
-                for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-                    if (rfLeft > 0) {
-                        rfLeft = rfLeft - chargeItem(player.getInventory().getItem(i), (int) rfLeft, simulate);
-                    } else {
+
+            // 2. Charge other compatible items in player inventory
+            if (rfLeft > 0 && entity instanceof Player player) {
+                int size = player.getInventory().getContainerSize();
+                for (int i = 0; i != size; i++) {
+                    if (!(rfLeft > 0)) {
                         break;
                     }
+                    ItemStack stack = player.getInventory().getItem(i);
+                    if (stack.isEmpty()) {
+                        continue;
+                    }
+                    rfLeft -= chargeItem(stack, ItemAccess.forPlayerSlot(player, i), rfLeft, tx);
                 }
+            }
 
-                if (rfToGive - rfLeft > 0) {
-                    player.getInventory().setChanged();
-                }
+            if (!simulate && rfToGive - rfLeft > 0) {
+                tx.commit();
             }
         }
         return rfToGive - rfLeft;
     }
 
-    /**
-     * returns the energy an itemStack has
-     */
-    public static int drainItem(@Nonnull ItemStack itemStack, double drainAmount, boolean simulate) {
-//        if (BlackList.blacklistModIds.machineMusePowersuits$contains(ItemUtils.getRegistryName(itemStack).getNamespace())) {
-//            return 0;
-//        }
-        IEnergyStorage iEnergyStorage = itemStack.getCapability(Capabilities.EnergyStorage.ITEM);
-        if (iEnergyStorage != null) {
-            return iEnergyStorage.extractEnergy((int)drainAmount, simulate);
+    // Internal transaction-aware helpers -----------------------------------------------------------------------------
+
+    public static int drainItem(ItemStack itemStack, ItemAccess access, double drainAmount, TransactionContext parentTx) {
+        if (itemStack.isEmpty() || !(drainAmount > 0)) {
+            return 0;
+        }
+        EnergyHandler handler = itemStack.getCapability(Capabilities.Energy.ITEM, access);
+        if (handler != null) {
+            int toDrain = (int) Math.min(drainAmount, Integer.MAX_VALUE);
+            try (Transaction nested = Transaction.open(parentTx)) {
+                int drained = handler.extract(toDrain, nested);
+                nested.commit();
+                return drained;
+            }
         }
         return 0;
     }
 
-    /**
-     * returns the energy an itemStack has
-     */
-    public static int getItemEnergy(@Nonnull ItemStack itemStack) {
-        IEnergyStorage iEnergyStorage = itemStack.getCapability(Capabilities.EnergyStorage.ITEM);
-        if (iEnergyStorage != null) {
-            return iEnergyStorage.getEnergyStored();
+    public static int chargeItem(ItemStack itemStack, ItemAccess access, double chargeAmount, TransactionContext parentTx) {
+        if (itemStack.isEmpty() || !(chargeAmount > 0)) {
+            return 0;
+        }
+        EnergyHandler handler = itemStack.getCapability(Capabilities.Energy.ITEM, access);
+        if (handler != null) {
+            int toCharge = (int) Math.min(chargeAmount, Integer.MAX_VALUE);
+            try (Transaction nested = Transaction.open(parentTx)) {
+                int charged = handler.insert(toCharge, nested);
+                nested.commit();
+                return charged;
+            }
         }
         return 0;
     }
 
-    /**
-     * returns total possible energy an itemStack can hold
-     * Note: safe to use an integer as return value since values are stored as integers anyway
-     */
-    public static int getMaxItemEnergy(@Nonnull ItemStack itemStack) {
-        IEnergyStorage iEnergyStorage = itemStack.getCapability(Capabilities.EnergyStorage.ITEM);
-        if (iEnergyStorage != null) {
-            return iEnergyStorage.getMaxEnergyStored();
+    // Standalone public overloads (for single-item calls outside a player loop) --------------------------------------
+
+    public static int drainItem(ItemStack itemStack, double drainAmount, boolean simulate) {
+        if (itemStack.isEmpty() || !(drainAmount > 0)) {
+            return 0;
         }
-        return 0;
+        try (Transaction tx = Transaction.openRoot()) {
+            int drained = drainItem(itemStack, ItemAccess.forStack(itemStack), drainAmount, tx);
+            if (!simulate && drained > 0) {
+                tx.commit();
+            }
+            return drained;
+        }
     }
 
-    public static int chargeItem(@Nonnull ItemStack itemStack, double chargeAmount, boolean simulate) {
-        IEnergyStorage iEnergyStorage = itemStack.getCapability(Capabilities.EnergyStorage.ITEM);
-        if (iEnergyStorage != null) {
-            return iEnergyStorage.receiveEnergy((int)chargeAmount, false);
+    public static int chargeItem(ItemStack itemStack, double chargeAmount, boolean simulate) {
+        if (itemStack.isEmpty() || !(chargeAmount > 0)) {
+            return 0;
         }
-        return 0;
+        try (Transaction tx = Transaction.openRoot()) {
+            int charged = chargeItem(itemStack, ItemAccess.forStack(itemStack), chargeAmount, tx);
+            if (!simulate && charged > 0) {
+                tx.commit();
+            }
+            return charged;
+        }
     }
 
-    /**
-     * Hacky way of determining if item is a power source.
-     * @return
-     */
-    static double getMaxEnergyForComparison() {
-        return 0;
-//        return (0.8 * (NuminaCapabilities.getCapability(new ItemStack(NuminaObjects.BASIC_BATTERY.get()), Capabilities.EnergyStorage.ITEM)).map(IEnergyStorage::getMaxEnergyStored).orElse(0));
+    public static long getItemEnergy(ItemStack itemStack) {
+        if (itemStack.isEmpty()) {
+            return 0;
+        }
+        EnergyHandler handler = itemStack.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(itemStack));
+        return handler != null ? handler.getAmountAsLong() : 0;
+    }
+
+    public static long getMaxItemEnergy(ItemStack itemStack) {
+        if (itemStack.isEmpty()) {
+            return 0;
+        }
+        EnergyHandler handler = itemStack.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(itemStack));
+        return handler != null ? handler.getCapacityAsLong() : 0;
     }
 }

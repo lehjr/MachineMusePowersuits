@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -25,7 +25,7 @@ import java.util.Random;
 public class SpinningBladeEntityRenderer extends EntityRenderer<SpinningBladeEntity> {
 //    static final Quaternionf ANGLE_90 = TransformationHelper.quatFromXYZ(new Vector3f(-90, 0, 0), true);
 
-    public static final ResourceLocation textureLocation = ResourceLocation.parse(MPSConstants.TEXTURE_PREFIX + "item/module/weapon/spinningblade.png");
+    public static final Identifier textureLocation = Identifier.parse(MPSConstants.TEXTURE_PREFIX + "item/module/weapon/spinningblade.png");
 
     public SpinningBladeEntityRenderer(EntityRendererProvider.Context renderManager) {
         super(renderManager);
@@ -35,7 +35,7 @@ public class SpinningBladeEntityRenderer extends EntityRenderer<SpinningBladeEnt
 
     @Nonnull
     @Override
-    public ResourceLocation getTextureLocation(@Nonnull SpinningBladeEntity entity) {
+    public Identifier getTextureLocation(@Nonnull SpinningBladeEntity entity) {
         return textureLocation;
     }
 

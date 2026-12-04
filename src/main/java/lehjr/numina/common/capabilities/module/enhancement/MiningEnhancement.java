@@ -31,7 +31,7 @@ public abstract class MiningEnhancement extends ToggleableModule implements IRig
 
 
     @Override
-    public HashMap<BlockPostionData, Integer> getBlockPositions(@NotNull ItemStack tool, @NotNull BlockHitResult result, @NotNull Player player, @NotNull Level level, NonNullList<IBlockBreakingModule> modules, double playerEnergy) {
+    public HashMap<BlockPostionData, Integer> getBlockPositions(ItemStack tool, BlockHitResult result, Player player, Level level, NonNullList<IBlockBreakingModule> modules, double playerEnergy) {
         return new HashMap<>();
     }
 }

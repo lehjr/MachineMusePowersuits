@@ -3,28 +3,33 @@ package lehjr.numina.client.screen;
 import lehjr.numina.client.gui.ExtendedContainerScreen;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.container.ArmorStandMenu;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphicsExtractorExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 public class ArmorStandScreen extends ExtendedContainerScreen<ArmorStandMenu> {
-    public static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(NuminaConstants.MOD_ID, "textures/gui/container/armorstand.png");
+    public static final Identifier BACKGROUND = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "textures/gui/container/armorstand.png");
 
     public ArmorStandScreen(ArmorStandMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
     }
 
-
     @Override
-    public void renderTooltip(GuiGraphics gfx, int mouseX, int mouseY) {
+    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        super.extractTooltip(graphics, mouseX, mouseY);
+    }
+
+        @Override
+    public void renderTooltip(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
         super.renderTooltip(gfx, mouseX, mouseY);
         super.superRenderTooltip(gfx, mouseX, mouseY);
     }
 
     @Override
-    protected void renderBg(GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
+    protected void renderBg(GuiGraphicsExtractor gfx, float partialTick, int mouseX, int mouseY) {
         int i = this.leftPos;
         int j = this.topPos;
 
@@ -60,13 +65,13 @@ public class ArmorStandScreen extends ExtendedContainerScreen<ArmorStandMenu> {
     }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         renderBackground(gfx, mouseX, mouseY, partialTick);
         super.render(gfx, mouseX, mouseY, partialTick);
         this.renderTooltip(gfx, mouseX, mouseY);
     }
 
     @Override
-    public void renderLabels(GuiGraphics gfx, int pMouseX, int pMouseY) {
+    public void renderLabels(GuiGraphicsExtractor gfx, int pMouseX, int pMouseY) {
     }
 }

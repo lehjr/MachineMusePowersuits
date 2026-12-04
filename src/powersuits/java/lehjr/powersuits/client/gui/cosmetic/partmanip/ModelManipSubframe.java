@@ -47,7 +47,7 @@ import lehjr.numina.common.utils.StringUtils;
 import lehjr.powersuits.client.gui.cosmetic.colorpicker.ColorPickerFrame;
 import lehjr.powersuits.client.gui.cosmetic.colorpicker.ColorRadioButton;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -257,15 +257,15 @@ public class ModelManipSubframe extends AbstractGuiFrame {
      * @param gfx
      */
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         if (!partFrames.isEmpty()) {
             StringUtils.drawShadowedString(gfx, model.getDisaplayName(), left() + iconWidth, top() + StringUtils.getStringHeight() - iconWidth);
             openCloseButton.setPosition(new MusePoint2D(this.left() + 2, this.top() + iconWidth * 0.5));
             openCloseButton.setDirection(open? ClickableIndicatorArrow.ArrowDirection.DOWN : ClickableIndicatorArrow.ArrowDirection.RIGHT);
-            openCloseButton.render(gfx, mouseX, mouseY, partialTick);
+            openCloseButton.extractRenderState(gfx, mouseX, mouseY, partialTick);
             if (open) {
                 for (PartManipSubFrame partFrame : partFrames) {
-                    partFrame.render(gfx, mouseX, mouseY, partialTick);
+                    partFrame.extractRenderState(gfx, mouseX, mouseY, partialTick);
                 }
             }
         }
@@ -432,7 +432,7 @@ public class ModelManipSubframe extends AbstractGuiFrame {
         }
 
         @Override
-        public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+        public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
             if( this.isEnabled() && this.isVisible()) {
                 if(tagdata == null || tagdata.isEmpty()) {
                     transparent.isSelected = true;
@@ -452,7 +452,7 @@ public class ModelManipSubframe extends AbstractGuiFrame {
                 for(int i = 0; i < buttons.size(); i++) {
                     RadioButton button = buttons.get(i);
                     button.setPosition(pos);
-                    button.render(gfx, mouseX, mouseY, partialTick);
+                    button.extractRenderState(gfx, mouseX, mouseY, partialTick);
                 }
 
                 spacerRect.setPosition(pos);
@@ -473,10 +473,10 @@ public class ModelManipSubframe extends AbstractGuiFrame {
                     button.setPosition(pos);
                     button.setColor(new Color(colorframe.colors.get(i)));
                     button.isSelected = i == partSpec.getColorIndex(tagdata);
-                    button.render(gfx, mouseX, mouseY, partialTick);
+                    button.extractRenderState(gfx, mouseX, mouseY, partialTick);
                 }
 
-                Color.WHITE.setGuiGraphicsColor(gfx);
+                Color.WHITE.setGuiGraphicsExtractorColor(gfx);
 
                 if (!colorButtons.isEmpty()) {
                     StringUtils.drawText(gfx, partSpec.getDisaplayName(),

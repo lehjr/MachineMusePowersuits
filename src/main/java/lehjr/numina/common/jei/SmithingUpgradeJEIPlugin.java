@@ -5,12 +5,12 @@ import lehjr.numina.common.registration.RecipeSerializersRegistry;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @JeiPlugin
 public class SmithingUpgradeJEIPlugin implements IModPlugin {
     @Override
-    public ResourceLocation getPluginUid() {
+    public Identifier getPluginUid() {
         return RecipeSerializersRegistry.SMITHING_UPGRADE_SERIALIZER.getId();
     }
 

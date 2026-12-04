@@ -1,29 +1,3 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.numina.common.capabilities.inventory.modularitem;
 
 import com.mojang.datafixers.util.Pair;
@@ -33,30 +7,27 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.StringUtils;
 import net.minecraft.core.NonNullList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.wrapper.RangedWrapper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.util.Map;
 
 /**
  * Important: changes made to a module do not automatically get applied, even with a codec. So
- * all changes require the module to be updated in the inventory
+ * all changes require the module to be updated in the inventory.
  */
-public interface IModularItem extends IItemHandlerModifiable, IItemHandler {
+public interface IModularItem extends ResourceHandler<ItemResource> {
     /**
      * This is the "Modular Item" (weapon, armor, shield?) that has the inventory for modules.
      * @return host item
      */
-    @Nonnull
     ItemStack getModularItemStack();
 
     /**
@@ -81,19 +52,20 @@ public interface IModularItem extends IItemHandlerModifiable, IItemHandler {
      */
     int getTier();
 
-    void setRangedWrapperMap(Map<ModuleCategory, RangedWrapper> rangedWrappers);
+    void setRangedWrapperMap(Map<ModuleCategory, RangedRecord> rangedWrappers);
 
     /**
-     * Ranged wrappers are used as a way of partitioning the storage so that some special purpose modules have a specific slot.
+     * Ranged records are used as a way of partitioning the storage so that some special purpose modules have a specific slot.
      * This is done as a way of mitigating performance issues of parsing the entire storage while having to perform related calculations
      * based on the presence of certain modules.
-     * @return ranged wrapper
+     *
+     * @return ranged wrapper map
      */
-    Map<ModuleCategory, RangedWrapper> getRangedWrappers();
+    Map<ModuleCategory, RangedRecord> getRangedWrappers();
 
     boolean isModuleValidForPlacement(int slot, ItemStack module);
 
-    boolean isModuleValid (IPowerModule pm);
+    boolean isModuleValid(IPowerModule pm);
 
     boolean isModuleValid(ItemStack module);
 
@@ -101,31 +73,38 @@ public interface IModularItem extends IItemHandlerModifiable, IItemHandler {
 
     /**
      * Returns a range of slots (partition) for a given module category, or null if there is none
-     * @param category
-     * @return
      */
+    @Nullable
     Pair<Integer, Integer> getRangeForCategory(ModuleCategory category);
 
     int getStackLimit(final int slot, final ItemStack module);
 
-    @Override
     default int getSlotLimit(int slot) {
         return 1;
+    }
+
+    default ItemStack getStackInSlot(int slot) {
+        if (!isSlotValid(slot)) {
+            return ItemStack.EMPTY;
+        }
+        ItemResource resource = getResource(slot);
+        int amount = getAmountAsInt(slot);
+        return resource.isEmpty() || amount <= 0 ? ItemStack.EMPTY : resource.toStack(amount);
     }
 
     int findInstalledModule(Item item);
 
     @Nullable
-    IPowerModule getModuleCapabilityOnlineOrNull(ResourceLocation moduleName);
+    IPowerModule getModuleCapabilityOnlineOrNull(Identifier moduleName);
 
     @Nullable
-    IPowerModule getModuleCapability(ResourceLocation moduleName);
+    IPowerModule getModuleCapability(Identifier moduleName);
 
     int findInstalledModule(ItemStack module);
 
-    int findInstalledModule(ResourceLocation registryName);
+    int findInstalledModule(Identifier registryName);
 
-    boolean isModuleInstalled(ResourceLocation regName);
+    boolean isModuleInstalled(Identifier regName);
 
     boolean isModuleInstalled(ItemStack module);
 
@@ -133,47 +112,39 @@ public interface IModularItem extends IItemHandlerModifiable, IItemHandler {
 
     boolean isModuleOnline(int slot);
 
-    boolean isModuleOnline(ResourceLocation moduleName);
+    boolean isModuleOnline(Identifier moduleName);
 
     /**
      * return true for a module is allowed and either can't be turned off or is on, otherwise return false
      */
     boolean isModuleOnline(ItemStack module);
 
-    ItemStack getOnlineModuleOrEmpty(ResourceLocation moduleName);
+    ItemStack getOnlineModuleOrEmpty(Identifier moduleName);
 
     void toggleModule(boolean online, int moduleIndex);
 
-    void toggleModule(ResourceLocation moduleName, boolean online);
+    void toggleModule(Identifier moduleName, boolean online);
 
-    void setModuleBoolean(ResourceLocation moduleName, String key, boolean value);
+    void setModuleBoolean(Identifier moduleName, String key, boolean value);
 
-    /**
-     * TODO: WIP!! Still assessing what changes actually need to be made for things to work
-     *
-     * @param moduleName
-     * @param key
-     * @param value
-     * @return
-     */
-    boolean setModuleDouble(ResourceLocation moduleName, String key, double value);
+    boolean setModuleDouble(Identifier moduleName, String key, double value);
 
     boolean setModuleDouble(int index, String key, double value);
 
-    double getModuleDouble(ResourceLocation moduleName, String key);
+    double getModuleDouble(Identifier moduleName, String key);
 
     double getModuleDouble(int index, String key);
 
-    void setModuleFloat(ResourceLocation moduleName, String key, float value);
+    void setModuleFloat(Identifier moduleName, String key, float value);
 
-    void setModuleBlockState(ResourceLocation moduleName, BlockState state);
+    void setModuleBlockState(Identifier moduleName, BlockState state);
 
-    void setModuleString(ResourceLocation moduleName, String key, String value);
+    void setModuleString(Identifier moduleName, String key, String value);
 
     default NonNullList<ItemStack> getInstalledModules() {
         NonNullList<ItemStack> modules = NonNullList.create();
-
-        for (int i = 0; i < getSlots(); i++) {
+        int slots = size();
+        for (int i = 0; i < slots; i++) {
             ItemStack module = getStackInSlot(i);
             if (!module.isEmpty()) {
                 modules.add(module);
@@ -183,11 +154,11 @@ public interface IModularItem extends IItemHandlerModifiable, IItemHandler {
     }
 
     default boolean isSlotValid(int slot) {
-        return slot >= 0 && slot < getSlots();
+        return slot >= 0 && slot < size();
     }
 
     /**
-     * Can be used as port of a movement restrictive system like weight.
+     * Can be used as part of a movement restrictive system like weight.
      *
      * @return total movement resistance of all online modules installed in this modular item
      */
@@ -197,8 +168,11 @@ public interface IModularItem extends IItemHandlerModifiable, IItemHandler {
 
     @Nullable
     default IPowerModule getModuleCapability(ItemStack module) {
+        if (module.isEmpty()) {
+            return null;
+        }
         IOtherModItemsAsModules otherCap = module.getCapability(NuminaCapabilities.Module.EXTERNAL_MOD_ITEMS_AS_MODULES);
-        if(otherCap != null) {
+        if (otherCap != null) {
             return otherCap;
         }
         return module.getCapability(NuminaCapabilities.Module.POWER_MODULE);

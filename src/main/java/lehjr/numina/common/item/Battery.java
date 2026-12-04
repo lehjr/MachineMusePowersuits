@@ -10,14 +10,16 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 
-import java.util.List;
+import java.util.function.Consumer;
 
 public class Battery extends Item {
-    public Battery() {
-        super(new Properties().stacksTo(1));
+    public Battery(Item.Properties properties) {
+        super(properties);
     }
 
     public static class BatteryPowerModule extends PowerModule {
@@ -61,36 +63,42 @@ public class Battery extends Item {
 
     @Override
     public boolean isBarVisible(ItemStack stack) {
-        IEnergyStorage iEnergyStorage = stack.getCapability(Capabilities.EnergyStorage.ITEM);
-        if(iEnergyStorage != null) {
-            return iEnergyStorage.getMaxEnergyStored() > 0;
+        EnergyHandler energyHandler = stack.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(stack));
+        if (energyHandler != null) {
+            return energyHandler.getCapacityAsLong() > 0;
         }
         return false;
     }
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        IEnergyStorage iEnergyStorage = stack.getCapability(Capabilities.EnergyStorage.ITEM);
+        EnergyHandler energyHandler = stack.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(stack));
         // prevent integer overflow by using double in calculation
         double retVal = 1D;
-        if(iEnergyStorage != null) {
-            return (int) (iEnergyStorage.getEnergyStored() * 13.0D / iEnergyStorage.getMaxEnergyStored());
+        if(energyHandler != null) {
+            return (int) (energyHandler.getAmountAsLong() * 13.0D / energyHandler.getCapacityAsLong());
         }
         return (int)retVal;
     }
 
     @Override
     public int getBarColor(ItemStack stack) {
-        IEnergyStorage energy = stack.getCapability(Capabilities.EnergyStorage.ITEM);
-        if (energy == null) {
+        EnergyHandler energyHandler = stack.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(stack));
+        if (energyHandler == null) {
             return super.getBarColor(stack);
         }
-        return Mth.hsvToRgb(Math.max(0.0F, (float) energy.getEnergyStored() / (float) energy.getMaxEnergyStored()) / 3.0F, 1.0F, 1.0F);
+        return Mth.hsvToRgb(Math.max(0.0F, (float) energyHandler.getAmountAsLong() / (float) energyHandler.getCapacityAsLong()) / 3.0F, 1.0F, 1.0F);
     }
 
     @Override
-    public void appendHoverText(ItemStack itemStack, TooltipContext context, List<Component> toolTips, TooltipFlag flags) {
-        super.appendHoverText(itemStack, context, toolTips, flags);
-        AdditionalInfo.appendHoverText(itemStack, toolTips);
+    public void appendHoverText(
+        ItemStack itemStack,
+        TooltipContext context,
+        TooltipDisplay tooltipDisplay,
+        Consumer<Component> tooltipAdder,
+        TooltipFlag flags
+    ) {
+        super.appendHoverText(itemStack, context, tooltipDisplay, tooltipAdder, flags);
+        AdditionalInfo.appendHoverText(itemStack, tooltipAdder);
     }
 }

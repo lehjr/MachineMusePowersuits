@@ -1,20 +1,16 @@
 package lehjr.numina.common.capabilities.inventory.modechanging;
 
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
-import lehjr.numina.common.capabilities.module.externalitems.IOtherModItemsAsModules;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.render.chameleon.IChameleon;
 import lehjr.numina.common.math.Color;
-import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.IconUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -27,16 +23,13 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.common.ItemAbility;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.util.List;
 
 public interface IModeChangingItem extends IModularItem {
     String TAG_MODE = "mode";
-//    String UNIQUE_ID = "unique_ID";
 
     @OnlyIn(Dist.CLIENT)
-    default void drawModeChangeIcon(LocalPlayer player, int hotbarIndex, GuiGraphics gfx, int screenWidth, int screenHeight) {
+    default void drawModeChangeIcon(LocalPlayer player, int hotbarIndex, GuiGraphicsExtractor gfx, int screenWidth, int screenHeight) {
         ItemStack module = getActiveModule();
         if (!module.isEmpty()) {
             double currX;
@@ -59,14 +52,14 @@ public interface IModeChangingItem extends IModularItem {
             }
 
             ItemStack stackToRender;
-            if(pm instanceof IChameleon && !((IChameleon) pm).getStackToRender().isEmpty()) {
-                stackToRender = ((IChameleon) pm).getStackToRender();
+            if (pm instanceof IChameleon chameleon && !chameleon.getStackToRender().isEmpty()) {
+                stackToRender = chameleon.getStackToRender();
             } else {
                 stackToRender = module.copy();
             }
 
             if (pm.isModuleOnline()) {
-                gfx.renderItem(stackToRender, (int) currX, (int) currY);
+                gfx.item(stackToRender, (int) currX, (int) currY);
             } else {
                 IconUtils.drawModuleAt(gfx, currX, currY, stackToRender, false);
             }
@@ -74,7 +67,7 @@ public interface IModeChangingItem extends IModularItem {
     }
 
     @OnlyIn(Dist.CLIENT)
-    default void drawModeChangingModularItemIcon(LocalPlayer player, int hotbarIndex, GuiGraphics gfx, int screenWidth, int screenHeight) {
+    default void drawModeChangingModularItemIcon(LocalPlayer player, int hotbarIndex, GuiGraphicsExtractor gfx, int screenWidth, int screenHeight) {
         ItemStack modularItem = getModularItemStack();
         if (!modularItem.isEmpty()) {
             double currX;
@@ -90,13 +83,13 @@ public interface IModeChangingItem extends IModularItem {
             currX = screenWidth / 2.0 - 89.0 + 20.0 * hotbarIndex;
             currY = baroffset - 18;
             Color.WHITE.setShaderColor();
-            gfx.renderItem(modularItem, (int) currX, (int) currY);
+            gfx.item(modularItem, (int) currX, (int) currY);
         }
     }
 
     List<Integer> getValidModes();
 
-    boolean isValidMode(@Nonnull ItemStack module);
+    boolean isValidMode(ItemStack module);
 
     int getActiveMode();
 
@@ -108,7 +101,7 @@ public interface IModeChangingItem extends IModularItem {
 
     boolean hasActiveModule(int index, Item item);
 
-    boolean hasActiveModule(ResourceLocation regName);
+    boolean hasActiveModule(Identifier regName);
 
     void cycleMode(Player player, int dMode);
 
@@ -118,9 +111,9 @@ public interface IModeChangingItem extends IModularItem {
 
     boolean isModuleActiveAndOnline(Item module);
 
-    boolean isModuleActiveAndOnline(ResourceLocation moduleName);
+    boolean isModuleActiveAndOnline(Identifier moduleName);
 
-    InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand, InteractionResultHolder<ItemStack> fallback);
+    InteractionResult use(Level level, Player player, InteractionHand hand, InteractionResult fallback);
 
     /**
      * @return useDuration from active module or fallback
@@ -133,27 +126,11 @@ public interface IModeChangingItem extends IModularItem {
 
     InteractionResult useOn(UseOnContext context, InteractionResult fallback);
 
-    /**
-     * Item.releaseUsing(ItemStack, Level, LivingEntity, int) (ItemStack, Level, LivingEntity)} for when the player releases but the full timer has not passed
-     * @param stack
-     * @param level
-     * @param entityLiving
-     * @param timeLeft
-     */
     void releaseUsing(ItemStack stack, Level level, LivingEntity entityLiving, int timeLeft);
 
-    /**
-     * Item.finishUsingItem(ItemStack, Level, LivingEntity) for when the player releases and enough ticks have passed
-     * @param stack
-     * @param level
-     * @param livingEntity
-     * @return
-     */
     ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity);
 
-    default boolean canContinueUsing(@Nonnull ItemStack itemStack) {
-//        return ItemStack.isSameItemSameTags(itemStack, getModularItemStack()) || ItemStack.isSameItemSameTags(itemStack, getActiveExternalModule());
-        // fixme!!
+    default boolean canContinueUsing(ItemStack itemStack) {
         return true;
     }
 
@@ -161,12 +138,8 @@ public interface IModeChangingItem extends IModularItem {
 
     boolean mineBlock(ItemStack powerFist, Level worldIn, BlockState state, BlockPos pos, LivingEntity entityLiving);
 
-
     /**
      * Get the base block breaking speed for and from the emulated tool
-     * @param pStack
-     * @param state
-     * @return
      */
     float getDestroySpeed(ItemStack pStack, BlockState state);
 
@@ -174,5 +147,5 @@ public interface IModeChangingItem extends IModularItem {
 
     boolean isCorrectToolForDrops(ItemStack itemStack, BlockState state);
 
-    boolean returnForeignModuleToModularItem(@Nonnull ItemStack module);
+    boolean returnForeignModuleToModularItem(ItemStack module);
 }

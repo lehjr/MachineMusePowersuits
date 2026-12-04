@@ -1,9 +1,16 @@
 package lehjr.numina.common.constants;
 
+import lehjr.numina.client.gui.NuminaIcons;
+import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
+import net.minecraft.world.entity.EquipmentSlot;
+import org.jspecify.annotations.Nullable;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 public class NuminaConstants {
     /**
@@ -34,13 +41,12 @@ public class NuminaConstants {
      * Textures -----------------------------------------------------------------------------------
      */
     public static final String TEXTURE_PREFIX = "textures/";
-    public static final ResourceLocation LOCATION_NUMINA_GUI_TEXTURE_ATLAS = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/atlas/gui.png");
-    public static final ResourceLocation GLASS_TEXTURE = ResourceLocation.fromNamespaceAndPath(MOD_ID, TEXTURE_PREFIX + "gui/glass.png");
-    public static final ResourceLocation BLANK_ARMOR_MODEL_PATH = ResourceLocation.fromNamespaceAndPath(MOD_ID,TEXTURE_PREFIX + "item/armor/blankarmor.png");
-    public static final ResourceLocation WEAPON_SLOT_BACKGROUND = ResourceLocation.fromNamespaceAndPath(MOD_ID,TEXTURE_PREFIX + "gui/weapon.png");
-    public static final ResourceLocation TEXTURE_WHITE_SHORT = ResourceLocation.fromNamespaceAndPath(NuminaConstants.MOD_ID, "models/white");
-    public static final ResourceLocation TEXTURE_WHITE = ResourceLocation.fromNamespaceAndPath(NuminaConstants.MOD_ID, "textures/models/white.png");
-    public static final ResourceLocation TEXTURE_ARMOR_STAND = ResourceLocation.fromNamespaceAndPath(NuminaConstants.MOD_ID, "textures/models/armorstand2.png");
+    public static final Identifier LOCATION_NUMINA_GUI_TEXTURE_ATLAS = Identifier.fromNamespaceAndPath(MOD_ID, "textures/atlas/gui.png");
+    public static final Identifier GLASS_TEXTURE = Identifier.fromNamespaceAndPath(MOD_ID, TEXTURE_PREFIX + "gui/glass.png");
+    public static final Identifier BLANK_ARMOR_MODEL_PATH = Identifier.fromNamespaceAndPath(MOD_ID,TEXTURE_PREFIX + "item/armor/blankarmor.png");
+    public static final Identifier TEXTURE_WHITE_SHORT = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "models/white");
+    public static final Identifier TEXTURE_WHITE = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "textures/models/white.png");
+    public static final Identifier TEXTURE_ARMOR_STAND = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "textures/models/armorstand2.png");
 
     /**
      * Tag Constants ------------------------------------------------------------------------------
@@ -91,35 +97,35 @@ public class NuminaConstants {
     static final ChatFormatting DESCRIPTION_FORMAT = ChatFormatting.BLUE;
     static final ChatFormatting TITLE_FORMAT = ChatFormatting.GRAY;
 
-    public static final ResourceLocation TIER_2_SMITHING_TEMPLATE = getRegName("tier_2_smithing_template");
-    public static final Component TIER_2_UPGRADE = Component.translatable(Util.makeDescriptionId("upgrade", ResourceLocation.withDefaultNamespace("tier_2_upgrade"))).withStyle(TITLE_FORMAT);
-    public static final Component TIER_2_UPGRADE_APPLIES_TO = Component.translatable(Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.tier_2_upgrade.applies_to"))).withStyle(DESCRIPTION_FORMAT);
-    public static final Component TIER_2_UPGRADE_INGREDIENTS = Component.translatable(Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.tier_2_upgrade.ingredients"))).withStyle(DESCRIPTION_FORMAT);
-    public static final Component TIER_2_UPGRADE_BASE_SLOT_DESCRIPTION = Component.translatable(Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.tier_2_upgrade.base_slot_description")));
-    public static final Component TIER_2_UPGRADE_ADDITIONS_SLOT_DESCRIPTION = Component.translatable(Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.tier_2_upgrade.additions_slot_description")));
+    public static final Identifier TIER_2_SMITHING_TEMPLATE = getRegName("tier_2_smithing_template");
+    public static final Component TIER_2_UPGRADE = Component.translatable(Util.makeDescriptionId("upgrade", Identifier.withDefaultNamespace("tier_2_upgrade"))).withStyle(TITLE_FORMAT);
+    public static final Component TIER_2_UPGRADE_APPLIES_TO = Component.translatable(Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.tier_2_upgrade.applies_to"))).withStyle(DESCRIPTION_FORMAT);
+    public static final Component TIER_2_UPGRADE_INGREDIENTS = Component.translatable(Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.tier_2_upgrade.ingredients"))).withStyle(DESCRIPTION_FORMAT);
+    public static final Component TIER_2_UPGRADE_BASE_SLOT_DESCRIPTION = Component.translatable(Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.tier_2_upgrade.base_slot_description")));
+    public static final Component TIER_2_UPGRADE_ADDITIONS_SLOT_DESCRIPTION = Component.translatable(Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.tier_2_upgrade.additions_slot_description")));
 
-    public static final ResourceLocation TIER_3_SMITHING_TEMPLATE = getRegName("tier_3_smithing_template");
-    public static final Component TIER_3_UPGRADE = Component.translatable(Util.makeDescriptionId("upgrade", ResourceLocation.withDefaultNamespace("tier_3_upgrade"))).withStyle(TITLE_FORMAT);
-    public static final Component TIER_3_UPGRADE_APPLIES_TO = Component.translatable(Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.tier_3_upgrade.applies_to"))).withStyle(DESCRIPTION_FORMAT);
-    public static final Component TIER_3_UPGRADE_INGREDIENTS = Component.translatable(Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.tier_3_upgrade.ingredients"))).withStyle(DESCRIPTION_FORMAT);
-    public static final Component TIER_3_UPGRADE_BASE_SLOT_DESCRIPTION = Component.translatable(Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.tier_3_upgrade.base_slot_description")));
-    public static final Component TIER_3_UPGRADE_ADDITIONS_SLOT_DESCRIPTION = Component.translatable(Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.tier_3_upgrade.additions_slot_description")));
+    public static final Identifier TIER_3_SMITHING_TEMPLATE = getRegName("tier_3_smithing_template");
+    public static final Component TIER_3_UPGRADE = Component.translatable(Util.makeDescriptionId("upgrade", Identifier.withDefaultNamespace("tier_3_upgrade"))).withStyle(TITLE_FORMAT);
+    public static final Component TIER_3_UPGRADE_APPLIES_TO = Component.translatable(Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.tier_3_upgrade.applies_to"))).withStyle(DESCRIPTION_FORMAT);
+    public static final Component TIER_3_UPGRADE_INGREDIENTS = Component.translatable(Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.tier_3_upgrade.ingredients"))).withStyle(DESCRIPTION_FORMAT);
+    public static final Component TIER_3_UPGRADE_BASE_SLOT_DESCRIPTION = Component.translatable(Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.tier_3_upgrade.base_slot_description")));
+    public static final Component TIER_3_UPGRADE_ADDITIONS_SLOT_DESCRIPTION = Component.translatable(Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.tier_3_upgrade.additions_slot_description")));
 
-    public static final ResourceLocation TIER_4_SMITHING_TEMPLATE =  getRegName("tier_4_smithing_template");
-    public static final Component TIER_4_UPGRADE = Component.translatable(Util.makeDescriptionId("upgrade", ResourceLocation.withDefaultNamespace("tier_4_upgrade"))).withStyle(TITLE_FORMAT);
-    public static final Component TIER_4_UPGRADE_APPLIES_TO = Component.translatable(Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.tier_4_upgrade.applies_to"))).withStyle(DESCRIPTION_FORMAT);
-    public static final Component TIER_4_UPGRADE_INGREDIENTS = Component.translatable(Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.tier_4_upgrade.ingredients"))).withStyle(DESCRIPTION_FORMAT);
-    public static final Component TIER_4_UPGRADE_BASE_SLOT_DESCRIPTION = Component.translatable(Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.tier_4_upgrade.base_slot_description")));
-    public static final Component TIER_4_UPGRADE_ADDITIONS_SLOT_DESCRIPTION = Component.translatable(Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.tier_4_upgrade.additions_slot_description")));
+    public static final Identifier TIER_4_SMITHING_TEMPLATE =  getRegName("tier_4_smithing_template");
+    public static final Component TIER_4_UPGRADE = Component.translatable(Util.makeDescriptionId("upgrade", Identifier.withDefaultNamespace("tier_4_upgrade"))).withStyle(TITLE_FORMAT);
+    public static final Component TIER_4_UPGRADE_APPLIES_TO = Component.translatable(Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.tier_4_upgrade.applies_to"))).withStyle(DESCRIPTION_FORMAT);
+    public static final Component TIER_4_UPGRADE_INGREDIENTS = Component.translatable(Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.tier_4_upgrade.ingredients"))).withStyle(DESCRIPTION_FORMAT);
+    public static final Component TIER_4_UPGRADE_BASE_SLOT_DESCRIPTION = Component.translatable(Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.tier_4_upgrade.base_slot_description")));
+    public static final Component TIER_4_UPGRADE_ADDITIONS_SLOT_DESCRIPTION = Component.translatable(Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.tier_4_upgrade.additions_slot_description")));
 
     /**
      * Registry Names -----------------------------------------------------------------------------
      */
     // Mode Changing ... (it's in the name)
-    public static final ResourceLocation MODE_CHANGING_ICON_RENDERER = ResourceLocation.fromNamespaceAndPath(MOD_ID, "numina_mode_changing_icon");
+    public static final Identifier MODE_CHANGING_ICON_RENDERER = Identifier.fromNamespaceAndPath(MOD_ID, "numina_mode_changing_icon");
 
     // Overheat damage type
-    public static final ResourceLocation OVERHEAT_DAMAGE_REGANAME = ResourceLocation.fromNamespaceAndPath(MOD_ID, "overheat");
+    public static final Identifier OVERHEAT_DAMAGE_REGANAME = Identifier.fromNamespaceAndPath(MOD_ID, "overheat");
 
     // Armor Stand
     public static final String ARMORSTAND_REGNAME = "armor_stand";
@@ -196,19 +202,16 @@ public class NuminaConstants {
     public static final String GUI_CREATIVE_INSTALL_ALL_DESC = getGUI("creative.install.all.desc");
 
     static String getGUI(String guiString) {
-        return new StringBuilder("gui.").append(MOD_ID).append(".").append(guiString).toString();
+        return "gui." + MOD_ID + "." + guiString;
     }
 
-    public static final ResourceLocation ENERGY_STORAGE_ICON = ResourceLocation.fromNamespaceAndPath(MOD_ID, "energystorage");
-    public static final ResourceLocation ENERGY_GENERATION_ICON = ResourceLocation.fromNamespaceAndPath(MOD_ID, "energygeneration");
-    public static final ResourceLocation FLUID_STORAGE_ICON = ResourceLocation.fromNamespaceAndPath(MOD_ID, "droplet");
 
-    public static final ResourceLocation EMPTY_SLOT_HELMET = ResourceLocation.withDefaultNamespace("item/empty_armor_slot_helmet");
-    public static final ResourceLocation EMPTY_SLOT_CHESTPLATE = ResourceLocation.withDefaultNamespace("item/empty_armor_slot_chestplate");
-    public static final ResourceLocation EMPTY_SLOT_LEGGINGS = ResourceLocation.withDefaultNamespace("item/empty_armor_slot_leggings");
-    public static final ResourceLocation EMPTY_SLOT_BOOTS = ResourceLocation.withDefaultNamespace("item/empty_armor_slot_boots");
 
-    public static ResourceLocation getRegName(String regNameString) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, regNameString);
+    public static Identifier getRegName(String regNameString) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, regNameString);
     }
+
+
+
+
 }

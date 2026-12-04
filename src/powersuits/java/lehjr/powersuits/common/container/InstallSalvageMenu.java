@@ -13,7 +13,7 @@ import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.MathUtils;
 import lehjr.powersuits.common.registration.MPSMenuTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -128,7 +128,7 @@ public class InstallSalvageMenu extends AbstractContainerMenu {
                                 addSlot(new HideableSlotItemHandler(cap, parentSlot, modularItemInvIndex, 178 + innercol * 18, 14 + innerrow * 18) {
                                     @Override
                                     @Nullable
-                                    public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
+                                    public Pair<Identifier, Identifier> getNoItemIcon() {
                                         return SlotBackgrounds.getIconLocationPairForCategory(category);
                                     }
 
