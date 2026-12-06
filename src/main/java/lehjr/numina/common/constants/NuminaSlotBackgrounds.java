@@ -23,9 +23,9 @@ public class NuminaSlotBackgrounds {
     public static final Identifier EMPTY_SLOT_PICKAXE = Identifier.withDefaultNamespace("container/slot/pickaxe");
     public static final Identifier EMPTY_SLOT_INGOT = Identifier.withDefaultNamespace("container/slot/ingot");
 
-    public static final Identifier ENERGY_STORAGE_ICON = registerSlotBackground("energystorage");
-    public static final Identifier ENERGY_GENERATION_ICON = registerSlotBackground("energygeneration");
-    public static final Identifier FLUID_STORAGE_ICON = registerSlotBackground("droplet");
+    public static final Identifier ENERGY_STORAGE_ICON = registerSlotBackground("container/slot/energystorage");
+    public static final Identifier ENERGY_GENERATION_ICON = registerSlotBackground("container/slot/energygeneration");
+    public static final Identifier FLUID_STORAGE_ICON = registerSlotBackground("container/slot/droplet");
 
     private static final Map<EquipmentSlot, Identifier> ARMOR_SLOT_TEXTURES = new EnumMap<>(EquipmentSlot.class) {{
         put(EquipmentSlot.HEAD, EMPTY_ARMOR_SLOT_HELMET);
@@ -58,6 +58,6 @@ public class NuminaSlotBackgrounds {
     }
 
     private static Identifier registerSlotBackground(String name) {
-        return Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "container/slotsicons" + name);
+        return Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, name);
     }
 }

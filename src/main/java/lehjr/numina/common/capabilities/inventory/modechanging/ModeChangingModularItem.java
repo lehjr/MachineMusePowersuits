@@ -278,7 +278,7 @@ public class ModeChangingModularItem extends ModularItem implements IModeChangin
         int slots = size();
         for (int i = 0; i != slots; i++) {
             ItemStack module = getStackInSlot(i);
-            IPowerModule pm = module.getCapability(NuminaCapabilities.Module.POWER_MODULE);
+            IPowerModule pm = getModuleCapability(module);
             if (pm != null && pm.isAllowed() && pm.isModuleOnline() && pm instanceof IBlockBreakingModule blockBreakingModule) {
                 if (blockBreakingModule.canPerformAction(toolAction)) {
                     return true;
@@ -292,7 +292,7 @@ public class ModeChangingModularItem extends ModularItem implements IModeChangin
         int slots = size();
         for (int i = 0; i != slots; i++) {
             ItemStack module = getStackInSlot(i);
-            IPowerModule pm = module.getCapability(NuminaCapabilities.Module.POWER_MODULE);
+            IPowerModule pm = getModuleCapability(module);
             if (pm != null && pm.isAllowed() && pm.isModuleOnline() && pm instanceof IBlockBreakingModule blockBreakingModule) {
                 if (blockBreakingModule.getEmulatedTool().isCorrectToolForDrops(state)) {
                     return true;

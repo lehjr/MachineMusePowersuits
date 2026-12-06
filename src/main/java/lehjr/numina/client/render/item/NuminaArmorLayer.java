@@ -150,6 +150,6 @@ public class NuminaArmorLayer<S extends HumanoidRenderState, M extends HumanoidM
 
     @Nullable
     IModelSpec getRenderCapability(ItemStack itemStack) {
-        return itemStack.getCapability(NuminaCapabilities.RENDER);
+        return NuminaCapabilities.getRenderCapability(itemStack);
     }
 }

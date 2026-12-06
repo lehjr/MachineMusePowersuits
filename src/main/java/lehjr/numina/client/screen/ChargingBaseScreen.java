@@ -13,7 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 public class ChargingBaseScreen extends AbstractContainerScreen<ChargingBaseMenu> {
-    public static final Identifier BACKGROUND = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "textures/gui/container/chargingbase.png");
+    public static final Identifier BACKGROUND = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "backgrounds/chargingbase");
     static final Component ENERGYSTRING = Component.translatable("numina.energy").append(": ");
     EnergyMeter energyMeter;
 
@@ -33,7 +33,7 @@ public class ChargingBaseScreen extends AbstractContainerScreen<ChargingBaseMenu
     public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         int i = this.leftPos;
         int j = this.topPos;
-        gfx.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, i, j, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        gfx.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, 256, 256, 0, 0, i, j, this.imageWidth, this.imageHeight);
     }
 
     @Override

@@ -91,15 +91,11 @@ public class HeatMeter {
         gfx.pose().pushMatrix();
         gfx.pose().translate(left + xsize, top);
         gfx.pose().rotate((float) (Math.PI / 2.0));
-        gfx.blit(
+        gfx.blitSprite(
             RenderPipelines.GUI_TEXTURED,
-            NuminaConstants.GLASS_TEXTURE,
+            NuminaConstants.GLASS_SPRITE,
             0,
             0,
-            0.0F,
-            0.0F,
-            ysize,
-            xsize,
             ysize,
             xsize,
             glassColor

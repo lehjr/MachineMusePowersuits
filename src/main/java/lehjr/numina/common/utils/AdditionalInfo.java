@@ -57,7 +57,7 @@ public class AdditionalInfo {
         }
 
         // is it a power module, or is it both (special case)?
-        IPowerModule pm = stack.getCapability(NuminaCapabilities.Module.POWER_MODULE);
+        IPowerModule pm = NuminaCapabilities.getPowerModuleCapability(stack);
         if (iModularItem != null) {
             for (ItemStack module : iModularItem.getInstalledModules()) {
                 installed.add(module.getDisplayName().copy().setStyle(Style.EMPTY.applyFormat(ChatFormatting.LIGHT_PURPLE)));

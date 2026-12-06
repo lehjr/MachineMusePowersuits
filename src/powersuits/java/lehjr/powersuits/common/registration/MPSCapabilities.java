@@ -468,6 +468,7 @@ public class MPSCapabilities {
     public static void discoverToggleableModules() {
         for (ItemLike item : registeredItems) {
             ItemStack stack = new ItemStack(item);
+
             IPowerModule cap = stack.getCapability(NuminaCapabilities.Module.POWER_MODULE);
             if (cap instanceof IToggleableModule) {
                 addToggleableModule(item);

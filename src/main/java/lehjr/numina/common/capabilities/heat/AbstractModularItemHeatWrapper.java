@@ -84,7 +84,7 @@ public abstract class AbstractModularItemHeatWrapper implements IHeatStorage {
         if (iModularItem != null) {
             for (int i=0; i < iModularItem.size(); i++) {
                 ItemStack module = iModularItem.getStackInSlot(i);
-                IPowerModule pm = module.getCapability(NuminaCapabilities.Module.POWER_MODULE);
+                IPowerModule pm = NuminaCapabilities.getPowerModuleCapability(module);
                 if(pm != null) {
                     moduleCapMaxHeat += pm.applyPropertyModifiers(NuminaConstants.MAXIMUM_HEAT);
                 }

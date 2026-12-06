@@ -14,20 +14,18 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * TODO: inventory label
  * @param <T>
  */
 public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> implements IRect {
-    protected long creationTime;
-    private List<IGuiFrame> frames;
-
     public ExtendedContainerScreen(T screenAbstractContainerMenu, Inventory inv, Component titleIn) {
         super(screenAbstractContainerMenu, inv, titleIn);
-        frames = new ArrayList();
     }
 
     public ExtendedContainerScreen(T screenAbstractContainerMenu, Inventory inv, Component titleIn, int guiWidth, int guiHeight) {
@@ -56,20 +54,14 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
     @Override
     public void init() {
         super.init();
-        frames.clear();
-//        minecraft.keyboardHandler.m_90926_(true);
-        creationTime = System.currentTimeMillis();
     }
 
-
-
-    /**
-     * Adds a frame to this gui's draw list.
-     *
-     * @param frame
-     */
     public void addFrame(IGuiFrame frame) {
-        frames.add(frame);
+        renderables.add(frame);
+    }
+
+    public void removeFrame(IGuiFrame frame) {
+        renderables.remove(frame);
     }
 
     @Override
@@ -79,11 +71,12 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
     }
 
     public void update(double x, double y) {
-        frames.forEach(frame->frame.update(x, y));
+        renderables.stream().filter(IGuiFrame.class::isInstance).map(IGuiFrame.class::cast).forEach(frame -> frame.update(x, y));
     }
 
     public void renderFrames(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTicks) {
-        frames.forEach(frame->frame.extractRenderState(gfx, mouseX, mouseY, partialTicks));
+        renderables.stream().filter(IGuiFrame.class::isInstance).map(IGuiFrame.class::cast)
+            .forEach(frame->frame.extractRenderState(gfx, mouseX, mouseY, partialTicks));
     }
 
     @Override
@@ -92,14 +85,15 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
         renderFrameLabels(gfx, mouseX, mouseY);
     }
 
-
     public void renderFrameLabels(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
-        frames.forEach(frame -> frame.renderLabels(gfx, mouseX, mouseY));
+        renderables.stream().filter(IGuiFrame.class::isInstance).map(IGuiFrame.class::cast)
+            .forEach(frame -> frame.renderLabels(gfx, mouseX, mouseY));
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (frames.stream().anyMatch(frame->frame.mouseScrolled(mouseX, mouseY, scrollY))) {
+        if (renderables.stream().filter(IGuiFrame.class::isInstance).map(IGuiFrame.class::cast)
+            .anyMatch(frame->frame.mouseScrolled(mouseX, mouseY, scrollY))) {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
@@ -110,7 +104,8 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
      */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (frames.stream().anyMatch(frame -> frame.mouseClicked(event.x(), event.y(), event.button()))) {
+        if (renderables.stream().filter(IGuiFrame.class::isInstance).map(IGuiFrame.class::cast)
+            .anyMatch(frame -> frame.mouseClicked(event.x(), event.y(), event.button()))) {
             return true;
         }
         return super.mouseClicked(event, doubleClick);
@@ -128,7 +123,8 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
      */
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (frames.stream().anyMatch(frame -> frame.mouseReleased(event.x(), event.y(), event.button()))) {
+        if (renderables.stream().filter(IGuiFrame.class::isInstance).map(IGuiFrame.class::cast)
+            .anyMatch(frame -> frame.mouseReleased(event.x(), event.y(), event.button()))) {
             return true;
         }
         return super.mouseReleased(event);
@@ -152,15 +148,13 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
         }
     }
 
-    public List<Component> getToolTip(int x, int y) {
-        List<Component> hitTip;
-        for (IGuiFrame frame : frames) {
-            hitTip = frame.getToolTip(x, y);
-            if (hitTip != null) {
-                return hitTip;
-            }
-        }
-        return null;
+    @Nullable
+    public List<Component> getToolTip(int mouseX, int mouseY) {
+        return renderables.stream()
+                .filter(IGuiFrame.class::isInstance)
+                .map(IGuiFrame.class::cast)
+                .map(frame -> frame.getToolTip(mouseX, mouseY))
+                .filter(Objects::nonNull).findFirst().orElse(null);
     }
 
     public MusePoint2D center() {

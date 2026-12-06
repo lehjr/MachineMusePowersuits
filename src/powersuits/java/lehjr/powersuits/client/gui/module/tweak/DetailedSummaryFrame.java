@@ -56,7 +56,7 @@ public class DetailedSummaryFrame extends ScrollableFrame {
                 if (range != null) {
                     for (int i = range.getFirst(); i < range.getSecond(); i++) {
                         ItemStack moduleStack = iModularItem.getStackInSlot(i);
-                        EnergyHandler energyStorage = moduleStack.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(moduleStack));
+                        EnergyHandler energyStorage = NuminaCapabilities.getItemCapability(moduleStack, Capabilities.Energy.ITEM);
                         if (energyStorage != null) {
                             energy += energyStorage.getAmountAsInt();
                         }

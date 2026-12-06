@@ -84,11 +84,6 @@ public class NuminaCapabilities {
     }
 
     @Nullable
-    public static IPowerModule getPowerModuleCapability(ItemStack module) {
-        return module.getCapability(Module.POWER_MODULE);
-    }
-
-    @Nullable
     public static IModeChangingItem getModeChangingModularItem(ItemStack modularItem, ItemAccess access) {
         if(modularItem.isEmpty()) return null;
         return modularItem.getCapability(Inventory.MODE_CHANGING_MODULAR_ITEM, access);
@@ -163,6 +158,14 @@ public class NuminaCapabilities {
     }
 
     @Nullable
+    public static IPowerModule getPowerModuleCapability(ItemStack itemStack) {
+        if (itemStack.isEmpty()) {
+            return null;
+        }
+        return itemStack.getCapability(Module.POWER_MODULE);
+    }
+
+    @Nullable
     public static IModularItem getModularItemOrModeChangingCapability(ItemStack modularItem, ItemAccess access) {
         IModularItem cap = getModeChangingModularItem(modularItem, access);
         if (cap != null) {
@@ -172,12 +175,23 @@ public class NuminaCapabilities {
     }
 
     @Nullable
+    public static IModelSpec getRenderCapability(ItemStack itemStack) {
+        if (itemStack.isEmpty()) {
+            return null;
+        }
+        return itemStack.getCapability(RENDER);
+    }
+
+    @Nullable
     public static <T> T getItemCapability(ItemStack stack, ItemCapability<T, ItemAccess> capability) {
         if (stack.isEmpty()) {
             return null;
         }
         return stack.getCapability(capability, ItemAccess.forStack(stack));
     }
+
+
+
 
     // Note: path can only be lower case or underscore
     private static Identifier create(String path) {

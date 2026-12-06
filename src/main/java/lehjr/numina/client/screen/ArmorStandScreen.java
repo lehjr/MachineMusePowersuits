@@ -11,7 +11,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 public class ArmorStandScreen extends ExtendedContainerScreen<ArmorStandMenu> {
-    public static final Identifier BACKGROUND = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "textures/gui/container/armorstand.png");
+    public static final Identifier BACKGROUND = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "backgrounds/armorstand");
 
     public ArmorStandScreen(ArmorStandMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -28,7 +28,7 @@ public class ArmorStandScreen extends ExtendedContainerScreen<ArmorStandMenu> {
         int i = this.leftPos;
         int j = this.topPos;
 
-        gfx.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, i, j, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        gfx.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, 256, 256, 0, 0, i, j, this.imageWidth, this.imageHeight);
         if (this.minecraft != null && this.minecraft.player != null) {
             InventoryScreen.extractEntityInInventoryFollowsMouse(
                 gfx,

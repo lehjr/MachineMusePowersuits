@@ -35,7 +35,7 @@ public class NuminaConstants {
      */
     public static final String TEXTURE_PREFIX = "textures/";
     public static final Identifier LOCATION_NUMINA_GUI_TEXTURE_ATLAS = Identifier.fromNamespaceAndPath(MOD_ID, "textures/atlas/gui.png");
-    public static final Identifier GLASS_TEXTURE = Identifier.fromNamespaceAndPath(MOD_ID, TEXTURE_PREFIX + "gui/glass.png");
+    public static final Identifier GLASS_SPRITE = Identifier.fromNamespaceAndPath(MOD_ID, "glass");
     public static final Identifier BLANK_ARMOR_MODEL_PATH = Identifier.fromNamespaceAndPath(MOD_ID,TEXTURE_PREFIX + "item/armor/blankarmor.png");
     public static final Identifier TEXTURE_WHITE_SHORT = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "models/white");
     public static final Identifier TEXTURE_WHITE = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "textures/models/white.png");

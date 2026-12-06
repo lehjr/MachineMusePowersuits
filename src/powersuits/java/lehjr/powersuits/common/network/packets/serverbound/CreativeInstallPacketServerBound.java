@@ -51,7 +51,7 @@ public record CreativeInstallPacketServerBound(EquipmentSlot slotType, Identifie
             Item item = BuiltInRegistries.ITEM.getValue(regName);
             ItemStack module = new ItemStack(item, 1);
 
-            EnergyHandler energyHandler = module.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(module));
+            EnergyHandler energyHandler = NuminaCapabilities.getItemCapability(module, Capabilities.Energy.ITEM);
             if (energyHandler != null) {
                 try (Transaction tx = Transaction.openRoot()) {
                     while (energyHandler.getAmountAsInt() < energyHandler.getCapacityAsInt()) {

@@ -40,7 +40,7 @@ public class ShapedModularItemUpgradeRecipe extends ShapedRecipe {
             if (itemstack.isEmpty()) continue;
             IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(itemstack);
             if (iModularItem != null) {
-                IModelSpec spec = itemstack.getCapability(NuminaCapabilities.RENDER);
+                IModelSpec spec = NuminaCapabilities.getRenderCapability(itemstack);
                 if (spec != null) {
                     renderTag = spec.getRenderTag();
                 }

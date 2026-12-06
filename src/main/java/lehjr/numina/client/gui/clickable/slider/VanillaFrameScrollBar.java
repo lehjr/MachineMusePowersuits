@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 public class VanillaFrameScrollBar extends AbstractSlider {
-    Identifier SCROLL_TEXTURE = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "textures/gui/scrollbar.png");
+    Identifier SCROLL_TEXTURE = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "scrollbar");
     ScrollableFrame parent;
 
     public VanillaFrameScrollBar(ScrollableFrame parent, String id) {
@@ -31,30 +31,30 @@ public class VanillaFrameScrollBar extends AbstractSlider {
             int w = (int) Math.round(this.width());
             int halfH = (int) Math.round(this.height() * 0.5);
 
-            gfx.blit(
+            gfx.blitSprite(
                 RenderPipelines.GUI_TEXTURED,
                 SCROLL_TEXTURE,
+                256,
+                256,
+                0,
+                0,
                 x,
                 (int) Math.round(this.top()),
-                0.0F,
-                0.0F,
                 w,
-                halfH,
-                256,
-                256
+                halfH
             );
 
-            gfx.blit(
+            gfx.blitSprite(
                 RenderPipelines.GUI_TEXTURED,
                 SCROLL_TEXTURE,
+                256,
+                256,
+                0,
+                256 - halfH,
                 x,
                 (int) Math.round(centerY()),
-                0.0F,
-                (float) (256 - halfH),
                 w,
-                halfH,
-                256,
-                256
+                halfH
             );
         }
     }
@@ -65,34 +65,34 @@ public class VanillaFrameScrollBar extends AbstractSlider {
         if (knobSize > 0) {
             int x = (int) Math.round(this.left());
             int w = (int) Math.round(this.width());
-            float textureLeft = (this.containsPoint(mouseX, mouseY) ? 2 : 1) * 6.0F;
+            int textureLeft = (this.containsPoint(mouseX, mouseY) ? 2 : 1) * 6;
             double knobTop = this.top() + (this.sliderValue * (this.height() - knobSize));
             int halfKnobH = (int) Math.round(knobSize * 0.5);
 
-            gfx.blit(
+            gfx.blitSprite(
                 RenderPipelines.GUI_TEXTURED,
                 SCROLL_TEXTURE,
+                256,
+                256,
+                textureLeft,
+                0,
                 x,
                 (int) Math.round(knobTop),
-                textureLeft,
-                0.0F,
                 w,
-                halfKnobH,
-                256,
-                256
+                halfKnobH
             );
 
-            gfx.blit(
+            gfx.blitSprite(
                 RenderPipelines.GUI_TEXTURED,
                 SCROLL_TEXTURE,
+                256,
+                256,
+                textureLeft,
+                256 - halfKnobH,
                 x,
                 (int) Math.round(knobTop + halfKnobH),
-                textureLeft,
-                (float) (256 - halfKnobH),
                 w,
-                halfKnobH,
-                256,
-                256
+                halfKnobH
             );
         }
     }
