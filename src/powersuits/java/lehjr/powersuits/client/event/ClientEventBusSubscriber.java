@@ -1,7 +1,5 @@
 package lehjr.powersuits.client.event;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import lehjr.numina.client.sound.Musique;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
@@ -9,7 +7,6 @@ import lehjr.numina.common.capabilities.module.blockbreaking.IBlockBreakingModul
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.player.keystates.IPlayerKeyStates;
 import lehjr.numina.common.capabilities.render.highlight.IHighlight;
-import lehjr.numina.common.math.Color;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.serverbound.PlayerUpdatePacketServerBound;
 import lehjr.numina.common.registration.NuminaCapabilities;
@@ -27,12 +24,9 @@ import lehjr.powersuits.client.render.item.PowerFistSpecialRenderer;
 import lehjr.powersuits.client.render.item.TinkerTableSpecialRenderer;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.registration.MPSBlockEntities;
-import lehjr.powersuits.common.registration.MPSBlocks;
 import lehjr.powersuits.common.registration.MPSEntities;
 import lehjr.powersuits.common.registration.MPSMenuTypes;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.Identifier;
@@ -40,12 +34,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -53,7 +45,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
-import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -64,7 +55,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.Map;
 
 @EventBusSubscriber(modid = MPSConstants.MOD_ID, value = Dist.CLIENT)
@@ -130,11 +120,10 @@ public class ClientEventBusSubscriber {
         //        event.registerAboveAll("mps_hud", MPSOverlay.MPS_HUD);
     }
 
-    @OnlyIn(Dist.CLIENT)
     //    @SubscribeEvent
     public static void onFOVUpdate(ComputeFovModifierEvent e) {
         ItemStack helmet = ItemUtils.getItemFromEntitySlot(e.getPlayer(), EquipmentSlot.HEAD);
-        IModularItem cap = helmet.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM, ItemAccess.forStack(helmet));
+        IModularItem cap = NuminaCapabilities.getModularItem(helmet);
         if(cap != null) {
             ItemStack binoculars = cap.getOnlineModuleOrEmpty(MPSConstants.BINOCULARS_MODULE);
             if (!binoculars.isEmpty()) {

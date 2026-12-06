@@ -10,6 +10,7 @@ license="${mod_license}"
     displayURL="https://github.com/lehjr/MachineMusePowersuits"
     authors="MachineMuse, lehjr"
     description="A common library of useful functions and utilities for dealing with Minecraft's source code."
+    iconFile="assets/numina/textures/item/component/capacitor_4.png"
 
 [[accessTransformers]]
     file="META-INF/accesstransformer.cfg"

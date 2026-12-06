@@ -11,8 +11,6 @@ import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.LightCoordsUtil;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -22,7 +20,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-@OnlyIn(Dist.CLIENT)
 public class RenderOBJPart extends ModelPart {
     public float xOffset = 0;
     public float yOffset = 0;

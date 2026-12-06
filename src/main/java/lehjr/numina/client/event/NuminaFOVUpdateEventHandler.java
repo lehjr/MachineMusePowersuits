@@ -35,8 +35,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.common.util.Lazy;
@@ -47,8 +45,6 @@ import net.neoforged.neoforge.common.util.Lazy;
  * <p>
  * Ported to Java by lehjr on 10/10/16.
  */
-
-@OnlyIn(Dist.CLIENT)
 public class NuminaFOVUpdateEventHandler {
     public static final KeyMapping.Category NUMINA_CATEGORY =
         new KeyMapping.Category(Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "main"));

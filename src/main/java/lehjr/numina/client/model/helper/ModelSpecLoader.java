@@ -51,9 +51,6 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import org.gradle.tooling.internal.protocol.ModelIdentifier;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -67,7 +64,6 @@ import java.util.Map;
  * Settings can include part settings, (color, visibility, rotation, scale, glow)
  *
  */
-@OnlyIn(Dist.CLIENT)
 public enum ModelSpecLoader {
     INSTANCE;
     static final String MODEL_SPEC = "modelSpec";

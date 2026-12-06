@@ -13,8 +13,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.jspecify.annotations.Nullable;
 
 public class ArmorStandMenu extends AbstractContainerMenu {
@@ -79,7 +77,6 @@ public class ArmorStandMenu extends AbstractContainerMenu {
                     super.set(stack);
                 }
 
-                @OnlyIn(Dist.CLIENT)
                 @Override
                 @Nullable
                 public Identifier getNoItemIcon() {
@@ -90,7 +87,6 @@ public class ArmorStandMenu extends AbstractContainerMenu {
 
         // ArmorStand OffHand (container slot 1)
         this.addSlot(new Slot(armorStandInventory, 1, 83, 8) {
-            @OnlyIn(Dist.CLIENT)
             @Override
             @Nullable
             public Identifier getNoItemIcon() {
@@ -112,7 +108,6 @@ public class ArmorStandMenu extends AbstractContainerMenu {
 
         // ArmorStand MainHand (container slot 0)
         this.addSlot(new Slot(armorStandInventory, 0, 83, 26) {
-            @OnlyIn(Dist.CLIENT)
             @Override
             @Nullable
             public Identifier getNoItemIcon() {
@@ -162,7 +157,6 @@ public class ArmorStandMenu extends AbstractContainerMenu {
                     return !itemstack.isEmpty() && !playerIn.isCreative() && !itemstack.has(DataComponents.CREATIVE_SLOT_LOCK) && super.mayPickup(playerIn);
                 }
 
-                @OnlyIn(Dist.CLIENT)
                 @Override
                 @Nullable
                 public Identifier getNoItemIcon() {
@@ -185,7 +179,6 @@ public class ArmorStandMenu extends AbstractContainerMenu {
 
         // Player Shield (container slot 46)
         this.addSlot(new Slot(playerInventory, 40, 77, 62) {
-            @OnlyIn(Dist.CLIENT)
             @Override
             public Identifier getNoItemIcon() {
                 return InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD;
@@ -286,11 +279,6 @@ public class ArmorStandMenu extends AbstractContainerMenu {
             if (itemstack1.getCount() == itemstack.getCount()) {
                 return ItemStack.EMPTY;
             }
-//
-//            ItemStack itemstack2 = slot.onTake(playerIn, itemstack1);
-//            if (index == 0) {
-//                playerIn.func_71019_a(itemstack2, false);
-//            }
         }
 
         return itemstack;

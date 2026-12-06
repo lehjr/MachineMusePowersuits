@@ -7,8 +7,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.sounds.SoundEvents;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public interface IClickable extends IDrawableRect {
     default void moveBy(double x, double y) {
@@ -91,12 +89,10 @@ public interface IClickable extends IDrawableRect {
 
     void onReleased();
 
-    @OnlyIn(Dist.CLIENT)
     interface IPressable {
         void onPressed(IClickable doThis);
     }
 
-    @OnlyIn(Dist.CLIENT)
     interface IReleasable {
         void onReleased(IClickable doThis);
     }

@@ -6,7 +6,6 @@ import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.externalitems.IOtherModItemsAsModules;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.player.keystates.IPlayerKeyStates;
-import lehjr.numina.common.capabilities.render.chameleon.IChameleon;
 import lehjr.numina.common.capabilities.render.color.IColorTag;
 import lehjr.numina.common.capabilities.render.modelspec.IModelSpec;
 import lehjr.numina.common.config.NuminaCommonConfig;
@@ -91,21 +90,25 @@ public class NuminaCapabilities {
 
     @Nullable
     public static IModeChangingItem getModeChangingModularItem(ItemStack modularItem, ItemAccess access) {
+        if(modularItem.isEmpty()) return null;
         return modularItem.getCapability(Inventory.MODE_CHANGING_MODULAR_ITEM, access);
     }
 
     @Nullable
     public static IModeChangingItem getModeChangingModularItem(ItemStack modularItem) {
+        if(modularItem.isEmpty()) return null;
         return getModeChangingModularItem(modularItem, ItemAccess.forStack(modularItem));
     }
 
     @Nullable
     public static IModeChangingItem getModeChangingModularItemOrStored(ItemStack modularItem, Level level) {
+        if(modularItem.isEmpty()) return null;
         return getModeChangingModularItemOrStored(modularItem, getProvider(level));
     }
 
     @Nullable
     public static IModeChangingItem getModeChangingModularItemOrStored(ItemStack modularItem, HolderLookup.Provider provider) {
+        if(modularItem.isEmpty()) return null;
         IModeChangingItem mcmi = getModeChangingModularItem(modularItem);
         if (mcmi != null) {
             return mcmi;
@@ -119,11 +122,13 @@ public class NuminaCapabilities {
 
     @Nullable
     public static IModularItem getModularItem(ItemStack modularItem, ItemAccess access) {
+        if(modularItem.isEmpty()) return null;
         return modularItem.getCapability(Inventory.MODULAR_ITEM, access);
     }
 
     @Nullable
     public static IModularItem getModularItem(ItemStack modularItem) {
+        if(modularItem.isEmpty()) return null;
         return getModularItem(modularItem, ItemAccess.forStack(modularItem));
     }
 
@@ -157,6 +162,23 @@ public class NuminaCapabilities {
         return getModularItem(modularItem);
     }
 
+    @Nullable
+    public static IModularItem getModularItemOrModeChangingCapability(ItemStack modularItem, ItemAccess access) {
+        IModularItem cap = getModeChangingModularItem(modularItem, access);
+        if (cap != null) {
+            return cap;
+        }
+        return getModularItem(modularItem, access);
+    }
+
+    @Nullable
+    public static <T> T getItemCapability(ItemStack stack, ItemCapability<T, ItemAccess> capability) {
+        if (stack.isEmpty()) {
+            return null;
+        }
+        return stack.getCapability(capability, ItemAccess.forStack(stack));
+    }
+
     // Note: path can only be lower case or underscore
     private static Identifier create(String path) {
         return Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, path);
@@ -165,6 +187,4 @@ public class NuminaCapabilities {
     public static HolderLookup.Provider getProvider(Level level) {
         return level.registryAccess();
     }
-
-
 }

@@ -4,7 +4,6 @@ import lehjr.numina.client.gui.clickable.RadioButton;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.common.constants.NuminaIcons;
 import lehjr.numina.common.math.Color;
-import lehjr.numina.common.utils.IconUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 

@@ -10,8 +10,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
 import java.util.Map;
@@ -22,7 +20,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>
  * Ported to Java by lehjr on 10/22/16.
  */
-@OnlyIn(Dist.CLIENT)
 public class Musique {
     // ConcurrentHashMap handles thread-safety between the game thread and audio thread with zero locking overhead
     private static final Map<String, MovingSoundPlayer> soundMap = new ConcurrentHashMap<>();

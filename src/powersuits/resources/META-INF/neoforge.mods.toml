@@ -13,7 +13,9 @@ license="${mod_license}"
         A mod which adds modular power armor, power tool, and a tinker table to configure them. Uses FE (Foreg Energy), EU (IndustrialCraft 2) or RF (Thermal Expansion 4).
         '''
     credits="Icons by WaterCandle, Modeling by SebK, Special thanks to TextureTurtle"
-    logoFile="logo.png"
+    bannerFile="assets/powersuits/textures/gui/logo.png"
+    iconFile="assets/powersuits/textures/item/armor/powerarmor.head.png"
+    iconBlur=false
 
 [[accessTransformers]]
     file="META-INF/accesstransformer.cfg"

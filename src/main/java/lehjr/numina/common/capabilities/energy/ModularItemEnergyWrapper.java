@@ -31,8 +31,7 @@ public class ModularItemEnergyWrapper implements EnergyHandler {
                     if (remaining <= 0) {
                         break;
                     }
-                    ItemStack module = cap.getStackInSlot(j);
-                    EnergyHandler energyHandler = module.getCapability(Capabilities.Energy.ITEM, ItemAccess.forHandlerIndex(cap, j));
+                    EnergyHandler energyHandler = getSlotEnergyHandler(cap, j);
                     if (energyHandler != null) {
                         int received = energyHandler.insert(remaining, transaction);
                         if (received > 0) {
@@ -56,8 +55,7 @@ public class ModularItemEnergyWrapper implements EnergyHandler {
                     if (remaining <= 0) {
                         break;
                     }
-                    ItemStack module = cap.getStackInSlot(j);
-                    EnergyHandler energyHandler = module.getCapability(Capabilities.Energy.ITEM, ItemAccess.forHandlerIndex(cap, j));
+                    EnergyHandler energyHandler = getSlotEnergyHandler(cap, j);
                     if (energyHandler != null) {
                         int extracted = energyHandler.extract(remaining, transaction);
                         if (extracted > 0) {
@@ -79,7 +77,10 @@ public class ModularItemEnergyWrapper implements EnergyHandler {
             if (range != null) {
                 for (int j = range.getFirst(); j < range.getSecond(); j++) {
                     ItemStack module = cap.getStackInSlot(j);
-                    EnergyHandler energyHandler = module.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(module));
+                    if (module.isEmpty()) {
+                        continue;
+                    }
+                    EnergyHandler energyHandler = getSlotEnergyHandler(cap, j);
                     if (energyHandler != null) {
                         amount += energyHandler.getAmountAsLong();
                     }
@@ -88,6 +89,7 @@ public class ModularItemEnergyWrapper implements EnergyHandler {
         }
         return amount;
     }
+
 
     @Override
     public long getCapacityAsLong() {
@@ -98,7 +100,10 @@ public class ModularItemEnergyWrapper implements EnergyHandler {
             if (range != null) {
                 for (int j = range.getFirst(); j < range.getSecond(); j++) {
                     ItemStack module = cap.getStackInSlot(j);
-                    EnergyHandler energyHandler = module.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(module));
+                    if (module.isEmpty()) {
+                        continue;
+                    }
+                    EnergyHandler energyHandler = getSlotEnergyHandler(cap, j);
                     if (energyHandler != null) {
                         capacity += energyHandler.getCapacityAsLong();
                     }
@@ -112,10 +117,15 @@ public class ModularItemEnergyWrapper implements EnergyHandler {
     public IModularItem getModularItemCap() {
         ItemStack current = hostAccess.getResource().toStack();
         ItemStack target = current.isEmpty() ? itemStack : current;
-        IModularItem modItem = target.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM, hostAccess);
-        if (modItem != null) {
-            return modItem;
+        return NuminaCapabilities.getModularItem(target, hostAccess);
+    }
+
+    @Nullable
+    private static EnergyHandler getSlotEnergyHandler(IModularItem cap, int slot) {
+        ItemStack module = cap.getStackInSlot(slot);
+        if (module.isEmpty()) {
+            return null;
         }
-        return target.getCapability(NuminaCapabilities.Inventory.MODE_CHANGING_MODULAR_ITEM, hostAccess);
+        return module.getCapability(Capabilities.Energy.ITEM, ItemAccess.forHandlerIndex(cap, slot));
     }
 }

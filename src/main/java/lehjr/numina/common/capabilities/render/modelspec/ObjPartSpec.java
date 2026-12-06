@@ -4,8 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Transformation;
 import lehjr.numina.client.model.obj.OBJBakedPart;
 import lehjr.numina.common.math.Color;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
@@ -14,7 +12,6 @@ import java.util.Optional;
 /**
  * Ported to Java by lehjr on 11/8/16.
  */
-@OnlyIn(Dist.CLIENT)
 public class ObjPartSpec extends PartSpecBase {
     private Transformation partTransform = Transformation.IDENTITY;
 

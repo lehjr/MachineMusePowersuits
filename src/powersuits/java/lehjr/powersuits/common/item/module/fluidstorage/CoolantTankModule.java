@@ -123,7 +123,7 @@ public class CoolantTankModule extends AbstractPowerModule {
         public boolean onPlayerTickActive(Player player, Level level, ItemStack item, int moduleIndex) {
             boolean ret = false;
             ItemStack moduleStack = getModule();
-            IModularItem iModularItem = item.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM, ItemAccess.forStack(item));
+            IModularItem iModularItem = NuminaCapabilities.getModularItem(item);
             ResourceHandler<FluidResource> fluidHandler;
             if(iModularItem!= null) {
                 fluidHandler = moduleStack.getCapability(Capabilities.Fluid.ITEM, ItemAccess.forHandlerIndex(iModularItem, moduleIndex));

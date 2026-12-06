@@ -1,6 +1,5 @@
 package lehjr.numina.common.utils;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -9,8 +8,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.gradle.internal.impldep.org.eclipse.jgit.annotations.NonNull;
-
-import javax.annotation.Nonnull;
 
 public class PlayerUtils {
     public static void resetFloatKickTicks(Player player) {

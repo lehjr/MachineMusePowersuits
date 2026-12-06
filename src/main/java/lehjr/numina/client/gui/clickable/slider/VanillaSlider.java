@@ -1,6 +1,5 @@
 package lehjr.numina.client.gui.clickable.slider;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

@@ -451,21 +451,33 @@ public class MPSCapabilities {
         //        NuminaLogger.logDebug("finished with " + toggleableModules.size() + " modules");
     }
 
-    static <T, C extends @Nullable Object> void registerItem(RegisterCapabilitiesEvent event, ItemCapability<T, C> capability, ICapabilityProvider<ItemStack, C, T> provider, ItemLike... items){
-        event.registerItem(capability, provider, items);
+    private static final List<ItemLike> registeredItems = new ArrayList<>();
 
-        for (ItemLike item : items){
+    static <T, C extends @Nullable Object> void registerItem(RegisterCapabilitiesEvent event, ItemCapability<T, C> capability, ICapabilityProvider<ItemStack, C, T> provider, ItemLike... items) {
+        event.registerItem(capability, provider, items);
+        for (ItemLike item : items) {
+            if (item != Items.AIR && !registeredItems.contains(item)) {
+                registeredItems.add(item);
+            }
+        }
+    }
+
+    /**
+     * Call this during FMLCommonSetupEvent (after item data components are bound).
+     */
+    public static void discoverToggleableModules() {
+        for (ItemLike item : registeredItems) {
             ItemStack stack = new ItemStack(item);
             IPowerModule cap = stack.getCapability(NuminaCapabilities.Module.POWER_MODULE);
-            if(cap instanceof IToggleableModule) {
+            if (cap instanceof IToggleableModule) {
                 addToggleableModule(item);
             }
         }
     }
 
-    public static void addToggleableModule(ItemLike item){
-        if(item != Items.AIR && !toggleableModules.contains(item)) {
-            //            NuminaLogger.logDebug("adding toggleable module: " + item);
+
+    public static void addToggleableModule(ItemLike item) {
+        if (item != Items.AIR && !toggleableModules.contains(item)) {
             toggleableModules.add(item);
         }
     }

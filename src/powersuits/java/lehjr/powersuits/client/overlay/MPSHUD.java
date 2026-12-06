@@ -20,7 +20,6 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 import java.util.Objects;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class MPSHUD {
     static final ItemStack food = new ItemStack(Items.COOKED_BEEF);
@@ -33,7 +32,7 @@ public class MPSHUD {
         int index = 0;
         // Helmet modules with overlay
         ItemStack helmet = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.HEAD);
-        IModularItem iModularItem = helmet.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM, ItemAccess.forStack(helmet));
+        IModularItem iModularItem = NuminaCapabilities.getModularItem(helmet);
         if(iModularItem != null) {
             for (int i = 0; i < iModularItem.size(); i++) {
                 ItemStack module = iModularItem.getStackInSlot(i);

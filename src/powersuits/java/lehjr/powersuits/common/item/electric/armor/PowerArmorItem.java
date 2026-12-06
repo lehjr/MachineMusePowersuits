@@ -52,7 +52,7 @@ public class PowerArmorItem extends Item {
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
         if (slot == EquipmentSlot.CHEST) {
-            IModularItem iModularItem = stack.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM, ItemAccess.forStack(stack));
+            IModularItem iModularItem = NuminaCapabilities.getModularItem(stack);
             boolean canGlide = iModularItem != null && iModularItem.isModuleOnline(MPSConstants.GLIDER_MODULE);
             if (canGlide != stack.has(DataComponents.GLIDER)) {
                 if (canGlide) {
@@ -76,7 +76,7 @@ public class PowerArmorItem extends Item {
 
     @Override
     public boolean makesPiglinsNeutral(ItemStack stack, LivingEntity wearer) {
-        IModularItem iModularItem = stack.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM, ItemAccess.forStack(stack));
+        IModularItem iModularItem =  NuminaCapabilities.getModularItem(stack);
         if (iModularItem != null) {
             return iModularItem.isModuleOnline(MPSConstants.PIGLIN_PACIFICATION_MODULE);
         }

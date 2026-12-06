@@ -67,7 +67,7 @@ public class MPSMeterOverlay {
         String maxWaterStr = "";
 
         ItemStack chestPlate = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.CHEST);
-        ResourceHandler<FluidResource> fh = chestPlate.getCapability(Capabilities.Fluid.ITEM, ItemAccess.forStack(chestPlate));
+        ResourceHandler<FluidResource> fh = NuminaCapabilities.getItemCapability(chestPlate, Capabilities.Fluid.ITEM);
         if (fh != null) {
             FluidResource waterResource = FluidResource.of(Fluids.WATER);
             for (int i = 0; i < fh.size(); i++) {

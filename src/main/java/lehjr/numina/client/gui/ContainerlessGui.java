@@ -13,7 +13,6 @@ import net.minecraft.network.chat.Component;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 public class ContainerlessGui extends Screen implements IRect {
     /** The X size of the inventory window in pixels. */

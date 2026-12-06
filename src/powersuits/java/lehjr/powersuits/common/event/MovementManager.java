@@ -22,7 +22,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.util.thread.BlockableEventLoop;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.player.Player;
@@ -219,7 +218,7 @@ public enum MovementManager {
 
         // head
         ItemStack helmet = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.HEAD);
-        IModularItem helmetCap = helmet.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM, ItemAccess.forStack(helmet));
+        IModularItem helmetCap = NuminaCapabilities.getModularItem(helmet);
         IPowerModule flightControlCap = null;
         if (helmetCap != null) {
             //only need this if online
@@ -228,7 +227,7 @@ public enum MovementManager {
 
         // chest
         ItemStack chestplate = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.CHEST);
-        IModularItem chestCap = chestplate.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM,  ItemAccess.forStack(chestplate));
+        IModularItem chestCap =  NuminaCapabilities.getModularItem(chestplate);
         IPowerModule parachuteCap = null;
         IPowerModule gliderCap = null;
         IPowerModule jetpackCap = null;
@@ -244,7 +243,7 @@ public enum MovementManager {
 
         // legs
         ItemStack leggings = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.LEGS);
-        IModularItem legsCap = leggings.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM,   ItemAccess.forStack(leggings));
+        IModularItem legsCap =  NuminaCapabilities.getModularItem(leggings);
         IPowerModule swimboostCap = null;
         if (legsCap != null) {
             // need this even if offline to cancel sound
@@ -253,7 +252,7 @@ public enum MovementManager {
 
         // feet
         ItemStack boots = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.FEET);
-        IModularItem feetCap = boots.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM,    ItemAccess.forStack(boots));
+        IModularItem feetCap = NuminaCapabilities.getModularItem(boots);
         IPowerModule jetBootsCap = null;
         if(feetCap != null) {
             // need this even if offline to cancel sound
@@ -557,7 +556,7 @@ public enum MovementManager {
         if (event.getEntity() instanceof Player player) {
             Level level = player.level();
             ItemStack leggings = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.LEGS);
-            IModularItem iModularItem = leggings.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM, ItemAccess.forStack(leggings));
+            IModularItem iModularItem =  NuminaCapabilities.getModularItem(leggings);
             if (iModularItem != null) {
                 IPowerModule jumper = iModularItem.getOnlineModuleOrEmpty(MPSConstants.JUMP_ASSIST_MODULE).getCapability(NuminaCapabilities.Module.POWER_MODULE);
                 if (jumper != null) {
@@ -588,7 +587,7 @@ public enum MovementManager {
         if (event.getEntity() instanceof Player player && event.getDistance() > 3.0) {
             Level level = player.level();
             ItemStack boots =  ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.FEET);
-            IModularItem iModularItem = boots.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM, ItemAccess.forStack(boots));
+            IModularItem iModularItem =  NuminaCapabilities.getModularItem(boots);
             if (iModularItem != null) {
                 ItemStack shockAbsorbers = iModularItem.getOnlineModuleOrEmpty(MPSConstants.SHOCK_ABSORBER_MODULE);
                 IPowerModule sa = shockAbsorbers.getCapability(NuminaCapabilities.Module.POWER_MODULE);

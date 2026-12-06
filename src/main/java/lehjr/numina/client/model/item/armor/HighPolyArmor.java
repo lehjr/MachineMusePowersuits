@@ -13,8 +13,6 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -26,7 +24,6 @@ import java.util.Map;
  * Ported to Java by lehjr on 11/7/16.
  * <p>
  */
-@OnlyIn(Dist.CLIENT)
 public class HighPolyArmor<S extends HumanoidRenderState> extends HumanoidModel<S> {
     public CompoundTag renderSpec = null;
     public EquipmentSlot visibleSection = EquipmentSlot.HEAD;

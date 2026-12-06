@@ -4,11 +4,9 @@ import lehjr.numina.common.capabilities.inventory.modechanging.ModeChangingModul
 import lehjr.numina.common.capabilities.inventory.modularitem.RangedRecord;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import org.jspecify.annotations.NonNull;
 
-import javax.annotation.Nonnull;
 import java.util.HashMap;
 import java.util.Map;
 

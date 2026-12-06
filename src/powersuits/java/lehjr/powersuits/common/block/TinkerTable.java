@@ -92,15 +92,6 @@ public class TinkerTable extends HorizontalDirectionalBlock implements SimpleWat
 
     }
 
-
-//    @OnlyIn(Dist.CLIENT)
-//    public void openGui(Level world) {
-//        if (world.isClientSide) {
-//            Musique.playClientSound(SoundDictionary.SOUND_EVENT_GUI_SELECT.get(), 1);
-//            Minecraft.getInstance().tell(() -> Minecraft.getInstance().setScreen(new ModuleTweakGui(Component.translatable("gui.tinkertable"))));
-//        }
-//    }
-
     static final VoxelShape makeRotationZeroShape() {
         VoxelShape shape = Shapes.empty();
         shape = Shapes.join(shape, Shapes.box(0, 0.625, -0.0625, 1.0625, 0.8125, 1.0625), BooleanOp.OR); // middletable

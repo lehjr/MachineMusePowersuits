@@ -44,6 +44,7 @@ public enum KeyMappingReaderWriter {
         return new File(ConfigHelper.setupConfigFile("powersuits-keybinds.json", MPSConstants.MOD_ID).getAbsolutePath());
     }
 
+    @SuppressWarnings("ConstantValue")
     public void writeOutKeybindSetings() {
         try {
             File file = getKeyBindConfig();
@@ -62,16 +63,18 @@ public enum KeyMappingReaderWriter {
                 kbSettings.add(keyBinding.getName(), jsonKBSetting);
             });
 
-            Arrays.stream(Minecraft.getInstance().options.keyMappings)
-                .filter(MPSKeyMapping.class::isInstance)
-                .map(MPSKeyMapping.class::cast)
-                .forEach(keyBinding -> {
-                    JsonObject jsonKBSetting = new JsonObject();
-                    jsonKBSetting.addProperty(registryNameKey, keyBinding.registryName.toString());
-                    jsonKBSetting.addProperty(showOnHudKey, keyBinding.showOnHud);
-                    jsonKBSetting.addProperty(defaultKeyKey, keyBinding.getKey().getValue());
-                    kbSettings.add(keyBinding.getName(), jsonKBSetting);
-                });
+            if (Minecraft.getInstance().options != null && Minecraft.getInstance().options.keyMappings != null) {
+                Arrays.stream(Minecraft.getInstance().options.keyMappings)
+                    .filter(MPSKeyMapping.class::isInstance)
+                    .map(MPSKeyMapping.class::cast)
+                    .forEach(keyBinding -> {
+                        JsonObject jsonKBSetting = new JsonObject();
+                        jsonKBSetting.addProperty(registryNameKey, keyBinding.registryName.toString());
+                        jsonKBSetting.addProperty(showOnHudKey, keyBinding.showOnHud);
+                        jsonKBSetting.addProperty(defaultKeyKey, keyBinding.getKey().getValue());
+                        kbSettings.add(keyBinding.getName(), jsonKBSetting);
+                    });
+            }
             Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
             JsonObject jsonObject = JsonParser.parseString(kbSettings.toString()).getAsJsonObject();
             String prettyJsonString = gson.toJson(jsonObject);

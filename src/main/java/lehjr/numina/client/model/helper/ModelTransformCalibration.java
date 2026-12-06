@@ -3,14 +3,10 @@ package lehjr.numina.client.model.helper;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.math.Transformation;
 import lehjr.numina.common.base.NuminaLogger;
-import net.minecraft.client.Minecraft;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.InputEvent;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-@OnlyIn(Dist.CLIENT)
 public enum ModelTransformCalibration {
     CALIBRATION;
     // TODO: ItemDisplayContext cameraTransformType default values as starting point for item transforms

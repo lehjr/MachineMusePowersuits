@@ -5,7 +5,6 @@ import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.event.MovementManager;
 import lehjr.powersuits.common.event.PlayerEventHandler;
 import lehjr.powersuits.common.network.MPSPackets;
-import lehjr.powersuits.common.item.electric.armor.MPSArmorMaterial;
 import lehjr.powersuits.common.registration.MPSBlockEntities;
 import lehjr.powersuits.common.registration.MPSBlocks;
 import lehjr.powersuits.common.registration.MPSCapabilities;
@@ -16,6 +15,7 @@ import lehjr.powersuits.common.registration.MPSMenuTypes;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
@@ -35,17 +35,16 @@ public class ModularPowersuits {
         MPSSoundDictionary.MPS_SOUND_EVENTS.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(PlayerEventHandler.class);
-//        NeoForge.EVENT_BUS.register(ItemEvent::onAttributeEvent);
-
-        // Register ourselves for server and other game events we are interested in.
-        // Note that this is necessary if and only if we want *this* class (ExampleMod) to respond directly to events.
-        // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.
-//        NeoForge.EVENT_BUS.register(this);
 
         modEventBus.addListener(MPSPackets::register);
         modEventBus.addListener(MPSCapabilities::registerCapabilities);
+        modEventBus.addListener(this::commonSetup);
 
         // Register all the configuration files
         MPSConfigurations.setup(modContainer);
+    }
+
+    private void commonSetup(final FMLCommonSetupEvent event) {
+        event.enqueueWork(MPSCapabilities::discoverToggleableModules);
     }
 }

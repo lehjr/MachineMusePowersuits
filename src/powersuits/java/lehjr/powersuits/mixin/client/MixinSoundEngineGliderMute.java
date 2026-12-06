@@ -26,7 +26,7 @@ public class MixinSoundEngineGliderMute {
             var player = Minecraft.getInstance().player;
             if (player != null) {
                 ItemStack stack = player.getItemBySlot(EquipmentSlot.CHEST);
-                IModularItem chestCap = stack.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM, ItemAccess.forStack(stack));
+                IModularItem chestCap =  NuminaCapabilities.getModularItem(stack);;
                 if (chestCap != null && chestCap.isModuleOnline(MPSConstants.GLIDER_MODULE)) {
                     cir.setReturnValue(SoundEngine.PlayResult.NOT_STARTED);
                 }

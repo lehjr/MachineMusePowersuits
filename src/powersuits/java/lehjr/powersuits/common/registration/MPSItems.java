@@ -49,18 +49,12 @@ import lehjr.powersuits.common.item.module.weapon.LightningModule;
 import lehjr.powersuits.common.item.module.weapon.MeleeAssistModule;
 import lehjr.powersuits.common.item.module.weapon.PlasmaCannonModule;
 import lehjr.powersuits.common.item.module.weapon.RailgunModule;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.equipment.Equippable;
-import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 

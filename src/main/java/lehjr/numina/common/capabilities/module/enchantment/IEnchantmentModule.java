@@ -8,8 +8,6 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 
-import javax.annotation.Nonnull;
-
 public interface IEnchantmentModule extends IPlayerTickModule {
     /**
      * enable enchantment

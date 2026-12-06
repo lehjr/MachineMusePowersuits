@@ -6,6 +6,7 @@ import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.registration.RecipeSerializersRegistry;
 import net.minecraft.core.NonNullList;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -26,7 +27,8 @@ import java.util.List;
  * }
  */
 public class ModuleInstallationRecipe extends CustomRecipe {
-    public ModuleInstallationRecipe() {
+    public static final ModuleInstallationRecipe INSTANCE = new ModuleInstallationRecipe();
+    private ModuleInstallationRecipe() {
         super();
     }
 
@@ -123,8 +125,8 @@ public class ModuleInstallationRecipe extends CustomRecipe {
     }
 
     public static final RecipeSerializer<ModuleInstallationRecipe> SERIALIZER = new RecipeSerializer<>(
-        MapCodec.unit(ModuleInstallationRecipe::new),
-        StreamCodec.unit(new ModuleInstallationRecipe())
+        MapCodec.unit(INSTANCE),
+        StreamCodec.unit(INSTANCE)
     );
 
     @Override

@@ -3,7 +3,6 @@ package lehjr.numina.common.capabilities.inventory.modechanging;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.render.chameleon.IChameleon;
-import lehjr.numina.common.math.Color;
 import lehjr.numina.common.utils.IconUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
@@ -19,8 +18,6 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.common.ItemAbility;
 
 import java.util.List;
@@ -28,7 +25,6 @@ import java.util.List;
 public interface IModeChangingItem extends IModularItem {
     String TAG_MODE = "mode";
 
-    @OnlyIn(Dist.CLIENT)
     default void drawModeChangeIcon(LocalPlayer player, int hotbarIndex, GuiGraphicsExtractor gfx, int screenWidth, int screenHeight) {
         ItemStack module = getActiveModule();
         if (!module.isEmpty()) {
@@ -62,8 +58,6 @@ public interface IModeChangingItem extends IModularItem {
         }
     }
 
-
-    @OnlyIn(Dist.CLIENT)
     default void drawModeChangingModularItemIcon(LocalPlayer player, int hotbarIndex, GuiGraphicsExtractor gfx, int screenWidth, int screenHeight) {
         ItemStack modularItem = getModularItemStack();
         if (!modularItem.isEmpty()) {

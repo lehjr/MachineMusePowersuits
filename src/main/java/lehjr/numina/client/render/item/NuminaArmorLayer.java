@@ -31,15 +31,12 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import org.jspecify.annotations.Nullable;
 
 import javax.annotation.Nonnull;
 import java.util.Map;
 
-@OnlyIn(Dist.CLIENT)
 public class NuminaArmorLayer<S extends HumanoidRenderState, M extends HumanoidModel<S>> extends RenderLayer<S, M> {
     private final ModelTransformCalibration calibration = ModelTransformCalibration.CALIBRATION;
     private final Identifier powersuitsTransparentArmor = Identifier.fromNamespaceAndPath("powersuits", "transparent_armor");
@@ -144,9 +141,7 @@ public class NuminaArmorLayer<S extends HumanoidRenderState, M extends HumanoidM
     }
 
     boolean doesBypassRender(@Nonnull ItemStack itemStack) {
-        IModularItem iModularItem = itemStack.getCapability(
-            NuminaCapabilities.Inventory.MODULAR_ITEM, ItemAccess.forStack(itemStack)
-        );
+        IModularItem iModularItem =  NuminaCapabilities.getModularItem(itemStack);
         if (iModularItem != null) {
             return iModularItem.isModuleOnline(powersuitsTransparentArmor);
         }

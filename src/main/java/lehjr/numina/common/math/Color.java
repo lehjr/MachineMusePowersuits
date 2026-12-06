@@ -1,6 +1,5 @@
 package lehjr.numina.common.math;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import lehjr.numina.common.base.NuminaLogger;
 import org.joml.Vector4f;
 

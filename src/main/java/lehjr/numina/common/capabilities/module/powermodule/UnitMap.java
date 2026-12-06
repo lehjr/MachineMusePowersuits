@@ -3,7 +3,6 @@ package lehjr.numina.common.capabilities.module.powermodule;
 import lehjr.numina.common.constants.NuminaConstants;
 import net.minecraft.network.chat.Component;
 
-import javax.annotation.Nonnull;
 import java.util.HashMap;
 import java.util.Map;
 

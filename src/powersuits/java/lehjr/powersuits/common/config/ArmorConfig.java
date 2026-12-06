@@ -8,70 +8,70 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public class ArmorConfig {
     // Helm -----------------------------------------------------------------------------------------------------------
     private static final ModConfigSpec.Builder HELM_1__SETTINGS_BUILDER = new ModConfigSpec.Builder().push("Helm").push("Tier_1");
-    private static final ModConfigSpec.IntValue HELM_1_INVENTORY_SLOTS = HELM_1__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 4, 0, 10);
+    private static final ModConfigSpec.IntValue HELM_1_INVENTORY_SLOTS = HELM_1__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 4, 1, 10);
     private static final ModConfigSpec.DoubleValue HELM_1__MAX_HEAT = HELM_1__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT, 2.5, 0, 1000.0D);
 
     private static final ModConfigSpec.Builder HELM_2__SETTINGS_BUILDER = HELM_1__SETTINGS_BUILDER.pop().push("Tier_2");
-    private static final ModConfigSpec.IntValue HELM_2__INVENTORY_SLOTS = HELM_2__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 6, 0, 12);
+    private static final ModConfigSpec.IntValue HELM_2__INVENTORY_SLOTS = HELM_2__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 6, 2, 12);
     private static final ModConfigSpec.DoubleValue HELM_2__MAX_HEAT = HELM_2__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT, 5.0, 0, 1000.0D);
 
     private static final ModConfigSpec.Builder HELM_3__SETTINGS_BUILDER = HELM_2__SETTINGS_BUILDER.pop().push("Tier_3");
-    private static final ModConfigSpec.IntValue HELM_3__INVENTORY_SLOTS = HELM_3__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 8, 0, 16);
+    private static final ModConfigSpec.IntValue HELM_3__INVENTORY_SLOTS = HELM_3__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 8, 3, 16);
     private static final ModConfigSpec.DoubleValue HELM_3__MAX_HEAT = HELM_3__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT, 10.0, 0, 1000.0D);
 
     private static final ModConfigSpec.Builder HELM_4__SETTINGS_BUILDER = HELM_3__SETTINGS_BUILDER.pop().push("Tier_4");
-    private static final ModConfigSpec.IntValue HELM_4__INVENTORY_SLOTS = HELM_4__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 12, 0, 20);
+    private static final ModConfigSpec.IntValue HELM_4__INVENTORY_SLOTS = HELM_4__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 12, 4, 20);
     private static final ModConfigSpec.DoubleValue HELMET_4__MAX_HEAT = HELM_4__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT, 20.0, 0, 1000.0D);
 
     // ChestPlate -----------------------------------------------------------------------------------------------------
     private static final ModConfigSpec.Builder CHESTPLATE_1__SETTINGS_BUILDER = HELM_4__SETTINGS_BUILDER.pop().pop().push("ChestPlate").push("Tier_1");
-    private static final ModConfigSpec.IntValue CHESTPLATE_1__INVENTORY_SLOTS = CHESTPLATE_1__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 6, 0, 10);
+    private static final ModConfigSpec.IntValue CHESTPLATE_1__INVENTORY_SLOTS = CHESTPLATE_1__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 6, 1, 10);
     private static final ModConfigSpec.DoubleValue CHESTPLATE_1__MAX_HEAT = CHESTPLATE_1__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT, 5.0, 0, 1000.0D);
 
     private static final ModConfigSpec.Builder CHESTPLATE_2__SETTINGS_BUILDER = CHESTPLATE_1__SETTINGS_BUILDER.pop().push("Tier_2");
-    private static final ModConfigSpec.IntValue CHESTPLATE_2__INVENTORY_SLOTS = CHESTPLATE_2__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 8, 0, 20);
+    private static final ModConfigSpec.IntValue CHESTPLATE_2__INVENTORY_SLOTS = CHESTPLATE_2__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 8, 2, 20);
     private static final ModConfigSpec.DoubleValue CHESTPLATE_2__MAX_HEAT = CHESTPLATE_2__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT, 10.0, 0, 1000.0D);
 
     private static final ModConfigSpec.Builder CHESTPLATE_3__SETTINGS_BUILDER = CHESTPLATE_2__SETTINGS_BUILDER.pop().push("Tier_3");
-    private static final ModConfigSpec.IntValue CHESTPLATE_3__INVENTORY_SLOTS = CHESTPLATE_3__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 16, 0, 40);
+    private static final ModConfigSpec.IntValue CHESTPLATE_3__INVENTORY_SLOTS = CHESTPLATE_3__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 16, 3, 40);
     private static final ModConfigSpec.DoubleValue CHESTPLATE_3__MAX_HEAT = CHESTPLATE_3__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT, 20.0, 0, 1000.0D);
 
     private static final ModConfigSpec.Builder CHESTPLATE_4__SETTINGS_BUILDER = CHESTPLATE_3__SETTINGS_BUILDER.pop().push("Tier_4");
-    private static final ModConfigSpec.IntValue CHESTPLATE_4__INVENTORY_SLOTS = CHESTPLATE_4__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 20, 0, 50);
+    private static final ModConfigSpec.IntValue CHESTPLATE_4__INVENTORY_SLOTS = CHESTPLATE_4__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 20, 4, 50);
     private static final ModConfigSpec.DoubleValue CHESTPLATE_4__MAX_HEAT = CHESTPLATE_4__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT, 40.0, 0, 1000.0D);
 
     // Leggins --------------------------------------------------------------------------------------------------------
     private static final ModConfigSpec.Builder LEGGINGS_1__SETTINGS_BUILDER = CHESTPLATE_4__SETTINGS_BUILDER.pop().pop().push("Leggings").push("Tier_1");
-    private static final ModConfigSpec.IntValue LEGGINGS_1__INVENTORY_SLOTS = LEGGINGS_1__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 4, 0, 10);
+    private static final ModConfigSpec.IntValue LEGGINGS_1__INVENTORY_SLOTS = LEGGINGS_1__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 4, 1, 6);
     private static final ModConfigSpec.DoubleValue LEGGINGS_1__MAX_HEAT = LEGGINGS_1__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT, 3.0, 0, 1000.0D);
 
     private static final ModConfigSpec.Builder LEGGINGS_2__SETTINGS_BUILDER = LEGGINGS_1__SETTINGS_BUILDER.pop().push("Tier_2");
-    private static final ModConfigSpec.IntValue LEGGINGS_2__INVENTORY_SLOTS = LEGGINGS_2__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 6, 0, 10);
+    private static final ModConfigSpec.IntValue LEGGINGS_2__INVENTORY_SLOTS = LEGGINGS_2__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 6, 2, 10);
     private static final ModConfigSpec.DoubleValue LEGGINGS_2__MAX_HEAT = LEGGINGS_2__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT, 6.0, 0, 1000.0D);
 
     private static final ModConfigSpec.Builder LEGGINGS_3__SETTINGS_BUILDER = LEGGINGS_2__SETTINGS_BUILDER.pop().push("Tier_3");
-    private static final ModConfigSpec.IntValue LEGGINGS_3__INVENTORY_SLOTS = LEGGINGS_3__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 8, 0, 10);
+    private static final ModConfigSpec.IntValue LEGGINGS_3__INVENTORY_SLOTS = LEGGINGS_3__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 8, 3, 14);
     private static final ModConfigSpec.DoubleValue LEGGINGS_3__MAX_HEAT = LEGGINGS_3__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT, 12.0, 0, 1000.0D);
 
     private static final ModConfigSpec.Builder LEGGINGS_4__SETTINGS_BUILDER = LEGGINGS_3__SETTINGS_BUILDER.pop().push("Tier_4");
-    private static final ModConfigSpec.IntValue LEGGINGS_4__INVENTORY_SLOTS = LEGGINGS_4__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 12, 0, 10);
+    private static final ModConfigSpec.IntValue LEGGINGS_4__INVENTORY_SLOTS = LEGGINGS_4__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 12, 4, 16);
     private static final ModConfigSpec.DoubleValue LEGGINGS_4__MAX_HEAT = LEGGINGS_4__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT, 24.0, 0, 1000.0D);
 
     // Boots ----------------------------------------------------------------------------------------------------------
     private static final ModConfigSpec.Builder BOOTS_1__SETTINGS_BUILDER = LEGGINGS_4__SETTINGS_BUILDER.pop().pop().push("Boots").push("Tier_1");
-    private static final ModConfigSpec.IntValue BOOTS_1__INVENTORY_SLOTS = BOOTS_1__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 2, 0, 10);
+    private static final ModConfigSpec.IntValue BOOTS_1__INVENTORY_SLOTS = BOOTS_1__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 2, 1, 4);
     private static final ModConfigSpec.DoubleValue BOOTS_1__MAX_HEAT = BOOTS_1__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT, 2.0, 0, 1000.0D);
 
     private static final ModConfigSpec.Builder BOOTS_2__SETTINGS_BUILDER = BOOTS_1__SETTINGS_BUILDER.pop().push("Tier_2");
-    private static final ModConfigSpec.IntValue BOOTS_2__INVENTORY_SLOTS = BOOTS_2__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 4, 0, 10);
+    private static final ModConfigSpec.IntValue BOOTS_2__INVENTORY_SLOTS = BOOTS_2__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 4, 2, 8);
     private static final ModConfigSpec.DoubleValue BOOTS_2__MAX_HEAT = BOOTS_2__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT, 4.0, 0, 1000.0D);
 
     private static final ModConfigSpec.Builder BOOTS_3__SETTINGS_BUILDER = BOOTS_2__SETTINGS_BUILDER.pop().push("Tier_3");
-    private static final ModConfigSpec.IntValue BOOTS_3__INVENTORY_SLOTS = BOOTS_3__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 8, 0, 10);
+    private static final ModConfigSpec.IntValue BOOTS_3__INVENTORY_SLOTS = BOOTS_3__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 8, 3, 12);
     private static final ModConfigSpec.DoubleValue BOOTS_3__MAX_HEAT = BOOTS_3__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT, 8.0, 0, 1000.0D);
 
     private static final ModConfigSpec.Builder BOOTS_4__SETTINGS_BUILDER = BOOTS_3__SETTINGS_BUILDER.pop().push("Tier_4");
-    private static final ModConfigSpec.IntValue BOOTS_4__INVENTORY_SLOTS = BOOTS_4__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 12, 0, 10);
+    private static final ModConfigSpec.IntValue BOOTS_4__INVENTORY_SLOTS = BOOTS_4__SETTINGS_BUILDER.defineInRange(MPSConstants.CONFIG_INVENTORY_SLOTS, 12, 4, 16);
     private static final ModConfigSpec.DoubleValue BOOTS_4__MAX_HEAT = BOOTS_4__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT, 16.0, 0, 1000.0D);
 
     public static final ModConfigSpec ARMOR_CONFIG_SPEC = BOOTS_4__SETTINGS_BUILDER.build();

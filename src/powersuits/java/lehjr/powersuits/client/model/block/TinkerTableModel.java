@@ -15,11 +15,11 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.Unit;
 import net.neoforged.neoforge.common.util.TransformationHelper;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import net.minecraft.util.Unit;
 
 import java.util.Random;
 
@@ -65,33 +65,51 @@ public class TinkerTableModel extends Model<Unit> {
     }
 
     public void renderModel(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+        int timestep = (int) ((System.currentTimeMillis()) % 10000);
+        double angle = timestep * Math.PI / 5000.0;
+
+        // 1. Render static table body (excluding floating cube and screens)
         poseStack.pushPose();
         poseStack.mulPose(TransformationHelper.quatFromXYZ(new Vector3f(180.0F, 0.0F, 0.0F), true).get(new Matrix4f()));
         poseStack.translate(0.5F, -1.5F, -0.5F);
-        root.children.keySet().stream().filter(name -> !name.equals("cube")).forEach(name ->
-                root.children.get(name).render(poseStack, vertexConsumer, packedLight, packedOverlay, color));
+        root.children.forEach((name, part) -> {
+            if (!name.equals("cube") && !name.startsWith("screen")) {
+                part.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+            }
+        });
+
+        // 2. Render fullbright holographic screens with subtle out-of-phase bobbing
+        int screenLight = LightCoordsUtil.FULL_BRIGHT;
+        int screenColor = Color.WHITE.withAlpha(0.85F).getARGBInt();
+        String[] screens = {"screen1", "screen2", "screen3"};
+        for (int i = 0; i < screens.length; i++) {
+            ModelPart screen = root.children.get(screens[i]);
+            if (screen != null) {
+                poseStack.pushPose();
+                float bob = (float) Math.sin(angle * 2.0 + (i * 2.1)) * 0.15F;
+                poseStack.translate(0.0F, bob, 0.0F);
+                screen.render(poseStack, vertexConsumer, screenLight, packedOverlay, screenColor);
+                poseStack.popPose();
+            }
+        }
         poseStack.popPose();
 
+        // 3. Render corner-balanced spinning & bobbing cube
         poseStack.pushPose();
-        int timestep = (int) ((System.currentTimeMillis()) % 10000);
-        double angle = timestep * Math.PI / 5000.0;
-        poseStack.translate(0.5f, 1.05f, 0.5f);
-        poseStack.translate(0, 0.02f * Math.sin(angle * 3), 0);
-        poseStack.mulPose(Axis.YP.rotationDegrees((float) (angle * 57.2957795131)).get(new Matrix4f()));
-        poseStack.mulPose(Axis.XP.rotationDegrees(45f).get(new Matrix4f()));;
-        // arctangent of 0.5.
-//        poseStack.mulPose(new Vector3f(0,1,1).rotationDegrees(35.2643897f));// <- FIXME!!!
-
-//        new Quaternionf().rotationZ(35.2643897f)
-
-
-        poseStack.scale(0.5f, 0.5f, 0.5f);
-//        root.children.get("cube").render(poseStack, vertexConsumer, LightTexture.FULL_BRIGHT, packedOverlay, 1, 1, 1, 0.8F);
-        // FIXME??
-        root.children.get("cube").render(poseStack, vertexConsumer, LightCoordsUtil.FULL_BRIGHT, packedOverlay, Color.WHITE.withAlpha(0.8F).getARGBInt());
+        poseStack.translate(0.5F, 1.05F + (float) (0.02 * Math.sin(angle * 3.0)), 0.5F);
+        poseStack.mulPose(Axis.YP.rotationDegrees((float) Math.toDegrees(angle)).get(new Matrix4f()));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(35.2643897F).get(new Matrix4f()));
+        poseStack.mulPose(Axis.XP.rotationDegrees(45.0F).get(new Matrix4f()));
+        poseStack.scale(0.5F, 0.5F, 0.5F);
+        root.children.get("cube").render(
+            poseStack,
+            vertexConsumer,
+            LightCoordsUtil.FULL_BRIGHT,
+            packedOverlay,
+            Color.WHITE.withAlpha(0.8F).getARGBInt()
+        );
         poseStack.popPose();
     }
-
 
     // FIXME!! remove when done figurign out
     @FunctionalInterface
