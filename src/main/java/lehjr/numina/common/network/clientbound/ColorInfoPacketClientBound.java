@@ -36,7 +36,7 @@ public record ColorInfoPacketClientBound(EquipmentSlot slotType, int[] tagData) 
 
     public static void handle(ColorInfoPacketClientBound data, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
-            if (FMLEnvironment.dist == Dist.CLIENT) {
+            if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 ColorInfoPacketClientHandler.handlePacket(data.slotType, data.tagData);
             }
         });

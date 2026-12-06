@@ -6,12 +6,12 @@ import lehjr.numina.common.math.Color;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.LightCoordsUtil;
 
 import javax.annotation.Nullable;
 import java.util.List;
 
 public interface IJavaModelNBTParser {
-    final int FULL_BRIGHTNESS = 0XF000F0; // 15728880 also used in vanilla rendering item in gui
     ModelPart getRoot();
 
     /**
@@ -51,7 +51,7 @@ public interface IJavaModelNBTParser {
 
         if (part != null) {
             part.compile(poseStack.last(), bufferIn,
-                    glow? FULL_BRIGHTNESS : packedLightIn,
+                    glow? LightCoordsUtil.FULL_BRIGHT : packedLightIn,
                     glow? OverlayTexture.NO_OVERLAY : packedOverlayIn,
                     color.getARGBInt());
         }

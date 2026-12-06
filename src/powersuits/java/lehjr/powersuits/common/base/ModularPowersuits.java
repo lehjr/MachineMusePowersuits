@@ -5,7 +5,8 @@ import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.event.MovementManager;
 import lehjr.powersuits.common.event.PlayerEventHandler;
 import lehjr.powersuits.common.network.MPSPackets;
-import lehjr.powersuits.common.registration.MPSArmorMaterial;
+import lehjr.powersuits.common.item.electric.armor.MPSArmorMaterial;
+import lehjr.powersuits.common.registration.MPSBlockEntities;
 import lehjr.powersuits.common.registration.MPSBlocks;
 import lehjr.powersuits.common.registration.MPSCapabilities;
 import lehjr.powersuits.common.registration.MPSConfigurations;
@@ -25,10 +26,9 @@ public class ModularPowersuits {
         MPSItems.MPS_ITEMS.register(modEventBus);
         MPSItems.MPS_CREATIVE_MODE_TAB.register(modEventBus);
         MPSBlocks.MPS_BLOCKS.register(modEventBus);
-        MPSBlocks.MPS_BLOCKENTITY_TYPES.register(modEventBus);
+        MPSBlockEntities.MPS_BLOCKENTITY_TYPES.register(modEventBus);
         MPSEntities.MPS_ENTITY_TYPES.register(modEventBus);
         MPSMenuTypes.MPS_MENU_TYPES.register(modEventBus);
-        MPSArmorMaterial.ARMOR_MATERIALS.register(modEventBus);
 
         NeoForge.EVENT_BUS.register(MovementManager.INSTANCE);
 

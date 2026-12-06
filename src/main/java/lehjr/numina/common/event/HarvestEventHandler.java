@@ -27,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -53,7 +54,7 @@ public class HarvestEventHandler {
             }
             BlockPos pos = ((BlockHitResult) rayTraceResult).getBlockPos();
             double playerEnergy = ElectricItemUtils.getPlayerEnergy(player);
-            for (int i = 0; i < mci.getSlots(); i++) {
+            for (int i = 0; i < mci.size(); i++) {
                 IPowerModule pm = mci.getModuleCapability(mci.getStackInSlot(i));
                 if (pm instanceof IBlockBreakingModule bbm && bbm.isModuleOnline() && bbm.canHarvestBlock(mci.getModularItemStack(), state, player, pos, playerEnergy)) {
                     event.setCanHarvest(true);
@@ -64,17 +65,20 @@ public class HarvestEventHandler {
     }
 
     @SubscribeEvent
-    public static void onBlockBreak(BlockEvent.BreakEvent event) {
+    public static void onBlockBreak(BreakBlockEvent event) {
         Player player = event.getPlayer();
         ItemStack tool = player.getMainHandItem();
         IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(tool);
         if (mci != null) {
-            HitResult rayTraceResult = pick(player, 1F);
+            HitResult rayTraceResult = player.pick(player.blockInteractionRange(), 1.0F, false);
             if (rayTraceResult instanceof BlockHitResult blockHitResult) {
-                event.setCanceled(mci.onBlockStartBreak(tool, blockHitResult, player, player.level()));
+                if (mci.onBlockStartBreak(tool, blockHitResult, player, player.level())) {
+                    event.setCanceled(true);
+                }
             }
         }
     }
+
 
     // copied from vanilla item
     protected static HitResult rayTrace(LevelAccessor level, Player player, ClipContext.Fluid fluidMode) {
@@ -123,7 +127,7 @@ public class HarvestEventHandler {
         Vec3 vec3 = pHitResult.getLocation();
         if (!vec3.closerThan(pPos, blockInteractionRange)) {
             Vec3 vec31 = pHitResult.getLocation();
-            Direction direction = Direction.getNearest(vec31.x - pPos.x, vec31.y - pPos.y, vec31.z - pPos.z);
+            Direction direction = Direction.getApproximateNearest(vec31.x - pPos.x, vec31.y - pPos.y, vec31.z - pPos.z);
             return BlockHitResult.miss(vec31, direction, BlockPos.containing(vec31));
         } else {
             return pHitResult;
@@ -143,7 +147,7 @@ public class HarvestEventHandler {
         // Note: here we can actually get the position if needed. we can't easily om the harvest check.
         Player player = event.getEntity();
         Level level = player.level();
-        ItemStack tool = player.getInventory().getSelected();
+        ItemStack tool = player.getInventory().getSelectedItem();
         IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(tool);
         double playerEnergy = ElectricItemUtils.getPlayerEnergy(player);
         NonNullList<IBlockBreakingModule> modules = NonNullList.create();
@@ -156,7 +160,7 @@ public class HarvestEventHandler {
                 BlockPos pos = event.getPosition().orElse(blockHitResult.getBlockPos()).immutable();
 
                 // Reuse this list instead of making a new one
-                for (int i = 0; i < mci.getSlots(); i++) {
+                for (int i = 0; i < mci.size(); i++) {
                     IPowerModule pm = mci.getModuleCapability(mci.getStackInSlot(i));
                     if (pm instanceof IBlockBreakingModule bbm && bbm.isModuleOnline()) {
                         modules.add(bbm);

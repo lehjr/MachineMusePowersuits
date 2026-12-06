@@ -14,8 +14,8 @@ import lehjr.numina.common.utils.IconUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,8 +36,8 @@ public class ModuleSelectionFrame extends ScrollableFrame {
         this.scrollBar = new VanillaFrameScrollBar(this, "scrollbar");
         this.scrollBar.setValue(0);
         this.currentScrollPixels = 0;
+        this.circle = new SwirlyMuseCircle();
         loadModules(false);
-        circle = new SwirlyMuseCircle();
     }
 
     protected ModuleSelectionSubFrame getOrCreateCategory(ModuleCategory category) {
@@ -45,16 +45,16 @@ public class ModuleSelectionFrame extends ScrollableFrame {
             return categories.get(category);
         } else {
             Rect position = new Rect(
-                    left() + 4,
-                    top() + 4,
-                    right() - 4,
-                    top() + 36);
+                left() + 4,
+                top() + 4,
+                right() - 4,
+                top() + 36);
             position.setBelow(lastPosition);
             lastPosition = position;
             ModuleSelectionSubFrame frame = new ModuleSelectionSubFrame(category, position);
 
             categories.put(category, frame);
-            frame.setDoOnNewSelect(thing-> {
+            frame.setDoOnNewSelect(thing -> {
                 this.selectedModule = thing.getSelectedModule();
                 this.onSelected();
             });
@@ -66,13 +66,12 @@ public class ModuleSelectionFrame extends ScrollableFrame {
      * This is required for the new ItemStack data setup in order for changes to propagate through the GUI code
      */
     public void refreshModule() {
-        if(selectedModule != null) {
+        if (selectedModule != null) {
             IModularItem iModularItem = target.getModularItemCapability();
-            if(iModularItem != null) {
-                if(selectedModule.isInstalled()) {
+            if (iModularItem != null) {
+                if (selectedModule.isInstalled()) {
                     final int selected = selectedModule.getInventorySlot();
-                    // -1 indicates module is not installed, just a precaution
-                    if (selected >= 0 && selected < iModularItem.getSlots()) {
+                    if (selected >= 0 && selected < iModularItem.size()) {
                         ItemStack otherModule = iModularItem.getStackInSlot(selected);
                         if (selectedModule.getModule().is(otherModule.getItem())) {
                             selectedModule.setModule(otherModule);
@@ -93,26 +92,24 @@ public class ModuleSelectionFrame extends ScrollableFrame {
         }
 
         this.lastPosition = null;
-        // temp holder
         AtomicReference<ClickableModule> selCopy = new AtomicReference<>(getSelectedModule());
         AtomicBoolean preserve = new AtomicBoolean(preserveSelected);
         categories.clear();
 
         IModularItem iModularItem = target.getModularItemCapability();
-        if(iModularItem != null) {
+        if (iModularItem != null) {
             if (!preserve.get()) {
                 selCopy.set(null);
-            } else if(selectedModule != null) {
+            } else if (selectedModule != null) {
                 selCopy.set(new ClickableModule(selectedModule.getModule(), new MusePoint2D(0, 0), -1, selectedModule.category));
             }
 
-            // Occupied slots in the Modular Item
-            for (int index = 0; index < iModularItem.getSlots(); index++) {
+            for (int index = 0; index < iModularItem.size(); index++) {
                 ItemStack module = iModularItem.getStackInSlot(index);
                 if (!module.isEmpty()) {
                     int finalIndex = index;
                     IPowerModule m = iModularItem.getModuleCapability(module);
-                    if(m != null) {
+                    if (m != null) {
                         if (m.isAllowed()) {
                             getOrCreateCategory(m.getCategory()).addModule(module, finalIndex);
                         }
@@ -123,12 +120,11 @@ public class ModuleSelectionFrame extends ScrollableFrame {
 
         for (ModuleSelectionSubFrame frame : categories.values()) {
             frame.refreshButtonPositions();
-            // actually preserve the module selection during call to init due to it being called on gui resize
-            if(preserveSelected && selCopy.get() != null && frame.category == selCopy.get().category) {
+            if (preserveSelected && selCopy.get() != null && frame.category == selCopy.get().category) {
                 for (ClickableModule button : frame.moduleButtons) {
                     if (ItemStack.isSameItem(button.getModule(), selCopy.get().getModule())) {
                         frame.selectedModule = frame.moduleButtons.indexOf(button);
-                        preserveSelected = false; // just to skip checking the rest
+                        preserveSelected = false;
                         break;
                     }
                 }
@@ -146,20 +142,19 @@ public class ModuleSelectionFrame extends ScrollableFrame {
         categories.values().forEach(ModuleSelectionSubFrame::refreshButtonPositions);
 
         if (iModularItem != null) {
-            int totalHeight=0;
+            int totalHeight = 0;
 
             for (ModuleSelectionSubFrame frame : categories.values()) {
-                //                totalSize = (int) Math.max(frame.border.bottom() - this.top(), totalSize);
-                totalHeight += (int)frame.border.height();
+                totalHeight += (int) frame.border.height();
             }
             setTotalSize(totalHeight);
 
             super.preRender(gfx, mouseX, mouseY, partialTick);
-            gfx.pose().pushPose();
-            gfx.pose().translate(0, (float)-currentScrollPixels, 0);
+            gfx.pose().pushMatrix();
+            gfx.pose().translate(0.0F, (float) -currentScrollPixels);
             drawItems(gfx, partialTick);
             drawSelection(gfx);
-            gfx.pose().popPose();
+            gfx.pose().popMatrix();
             super.postRender(gfx, mouseX, mouseY, partialTick);
         } else {
             super.extractRenderState(gfx, mouseX, mouseY, partialTick);
@@ -169,7 +164,7 @@ public class ModuleSelectionFrame extends ScrollableFrame {
     private void drawItems(GuiGraphicsExtractor gfx, float partialTicks) {
         for (ModuleSelectionSubFrame frame : categories.values()) {
             frame.drawPartial(gfx, (int) (this.currentScrollPixels + top() + 4),
-                    (int) (this.currentScrollPixels + top() + height() - 4), partialTicks);
+                (int) (this.currentScrollPixels + top() + height() - 4), partialTicks);
         }
     }
 
@@ -177,7 +172,7 @@ public class ModuleSelectionFrame extends ScrollableFrame {
         if (selectedModule != null) {
             MusePoint2D pos = selectedModule.center();
             if (pos.y() > this.currentScrollPixels + top() + 4 && pos.y() < this.currentScrollPixels + top() + height() - 4) {
-                IconUtils.drawCircleAround(circle, gfx.pose(), pos.x(), pos.y(), 10, 100);
+                IconUtils.drawCircleAround(circle, gfx, pos.x(), pos.y(), 10);
             }
         }
     }
@@ -191,7 +186,7 @@ public class ModuleSelectionFrame extends ScrollableFrame {
     public IPowerModule getModuleCap() {
         if (selectedModule != null) {
             IModularItem iModularItem = target.getModularItemCapability();
-            if(iModularItem != null) {
+            if (iModularItem != null) {
                 ItemStack module = iModularItem.getStackInSlot(selectedModule.getInventorySlot());
                 selectedModule.setModule(module);
                 return iModularItem.getModuleCapability(module);
@@ -226,7 +221,7 @@ public class ModuleSelectionFrame extends ScrollableFrame {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if(scrollBar.mouseClicked(mouseX, mouseY, button)) {
+        if (scrollBar.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
 
@@ -243,10 +238,9 @@ public class ModuleSelectionFrame extends ScrollableFrame {
                 for (ModuleSelectionSubFrame frame : categories.values()) {
                     if (frame != sel) {
                         frame.resetSelection();
-                    }
-                    else {
+                    } else {
                         final ClickableModule selectedOther = sel.getSelectedModule();
-                        if(selectedModule!= selectedOther) {
+                        if (selectedModule != selectedOther) {
                             selectedModule = selectedOther;
                             onSelected();
                         }
@@ -260,13 +254,13 @@ public class ModuleSelectionFrame extends ScrollableFrame {
     }
 
     @Override
-    public List<Component> getToolTip(int x, int y) {
+    public List getToolTip(int x, int y) {
         if (containsPoint(x, y)) {
-            y += (int)currentScrollPixels;
+            y += (int) currentScrollPixels;
             if (!categories.isEmpty()) {
                 for (ModuleSelectionSubFrame category : categories.values()) {
-                    List<Component> tooltip = category.getToolTip(x, y);
-                    if(tooltip != null) {
+                    List tooltip = category.getToolTip(x, y);
+                    if (tooltip != null) {
                         return tooltip;
                     }
                 }
@@ -274,25 +268,15 @@ public class ModuleSelectionFrame extends ScrollableFrame {
         }
         return null;
     }
-
-    /**
-     * Sets code to be executed when a new item is selected
-     */
     OnSelectNewModule doThis;
     public void setDoOnNewSelect(OnSelectNewModule doThisIn) {
         doThis = doThisIn;
     }
-
-    /**
-     * runs preset code when new module is selected
-     */
     void onSelected() {
-        if(this.doThis != null) {
-//            NuminaLogger.logDebug("onSelected running");
+        if (this.doThis != null) {
             this.doThis.onSelected(this);
         }
     }
-
     public interface OnSelectNewModule {
         void onSelected(ModuleSelectionFrame doThis);
     }

@@ -1,38 +1,14 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.numina.client.model.helper;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.math.Transformation;
 import lehjr.numina.common.base.NuminaLogger;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.InputEvent;
-import org.lwjgl.glfw.GLFW;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 @OnlyIn(Dist.CLIENT)
 public enum ModelTransformCalibration {
@@ -61,7 +37,7 @@ public enum ModelTransformCalibration {
     public static boolean tap = false;
 
     boolean isKeyPressed(int key) {
-        return GLFW.glfwGetKey(Minecraft.getInstance().getWindow().getWindow(), key) == GLFW.GLFW_PRESS;
+        return InputConstants.isKeyDown(key);
     }
 
     //----------------------------------
@@ -87,54 +63,54 @@ public enum ModelTransformCalibration {
         };
 
          switch (key) {
-            case GLFW.GLFW_KEY_INSERT ->{
+            case InputConstants.KEY_INSERT ->{
                 xOffest += delta;
             }
 
-            case GLFW.GLFW_KEY_DELETE ->{
+            case InputConstants.KEY_DELETE ->{
                 xOffest -= delta;
             }
 
-            case GLFW.GLFW_KEY_HOME -> {
+            case InputConstants.KEY_HOME -> {
                 yOffest += delta;
             }
 
-            case GLFW.GLFW_KEY_END -> {
+            case InputConstants.KEY_END -> {
                 yOffest -= delta;
             }
 
-            case GLFW.GLFW_KEY_PAGE_UP -> {
+            case InputConstants.KEY_PAGEUP -> {
                 zOffest += delta;
             }
 
-            case GLFW.GLFW_KEY_PAGE_DOWN -> {
+            case InputConstants.KEY_PAGEDOWN -> {
                 zOffest -= delta;
             }
 
-            case GLFW.GLFW_KEY_KP_4 -> {
+            case InputConstants.KEY_NUMPAD4 -> {
                 angleX += delta;
             }
 
-            case GLFW.GLFW_KEY_KP_5 -> {
+            case InputConstants.KEY_NUMPAD5 -> {
                 angleY += delta;
             }
-            case GLFW.GLFW_KEY_KP_6 -> {
+            case InputConstants.KEY_NUMPAD6 -> {
                 angleZ += delta;
             }
 
-            case GLFW.GLFW_KEY_KP_1 -> {
+            case InputConstants.KEY_NUMPAD1 -> {
                 angleX -= delta;
             }
 
-            case GLFW.GLFW_KEY_KP_2 -> {
+            case InputConstants.KEY_NUMPAD2 -> {
                 angleY -= delta;
             }
 
-            case GLFW.GLFW_KEY_KP_3 -> {
+            case InputConstants.KEY_NUMPAD3 -> {
                 angleZ -= delta;
             }
 
-            case GLFW.GLFW_KEY_KP_8 -> {
+            case InputConstants.KEY_NUMPAD8 -> {
                 xOffest = xOffest_original;
                 yOffest = yOffest_original;
                 zOffest = zOffest_original;
@@ -147,15 +123,15 @@ public enum ModelTransformCalibration {
             }
 
             // this probably needs a bit more work, int's are too big.
-            case GLFW.GLFW_KEY_SCROLL_LOCK -> {
+            case InputConstants.KEY_SCROLLLOCK -> {
                 scalemodifier += delta * 0.1;
             }
 
-            case GLFW.GLFW_KEY_PAUSE -> {
+            case InputConstants.KEY_PAUSE -> {
                 scalemodifier -= delta * 0.1;
             }
 
-            case GLFW.GLFW_KEY_KP_0 -> {
+            case InputConstants.KEY_NUMPAD0 -> {
                 NuminaLogger.logError("xOffest: " + xOffest + ", yOffest: " + yOffest + ", zOffest: " + zOffest);
                 NuminaLogger.logError("xrot: " + angleX + ", yrot: " + angleY + ", zrot: " + angleZ);
                 NuminaLogger.logError("scaleModifier: " + scalemodifier);
@@ -165,9 +141,9 @@ public enum ModelTransformCalibration {
 
 //        if (!tap) {
 //        } else {
-//            if (!isKeyPressed(GLFW.GLFW_KEY_KP_0) && !isKeyPressed(GLFW.GLFW_KEY_KP_1) && !isKeyPressed(GLFW.GLFW_KEY_KP_2)
-//                    && !isKeyPressed(GLFW.GLFW_KEY_KP_3) && !isKeyPressed(GLFW.GLFW_KEY_KP_4)
-//                    && !isKeyPressed(GLFW.GLFW_KEY_KP_5) && !isKeyPressed(GLFW.GLFW_KEY_KP_6)) {
+//            if (!isKeyPressed(InputConstants.KEY_NUMPAD0) && !isKeyPressed(InputConstants.KEY_NUMPAD1) && !isKeyPressed(InputConstants.KEY_NUMPAD2)
+//                    && !isKeyPressed(InputConstants.KEY_NUMPAD3) && !isKeyPressed(InputConstants.KEY_NUMPAD4)
+//                    && !isKeyPressed(InputConstants.KEY_NUMPAD5) && !isKeyPressed(InputConstants.KEY_NUMPAD6)) {
 //                tap = false;
 //            }
 //            if (isKeyPressed(GLFW.GLFW_KEY_LEFT_SHIFT)) {
@@ -177,10 +153,17 @@ public enum ModelTransformCalibration {
     }
 
     public Transformation getTransform() {
-//        transformCalibration();
-        return ModelHelper.get(xOffest, yOffest, zOffest, angleX, angleY, angleZ, scalemodifier);
+        return new Transformation(
+            new Vector3f(xOffest, yOffest, zOffest),
+            new Quaternionf().rotationXYZ(
+                (float) Math.toRadians(angleX),
+                (float) Math.toRadians(angleY),
+                (float) Math.toRadians(angleZ)
+            ),
+            new Vector3f(scalemodifier, scalemodifier, scalemodifier),
+            null
+        );
     }
-
 
     /**
 
@@ -203,6 +186,4 @@ public enum ModelTransformCalibration {
      PAUSE - scale   | NUM_PAD_0 = print
 
      */
-
-
 }

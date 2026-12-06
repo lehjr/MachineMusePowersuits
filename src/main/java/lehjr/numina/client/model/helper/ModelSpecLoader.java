@@ -54,6 +54,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.gradle.tooling.internal.protocol.ModelIdentifier;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
@@ -320,7 +321,7 @@ public enum ModelSpecLoader {
     }
 
     public static ItemTransforms parseItemTransforms(JsonObject jsonObject) {
-        Map<ItemDisplayContext, ItemTransform> itemTransformMap = new HashMap();
+        Map<ItemDisplayContext, ItemTransform> itemTransformMap = new HashMap<>();
         for (ItemDisplayContext type : ItemDisplayContext.values()) {
             ItemTransform transform;
             if (jsonObject.has(type.name())) {
@@ -344,8 +345,11 @@ public enum ModelSpecLoader {
             itemTransformMap.get(ItemDisplayContext.GUI),
             itemTransformMap.get(ItemDisplayContext.GROUND),
             itemTransformMap.get(ItemDisplayContext.FIXED),
-            ImmutableMap.of());
+            itemTransformMap.get(ItemDisplayContext.ON_SHELF),
+            ImmutableMap.of()
+        );
     }
+
 
     /**
      * This gets the transforms for baking the models. Transformation is also used for item camera transforms to alter the
@@ -356,11 +360,21 @@ public enum ModelSpecLoader {
      */
     static final Vector3f ZERO = new Vector3f(0, 0, 0);
     static final Vector3f ONE = new Vector3f(1, 1, 1);
+
     public static Transformation getTransform(JsonObject transformationJson) {
         Vector3f translation = parseVector(transformationJson.get("translation"), ZERO);
         Vector3f rotation = parseVector(transformationJson.get("rotation"), ZERO);
         Vector3f scale = parseVector(transformationJson.get("scale"), ONE);
-        return ModelHelper.getTransform(translation, rotation, scale);
+        return new Transformation(
+            translation,
+            new Quaternionf().rotationXYZ(
+                (float) Math.toRadians(rotation.x()),
+                (float) Math.toRadians(rotation.y()),
+                (float) Math.toRadians(rotation.z())
+            ),
+            scale,
+            null
+        );
     }
 
     /**

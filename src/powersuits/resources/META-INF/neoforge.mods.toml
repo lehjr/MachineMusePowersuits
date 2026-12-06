@@ -24,13 +24,13 @@ license="${mod_license}"
 [[dependencies.powersuits]]
     modId="neoforge"
     type="required"
-    versionRange="${neo_version}"
+    versionRange="${neo_version_range}"
     side="BOTH"
 
 [[dependencies.powersuits]]
     modId="minecraft"
     type="required"
-    versionRange="${minecraft_version}"
+    versionRange="${minecraft_version_range}"
     side="BOTH"
 
 [[dependencies.powersuits]]
@@ -39,4 +39,4 @@ license="${mod_license}"
     versionRange="[${mod_version},)"
     ordering="AFTER"
     side="BOTH"
-    modLoader="javafml" #mandatory
+    modLoader="javafml" #mandatory#

@@ -106,8 +106,8 @@ public class ModuleTweakFrame extends ScrollableFrame {
         super.extractRenderState(gfx, mouseX, mouseY, partialTick);
         scrollBar.extractRenderState(gfx, mouseX, mouseY, partialTick);
         super.preRender(gfx, mouseX, mouseY, partialTick);
-        gfx.pose().pushPose();
-        gfx.pose().translate(0, (float) -currentScrollPixels, 0);
+        gfx.pose().pushMatrix();
+        gfx.pose().translate(0, (float) -currentScrollPixels);
         sliders.forEach(slider->  slider.extractRenderState(gfx, mouseX, (int)scrolledY, partialTick));
         int nexty = !sliders.isEmpty() ? (int) sliders.getLast().bottom() + 9 : 4;
 
@@ -137,7 +137,7 @@ public class ModuleTweakFrame extends ScrollableFrame {
             nexty += 9 * namesList.size() + 1;
         }
 
-        gfx.pose().popPose();
+        gfx.pose().popMatrix();
         super.postRender(gfx, mouseX, mouseY, partialTick);
     }
 

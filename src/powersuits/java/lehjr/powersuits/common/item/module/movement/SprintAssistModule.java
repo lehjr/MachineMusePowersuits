@@ -19,6 +19,10 @@ import javax.annotation.Nonnull;
  * Ported by leon on 10/18/16.
  */
 public class SprintAssistModule extends AbstractPowerModule {
+    public SprintAssistModule(Properties properties) {
+        super(properties);
+    }
+
     public static class Ticker extends PlayerTickModule {
         public Ticker(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MOVEMENT, ModuleTarget.LEGSONLY);
@@ -66,13 +70,13 @@ public class SprintAssistModule extends AbstractPowerModule {
             // ----------------------------------------
             // player speed .1 walking, .13 sprinting
             // ----------------------------------------
-            if (player.getAbilities().flying || player.isPassenger() || player.isFallFlying()  || player.isInWaterOrBubble()) {
+            if (player.getAbilities().flying || player.isPassenger() || player.isFallFlying()  || player.isInWater()) {
                 setPlayerSpeed(0, 0);
                 return false;
             }
 
             if (level.isClientSide()) {
-                double horzMovement = player.walkDist - player.walkDistO;
+                double horzMovement = Math.hypot(player.getX() - player.xo, player.getZ() - player.zo);
                 double totalEnergy = ElectricItemUtils.getPlayerEnergy(player);
 
                 if (horzMovement > 0.001) { // stop doing drain calculations or when player hasn't moved

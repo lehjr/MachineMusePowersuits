@@ -23,24 +23,20 @@ import lehjr.powersuits.client.render.block.TinkerTableBER;
 import lehjr.powersuits.client.render.entity.LuxCapacitorEntityRenderer;
 import lehjr.powersuits.client.render.entity.PlasmaBoltEntityRenderer;
 import lehjr.powersuits.client.render.entity.SpinningBladeEntityRenderer;
-import lehjr.powersuits.client.render.item.MPSBEWLR;
+import lehjr.powersuits.client.render.item.PowerFistSpecialRenderer;
+import lehjr.powersuits.client.render.item.TinkerTableSpecialRenderer;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.registration.MPSBlockEntities;
 import lehjr.powersuits.common.registration.MPSBlocks;
 import lehjr.powersuits.common.registration.MPSEntities;
-import lehjr.powersuits.common.registration.MPSItems;
 import lehjr.powersuits.common.registration.MPSMenuTypes;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -56,19 +52,20 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Map;
 
 @EventBusSubscriber(modid = MPSConstants.MOD_ID, value = Dist.CLIENT)
 public class ClientEventBusSubscriber {
@@ -96,12 +93,12 @@ public class ClientEventBusSubscriber {
         Minecraft mc = Minecraft.getInstance();
 
         // Check if the player is in-game but a screen is open OR window is unfocused
-        if (mc.player != null && (mc.screen != null || !mc.isWindowActive())) {
+        if (mc.player != null && (mc.gui.screen() != null || !mc.isWindowActive())) {
             IPlayerKeyStates keyStates = mc.player.getCapability(NuminaCapabilities.PLAYER_KEYSTATES);
 
             // If your local cache thinks keys are pressed, force a release
             if (keyStates != null && keyStates.getStates() > 0) {
-                keyStates.setStates((byte)0);
+                keyStates.setStates((byte) 0);
 
                 // Pack your cleared byte (0) and send to server
                 byte clearedByte = 0;
@@ -118,7 +115,7 @@ public class ClientEventBusSubscriber {
         event.registerEntityRenderer(MPSEntities.PLASMA_BALL_ENTITY_TYPE.get(), PlasmaBoltEntityRenderer::new);
         //        event.registerEntityRenderer(MPSEntities.PLASMA_BALL_ENTITY_TYPE.get(), PlasmaBallEntityRenderer2::new);
         event.registerEntityRenderer(MPSEntities.SPINNING_BLADE_ENTITY_TYPE.get(), SpinningBladeEntityRenderer::new);
-        event.registerBlockEntityRenderer(MPSBlocks.TINKER_TABLE_BLOCKENTITY_TYPE.get(), TinkerTableBER::new);
+        event.registerBlockEntityRenderer(MPSBlockEntities.TINKER_TABLE_BLOCKENTITY_TYPE.get(), TinkerTableBER::new);
     }
 
     @SubscribeEvent
@@ -133,20 +130,11 @@ public class ClientEventBusSubscriber {
         //        event.registerAboveAll("mps_hud", MPSOverlay.MPS_HUD);
     }
 
-    @SubscribeEvent
-    public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
-        ModelBakeEventHandler.INSTANCE.onModifyBakingResult(event);
-    }
-
-    @SubscribeEvent
-    public static void onAddAdditional(ModelEvent.RegisterAdditional e) {
-        ModelBakeEventHandler.onAddAdditional(e);
-    }
-
     @OnlyIn(Dist.CLIENT)
     //    @SubscribeEvent
     public static void onFOVUpdate(ComputeFovModifierEvent e) {
-        IModularItem cap = ItemUtils.getItemFromEntitySlot(e.getPlayer(), EquipmentSlot.HEAD).getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM);
+        ItemStack helmet = ItemUtils.getItemFromEntitySlot(e.getPlayer(), EquipmentSlot.HEAD);
+        IModularItem cap = helmet.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM, ItemAccess.forStack(helmet));
         if(cap != null) {
             ItemStack binoculars = cap.getOnlineModuleOrEmpty(MPSConstants.BINOCULARS_MODULE);
             if (!binoculars.isEmpty()) {
@@ -162,93 +150,90 @@ public class ClientEventBusSubscriber {
      * Just for a couple modules that can break multiple blocks at once
      * @param event
      */
-    @OnlyIn(Dist.CLIENT)
-    public static void renderBlockHighlight(RenderHighlightEvent.Block event) {
-        Color.WHITE.setShaderColor();
-        Level level = Minecraft.getInstance().level;
-
-        if (event.getTarget().getType() != HitResult.Type.BLOCK || !(event.getCamera().getEntity() instanceof Player player) || level == null) {
+    @SubscribeEvent
+    public static void renderBlockHighlight(ExtractBlockOutlineRenderStateEvent event) {
+        Level level = event.getLevel();
+        if (!(event.getCamera().entity() instanceof Player player) || level == null) {
             return;
         }
 
-        BlockHitResult result = event.getTarget();
+        BlockHitResult result = event.getHitResult();
+        if (result.getType() != HitResult.Type.BLOCK) {
+            return;
+        }
+
         double playerEnergy = ElectricItemUtils.getPlayerEnergy(player);
         ItemStack heldItem = player.getMainHandItem();
         IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(heldItem);
-        if (mci != null) {
-            ItemStack module = mci.getActiveModule();
-            IPowerModule pm = mci.getModuleCapability(module);
+        if (mci == null) {
+            return;
+        }
 
-            if (pm instanceof IHighlight highlight && pm.isModuleOnline()) {
-                playerEnergy = playerEnergy - pm.getEnergyUsage();
-                NonNullList<IBlockBreakingModule> modules = NonNullList.create();
-                for (int i = 0; i < mci.getSlots(); i++) {
-                    IPowerModule pm1 = mci.getModuleCapability(mci.getStackInSlot(i));
-                    if (pm1 instanceof IBlockBreakingModule bbm && pm1 != pm) {
-                        modules.add(bbm);
-                    }
-                }
+        ItemStack module = mci.getActiveModule();
+        IPowerModule pm = mci.getModuleCapability(module);
+        if (!(pm instanceof IHighlight highlight) || !pm.isModuleOnline()) {
+            return;
+        }
 
-                HashMap<IHighlight.BlockPostionData, Integer> blockPositions = highlight
-                    .getBlockPositions(
-                        heldItem,
-                        result,
-                        player,
-                        level,
-                        modules,
-                        playerEnergy
-                    );
-
-                if (blockPositions.isEmpty()) {
-                    return;
-                }
-
-                PoseStack matrixStack = event.getPoseStack();
-                MultiBufferSource buffer = event.getMultiBufferSource();
-                VertexConsumer lineBuilder = buffer.getBuffer(RenderType.LINES);
-
-                // FIX 1: Extract the true camera position vector.
-                // This accurately shifts the matrix origin regardless of first or third-person views.
-                Camera camera = event.getCamera();
-                Vec3 cameraPos = camera.getPosition();
-                double camX = cameraPos.x();
-                double camY = cameraPos.y();
-                double camZ = cameraPos.z();
-
-                matrixStack.pushPose();
-
-                blockPositions.forEach((blockPostionData, miningLevel) -> {
-                    BlockPos blockPos = blockPostionData.pos();
-
-                    // FIX 2: Move the bounding box relative to the true camera position
-                    AABB aabb = new AABB(blockPos).move(-camX, -camY, -camZ);
-
-                    float r = 0F;
-                    float g = 0F;
-                    float b = 0;
-                    float a = 0.2F;
-
-                    // Render the targeted block at full brightness to distinguish it from others
-                    if (blockPos.compareTo(result.getBlockPos()) == 0) {
-                        a = 1;
-                    }
-
-                    if (blockPostionData.canHarvest()) {
-                        if (miningLevel == 1) {
-                            g = 0.8F;
-                        } else {
-                            g = 1F;
-                        }
-                    } else {
-                        r = 1;
-                    }
-
-                    LevelRenderer.renderLineBox(matrixStack, lineBuilder, aabb, r, g, b, a);
-                });
-                matrixStack.popPose();
-                event.setCanceled(true);
+        playerEnergy = playerEnergy - pm.getEnergyUsage();
+        NonNullList<IBlockBreakingModule> modules = NonNullList.create();
+        for (int i = 0; i < mci.size(); i++) {
+            IPowerModule pm1 = mci.getModuleCapability(mci.getStackInSlot(i));
+            if (pm1 instanceof IBlockBreakingModule bbm && pm1 != pm) {
+                modules.add(bbm);
             }
         }
+
+        Map<IHighlight.BlockPostionData, Integer> blockPositions = Map.copyOf(
+            highlight.getBlockPositions(heldItem, result, player, level, modules, playerEnergy)
+        );
+        if (blockPositions.isEmpty()) {
+            return;
+        }
+
+        BlockPos targetPos = result.getBlockPos();
+
+        event.addCustomRenderer((renderState, submitNodeCollector, poseStack, levelRenderState) -> {
+            Vec3 cameraPos = levelRenderState.cameraRenderState.pos;
+            double camX = cameraPos.x();
+            double camY = cameraPos.y();
+            double camZ = cameraPos.z();
+
+            blockPositions.forEach((blockPostionData, miningLevel) -> {
+                BlockPos blockPos = blockPostionData.pos();
+
+                float r = 0.0F;
+                float g = 0.0F;
+                float b = 0.0F;
+                float a = 0.2F;
+
+                if (blockPos.equals(targetPos)) {
+                    a = 1.0F;
+                }
+
+                if (blockPostionData.canHarvest()) {
+                    g = (miningLevel == 1) ? 0.8F : 1.0F;
+                } else {
+                    r = 1.0F;
+                }
+
+                int color = net.minecraft.util.ARGB.colorFromFloat(a, r, g, b);
+
+                poseStack.pushPose();
+                poseStack.translate(blockPos.getX() - camX, blockPos.getY() - camY, blockPos.getZ() - camZ);
+                submitNodeCollector.submitShapeOutline(
+                    poseStack,
+                    net.minecraft.world.phys.shapes.Shapes.block(),
+                    net.minecraft.client.renderer.rendertype.RenderTypes.lines(),
+                    color,
+                    2.0F,
+                    false
+                );
+                poseStack.popPose();
+            });
+
+            return true;
+        });
     }
 
     @SubscribeEvent
@@ -264,27 +249,14 @@ public class ClientEventBusSubscriber {
     }
 
     @SubscribeEvent
-    public static void clientExtensionEvent(RegisterClientExtensionsEvent event) {
-        final BlockEntityWithoutLevelRenderer renderer = ModelBakeEventHandler.INSTANCE.MPSBERINSTANCE;
-
-        event.registerItem(new IClientItemExtensions() {
-            @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                return renderer;
-            }
-
-            @Override
-            public boolean applyForgeHandTransform(PoseStack poseStack, LocalPlayer player, HumanoidArm arm, ItemStack itemInHand, float partialTick, float equipProcess, float swingProcess) {
-                ((MPSBEWLR)renderer).setFiringData(new MPSBEWLR.FiringData(player, arm, itemInHand));
-                return IClientItemExtensions.super.applyForgeHandTransform(poseStack, player, arm, itemInHand, partialTick, equipProcess, swingProcess);
-            }
-        }, MPSItems.POWER_FIST_1.get(), MPSItems.POWER_FIST_2.get(), MPSItems.POWER_FIST_3.get(), MPSItems.POWER_FIST_4.get());
-
-        event.registerItem(new IClientItemExtensions() {
-            @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                return renderer;
-            }
-        }, MPSItems.TINKER_TABLE_ITEM.get());
+    public static void onRegisterSpecialModelRenderers(RegisterSpecialModelRendererEvent event) {
+        event.register(
+            Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, "power_fist"),
+            PowerFistSpecialRenderer.Unbaked.MAP_CODEC
+        );
+        event.register(
+            Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, "tinker_table"),
+            TinkerTableSpecialRenderer.Unbaked.MAP_CODEC
+        );
     }
 }

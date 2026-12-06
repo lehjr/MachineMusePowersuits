@@ -1,20 +1,21 @@
 package lehjr.numina.client.gui.clickable;
 
-import lehjr.numina.client.gui.NuminaIcons;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
+import lehjr.numina.common.constants.NuminaIcons;
 import lehjr.numina.common.math.Color;
-import lehjr.numina.common.utils.IconUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 
 public class RadioButton extends AbstractIconButton {
     public boolean isSelected = false;
     Color color = Color.WHITE;
 
-    public RadioButton(NuminaIcons.DrawableIcon icon, double width, double height, double leftPos, double topPos) {
+    public RadioButton(Identifier icon, double width, double height, double leftPos, double topPos) {
         super(icon, width, height, leftPos, topPos);
     }
 
-    public RadioButton(NuminaIcons.DrawableIcon icon, MusePoint2D wh, MusePoint2D ul) {
+    public RadioButton(Identifier icon, MusePoint2D wh, MusePoint2D ul) {
         super(icon, wh, ul);
     }
 
@@ -31,9 +32,25 @@ public class RadioButton extends AbstractIconButton {
     @Override
     public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         if (isEnabled() && isVisible()) {
-            getIcon().draw(gfx.pose(), this.left(), this.top(), color);
+            gfx.blitSprite(
+                RenderPipelines.GUI_TEXTURED,
+                getIcon(),
+                (int) Math.round(this.left()),
+                (int) Math.round(this.top()),
+                (int) Math.round(this.width()),
+                (int) Math.round(this.height()),
+                color.getARGBInt()
+            );
             if (isSelected) {
-                IconUtils.getIcon().armordisplayselect.draw(gfx.pose(), this.left(), this.top(), Color.WHITE);
+                gfx.blitSprite(
+                    RenderPipelines.GUI_TEXTURED,
+                    NuminaIcons.armordisplayselect,
+                    (int) Math.round(this.left()),
+                    (int) Math.round(this.top()),
+                    (int) Math.round(this.width()),
+                    (int) Math.round(this.height()),
+                    Color.WHITE.getARGBInt()
+                );
             }
         }
     }

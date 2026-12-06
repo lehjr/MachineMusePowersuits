@@ -19,8 +19,9 @@ import javax.annotation.Nonnull;
 
 // FixMe
 public class SwimAssistModule extends AbstractPowerModule {
-    // NeoForgeMod.SWIM_SPEED
-
+    public SwimAssistModule(Properties properties) {
+        super(properties);
+    }
 
     public static class Toggler extends ToggleableModule implements IThruster {
         public Toggler(@Nonnull ItemStack module) {
@@ -57,14 +58,14 @@ public class SwimAssistModule extends AbstractPowerModule {
 
         @Override
         public void playSound(Player player, Level level, double percentDesiredThrust) {
-            if (level.isClientSide && NuminaClientConfig.useSounds) {
+            if (level.isClientSide() && NuminaClientConfig.useSounds) {
                 Musique.playerSound(player, MPSSoundDictionary.SOUND_EVENT_SWIM_ASSIST.get(), SoundSource.PLAYERS, 1.0f, 1.0f, true);
             }
         }
 
         @Override
         public void stopSound(Player player, Level level) {
-            if (level.isClientSide && NuminaClientConfig.useSounds) {
+            if (level.isClientSide() && NuminaClientConfig.useSounds) {
                 Musique.stopPlayerSound(player, MPSSoundDictionary.SOUND_EVENT_SWIM_ASSIST.get());
             }
         }

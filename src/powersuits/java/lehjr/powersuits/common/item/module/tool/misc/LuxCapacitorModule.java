@@ -1,29 +1,3 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.powersuits.common.item.module.tool.misc;
 
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
@@ -39,7 +13,7 @@ import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.entity.LuxCapacitorEntity;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -47,6 +21,10 @@ import net.minecraft.world.level.Level;
 import java.util.Objects;
 
 public class LuxCapacitorModule extends AbstractPowerModule {
+    public LuxCapacitorModule(Properties properties) {
+        super(properties);
+    }
+
     public static class RightClickie extends PlayerTickModule implements IRightClickModule {
         public RightClickie(ItemStack module) {
             super(module, ModuleCategory.TOOL, ModuleTarget.TOOLONLY);
@@ -83,35 +61,30 @@ public class LuxCapacitorModule extends AbstractPowerModule {
         }
 
         @Override
-        public InteractionResultHolder<ItemStack> use(ItemStack itemStackIn, Level level, Player playerIn, InteractionHand hand) {
+        public InteractionResult use(ItemStack itemStackIn, Level level, Player playerIn, InteractionHand hand) {
             double energyConsumption = getEnergyUsage();
             double timer = TagUtils.getModularItemDouble(itemStackIn, MPSConstants.COOLDOWN_TIMER);
 
             if (ElectricItemUtils.getPlayerEnergy(playerIn) > energyConsumption && timer == 0) {
-                if (!level.isClientSide) {
+                if (!level.isClientSide()) {
                     TagUtils.setModularItemDouble(itemStackIn, MPSConstants.COOLDOWN_TIMER, 15);
                     float red = (float) applyPropertyModifiers(MPSConstants.RED_HUE);
                     float green = (float) applyPropertyModifiers(MPSConstants.GREEN_HUE);
                     float blue = (float) applyPropertyModifiers(MPSConstants.BLUE_HUE);
                     float alpha = (float) applyPropertyModifiers(MPSConstants.OPACITY);
 
-                    Objects.requireNonNull(level.getServer()).execute(()-> {
+                    Objects.requireNonNull(level.getServer()).execute(() -> {
                         LuxCapacitorEntity luxCapacitor = new LuxCapacitorEntity(level, playerIn, new Color(red, green, blue, alpha));
-//                        NuminaLogger.logDebug("Lux Capacitor Entity is Null?: " + (Objects.isNull(luxCapacitor)));
-
-
-                        if(level.addFreshEntity(luxCapacitor)) {
+                        if (level.addFreshEntity(luxCapacitor)) {
                             HeatUtils.heatPlayer(playerIn, energyConsumption / 500);
                             ElectricItemUtils.drainPlayerEnergy(playerIn, (int) energyConsumption, false);
-//                            NuminaLogger.logDebug("Lux Capacitor Entity added to world: ");
                         }
                     });
                 }
 
-                InteractionResultHolder<ItemStack> test = InteractionResultHolder.sidedSuccess(itemStackIn, level.isClientSide());
-                return InteractionResultHolder.sidedSuccess(itemStackIn, level.isClientSide());
+                return InteractionResult.SUCCESS;
             }
-            return InteractionResultHolder.fail(itemStackIn);
+            return InteractionResult.FAIL;
         }
 
         @Override

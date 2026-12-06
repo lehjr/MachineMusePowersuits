@@ -9,6 +9,10 @@ import net.minecraft.world.item.ItemStack;
 
 public class TransparentArmorModule extends AbstractPowerModule {
 
+    public TransparentArmorModule(Properties properties) {
+        super(properties);
+    }
+
     public static class TransparentArmorCap extends ToggleableModule {
         public TransparentArmorCap(ItemStack module) {
             super(module, ModuleCategory.COSMETIC, ModuleTarget.ARMORONLY);

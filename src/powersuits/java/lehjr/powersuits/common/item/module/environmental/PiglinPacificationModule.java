@@ -8,6 +8,10 @@ import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.world.item.ItemStack;
 
 public class PiglinPacificationModule extends AbstractPowerModule {
+    public PiglinPacificationModule(Properties properties) {
+        super(properties);
+    }
+
     public static class PiglinPacificationCap extends PowerModule {
         public PiglinPacificationCap(ItemStack module) {
             super(module, ModuleCategory.ENVIRONMENTAL, ModuleTarget.TORSOONLY);

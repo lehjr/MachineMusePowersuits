@@ -18,6 +18,10 @@ import net.minecraft.world.level.Level;
 import javax.annotation.Nonnull;
 
 public class JetBootsModule extends AbstractPowerModule {
+    public JetBootsModule(Properties properties) {
+        super(properties);
+    }
+
     public static class Toggler extends ToggleableModule implements IThruster {
         public Toggler(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MOVEMENT, ModuleTarget.FEETONLY);
@@ -54,14 +58,14 @@ public class JetBootsModule extends AbstractPowerModule {
 
         @Override
         public void stopSound(Player player, Level level) {
-            if (level.isClientSide && NuminaClientConfig.useSounds) {
+            if (level.isClientSide() && NuminaClientConfig.useSounds) {
                 Musique.stopPlayerSound(player, MPSSoundDictionary.SOUND_EVENT_JETBOOTS.get());
             }
         }
 
         @Override
         public void playSound(Player player, Level level, double percentDesiredThrust) {
-            if (level.isClientSide && NuminaClientConfig.useSounds) {
+            if (level.isClientSide() && NuminaClientConfig.useSounds) {
                 Musique.playerSound(player, MPSSoundDictionary.SOUND_EVENT_JETBOOTS.get(), SoundSource.PLAYERS, (float) (percentDesiredThrust * 6.25), 1.0f, true);
             }
         }

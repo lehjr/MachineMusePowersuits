@@ -1,0 +1,9 @@
+{
+    "model": {
+        "type": "minecraft:special",
+        "base": "powersuits:item/power_fist_base",
+        "model": {
+            "type": "powersuits:power_fist"
+        }
+    }
+}

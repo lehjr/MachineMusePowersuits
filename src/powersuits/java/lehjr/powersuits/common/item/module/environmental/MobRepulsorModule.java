@@ -12,9 +12,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Arrow;
-import net.minecraft.world.entity.projectile.Fireball;
-import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.entity.projectile.hurtingprojectile.Fireball;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -25,6 +25,10 @@ import net.minecraft.world.phys.Vec3;
  * 8:26 PM 4/25/13
  */
 public class MobRepulsorModule extends AbstractPowerModule {
+    public MobRepulsorModule(Properties properties) {
+        super(properties);
+    }
+
     public static class Ticker extends PlayerTickModule {
         public Ticker(ItemStack module) {
             super(module, ModuleCategory.ENVIRONMENTAL, ModuleTarget.TORSOONLY);
@@ -50,7 +54,7 @@ public class MobRepulsorModule extends AbstractPowerModule {
         public boolean onPlayerTickActive(Player player, Level level, ItemStack item, int moduleIndex) {
             int energyConsumption = (int) applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
             if (ElectricItemUtils.getPlayerEnergy(player) > energyConsumption) {
-                if (level.getGameTime() % 20 == 0) {
+                if (!level.isClientSide() && level.getGameTime() % 20 == 0) {
                     ElectricItemUtils.drainPlayerEnergy(player, energyConsumption, false);
                 }
                 repulse(level, player.blockPosition());
@@ -63,15 +67,14 @@ public class MobRepulsorModule extends AbstractPowerModule {
             int distance = 5;
 
             AABB area = new AABB(
-                    // min
-                    playerPos.getX() -distance,
-                    playerPos.getY() -distance,
-                    playerPos.getZ() -distance,
-                    // max
-                    playerPos.getX() +distance,
-                    playerPos.getY() +distance,
-                    playerPos.getZ() +distance);
-
+                // min
+                playerPos.getX() - distance,
+                playerPos.getY() - distance,
+                playerPos.getZ() - distance,
+                // max
+                playerPos.getX() + distance,
+                playerPos.getY() + distance,
+                playerPos.getZ() + distance);
 
             for (Entity entity : world.getEntitiesOfClass(Mob.class, area)) {
                 push(entity, playerPos);
@@ -85,7 +88,7 @@ public class MobRepulsorModule extends AbstractPowerModule {
                 push(entity, playerPos);
             }
 
-            for (ThrownPotion entity : world.getEntitiesOfClass(ThrownPotion.class, area)) {
+            for (AbstractThrownPotion entity : world.getEntitiesOfClass(AbstractThrownPotion.class, area)) {
                 push(entity, playerPos);
             }
         }
@@ -99,7 +102,7 @@ public class MobRepulsorModule extends AbstractPowerModule {
                 double dZ = distance.getZ();
                 double d4 = dX * dX + dY * dY + dZ * dZ;
                 d4 *= d4;
-                if (d4 <= Math.pow(6.0D, 4.0D)) {
+                if (d4 > 0.0D && d4 <= Math.pow(6.0D, 4.0D)) {
                     double d5 = -(dX * 0.01999999955296516D / d4) * Math.pow(6.0D, 3.0D);
                     double d6 = -(dY * 0.01999999955296516D / d4) * Math.pow(6.0D, 3.0D);
                     double d7 = -(dZ * 0.01999999955296516D / d4) * Math.pow(6.0D, 3.0D);

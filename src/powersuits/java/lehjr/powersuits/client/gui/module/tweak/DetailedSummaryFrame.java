@@ -1,29 +1,3 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.powersuits.client.gui.module.tweak;
 
 import com.mojang.datafixers.util.Pair;
@@ -40,8 +14,10 @@ import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 
 import java.util.Objects;
 
@@ -69,19 +45,20 @@ public class DetailedSummaryFrame extends ScrollableFrame {
                 if (range != null) {
                     for (int i = range.getFirst(); i < range.getSecond(); i++) {
                         IPowerModule pm = iModularItem.getModuleCapability(iModularItem.getStackInSlot(i));
-                        if(pm != null) {
+                        if (pm != null) {
                             armor += pm.applyPropertyModifiers(MPSConstants.ARMOR_VALUE_PHYSICAL);
                             armor += pm.applyPropertyModifiers(MPSConstants.ARMOR_VALUE_ENERGY);
                         }
                     }
                 }
 
-                range =  iModularItem.getRangeForCategory(ModuleCategory.ENERGY_STORAGE);
+                range = iModularItem.getRangeForCategory(ModuleCategory.ENERGY_STORAGE);
                 if (range != null) {
                     for (int i = range.getFirst(); i < range.getSecond(); i++) {
-                        IEnergyStorage energyStorage  = iModularItem.getStackInSlot(i).getCapability(Capabilities.EnergyStorage.ITEM);
-                        if(energyStorage != null) {
-                            energy = energyStorage.getEnergyStored();
+                        ItemStack moduleStack = iModularItem.getStackInSlot(i);
+                        EnergyHandler energyStorage = moduleStack.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(moduleStack));
+                        if (energyStorage != null) {
+                            energy += energyStorage.getAmountAsInt();
                         }
                     }
                 }
@@ -89,9 +66,8 @@ public class DetailedSummaryFrame extends ScrollableFrame {
         }
     }
 
-
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick)  {
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         if (getMinecraft().player != null) {
             super.extractRenderState(gfx, mouseX, mouseY, partialTick);
             int margin = 4;

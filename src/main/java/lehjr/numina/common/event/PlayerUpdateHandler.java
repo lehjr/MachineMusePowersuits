@@ -12,13 +12,14 @@ import lehjr.numina.common.utils.PlayerUtils;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -51,7 +52,7 @@ public class PlayerUpdateHandler {
             // Heat update
             HeatUtils.PlayerHeat playerHeat = HeatUtils.getPlayerHeat(player);
 
-            if (playerHeat.currentHeat() >= 0 && !level.isClientSide) { // only apply serverside so change is not applied twice
+            if (playerHeat.currentHeat() >= 0 && !level.isClientSide()) { // only apply serverside so change is not applied twice
 
                 // cooling value adjustment. Too much or too little cooling makes the heat system useless.
                 double coolPlayerAmount = (PlayerUtils.getPlayerCoolingBasedOnMaterial(player) * 0.55);  // cooling value adjustment. Too much or too little cooling makes the heat system useless.
@@ -67,23 +68,22 @@ public class PlayerUpdateHandler {
         }
     }
 
-
-
     @SubscribeEvent
     public static void onPlayerDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && NuminaCommonConfig.keepModularItemsOnDeath) {
-            if (player.serverLevel().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) {
+            if (player.level().getGameRules().get(GameRules.KEEP_INVENTORY)) {
                 return;
             }
 
             ListTag savedItemsList = new ListTag();
             Inventory inventory = player.getInventory();
+            var ops = player.registryAccess().createSerializationContext(NbtOps.INSTANCE);
 
             for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
                 ItemStack stack = inventory.getItem(slot);
 
                 if (!stack.isEmpty() && shouldPreserveItem(stack)) {
-                    CompoundTag itemTag = (CompoundTag) stack.saveOptional(player.registryAccess());
+                    CompoundTag itemTag = (CompoundTag) ItemStack.CODEC.encodeStart(ops, stack).getOrThrow();
                     itemTag.putByte("Slot", (byte) slot);
                     savedItemsList.add(itemTag);
 
@@ -125,14 +125,15 @@ public class PlayerUpdateHandler {
                 }
 
                 // If backup data exists in either state, safely process the restoration
-                if (backupData != null && backupData.contains("FilteredInventory", 9)) {
-                    ListTag listTag = backupData.getList("FilteredInventory", 10);
+                if (backupData != null && backupData.contains("FilteredInventory")) {
+                    ListTag listTag = backupData.getListOrEmpty("FilteredInventory");
+                    var ops = newPlayer.registryAccess().createSerializationContext(NbtOps.INSTANCE);
 
                     for (int i = 0; i < listTag.size(); i++) {
-                        CompoundTag itemTag = listTag.getCompound(i);
-                        int slot = itemTag.getByte("Slot") & 255;
+                        CompoundTag itemTag = listTag.getCompoundOrEmpty(i);
+                        int slot = itemTag.getByteOr("Slot", (byte) 0) & 255;
 
-                        ItemStack restoredStack = ItemStack.parse(newPlayer.registryAccess(), itemTag).orElse(ItemStack.EMPTY);
+                        ItemStack restoredStack = ItemStack.CODEC.parse(ops, itemTag).result().orElse(ItemStack.EMPTY);
 
                         if (!restoredStack.isEmpty() && slot < newPlayer.getInventory().getContainerSize()) {
                             newPlayer.getInventory().setItem(slot, restoredStack);

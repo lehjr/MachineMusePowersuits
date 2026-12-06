@@ -31,6 +31,10 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 public class TunnelBoreModule extends AbstractPowerModule {
+    public TunnelBoreModule(Properties properties) {
+        super(properties);
+    }
+
     public static class Enhancement extends MiningEnhancement implements IHighlight {
         public Enhancement(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MINING_ENHANCEMENT, ModuleTarget.TOOLONLY);
@@ -71,7 +75,7 @@ public class TunnelBoreModule extends AbstractPowerModule {
             }
 
             // Shouldn't happen
-            if (level.isClientSide) {
+            if (level.isClientSide()) {
                 return false; // fixme : check?
             }
 
@@ -91,7 +95,7 @@ public class TunnelBoreModule extends AbstractPowerModule {
             if (mci != null) {
                 NonNullList<IBlockBreakingModule> modules = NonNullList.create();
 
-                for (int i = 0; i < mci.getSlots(); i++) {
+                for (int i = 0; i < mci.size(); i++) {
                     ItemStack module = mci.getStackInSlot(i);
                     IPowerModule pm = mci.getModuleCapability(module);
                     if (pm instanceof IBlockBreakingModule bm) {

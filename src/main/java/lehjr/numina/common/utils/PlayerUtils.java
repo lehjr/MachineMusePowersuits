@@ -1,12 +1,14 @@
 package lehjr.numina.common.utils;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import org.gradle.internal.impldep.org.eclipse.jgit.annotations.NonNull;
 
 import javax.annotation.Nonnull;
 
@@ -59,39 +61,38 @@ public class PlayerUtils {
         }
     }
 
-    public static float getPlayerCoolingBasedOnMaterial(@Nonnull Player player) {
+    public static float getPlayerCoolingBasedOnMaterial(@NonNull Player player) {
         Level level = player.level();
         if (player.isInLava()) {
             return 0;
         }
 
-        float cool = ((2.0F - getBiome(player, level).getTemperature(new BlockPos((int) player.getX(), (int) player.getY(), (int) player.getZ())) / 2)); // Algorithm that returns a getValue from 0.0 -> 1.0. Biome temperature is from 0.0 -> 2.0
+        Holder<Biome> biomeHolder = level.getBiome(player.blockPosition());
+        Biome biome = biomeHolder.value();
 
-        if (player.isInWater())
+        // Algorithm that returns a value from 0.0 -> 1.0. Biome base temperature is from 0.0 -> 2.0
+        float cool = (2.0F - biome.getBaseTemperature()) / 2.0F;
+
+        if (player.isInWater()) {
             cool += 0.5F;
+        }
 
         // If high in the air, increase cooling
-        if ((int) player.getY() > 128)
+        if (player.getBlockY() > 128) {
             cool += 0.5F;
+        }
 
-        // If nighttime and in the desert, increase cooling
-        if (!level.isDay() && getBiome(player, level).coldEnoughToSnow(player.blockPosition()) /*.getBiomeCategory().equals(Biomes.DESERT) FIXME*/) {
+        // If nighttime and in a hot dry biome (desert/badlands), increase cooling
+        if (level.isDarkOutside() && !biome.hasPrecipitation() && biome.getBaseTemperature() >= 1.5F) {
             cool += 0.8F;
         }
 
-        // check for rain and if player is in the rain
-        // check if rain can happen in the biome the player is in
-        if (getBiome(player, level).hasPrecipitation()
-                // check if raining in the world
-                && level.isRaining()
-                // check if the player can see the sky
-                && level.canSeeSky(player.blockPosition().offset(0, 1, 0))) {
-            cool += 0.2;
+        // Check for rain and if player is in the rain
+        if (biome.hasPrecipitation()
+            && level.isRaining()
+            && level.canSeeSky(player.blockPosition().above())) {
+            cool += 0.2F;
         }
         return cool;
-    }
-
-    public static Biome getBiome(Player player, Level level) {
-        return level.getBiome(player.blockPosition()).value();
     }
 }

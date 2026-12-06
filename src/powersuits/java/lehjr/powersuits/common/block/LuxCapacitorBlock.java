@@ -1,6 +1,7 @@
 package lehjr.powersuits.common.block;
 
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lehjr.numina.common.math.Color;
 import lehjr.powersuits.common.blockentity.LuxCapacitorBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -23,20 +25,9 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class LuxCapacitorBlock extends DirectionalBlock implements SimpleWaterloggedBlock, EntityBlock {
-    public static final MapCodec<LuxCapacitorBlock> CODEC = simpleCodec(LuxCapacitorBlock::new);
-
-    protected LuxCapacitorBlock(Properties properties) {
-        super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends DirectionalBlock> codec() {
-        return CODEC;
-    }
-
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final Color defaultColor = new Color(0.4F, 0.2F, 0.9F);
 
@@ -47,19 +38,21 @@ public class LuxCapacitorBlock extends DirectionalBlock implements SimpleWaterlo
     protected static final VoxelShape UP_AABB = Block.box(1, 0.0, 1, 15, 4, 15);
     protected static final VoxelShape DOWN_AABB = Block.box(1, 12, 1, 15, 16.0, 15);
 
-    public LuxCapacitorBlock() {
-        super(Block.Properties.of()
-                .strength(0.05F, 10.0F)
-                .sound(SoundType.METAL)
-                .dynamicShape()
-                .lightLevel((state) -> 15));
-        registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP));
+    public LuxCapacitorBlock(Properties properties) {
+        super(properties
+            .strength(0.05F, 10.0F)
+            .sound(SoundType.METAL)
+            .dynamicShape()
+            .lightLevel((state) -> 15));
+        registerDefaultState(this.stateDefinition.any()
+            .setValue(FACING, Direction.UP)
+            .setValue(WATERLOGGED, false));
     }
 
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        if(context.canPlace()) {
+        if (context.canPlace()) {
             FluidState ifluidstate = context.getLevel().getFluidState(context.getClickedPos());
             BlockState state = this
                 .defaultBlockState()
@@ -90,24 +83,16 @@ public class LuxCapacitorBlock extends DirectionalBlock implements SimpleWaterlo
         builder.add(FACING).add(WATERLOGGED);
     }
 
-    @SuppressWarnings( "deprecation" )
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter plevel, BlockPos pos, CollisionContext context) {
-        switch (state.getValue(FACING)) {
-            default:
-            case DOWN:
-                return DOWN_AABB;
-            case UP:
-                return UP_AABB;
-            case NORTH:
-                return NORTH_AABB;
-            case SOUTH:
-                return SOUTH_AABB;
-            case WEST:
-                return WEST_AABB;
-            case EAST:
-                return EAST_AABB;
-        }
+        return switch (state.getValue(FACING)) {
+            default -> DOWN_AABB;
+            case UP -> UP_AABB;
+            case NORTH -> NORTH_AABB;
+            case SOUTH -> SOUTH_AABB;
+            case WEST -> WEST_AABB;
+            case EAST -> EAST_AABB;
+        };
     }
 
     @Nullable
@@ -120,6 +105,7 @@ public class LuxCapacitorBlock extends DirectionalBlock implements SimpleWaterlo
         BlockState blockstate = blockGetter.getBlockState(pos);
         return blockstate.isFaceSturdy(blockGetter, pos, direction);
     }
+
     @Override
     public boolean canSurvive(BlockState state, LevelReader levelReader, BlockPos pos) {
         Direction direction = state.getValue(FACING);
@@ -131,19 +117,4 @@ public class LuxCapacitorBlock extends DirectionalBlock implements SimpleWaterlo
         CollisionContext collisioncontext = player == null ? CollisionContext.empty() : CollisionContext.of(player);
         return (canSurvive(state, context.getLevel(), context.getClickedPos())) && context.getLevel().isUnobstructed(state, context.getClickedPos(), collisioncontext);
     }
-
-//    @Nullable
-//    @Override
-//    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-//        if (level.isClientSide) {
-//            return null;
-//        } else {
-//            return (lvl, pos, st, be) -> {
-//                if (be instanceof LuxCapacitorBlockEntity luxCap) {
-//                    // pretend to do something?
-//                    luxCap.tickServer();
-//                }
-//            };
-//        }
-//    }
 }

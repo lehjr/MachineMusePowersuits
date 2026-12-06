@@ -1,9 +1,6 @@
 package lehjr.numina.common.container.slot;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.datafixers.util.Pair;
-import lehjr.numina.client.gui.NuminaIcons;
-import lehjr.numina.common.math.Color;
+import lehjr.numina.common.constants.NuminaSlotBackgrounds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.neoforged.api.distmarker.Dist;
@@ -24,16 +21,6 @@ public class EquipmentIconSlotItemHandler extends IconSlotItemHandler {
     @Override
     @Nullable
     public Identifier getNoItemIcon() {
-        return SlotBackgrounds.getSlotSprite(equipmentSlot);
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    @Override
-    public void drawIconAt(PoseStack matrixStack, double posX, double posY, Color color) {
-        Pair<Identifier, Identifier> iconPair = SlotBackgrounds.getSlotBackground(equipmentSlot);
-        NuminaIcons.DrawableIcon icon = NuminaIcons.getIcon(iconPair.getSecond());
-        if (icon != null) {
-            icon.renderIconScaledWithColor(matrixStack, posX, posY, 16, 16, Color.WHITE);
-        }
+        return NuminaSlotBackgrounds.getSlotSprite(equipmentSlot);
     }
 }

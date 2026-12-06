@@ -1,6 +1,5 @@
 package lehjr.powersuits.common.block;
 
-import com.mojang.serialization.MapCodec;
 import lehjr.powersuits.common.blockentity.TinkerTableBlockEntity;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.container.InstallSalvageMenu;
@@ -39,12 +38,15 @@ import java.util.Objects;
 
 public class TinkerTable extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock, EntityBlock {
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-    public static final MapCodec<TinkerTable> CODEC = simpleCodec(TinkerTable::new);
 
-    protected TinkerTable(Block.Properties properties) {
-        super(properties);
+    public TinkerTable(Properties properties) {
+        super(properties
+            .strength(1.5F, 1000.0F)
+            .sound(SoundType.WOOD)
+            .dynamicShape()
+            .lightLevel((state) -> 15));
+        registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(BlockStateProperties.WATERLOGGED, false));
     }
-
 
 //    protected static final VoxelShape TOP_SHAPE = Block.box(
 //            0.0D, // West
@@ -54,14 +56,7 @@ public class TinkerTable extends HorizontalDirectionalBlock implements SimpleWat
 //            16.0D, // up?
 //            16.0D); // South
 
-    public TinkerTable() {
-        super(Block.Properties.of()
-                .strength(1.5F, 1000.0F)
-                .sound(SoundType.WOOD)
-                .dynamicShape()
-                .lightLevel((state) -> 15));
-        registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(BlockStateProperties.WATERLOGGED, false));
-    }
+
 
 //    @Override
 //    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
@@ -73,7 +68,7 @@ public class TinkerTable extends HorizontalDirectionalBlock implements SimpleWat
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         } else {
             player.openMenu(Objects.requireNonNull(state.getMenuProvider(level, pos)), buf -> {
@@ -237,10 +232,5 @@ public class TinkerTable extends HorizontalDirectionalBlock implements SimpleWat
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new TinkerTableBlockEntity(pos, state);
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 }

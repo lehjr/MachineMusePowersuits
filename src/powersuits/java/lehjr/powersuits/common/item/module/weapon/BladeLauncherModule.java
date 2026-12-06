@@ -10,15 +10,16 @@ import lehjr.powersuits.common.entity.SpinningBladeEntity;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-import javax.annotation.Nonnull;
-
 public class BladeLauncherModule extends AbstractPowerModule {
+    public BladeLauncherModule(Properties properties) {
+        super(properties);
+    }
+
     public static class RightClickie extends RightClickModule {
 
         public RightClickie(ItemStack module) {
@@ -28,19 +29,19 @@ public class BladeLauncherModule extends AbstractPowerModule {
         }
 
         @Override
-        public InteractionResultHolder<ItemStack> use(@Nonnull ItemStack itemStackIn, Level level, Player playerIn, InteractionHand hand) {
+        public InteractionResult use(ItemStack itemStackIn, Level level, Player playerIn, InteractionHand hand) {
             if (hand == InteractionHand.MAIN_HAND) {
                 if (ElectricItemUtils.getPlayerEnergy(playerIn) > applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION)) {
                     playerIn.startUsingItem(hand);
-                    return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStackIn);
+                    return InteractionResult.SUCCESS;
                 }
             }
-            return new InteractionResultHolder<>(InteractionResult.PASS, itemStackIn);
+            return InteractionResult.PASS;
         }
 
         @Override
         public void releaseUsing(ItemStack stack, Level levelIn, LivingEntity entityLiving, int timeLeft) {
-            if (!levelIn.isClientSide) {
+            if (!levelIn.isClientSide()) {
                 double energyConsumption = getEnergyUsage();
 
                 if (ElectricItemUtils.getPlayerEnergy(entityLiving) > energyConsumption) {

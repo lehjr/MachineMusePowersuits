@@ -11,22 +11,22 @@ import lehjr.numina.common.capabilities.render.modelspec.SpecBase;
 import lehjr.numina.common.capabilities.render.modelspec.SpecType;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.utils.ItemUtils;
+import lehjr.powersuits.common.item.electric.armor.PowerArmorItem;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.NonNull;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 
 public class PowerArmorRenderWrapper extends ModelSpecStorage implements IArmorModelSpecNBT {
-    public PowerArmorRenderWrapper(@Nonnull ItemStack itemStackIn) {
+    public PowerArmorRenderWrapper(@NonNull ItemStack itemStackIn) {
         super(itemStackIn);
     }
 
@@ -37,16 +37,16 @@ public class PowerArmorRenderWrapper extends ModelSpecStorage implements IArmorM
             renderTag = getDefaultRenderTag();
         }
         NonNullList<SpecBase> specs = NonNullList.create();
-        for (String key : renderTag.getAllKeys()) {
+        for (String key : renderTag.keySet()) {
             if (key.equals(NuminaConstants.COLORS)) {
                 continue;
             }
-            if (renderTag.get(key) instanceof CompoundTag) {
-                SpecBase testSpec = NuminaModelSpecRegistry.getInstance().getModel(renderTag.getCompound(key));
+            renderTag.getCompound(key).ifPresent(compound -> {
+                SpecBase testSpec = NuminaModelSpecRegistry.getInstance().getModel(compound);
                 if (testSpec instanceof ObjModelSpec || testSpec instanceof JavaModelSpec) {
                     specs.add(testSpec);
                 }
-            }
+            });
         }
         return specs;
     }
@@ -65,15 +65,12 @@ public class PowerArmorRenderWrapper extends ModelSpecStorage implements IArmorM
         // List of EnumColor indexes
         List<Integer> colors = new ArrayList<>();
 
-        // temp data holder
-        CompoundTag tempNBT;
-
         EquipmentSlot slot = ItemUtils.getEquipmentSlotForItem(getItemStack());
 
         for (SpecBase spec : NuminaModelSpecRegistry.getInstance().getSpecs()) {
             // Only generate NBT data from Specs marked as "default"
             if (spec.isDefault()) {
-                if (getItemStack().getItem() instanceof ArmorItem) {
+                if (getItemStack().getItem() instanceof PowerArmorItem) {
                     colors = addNewColorstoList(colors, spec.getColors()); // merge new color int arrays in
 
                     // Armor Skin
@@ -81,25 +78,19 @@ public class PowerArmorRenderWrapper extends ModelSpecStorage implements IArmorM
                         for (PartSpecBase partSpec : spec.getPartSpecs()) {
                             if (partSpec.getBinding().getSlot() == slot) {
                                 prefArray.add(partSpec.multiSet(new CompoundTag(),
-                                        getNewColorIndex(colors, spec.getColors(), partSpec.getDefaultColorIndex()),
-                                        partSpec.getGlow()));
+                                    getNewColorIndex(colors, spec.getColors(), partSpec.getDefaultColorIndex()),
+                                    partSpec.getGlow()));
                             }
                         }
                     }
 
                     // Armor models
-                    else if (spec.getSpecType().equals(SpecType.ARMOR_OBJ_MODEL) /*&& MPSSettings.allowHighPollyArmor()*/) {
+                    else if (spec.getSpecType().equals(SpecType.ARMOR_OBJ_MODEL)) {
                         for (PartSpecBase partSpec : spec.getPartSpecs()) {
                             if (partSpec.getBinding().getSlot() == slot) {
-                                /*
-                                // jet pack model not displayed by default
-                                if (partSpec.binding.getItemState().equals("all") ||
-                                        (partSpec.binding.getItemState().equals("jetpack") &&
-                                                ModuleManager.INSTANCE.itemHasModule(stack, MPSModuleConstants.MODULE_JETPACK__DATANAME))) { */
                                 prefArray.add(partSpec.multiSet(new CompoundTag(),
-                                        getNewColorIndex(colors, spec.getColors(), partSpec.getDefaultColorIndex()),
-                                        partSpec.getGlow()));
-                                /*} */
+                                    getNewColorIndex(colors, spec.getColors(), partSpec.getDefaultColorIndex()),
+                                    partSpec.getGlow()));
                             }
                         }
                     }
@@ -109,22 +100,22 @@ public class PowerArmorRenderWrapper extends ModelSpecStorage implements IArmorM
 
         CompoundTag nbt = new CompoundTag();
         for (CompoundTag elem : prefArray) {
-            nbt.put(elem.getString(NuminaConstants.MODEL) + "." + elem.getString(NuminaConstants.PART), elem);
+            nbt.put(elem.getString(NuminaConstants.MODEL).orElse("") + "." + elem.getString(NuminaConstants.PART).orElse(""), elem);
         }
 
         if (!specList.isEmpty()) {
             nbt.put(NuminaConstants.SPECLIST, specList);
         }
-        nbt.put(NuminaConstants.COLORS, new IntArrayTag(colors));
+        nbt.put(NuminaConstants.COLORS, new IntArrayTag(colors.stream().mapToInt(Integer::intValue).toArray()));
         return nbt;
     }
 
     @Override
     public Identifier getArmorTexture(PartSpecBase part) {
-        if (part instanceof JavaPartSpec) {
-            return ((JavaPartSpec) part).getTextureLocation();
+        if (part instanceof JavaPartSpec javaPartSpec) {
+            return javaPartSpec.getTextureLocation();
         }
         // TODO: eventually, maybe put armor textures in their own atlas?
-        return InventoryMenu.BLOCK_ATLAS;
+        return TextureAtlas.LOCATION_BLOCKS;
     }
 }

@@ -18,6 +18,10 @@ import net.minecraft.world.level.Level;
 public class ActiveCamouflageModule extends AbstractPowerModule {
     private static final Holder<MobEffect> invisibility = MobEffects.INVISIBILITY;
 
+    public ActiveCamouflageModule(Properties properties) {
+        super(properties);
+    }
+
     public static class Ticker extends PlayerTickModule {
         public Ticker(ItemStack module) {
             super(module, ModuleCategory.ENVIRONMENTAL, ModuleTarget.TOOLONLY);
@@ -65,7 +69,7 @@ public class ActiveCamouflageModule extends AbstractPowerModule {
                 invis = player.getEffect(invisibility);
             }
             if (invis != null && invis.getAmplifier() == -3) {
-                if (level.isClientSide) {
+                if (level.isClientSide()) {
                     player.removeEffectNoUpdate(invisibility);
                 } else {
                     player.removeEffect(invisibility);

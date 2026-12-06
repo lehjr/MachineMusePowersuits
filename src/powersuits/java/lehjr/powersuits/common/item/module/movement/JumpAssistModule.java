@@ -18,6 +18,10 @@ import javax.annotation.Nonnull;
 
 public class JumpAssistModule extends AbstractPowerModule {
 
+    public JumpAssistModule(Properties properties) {
+        super(properties);
+    }
+
     public static class Ticker extends PlayerTickModule {
         public Ticker(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MOVEMENT, ModuleTarget.LEGSONLY);

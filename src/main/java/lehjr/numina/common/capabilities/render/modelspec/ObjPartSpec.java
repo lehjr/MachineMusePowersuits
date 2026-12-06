@@ -6,6 +6,7 @@ import lehjr.numina.client.model.obj.OBJBakedPart;
 import lehjr.numina.common.math.Color;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
 import java.util.Optional;
@@ -60,21 +61,26 @@ public class ObjPartSpec extends PartSpecBase {
 
     public void apply(boolean pLeftHand, PoseStack pPoseStack) {
         if (this.partTransform != Transformation.IDENTITY) {
-            float f = this.partTransform.getLeftRotation().x; // x
-            float f1 = this.partTransform.getLeftRotation().y; // y
-            float f2 = this.partTransform.getLeftRotation().z; // z
-            if (pLeftHand) {
-                f1 = -f1;
-                f2 = -f2;
+            if (!pLeftHand) {
+                pPoseStack.mulPose(this.partTransform.getMatrix());
+                return;
             }
 
-            int i = pLeftHand ? -1 : 1;
-            pPoseStack.translate((float)i * this.partTransform.getTranslation().x(), this.partTransform.getTranslation().y(), this.partTransform.getTranslation().z());
-            pPoseStack.mulPose(new Quaternionf(f, f1, f2, 1));
-            pPoseStack.scale(this.partTransform.getScale().x(), this.partTransform.getScale().y(), this.partTransform.getScale().z());
-//            pPoseStack.mulPose(net.minecraftforge.common.util.TransformationHelper.quatFromXYZ(this.partTransform.getRightRotation().i(), this.partTransform.getRightRotation().j() * (pLeftHand ? -1 : 1), this.partTransform.getRightRotation().k() * (pLeftHand ? -1 : 1), true));
-            pPoseStack.mulPose(new Quaternionf(this.partTransform.getRightRotation().x, this.partTransform.getRightRotation().y * (pLeftHand ? -1 : 1), this.partTransform.getRightRotation().z * (pLeftHand ? -1 : 1), 1));
+            float f = this.partTransform.leftRotation().x();
+            float f1 = -this.partTransform.leftRotation().y();
+            float f2 = -this.partTransform.leftRotation().z();
 
+            Matrix4f mat = new Matrix4f()
+                .translate(-this.partTransform.translation().x(), this.partTransform.translation().y(), this.partTransform.translation().z())
+                .rotate(new Quaternionf(f, f1, f2, this.partTransform.leftRotation().w()))
+                .scale(this.partTransform.scale().x(), this.partTransform.scale().y(), this.partTransform.scale().z())
+                .rotate(new Quaternionf(
+                    this.partTransform.rightRotation().x(),
+                    -this.partTransform.rightRotation().y(),
+                    -this.partTransform.rightRotation().z(),
+                    this.partTransform.rightRotation().w()
+                ));
+            pPoseStack.mulPose(mat);
         }
     }
 }

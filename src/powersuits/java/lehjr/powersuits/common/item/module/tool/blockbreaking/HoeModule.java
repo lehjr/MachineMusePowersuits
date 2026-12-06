@@ -1,6 +1,5 @@
 package lehjr.powersuits.common.item.module.tool.blockbreaking;
 
-import com.mojang.datafixers.util.Pair;
 import lehjr.numina.common.capabilities.module.blockbreaking.IBlockBreakingModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
@@ -13,8 +12,6 @@ import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -23,71 +20,60 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 import javax.annotation.Nonnull;
-import java.util.function.Consumer;
-import java.util.function.Predicate;
 
 public class HoeModule extends AbstractPowerModule {
-    //    protected static final Map<Block, BlockState> HOE_LOOKUP = Maps.newHashMap(ImmutableMap.of(Blocks.field_196658_i, Blocks.field_150458_ak.defaultBlockState(), Blocks.field_185774_da, Blocks.field_150458_ak.defaultBlockState(), Blocks.field_150346_d, Blocks.field_150458_ak.defaultBlockState(), Blocks.field_196660_k, Blocks.field_150346_d.defaultBlockState()));
+    public HoeModule(Properties properties) {
+        super(properties);
+    }
+
     public static class RightClickie extends RightClickModule implements IBlockBreakingModule, IToggleableModule {
         int tier;
+
         public RightClickie(@Nonnull ItemStack module, int tier) {
             super(module, ModuleCategory.HOE, ModuleTarget.TOOLONLY);
             this.tier = tier;
 
             switch (tier) {
-            case 1:{
-                addBaseProperty(MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.stoneRototillerModuleEnergyConsumptionBase, "FE"); // 500
-//                addTradeoffProperty(MPSConstants.RADIUS, MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.stoneRototillerModuleEnergyConsumptionRadiusMultiplier); // 9500
-                addIntTradeoffProperty(MPSConstants.RADIUS, MPSConstants.RADIUS, HoeModuleConfig.stoneRototillerModuleRadiusMultiplier,  "m", 1, 1); // 4
+            case 1 -> {
+                addBaseProperty(MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.stoneRototillerModuleEnergyConsumptionBase, "FE");
+                addIntTradeoffProperty(MPSConstants.RADIUS, MPSConstants.RADIUS, HoeModuleConfig.stoneRototillerModuleRadiusMultiplier, "m", 1, 1);
 
                 addBaseProperty(MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.stoneRototillerModuleEnergyConsumptionBase, "FE");
-                addBaseProperty(NuminaConstants.HARVEST_SPEED, HoeModuleConfig.stoneRototillerModuleHarvestSpeedBase, "x"); // 4, 8 , who knows :P
-                addTradeoffProperty(MPSConstants.OVERCLOCK, MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.stoneRototillerModuleEnergyConsumptionOverclockMultiplier); // 9500
-                addTradeoffProperty(MPSConstants.OVERCLOCK, NuminaConstants.HARVEST_SPEED, HoeModuleConfig.stoneRototillerModuleHarvestSpeedOverclockMultiplier); // 22
-                break;
+                addBaseProperty(NuminaConstants.HARVEST_SPEED, HoeModuleConfig.stoneRototillerModuleHarvestSpeedBase, "x");
+                addTradeoffProperty(MPSConstants.OVERCLOCK, MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.stoneRototillerModuleEnergyConsumptionOverclockMultiplier);
+                addTradeoffProperty(MPSConstants.OVERCLOCK, NuminaConstants.HARVEST_SPEED, HoeModuleConfig.stoneRototillerModuleHarvestSpeedOverclockMultiplier);
             }
-
-            case 2: {
-                addBaseProperty(MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.ironRototillerModuleEnergyConsumptionBase, "FE"); // 500
-//                addTradeoffProperty(MPSConstants.RADIUS, MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.ironRototillerModuleEnergyConsumptionRadiusMultiplier); // 9500
-                addIntTradeoffProperty(MPSConstants.RADIUS, MPSConstants.RADIUS, HoeModuleConfig.ironRototillerModuleRadiusMultiplier,  "m", 1, 1); // 4
+            case 2 -> {
+                addBaseProperty(MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.ironRototillerModuleEnergyConsumptionBase, "FE");
+                addIntTradeoffProperty(MPSConstants.RADIUS, MPSConstants.RADIUS, HoeModuleConfig.ironRototillerModuleRadiusMultiplier, "m", 1, 1);
 
                 addBaseProperty(MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.ironRototillerModuleEnergyConsumptionBase, "FE");
-                addBaseProperty(NuminaConstants.HARVEST_SPEED, HoeModuleConfig.ironRototillerModuleHarvestSpeedBase, "x"); // 4, 8 , who knows :P
-                addTradeoffProperty(MPSConstants.OVERCLOCK, MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.ironRototillerModuleEnergyConsumptionOverclockMultiplier); // 9500
-                addTradeoffProperty(MPSConstants.OVERCLOCK, NuminaConstants.HARVEST_SPEED, HoeModuleConfig.ironRototillerModuleHarvestSpeedOverclockMultiplier); // 22
-                break;
+                addBaseProperty(NuminaConstants.HARVEST_SPEED, HoeModuleConfig.ironRototillerModuleHarvestSpeedBase, "x");
+                addTradeoffProperty(MPSConstants.OVERCLOCK, MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.ironRototillerModuleEnergyConsumptionOverclockMultiplier);
+                addTradeoffProperty(MPSConstants.OVERCLOCK, NuminaConstants.HARVEST_SPEED, HoeModuleConfig.ironRototillerModuleHarvestSpeedOverclockMultiplier);
             }
-
-            case 3: {
-                addBaseProperty(MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.diamondRototillerModuleEnergyConsumptionBase, "FE"); // 500
-//                addTradeoffProperty(MPSConstants.RADIUS, MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.diamondRototillerModuleEnergyConsumptionRadiusMultiplier); // 9500
-                addIntTradeoffProperty(MPSConstants.RADIUS, MPSConstants.RADIUS, HoeModuleConfig.diamondRototillerModuleRadiusMultiplier,  "m", 1, 1); // 4
+            case 3 -> {
+                addBaseProperty(MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.diamondRototillerModuleEnergyConsumptionBase, "FE");
+                addIntTradeoffProperty(MPSConstants.RADIUS, MPSConstants.RADIUS, HoeModuleConfig.diamondRototillerModuleRadiusMultiplier, "m", 1, 1);
 
                 addBaseProperty(MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.diamondRototillerModuleEnergyConsumptionBase, "FE");
-                addBaseProperty(NuminaConstants.HARVEST_SPEED, HoeModuleConfig.diamondRototillerModuleHarvestSpeedBase, "x"); // 4, 8 , who knows :P
-                addTradeoffProperty(MPSConstants.OVERCLOCK, MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.diamondRototillerModuleEnergyConsumptionOverclockMultiplier); // 9500
-                addTradeoffProperty(MPSConstants.OVERCLOCK, NuminaConstants.HARVEST_SPEED, HoeModuleConfig.diamondRototillerModuleHarvestSpeedOverclockMultiplier); // 22
-                break;
+                addBaseProperty(NuminaConstants.HARVEST_SPEED, HoeModuleConfig.diamondRototillerModuleHarvestSpeedBase, "x");
+                addTradeoffProperty(MPSConstants.OVERCLOCK, MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.diamondRototillerModuleEnergyConsumptionOverclockMultiplier);
+                addTradeoffProperty(MPSConstants.OVERCLOCK, NuminaConstants.HARVEST_SPEED, HoeModuleConfig.diamondRototillerModuleHarvestSpeedOverclockMultiplier);
             }
-
-            case 4: {
-                addBaseProperty(MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.netheriteRototillerModuleEnergyConsumptionBase, "FE"); // 500
-//                addTradeoffProperty(MPSConstants.RADIUS, MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.netheriteRototillerModuleEnergyConsumptionRadiusMultiplier); // 9500
-                addIntTradeoffProperty(MPSConstants.RADIUS, MPSConstants.RADIUS, HoeModuleConfig.netheriteRototillerModuleRadiusMultiplier,  "m", 1, 1); // 4
+            case 4 -> {
+                addBaseProperty(MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.netheriteRototillerModuleEnergyConsumptionBase, "FE");
+                addIntTradeoffProperty(MPSConstants.RADIUS, MPSConstants.RADIUS, HoeModuleConfig.netheriteRototillerModuleRadiusMultiplier, "m", 1, 1);
 
                 addBaseProperty(MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.netheriteRototillerModuleEnergyConsumptionBase, "FE");
-                addBaseProperty(NuminaConstants.HARVEST_SPEED, HoeModuleConfig.netheriteRototillerModuleHarvestSpeedBase, "x"); // 4, 8 , who knows :P
-                addTradeoffProperty(MPSConstants.OVERCLOCK, MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.netheriteRototillerModuleEnergyConsumptionOverclockMultiplier); // 9500
-                addTradeoffProperty(MPSConstants.OVERCLOCK, NuminaConstants.HARVEST_SPEED, HoeModuleConfig.netheriteRototillerModuleHarvestSpeedOverclockMultiplier); // 22
-                break;
+                addBaseProperty(NuminaConstants.HARVEST_SPEED, HoeModuleConfig.netheriteRototillerModuleHarvestSpeedBase, "x");
+                addTradeoffProperty(MPSConstants.OVERCLOCK, MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.netheriteRototillerModuleEnergyConsumptionOverclockMultiplier);
+                addTradeoffProperty(MPSConstants.OVERCLOCK, NuminaConstants.HARVEST_SPEED, HoeModuleConfig.netheriteRototillerModuleHarvestSpeedOverclockMultiplier);
             }
             }
         }
@@ -97,42 +83,35 @@ public class HoeModule extends AbstractPowerModule {
             InteractionResult ret = InteractionResult.PASS;
 
             Player player = context.getPlayer();
-            if(player == null) {
+            if (player == null) {
                 return InteractionResult.PASS;
             }
-            int energyConsumed = (int)applyPropertyModifiers(MPSConstants.ON_USE_ENERGY_CONSUMPTION, 0);
+            int energyConsumed = (int) applyPropertyModifiers(MPSConstants.ON_USE_ENERGY_CONSUMPTION, 0);
 
             Level level = context.getLevel();
             BlockPos blockPos = context.getClickedPos();
             Direction facing = context.getClickedFace();
             ItemStack itemStack = context.getItemInHand();
-            BlockState toolModifiedState1;
 
             if (player.mayUseItemAt(blockPos, facing, itemStack)) {
-                int radius = (int)applyPropertyModifiers(MPSConstants.RADIUS);
-                for (int i = -Math.abs(radius); i < radius; i++) {
-                    for (int j = -Math.abs(radius); j < radius; j++) {
-                        if (i * i + j * j < radius * radius) {
+                int radius = (int) applyPropertyModifiers(MPSConstants.RADIUS);
+                for (int i = -Math.abs(radius); i <= radius; i++) {
+                    for (int j = -Math.abs(radius); j <= radius; j++) {
+                        if (i * i + j * j <= radius * radius) {
                             BlockPos newPos = blockPos.offset(i, 0, j);
                             if (level.getBlockState(newPos.above()).isAir()
                                 && !level.getBlockState(newPos).isAir()
                                 && ElectricItemUtils.getPlayerEnergy(player) >= energyConsumed) {
-                                BlockHitResult hitResult = new BlockHitResult(Vec3.atCenterOf(newPos), Direction.DOWN, newPos, true);
-                                UseOnContext ctx1 = new UseOnContext(level, player, context.getHand(), getEmulatedTool(), hitResult);
-                                toolModifiedState1 = level.getBlockState(newPos).getToolModifiedState(ctx1, ItemAbilities.HOE_TILL, false);
-                                Pair<Predicate<UseOnContext>, Consumer<UseOnContext>> pair1 = toolModifiedState1 == null ? null : Pair.of(ctx -> true, changeIntoState(toolModifiedState1, newPos, player));
-                                if (pair1 != null) {
-                                    Predicate<UseOnContext> predicate1 = pair1.getFirst();
-                                    Consumer<UseOnContext> consumer1 = pair1.getSecond();
-                                    if (predicate1.test(ctx1)) {
-                                        level.playSound(player, blockPos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                                        if (!level.isClientSide) {
-                                            consumer1.accept(context);
-                                            ElectricItemUtils.drainPlayerEnergy(player, energyConsumed, false);
-                                        }
-                                        if(ret == InteractionResult.FAIL || ret == InteractionResult.PASS) {
-                                            ret = InteractionResult.sidedSuccess(level.isClientSide);
-                                        }
+                                ItemStack emulatedTool = getEmulatedTool();
+                                BlockHitResult hitResult = new BlockHitResult(Vec3.atCenterOf(newPos), Direction.UP, newPos, false);
+                                UseOnContext ctx1 = new UseOnContext(level, player, context.getHand(), emulatedTool, hitResult);
+                                InteractionResult tillResult = emulatedTool.useOn(ctx1);
+                                if (tillResult.consumesAction()) {
+                                    if (!level.isClientSide()) {
+                                        ElectricItemUtils.drainPlayerEnergy(player, energyConsumed, false);
+                                    }
+                                    if (ret == InteractionResult.FAIL || ret == InteractionResult.PASS) {
+                                        ret = InteractionResult.SUCCESS;
                                     }
                                 }
                             }
@@ -141,13 +120,6 @@ public class HoeModule extends AbstractPowerModule {
                 }
             }
             return ret;
-        }
-
-        public static Consumer<UseOnContext> changeIntoState(BlockState state, BlockPos pos, Player player) {
-            return (context) -> {
-                context.getLevel().setBlock(pos, state, 11);
-                context.getLevel().gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, state));
-            };
         }
 
         @Override

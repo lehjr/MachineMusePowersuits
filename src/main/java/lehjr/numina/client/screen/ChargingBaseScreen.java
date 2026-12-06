@@ -7,6 +7,7 @@ import lehjr.numina.common.container.ChargingBaseMenu;
 import lehjr.numina.common.utils.StringUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -22,37 +23,34 @@ public class ChargingBaseScreen extends AbstractContainerScreen<ChargingBaseMenu
     }
 
     @Override
-    public void render(GuiGraphicsExtractor gfx, int pMouseX, int pMouseY, float pPartialTick) {
-        renderBackground(gfx, pMouseX, pMouseY, pPartialTick);
-        super.render(gfx, pMouseX, pMouseY, pPartialTick);
-        this.renderTooltip(gfx, pMouseX, pMouseY);
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(gfx, mouseX, mouseY, partialTick);
         energyMeter.draw(gfx, 71 + leftPos, 58 + topPos, menu.getEnergyForMeter());
+        this.extractTooltip(gfx, mouseX, mouseY);
     }
 
     @Override
-    protected void renderBg(GuiGraphicsExtractor gfx, float pPartialTick, int pMouseX, int pMouseY) {
+    public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         int i = this.leftPos;
         int j = this.topPos;
-        gfx.blit(BACKGROUND, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        gfx.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, i, j, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
     }
 
     @Override
-    public void renderLabels(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
-        super.renderLabels(gfx, mouseX, mouseY);
-        gfx.drawString(this.font,
-                ENERGYSTRING,
-                (imageWidth - 102 - font.width(ENERGYSTRING)),
-                this.imageHeight - 108,
-                4210752, false);
+    protected void extractLabels(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
+        super.extractLabels(gfx, mouseX, mouseY);
+        gfx.text(this.font,
+            ENERGYSTRING,
+            (imageWidth - 102 - font.width(ENERGYSTRING)),
+            this.imageHeight - 108,
+            0xFF404040, false);
 
-        String energyString = new StringBuilder()
-                .append(StringUtils.formatNumberShort(menu.getEnergy()))
-                .append(" FE").toString();
+        String energyString = StringUtils.formatNumberShort(menu.getEnergy()) + " FE";
 
-        gfx.drawString(this.font,
-                Component.literal(energyString),
-                imageWidth -71,
-                this.imageHeight - 108,
-                4210752, false);
+        gfx.text(this.font,
+            Component.literal(energyString),
+            imageWidth - 71,
+            this.imageHeight - 108,
+            0xFF404040, false);
     }
 }

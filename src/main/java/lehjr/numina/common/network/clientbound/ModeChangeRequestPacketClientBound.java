@@ -35,7 +35,7 @@ public record ModeChangeRequestPacketClientBound(int mode) implements CustomPack
     public static void handle(ModeChangeRequestPacketClientBound data, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
 //            NuminaLogger.logDebug("trying to enque work here");
-            if (FMLEnvironment.dist == Dist.CLIENT) {
+            if (FMLEnvironment.getDist() == Dist.CLIENT) {
 //                NuminaLogger.logDebug("passed client side check");
                 ModeChangeRequestPacketClientHandler.handlePacket(data.mode);
             }

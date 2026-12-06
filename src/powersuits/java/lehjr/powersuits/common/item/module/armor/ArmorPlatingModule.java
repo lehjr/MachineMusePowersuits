@@ -10,6 +10,10 @@ import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.world.item.ItemStack;
 
 public class ArmorPlatingModule extends AbstractPowerModule {
+    public ArmorPlatingModule(Properties properties) {
+        super(properties);
+    }
+
     public static class ArmorPlatingCapabilityWrapper extends PowerModule {
         int tier;
 

@@ -14,8 +14,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 public record CreativeInstallPacketServerBound(EquipmentSlot slotType, Identifier regName) implements CustomPacketPayload {
     public static final Type<CreativeInstallPacketServerBound> ID = new Type<>(Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, "creative_install_to_server"));
@@ -37,43 +40,54 @@ public record CreativeInstallPacketServerBound(EquipmentSlot slotType, Identifie
         this(packetBuffer.readEnum(EquipmentSlot.class), packetBuffer.readIdentifier());
     }
 
-    //    public static void sendToClient(ServerPlayer entity, EquipmentSlot slotType, Identifier regName) {
-    //        MPSPackets.sendToPlayer(new CreativeInstallPacketClientBound(slotType, regName), entity);
-    //    }
-
     public static void handle(CreativeInstallPacketServerBound data, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             final Player player = ctx.player();
+            if (!player.isCreative()) {
+                return;
+            }
             EquipmentSlot slotType = data.slotType;
             Identifier regName = data.regName;
-            Item item = BuiltInRegistries.ITEM.get(regName);
+            Item item = BuiltInRegistries.ITEM.getValue(regName);
             ItemStack module = new ItemStack(item, 1);
 
-            IEnergyStorage iEnergyStorage = module.getCapability(Capabilities.EnergyStorage.ITEM);
-            if(iEnergyStorage != null) {
-                while (iEnergyStorage.getEnergyStored() < iEnergyStorage.getMaxEnergyStored()) {
-                    iEnergyStorage.receiveEnergy(iEnergyStorage.getMaxEnergyStored(), false);
-                }
-                iEnergyStorage.receiveEnergy(iEnergyStorage.getMaxEnergyStored(), false);
-            }
-
-            IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(ItemUtils.getItemFromEntitySlot(player, slotType));
-            if(iModularItem != null) {
-                int index = iModularItem.findInstalledModule(module);
-                // Todo: upgrade modules
-                if(index < 0) {
-                    for (index = 0; index < iModularItem.getSlots(); index++) {
-                        if(iModularItem.isModuleValidForPlacement(index, module) && iModularItem.insertItem(index, module, false).isEmpty())  {
+            EnergyHandler energyHandler = module.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(module));
+            if (energyHandler != null) {
+                try (Transaction tx = Transaction.openRoot()) {
+                    while (energyHandler.getAmountAsInt() < energyHandler.getCapacityAsInt()) {
+                        int inserted = energyHandler.insert(energyHandler.getCapacityAsInt(), tx);
+                        if (inserted <= 0) {
                             break;
                         }
                     }
+                    tx.commit();
+                }
+            }
+
+            ItemStack equippedStack = ItemUtils.getItemFromEntitySlot(player, slotType);
+            IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(equippedStack);
+            if (iModularItem != null) {
+                int index = iModularItem.findInstalledModule(module);
+                if (index < 0) {
+                    for (index = 0; index < iModularItem.size(); index++) {
+                        if (iModularItem.isModuleValidForPlacement(index, module)) {
+                            try (Transaction tx = Transaction.openRoot()) {
+                                if (iModularItem.insert(index, ItemResource.of(module), 1, tx) == 1) {
+                                    tx.commit();
+                                    break;
+                                }
+                            }
+                        }
+                    }
                 } else {
-                    ItemStack tmp = iModularItem.getStackInSlot(index);
-                    iModularItem.setStackInSlot(index, ItemStack.EMPTY);
-                    if(iModularItem.isModuleValidForPlacement(index, module)) {
-                        iModularItem.setStackInSlot(index, module);
-                    } else {
-                        iModularItem.setStackInSlot(index, tmp);
+                    ItemStack existing = iModularItem.getStackInSlot(index);
+                    try (Transaction tx = Transaction.openRoot()) {
+                        int extracted = iModularItem.extract(index, ItemResource.of(existing), existing.getCount(), tx);
+                        if (extracted > 0 && iModularItem.isModuleValidForPlacement(index, module)) {
+                            if (iModularItem.insert(index, ItemResource.of(module), 1, tx) == 1) {
+                                tx.commit();
+                            }
+                        }
                     }
                 }
             }

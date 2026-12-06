@@ -4,7 +4,6 @@ import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.network.clientbound.ColorInfoPacketClientBound;
 import lehjr.numina.common.network.clientbound.CosmeticInfoPacketClientBound;
 import lehjr.numina.common.network.clientbound.ModeChangeRequestPacketClientBound;
-import lehjr.numina.common.network.clientbound.ToggleRequestPacketClientBound;
 import lehjr.numina.common.network.clientbound.TweakRequestDoublePacketClientBound;
 import lehjr.numina.common.network.serverbound.BlockPositionPacketServerBound;
 import lehjr.numina.common.network.serverbound.BlockStateClearPacketServerBound;
@@ -17,6 +16,8 @@ import lehjr.numina.common.network.serverbound.TweakRequestDoublePacketServerBou
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -68,10 +69,10 @@ public class NuminaPackets {
                 ToggleRequestPacketServerBound.STREAM_CODEC,
                 ToggleRequestPacketServerBound::handle);
 
-        registrar.playToClient(
-                ToggleRequestPacketClientBound.ID,
-                ToggleRequestPacketClientBound.STREAM_CODEC,
-                ToggleRequestPacketClientBound::handle);
+//        registrar.playToClient(
+//                ToggleRequestPacketClientBound.ID,
+//                ToggleRequestPacketClientBound.STREAM_CODEC,
+//                ToggleRequestPacketClientBound::handle);
 
         // -----------------------------------------------------
         registrar.playToServer(
@@ -102,10 +103,12 @@ public class NuminaPackets {
                 TweakRequestDoublePacketClientBound::handle);
     }
 
-    public static void sendToServer(CustomPacketPayload message) {
-        PacketDistributor.sendToServer(message);
-    }
 
+    public static void sendToServer(CustomPacketPayload message) {
+        if (FMLEnvironment.getDist().isClient()) {
+            ClientPacketDistributor.sendToServer(message);
+        }
+    }
 
     public static void sendToPlayer(CustomPacketPayload message, ServerPlayer player) {
         PacketDistributor.sendToPlayer(player, message);

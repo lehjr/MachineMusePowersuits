@@ -8,7 +8,7 @@ import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.container.InstallSalvageMenu;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 
 public class TinkerTableCap extends RightClickModule {
 
-    public TinkerTableCap(ItemStack module)  {
+    public TinkerTableCap(ItemStack module) {
         super(module, ModuleCategory.TOOL, ModuleTarget.TOOLONLY);
     }
 
@@ -42,9 +42,9 @@ public class TinkerTableCap extends RightClickModule {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(ItemStack itemStackIn, Level level, Player playerIn, InteractionHand hand) {
-        if (level.isClientSide) {
-            return InteractionResultHolder.sidedSuccess(itemStackIn, level.isClientSide);
+    public InteractionResult use(ItemStack itemStackIn, Level level, Player playerIn, InteractionHand hand) {
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
         } else {
             SimpleMenuProvider container = new SimpleMenuProvider((id, inventory, player) -> new InstallSalvageMenu(id, inventory, EquipmentSlot.MAINHAND, false, -1, -1), Component.translatable(MPSConstants.GUI_INSTALL_SALVAGE));
             playerIn.openMenu(container, buf -> {
@@ -53,7 +53,7 @@ public class TinkerTableCap extends RightClickModule {
                 buf.writeDouble(-1);
                 buf.writeDouble(-1);
             });
-            return InteractionResultHolder.consume(itemStackIn);
+            return InteractionResult.CONSUME;
         }
     }
 }

@@ -11,6 +11,10 @@ import net.minecraft.world.item.ItemStack;
 import javax.annotation.Nonnull;
 
 public class FlightControlModule extends AbstractPowerModule {
+    public FlightControlModule(Properties properties) {
+        super(properties);
+    }
+
     public static class Toggler extends ToggleableModule {
         public Toggler(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MOVEMENT, ModuleTarget.HEADONLY);

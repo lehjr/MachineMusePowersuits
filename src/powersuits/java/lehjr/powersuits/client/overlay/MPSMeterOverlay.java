@@ -20,8 +20,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 import java.util.Objects;
 
@@ -49,10 +50,10 @@ public class MPSMeterOverlay {
         double maxEnergy = ElectricItemUtils.getMaxPlayerEnergy(player);
         double currEnergy = ElectricItemUtils.getPlayerEnergy(player);
         String currEnergyStr = StringUtils.formatNumberShort(currEnergy) + "FE";
-        String maxEnergyStr = StringUtils.formatNumberShort(maxEnergy)+ "FE";;
+        String maxEnergyStr = StringUtils.formatNumberShort(maxEnergy) + "FE";
 
         // heat
-        HeatUtils.PlayerHeat playerHeat =HeatUtils.getPlayerHeat(player);
+        HeatUtils.PlayerHeat playerHeat = HeatUtils.getPlayerHeat(player);
         float maxHeat = (float) playerHeat.maxHeat();
         float currHeat = (float) playerHeat.currentHeat();
 
@@ -66,15 +67,17 @@ public class MPSMeterOverlay {
         String maxWaterStr = "";
 
         ItemStack chestPlate = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.CHEST);
-        IFluidHandlerItem fh = chestPlate.getCapability(Capabilities.FluidHandler.ITEM);
-        if(fh != null) {
-            for (int i = 0; i < fh.getTanks(); i++) {
-                if(fh.isFluidValid(i, new FluidStack(Fluids.WATER, 1000))) {
-                    maxWater = maxWater + fh.getTankCapacity(i);
-                    if (maxWater > 0) {
-                        FluidStack fluidStack = fh.getFluidInTank(i);
-                        if(fluidStack.is(Fluids.WATER)) {
-                            currWater = currWater + fluidStack.getAmount();
+        ResourceHandler<FluidResource> fh = chestPlate.getCapability(Capabilities.Fluid.ITEM, ItemAccess.forStack(chestPlate));
+        if (fh != null) {
+            FluidResource waterResource = FluidResource.of(Fluids.WATER);
+            for (int i = 0; i < fh.size(); i++) {
+                if (fh.isValid(i, waterResource)) {
+                    int tankCap = fh.getCapacityAsInt(i, waterResource);
+                    maxWater += tankCap;
+                    if (tankCap > 0) {
+                        FluidResource stored = fh.getResource(i);
+                        if (stored.is(Fluids.WATER)) {
+                            currWater += fh.getAmountAsInt(i);
                         }
                     }
                 }
@@ -88,7 +91,7 @@ public class MPSMeterOverlay {
         float maxPlasma = 0;
         if (player.isUsingItem()) {
             IModeChangingItem modeChanging = NuminaCapabilities.getModeChangingModularItem(player.getItemInHand(player.getUsedItemHand()));
-            if(modeChanging != null){
+            if (modeChanging != null) {
                 ItemStack module = modeChanging.getActiveModule();
                 int actualCount = 0;
 
@@ -97,7 +100,7 @@ public class MPSMeterOverlay {
                     // Plasma Cannon
                     if (Objects.equals(ItemUtils.getRegistryName(module), MPSConstants.PLASMA_CANNON_MODULE)) {
                         actualCount = (maxDuration - player.getUseItemRemainingTicks());
-                        currentPlasma = currentPlasma  + (Math.min(actualCount, 50)) * 2;
+                        currentPlasma = currentPlasma + (Math.min(actualCount, 50)) * 2;
                         maxPlasma = maxPlasma + 100F;
 
                         // Ore Scanner or whatever
@@ -111,65 +114,54 @@ public class MPSMeterOverlay {
         }
 
         float val = currentPlasma;
-        String currPlasmaStr = StringUtils.formatNumberShort((int)val) + "%";
+        String currPlasmaStr = StringUtils.formatNumberShort((int) val) + "%";
         String maxPlasmaStr = StringUtils.formatNumberShort(maxPlasma);
 
         if (MPSClientConfig.hud_use_graphical_meters) {
             int numMeters = 0;
 
-//            if (maxEnergy > 0) {
-                numMeters++;
-                if (energyMeter == null) {
-                    energyMeter = new EnergyMeter(MPSClientConfig::getEnergyMeterConfig);
-                }
-//            } else energyMeter = null;
+            numMeters++;
+            if (energyMeter == null) {
+                energyMeter = new EnergyMeter(MPSClientConfig::getEnergyMeterConfig);
+            }
 
-//            if (maxHeat > 0) {
-                numMeters++;
-                if (heatMeter == null) {
-                    heatMeter = new HeatMeter(MPSClientConfig::getHeatMeterConfig);
-                }
-//            } else heatMeter = null;
+            numMeters++;
+            if (heatMeter == null) {
+                heatMeter = new HeatMeter(MPSClientConfig::getHeatMeterConfig);
+            }
 
-//            if (maxWater > 0 ) {
-                numMeters++;
-                if(waterMeter == null) {
-                    waterMeter = new WaterMeter(MPSClientConfig::getWaterMeterConfig);
-                }
-//            }
+            numMeters++;
+            if (waterMeter == null) {
+                waterMeter = new WaterMeter(MPSClientConfig::getWaterMeterConfig);
+            }
 
-//            if (maxPlasma > 0 /* && drawPlasmaMeter */) {
-                numMeters++;
-                if (plasmaMeter == null) {
-                    plasmaMeter = new PlasmaChargeMeter(MPSClientConfig::getPlasmaMeterConfig);
-                }
-//            } else plasmaMeter = null;
-
+            numMeters++;
+            if (plasmaMeter == null) {
+                plasmaMeter = new PlasmaChargeMeter(MPSClientConfig::getPlasmaMeterConfig);
+            }
 
             final int totalMeters = numMeters;
-            //"(totalMeters-numMeters) * 9" = 0 for whichever of these is first,
-            //but including it won't hurt and this makes it easier to swap them around.
 
             if (energyMeter != null) {
-                energyMeter.draw(gfx, left, top + (totalMeters - numMeters) * 9, (float)(currEnergy / maxEnergy));
+                energyMeter.draw(gfx, left, top + (totalMeters - numMeters) * 9, maxEnergy > 0 ? (float) (currEnergy / maxEnergy) : 0F);
                 StringUtils.drawRightAlignedShadowedString(gfx, currEnergyStr, stringX, meterTextOffsetY + top);
                 numMeters--;
             }
 
             if (heatMeter != null) {
-                heatMeter.draw(gfx, left, top + (totalMeters - numMeters) * 9, MathUtils.clampFloat(currHeat, 0, maxHeat) / maxHeat);
+                heatMeter.draw(gfx, left, top + (totalMeters - numMeters) * 9, maxHeat > 0 ? MathUtils.clampFloat(currHeat, 0, maxHeat) / maxHeat : 0F);
                 StringUtils.drawRightAlignedShadowedString(gfx, currHeatStr, stringX, meterTextOffsetY + top + (totalMeters - numMeters) * 9);
                 numMeters--;
             }
 
             if (waterMeter != null) {
-                waterMeter.draw(gfx, left, top + (totalMeters - numMeters) * 9, MathUtils.clampFloat(currWater, 0, maxWater) / maxWater);
+                waterMeter.draw(gfx, left, top + (totalMeters - numMeters) * 9, maxWater > 0 ? MathUtils.clampFloat(currWater, 0, maxWater) / maxWater : 0F);
                 StringUtils.drawRightAlignedShadowedString(gfx, currWaterStr, stringX, meterTextOffsetY + top + (totalMeters - numMeters) * 9);
                 numMeters--;
             }
 
             if (plasmaMeter != null) {
-                plasmaMeter.draw(gfx, left, top + (totalMeters - numMeters) * 9, currentPlasma / maxPlasma);
+                plasmaMeter.draw(gfx, left, top + (totalMeters - numMeters) * 9, maxPlasma > 0 ? currentPlasma / maxPlasma : 0F);
                 StringUtils.drawRightAlignedShadowedString(gfx, currPlasmaStr, stringX, meterTextOffsetY + top + (totalMeters - numMeters) * 9);
             }
 
@@ -190,9 +182,9 @@ public class MPSMeterOverlay {
                 numReadouts += 1;
             }
 
-            if (maxPlasma > 0 /* && drawPlasmaMeter */) {
+            if (maxPlasma > 0) {
                 StringUtils.drawRightAlignedShadowedString(gfx, currPlasmaStr + '/' + maxPlasmaStr + "%", stringX, top + (numReadouts * 9));
             }
         }
-    };
+    }
 }

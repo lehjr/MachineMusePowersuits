@@ -1,506 +1,66 @@
 package lehjr.numina.common.utils;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.math.MatrixUtil;
 import lehjr.numina.client.gui.geometry.SwirlyMuseCircle;
 import lehjr.numina.common.math.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.ItemModelShaper;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.Direction;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.HalfTransparentBlock;
-import net.minecraft.world.level.block.StainedGlassPaneBlock;
-import net.neoforged.neoforge.client.ClientHooks;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.joml.Matrix4f;
+import org.jspecify.annotations.NonNull;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import java.util.List;
-
-// FIXME: sort this mess out and merge redundant code with NuminaIcons
 public enum IconUtils {
     INSTANCE;
 
     /**
      * Does the rotating green circle around the selection, e.g. in GUI.
-     *
-     *
-     * @param matrixStack
-     * @param xoffset
-     * @param yoffset
-     * @param radius
-     * @param zLevel
      */
-    public static void drawCircleAround(SwirlyMuseCircle selectionCircle, PoseStack matrixStack, double xoffset, double yoffset, double radius, float zLevel) {
-        selectionCircle.draw(matrixStack, (float) radius, xoffset, yoffset, zLevel);
-    }
-
-    public static ItemRenderer getItemRenderer() {
-        return Minecraft.getInstance().getItemRenderer();
+    public static void drawCircleAround(SwirlyMuseCircle selectionCircle, GuiGraphicsExtractor gfx, double xoffset, double yoffset, double radius) {
+        selectionCircle.draw(gfx, (float) radius, xoffset, yoffset);
     }
 
     public static TextureManager getTextureManager() {
         return Minecraft.getInstance().getTextureManager();
     }
 
-    static ItemModelShaper getItemModelShaper() {
-        return getItemRenderer().getItemModelShaper();
-    }
-
-    public static void drawItemAt(GuiGraphicsExtractor gfx, double x, double y, @Nonnull ItemStack itemStack, Color color) {
+    public static void drawItemAt(GuiGraphicsExtractor gfx, double x, double y, @NonNull ItemStack itemStack, Color color) {
         if (!itemStack.isEmpty()) {
-            gfx.renderItem(itemStack, (int) x, (int) y);
-            gfx.renderItemDecorations(StringUtils.getFontRenderer(), itemStack, (int) x, (int) y, null);
+            gfx.item(itemStack, (int) x, (int) y);
+            gfx.itemDecorations(StringUtils.getFontRenderer(), itemStack, (int) x, (int) y, null);
         }
     }
 
-    static BakedModel getModel(@Nonnull ItemStack itemStack) {
-        return getItemRenderer().getModel(itemStack, Minecraft.getInstance().level, Minecraft.getInstance().player, 0);
-    }
-
-    public static void drawModuleAt(GuiGraphicsExtractor gfx, double x, double y, @Nonnull ItemStack itemStack, boolean active) {
+    public static void drawModuleAt(GuiGraphicsExtractor gfx, double x, double y, @NonNull ItemStack itemStack, boolean active) {
         if (!itemStack.isEmpty()) {
-            BakedModel model = getModel(itemStack);
-            renderGuiItem(itemStack, gfx.pose(), (float)x, (float) y, model, active? Color.WHITE : Color.DARK_GRAY.withAlpha(0.5F));
-        }
-    }
-
-    private static void renderGuiItem(ItemStack itemStack, PoseStack poseStack, float posX, float posY, BakedModel bakedModel, Color color) {
-        getTextureManager().getTexture(InventoryMenu.BLOCK_ATLAS).setFilter(false, false);
-        RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
-        RenderSystem.enableBlend();
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        //        PoseStack poseStack = RenderSystem.getModelViewStack();
-        poseStack.pushPose();
-        poseStack.translate(posX, posY, 100.0F + 0);
-        poseStack.translate(8.0F, 8.0F, 0.0F);
-        poseStack.scale(1.0F, -1.0F, 1.0F);
-        poseStack.scale(16.0F, 16.0F, 16.0F);
-        //        RenderSystem.applyModelViewMatrix();
-        //        PoseStack posestack1 = new PoseStack();
-        MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
-        boolean flag = !bakedModel.usesBlockLight();
-        if (flag) {
-            Lighting.setupForFlatItems();
-        }
-
-        render(itemStack, ItemDisplayContext.GUI, false, poseStack, bufferSource, 15728880, OverlayTexture.NO_OVERLAY, bakedModel, color);
-        bufferSource.endBatch();
-        RenderSystem.enableDepthTest();
-        if (flag) {
-            Lighting.setupFor3DItems();
-        }
-
-        poseStack.popPose();
-        RenderSystem.applyModelViewMatrix();
-    }
-
-    public static void render(ItemStack itemStack, ItemDisplayContext displayContext, boolean leftHand, PoseStack poseStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay, BakedModel modelIn, Color color) {
-        if (!itemStack.isEmpty()) {
-            poseStack.pushPose();
-            boolean flag = displayContext == ItemDisplayContext .GUI || displayContext == ItemDisplayContext.GROUND || displayContext == ItemDisplayContext.FIXED;
-
-            modelIn = ClientHooks.handleCameraTransforms(poseStack, modelIn, displayContext, leftHand);
-            poseStack.translate(-0.5F, -0.5F, -0.5F);
-            if (!modelIn.isCustomRenderer() && (!itemStack.is(Items.TRIDENT) || flag)) {
-                boolean flag1;
-                if (displayContext != ItemDisplayContext.GUI && !displayContext.firstPerson() && itemStack.getItem() instanceof BlockItem) {
-                    Block block = ((BlockItem)itemStack.getItem()).getBlock();
-                    flag1 = !(block instanceof HalfTransparentBlock) && !(block instanceof StainedGlassPaneBlock);
-                } else {
-                    flag1 = true;
-                }
-                for (var model : modelIn.getRenderPasses(itemStack, flag1)) {
-                    for (var rendertype : model.getRenderTypes(itemStack, flag1)) {
-                        VertexConsumer vertexconsumer;
-                        if (itemStack.is(ItemTags.COMPASSES) && itemStack.hasFoil()) {
-                            poseStack.pushPose();
-                            PoseStack.Pose posestack$pose = poseStack.last();
-                            if (displayContext == ItemDisplayContext.GUI) {
-                                MatrixUtil.mulComponentWise(posestack$pose.pose(), 0.5F);
-                            } else if (displayContext.firstPerson()) {
-                                MatrixUtil.mulComponentWise(posestack$pose.pose(), 0.75F);
-                            }
-
-                            if (flag1) {
-                                vertexconsumer =  ItemRenderer.getFoilBufferDirect(buffer, rendertype, true, itemStack.hasFoil());
-                            } else {
-                                getItemRenderer();
-                                vertexconsumer = ItemRenderer.getCompassFoilBuffer(buffer, rendertype, posestack$pose);
-                            }
-
-                            poseStack.popPose();
-                        } else if (flag1) {
-                            getItemRenderer();
-                            vertexconsumer = ItemRenderer.getFoilBufferDirect(buffer, rendertype, true, itemStack.hasFoil());
-                        } else {
-                            getItemRenderer();
-                            vertexconsumer = ItemRenderer.getFoilBuffer(buffer, rendertype, true, itemStack.hasFoil());
-                        }
-
-                        renderModelLists(model, itemStack, combinedLight, combinedOverlay, poseStack, vertexconsumer, color);
-                    }
-                }
-            } else {
-                IClientItemExtensions.of(itemStack).getCustomRenderer().renderByItem(itemStack, displayContext, poseStack, buffer, combinedLight, combinedOverlay);
-            }
-
-            poseStack.popPose();
-        }
-    }
-
-    public static void renderModelLists(BakedModel pModel, ItemStack pStack, int pCombinedLight, int pCombinedOverlay, PoseStack pMatrixStack, VertexConsumer pBuffer, Color color) {
-        RandomSource randomsource = RandomSource.create();
-        long i = 42L;
-
-        for(Direction direction : Direction.values()) {
-            randomsource.setSeed(42L);
-            renderQuads(pMatrixStack, pBuffer, pModel.getQuads(null, direction, randomsource), pStack, pCombinedLight, pCombinedOverlay, color);
-        }
-
-        randomsource.setSeed(42L);
-        renderQuads(pMatrixStack, pBuffer, pModel.getQuads(null, null, randomsource), pStack, pCombinedLight, pCombinedOverlay, color);
-    }
-    public static void renderQuads(PoseStack matrixStackIn, VertexConsumer bufferIn, List<BakedQuad> quadsIn, ItemStack itemStackIn, int combinedLightIn, int combinedOverlayIn, Color color) {
-        if (color == null) {
-            Minecraft.getInstance().getItemRenderer().renderQuadList(matrixStackIn, bufferIn, quadsIn, itemStackIn, combinedLightIn, combinedOverlayIn);
-        } else {
-            PoseStack.Pose matrixstack$entry = matrixStackIn.last();
-
-            for (BakedQuad bakedquad : quadsIn) {
-                bufferIn.putBulkData(matrixstack$entry, bakedquad, color.r, color.g, color.b, color.a, combinedLightIn, combinedOverlayIn, true);
+            int ix = (int) Math.round(x);
+            int iy = (int) Math.round(y);
+            gfx.item(itemStack, ix, iy);
+            gfx.itemDecorations(StringUtils.getFontRenderer(), itemStack, ix, iy, null);
+            if (!active) {
+                gfx.fill(ix, iy, ix + 16, iy + 16, Color.DARK_GRAY.withAlpha(0.5F).getARGBInt());
             }
         }
-    }
-
-    public static TextureAtlasSprite getMissingIcon() {
-        return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(MissingTextureAtlasSprite.getLocation());
-    }
-
-   public static void appendIconPartial(BufferBuilder bufferBuilder, Matrix4f matrix4f, double posX, double posY, @Nullable TextureAtlasSprite icon, Color color, double textureStartX, double textureStartY, double textureEndX, double textureEndY) {
-       if (icon == null) {
-           icon = getMissingIcon();
-       }
-
-       float minU = icon.getU0();
-       float maxU = icon.getU1();
-       float minV = icon.getV0();
-       float maxV = icon.getV1();
-
-
-       float iconWidthDiv = 1F/icon.contents().width();
-       float icomHeightDiv = 1F/icon.contents().height();
-
-       double xoffsetMin = textureStartX * (maxU - minU) * iconWidthDiv; // 0
-       double xoffsetMax = textureEndX * (maxU - minU) * iconWidthDiv;
-       double yoffsetMin = textureStartY * (maxV - minV) * icomHeightDiv; // 0
-       double yoffsetMax = textureEndY * (maxV - minV) * icomHeightDiv;
-
-       // top left
-       bufferBuilder.addVertex(matrix4f, (float) (posX + textureStartX), (float)(posY + textureStartY), 0)
-           .setUv((float) (minU + xoffsetMin), (float) (minV + yoffsetMin))
-           .setColor(color.r, color.g, color.b, color.a);
-
-       // textureEndY left
-       bufferBuilder.addVertex(matrix4f, (float) (posX + textureStartX), (float) (posY + textureEndY), 0)
-           .setUv((float) (minU + xoffsetMin), (float) (minV + yoffsetMax))
-           .setColor(color.r, color.g, color.b, color.a);
-
-       // textureEndY right
-       bufferBuilder.addVertex(matrix4f, (float) (posX + textureEndX), (float) (posY + textureEndY), 0)
-           .setUv((float) (minU + xoffsetMax), (float) (minV + yoffsetMax))
-           .setColor(color.r, color.g, color.b, color.a);
-
-       // top right
-       bufferBuilder.addVertex(matrix4f, (float) (posX + textureEndX), (float) (posY + textureStartY), 0)
-           .setUv((float) (minU + xoffsetMax), (float) (minV + yoffsetMin))
-           .setColor(color.r, color.g, color.b, color.a);
-   }
-
-    /** Code below based on Minecraft's AbstractGui ------------------------------------------------------------------------------------------------------------------------ */
-
-    public static void blit(PoseStack pPoseStack, float drawStartX, float drawStartY, float uOffset, float vOffset, float uWidth, float vHeight) {
-        blit(pPoseStack, drawStartX, drawStartY, getBlitOffset(), uOffset, vOffset, uWidth, vHeight, 256, 256);
-    }
-
-    public void blit(PoseStack pPoseStack, float drawStartX, float drawStartY, float uOffset, float vOffset, float uWidth, float vHeight, Color color) {
-        blit(pPoseStack, drawStartX, drawStartY, this.getBlitOffset(), uOffset, vOffset, uWidth, vHeight, 256, 256, color);
-    }
-
-
-    public static void blit(PoseStack pPoseStack, float drawStartX, float drawStartY, float uOffset, float vOffset, float uWidth, float vHeight, float textureWidth, float textureHeight) {
-        blit(pPoseStack, drawStartX, drawStartY, uWidth, vHeight, uOffset, vOffset, uWidth, vHeight, textureWidth, textureHeight);
-    }
-
-    public static void blit(PoseStack pPoseStack, float drawStartX, float drawStartY, float uOffset, float vOffset, float pWidth, float pHeight, float textureWidth, float textureHeight, Color color) {
-        blit(pPoseStack, drawStartX, drawStartY, pWidth, pHeight, uOffset, vOffset, pWidth, pHeight, textureWidth, textureHeight, color);
-    }
-
-
-
-    public static void blit(PoseStack pPoseStack, float drawStartx, float drawStartY, float blitOffset, float uOffset, float vOffset, float uWidth, float vHeight, float textureHeight, float textureWidth) {
-        innerBlit(pPoseStack, drawStartx, drawStartx + uWidth, drawStartY, drawStartY + vHeight, blitOffset, uWidth, vHeight, uOffset, vOffset, textureWidth, textureHeight);
-    }
-
-    public static void blit(PoseStack pPoseStack, float drawStartX, float drawStartY, float blitOffset, float pUOffset, float vOffset, float uWidth, float vHeight, float textureHeight, float textureWidth, Color color) {
-        innerBlit(pPoseStack,
-            drawStartX,
-            drawStartX + uWidth,
-            drawStartY,
-            drawStartY + vHeight,
-            blitOffset,
-            uWidth,
-            vHeight,
-            pUOffset,
-            vOffset,
-            textureWidth,
-            textureHeight, color);
-    }
-
-
-    public static void blit(PoseStack pPoseStack, float drawStartX, float drawStartY, float drawWidth, float drawHeight, float uOffset, float vOffset, float uWidth, float vHeight, float textureWidth, float textureHeight) {
-        innerBlit(pPoseStack, drawStartX, drawStartX + drawWidth, drawStartY, drawStartY + drawHeight, 0, uWidth, vHeight, uOffset, vOffset, textureWidth, textureHeight);
-    }
-
-    public static void blit(PoseStack pPoseStack, float drawStartX, float drawStartY, float drawWidth, float drawHeight, float uOffset, float vOffset, float uWidth, float vHeight, float textureWidth, float textureHeight, Color color) {
-        innerBlit(pPoseStack, drawStartX, drawStartX + drawWidth, drawStartY, drawStartY + drawHeight, 0, uWidth, vHeight, uOffset, vOffset, textureWidth, textureHeight, color);
-    }
-
-
-    public static void blit(PoseStack matrixStack, float drawStartX, float drawStartY, float pBlitOffset, float drawWidth, float drawHeight, TextureAtlasSprite pSprite) {
-        innerBlit(matrixStack.last().pose(),
-            drawStartX, // drawStartX
-            drawStartX + drawWidth, // drawEndX
-            drawStartY, // drawStartY
-            drawStartY + drawHeight, // drawEndY
-            pBlitOffset, // z
-            pSprite.getU0(), // minU
-            pSprite.getU1(), // maxU
-            pSprite.getV0(), // minV
-            pSprite.getV1()); // maxV
-    }
-
-    public static void blit(PoseStack matrixStack, float drawStartX, float drawStartY, float pBlitOffset, float drawWidth, float drawHeight, TextureAtlasSprite sprite, Color color) {
-        innerBlit(matrixStack.last().pose(), drawStartX, // drawStartX
-            drawStartX + drawWidth, // drawEndX
-            drawStartY, // drawStartY
-            drawStartY + drawHeight, // drawEndY
-            pBlitOffset, // z
-            sprite.getU0(), // minU
-            sprite.getU1(), // maxU
-            sprite.getV0(), // minV
-            sprite.getV1(),// maxV
-            color);
-    }
-
-    /**
-     *
-     * @param drawStartX the left most position of the drawing rectangle
-     * @param drawEndX the right most position of the drawing rectangle
-     * @param drawStartY the top most position of the drawing rectangle
-     * @param drawEndY the bottom most position of the drawing rectangle
-     * @param blitOffset depth to render at
-     * @param iconWidth width of the portion of the texture to display
-     * @param iconHeight iconHeight of the portion of texture to display
-     * @param uOffset location of the left of the texture on the sheet
-     * @param vOffset location of the top of the texture on the sheet
-     * @param textureWidth total texture sheet width
-     * @param textureHeight total texture sheet iconHeight
-     */
-    public static void innerBlit(PoseStack pPoseStack, float drawStartX, float drawEndX, float drawStartY, float drawEndY, float blitOffset, float iconWidth, float iconHeight, float uOffset, float vOffset, float textureWidth, float textureHeight) {
-        innerBlit(pPoseStack.last().pose(),
-            drawStartX,
-            drawEndX,
-            drawStartY,
-            drawEndY,
-            blitOffset,
-            uOffset / textureWidth,
-            (uOffset + iconWidth) / textureWidth,
-            vOffset / textureHeight,
-            (vOffset + iconHeight) / textureHeight);
-    }
-
-    /**
-     *
-     * @param drawStartX the left most position of the drawing rectangle
-     * @param drawEndX the right most position of the drawing rectangle
-     * @param drawStartY the top most position of the drawing rectangle
-     * @param drawEndY the bottom most position of the drawing rectangle
-     * @param blitOffset depth to render at
-     * @param iconWidth width of the portion of the texture to display
-     * @param iconHeight iconHeight of the portion of texture to display
-     * @param uOffset location of the left of the texture on the sheet
-     * @param vOffset location of the top of the texture on the sheet
-     * @param textureWidth total texture sheet width
-     * @param textureHeight total texture sheet iconHeight
-     * @param color color to apply to the texture
-     */
-    public static void innerBlit(PoseStack matrixStack, float drawStartX, float drawEndX, float drawStartY, float drawEndY, float blitOffset, float iconWidth, float iconHeight, float uOffset, float vOffset, float textureWidth, float textureHeight, Color color) {
-        innerBlit(matrixStack.last().pose(),
-            drawStartX,
-            drawEndX,
-            drawStartY,
-            drawEndY,
-            blitOffset,
-            uOffset / textureWidth,
-            (uOffset + iconWidth) / textureWidth,
-            vOffset / textureHeight,
-            (vOffset + iconHeight) / textureHeight,
-            color);
-    }
-
-    /**
-     * Basically like vanilla's version but with floats and a color parameter
-     * Only does the inner texture rendering
-     *
-     * @param matrix4f
-     * @param drawStartX the left most position of the drawing rectangle
-     * @param drawEndX the right most position of the drawing rectangle
-     * @param drawStartY the top most position of the drawing rectangle
-     * @param drawEndY the bottom most position of the drawing rectangle
-     * @param blitOffset the depth position of the drawing rectangle
-     * Note: UV positions are scaled (0.0 - 1.0)
-     * @param minU the left most UV mapped position
-     * @param maxU the right most UV mapped position
-     * @param minV the top most UV mapped position
-     * @param maxV the bottom most UV mapped position
-     */
-    public static void innerBlit(Matrix4f matrix4f, float drawStartX, float drawEndX, float drawStartY, float drawEndY, float blitOffset, float minU, float maxU, float minV, float maxV) {
-        BufferBuilder bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        // bottom left
-        bufferbuilder.addVertex(matrix4f, drawStartX, drawEndY, blitOffset).setUv(minU, maxV);
-        // bottom right
-        bufferbuilder.addVertex(matrix4f, drawEndX, drawEndY, blitOffset).setUv(maxU, maxV);
-        // top right
-        bufferbuilder.addVertex(matrix4f, drawEndX, drawStartY, blitOffset).setUv(maxU, minV);
-        // top left
-        bufferbuilder.addVertex(matrix4f, drawStartX, drawStartY, blitOffset).setUv(minU, minV);
-        BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
-    }
-
-    /**
-     * Basically like vanilla's version but with floats and a color parameter
-     * Only does the inner texture rendering
-     *
-     * @param matrix4f
-     * @param drawStartX the left most position of the drawing rectangle
-     * @param drawEndX the right most position of the drawing rectangle
-     * @param drawStartY the top most position of the drawing rectangle
-     * @param drawEndY the bottom most position of the drawing rectangle
-     * @param blitOffset the depth position of the drawing rectangle
-     * Note: UV positions are scaled (0.0 - 1.0)
-     * @param minU the left most UV mapped position
-     * @param maxU the right most UV mapped position
-     * @param minV the top most UV mapped position
-     * @param maxV the bottom most UV mapped position
-     * @param color the Color to apply to the texture
-     */
-    public static void innerBlit(Matrix4f matrix4f, float drawStartX, float drawEndX, float drawStartY, float drawEndY, float blitOffset, float minU, float maxU, float minV, float maxV, Color color) {
-        BufferBuilder bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        color.setShaderColor();
-        // bottom left
-        bufferbuilder.addVertex(matrix4f, drawStartX, drawEndY, blitOffset).setUv(minU, maxV).setColor(color.r, color.g, color.b, color.a);
-        // bottom right
-        bufferbuilder.addVertex(matrix4f, drawEndX, drawEndY, blitOffset).setUv(maxU, maxV).setColor(color.r, color.g, color.b, color.a);
-        // top right
-        bufferbuilder.addVertex(matrix4f, drawEndX, drawStartY, blitOffset).setUv(maxU, minV).setColor(color.r, color.g, color.b, color.a);
-        // top left
-        bufferbuilder.addVertex(matrix4f, drawStartX, drawStartY, blitOffset).setUv(minU, minV).setColor(color.r, color.g, color.b, color.a);
-        BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
-    }
-
-    static float getBlitOffset() {
-        return 0;
     }
 
     // Lightning ---------------------------------------------------------------------------------------
-    public static void drawMPDLightning(Matrix4f matrix4f,
-        float x1, float y1, float z1,
-        float x2, float y2, float z2,
-        Color color,
-        double displacement,
-        double detail) {
-        if (displacement < detail) {
-            RenderSystem.disableDepthTest();
-            RenderSystem.depthMask(false);
-            RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            BufferBuilder bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
-            color.addToVertex(bufferbuilder.addVertex(matrix4f, x1, y1, z1));
-            color.addToVertex(bufferbuilder.addVertex(matrix4f, x2, y2, z2));
-            BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
-            RenderSystem.enableDepthTest();
-            RenderSystem.depthMask(true);
-        } else {
-            float mid_x = (x1 + x2)  * 0.5F;
-            float mid_y = (y1 + y2) * 0.5F;
-            float mid_z = (z1 + z2) * 0.5F;
-            mid_x += (float) ((Math.random() - 0.5) * displacement);
-            mid_y += (float) ((Math.random() - 0.5) * displacement);
-            mid_z += (float) ((Math.random() - 0.5) * displacement);
-            drawMPDLightning(matrix4f, x1, y1, z1, mid_x, mid_y, mid_z, color, displacement * 0.5F, detail);
-            drawMPDLightning(matrix4f, mid_x, mid_y, mid_z, x2, y2, z2, color, displacement * 0.5F, detail);
-        }
-    }
-
-    /**
-     * Only used by the energy meter
-     * @param gfx
-     * @param x1
-     * @param y1
-     * @param z1
-     * @param x2
-     * @param y2
-     * @param z2
-     * @param color
-     * @param displacement
-     * @param detail
-     */
     public static void drawMPDLightning(GuiGraphicsExtractor gfx, float x1, float y1, float z1, float x2, float y2, float z2, Color color, double displacement, double detail) {
-        drawMPDLightning(gfx.pose(), x1, y1, z1, x2, y2, z2, color, displacement, detail);
-    }
-
-    public static void drawMPDLightning(PoseStack poseStack, float x1, float y1, float z1, float x2, float y2, float z2, Color color, double displacement,
-        double detail) {
-        Matrix4f matrix4f = poseStack.last().pose();
-        ShaderInstance oldShader = RenderSystem.getShader();
-        float lineWidth = RenderSystem.getShaderLineWidth();
-        RenderSystem.lineWidth(1F);
-        RenderSystem.enableBlend();
-
-        drawMPDLightning(matrix4f, x1, y1, z1, x2, y2, z2, color, displacement * 0.5F, detail);
-
-        RenderSystem.disableBlend();
-        RenderSystem.lineWidth(lineWidth);
-        RenderSystem.setShader(() -> oldShader);
+        if (displacement < detail) {
+            int ix1 = Math.round(Math.min(x1, x2));
+            int iy1 = Math.round(Math.min(y1, y2));
+            int ix2 = Math.round(Math.max(x1, x2));
+            int iy2 = Math.round(Math.max(y1, y2));
+            if (ix1 == ix2) ix2++;
+            if (iy1 == iy2) iy2++;
+            gfx.fill(ix1, iy1, ix2, iy2, color.getARGBInt());
+        } else {
+            float midX = (x1 + x2) * 0.5F + (float) ((Math.random() - 0.5) * displacement);
+            float midY = (y1 + y2) * 0.5F + (float) ((Math.random() - 0.5) * displacement);
+            float midZ = (z1 + z2) * 0.5F + (float) ((Math.random() - 0.5) * displacement);
+            drawMPDLightning(gfx, x1, y1, z1, midX, midY, midZ, color, displacement * 0.5F, detail);
+            drawMPDLightning(gfx, midX, midY, midZ, x2, y2, z2, color, displacement * 0.5F, detail);
+        }
     }
 
     public static void drawLightningTextured(VertexConsumer bufferIn, Matrix4f matrix4f, float x1, float y1, float z1, float x2, float y2, float z2,
@@ -526,7 +86,7 @@ public enum IconUtils {
             bz = z1 + cz;
 
             int index = getRandomNumber(0, 50);
-            float minU = icon.getU0() + uSize * (index * 0.2F); // 1/50, there are 50 different lightning elements in the texture
+            float minU = icon.getU0() + uSize * (index * 0.2F);
             float maxU = minU + uSize * 0.2F;
 
             drawLightningBetweenPointsFast(bufferIn, matrix4f, ax, ay, az, bx, by, bz, color, minU, maxU, minV, maxV);
@@ -542,24 +102,24 @@ public enum IconUtils {
         float px = (y1 - y2) * 0.125F;
         float py = (x2 - x1) * 0.125F;
 
-        bufferIn.addVertex(matrix4f, x1 - px, y1 - py, z1) // top left front
+        bufferIn.addVertex(matrix4f, x1 - px, y1 - py, z1)
             .setColor(color.r, color.g, color.b, color.a)
             .setUv(minU, minV)
             .setLight(0x00F000F0);
 
-        bufferIn.addVertex(matrix4f, x1 + px, y1 + py, z1) // bottom right front
+        bufferIn.addVertex(matrix4f, x1 + px, y1 + py, z1)
             .setColor(color.r, color.g, color.b, color.a)
-            .setUv(maxU, minV) // right top
+            .setUv(maxU, minV)
             .setLight(0x00F000F0);
 
-        bufferIn.addVertex(matrix4f, x2 - px, y2 - py, z2) //  top left back
+        bufferIn.addVertex(matrix4f, x2 - px, y2 - py, z2)
             .setColor(color.r, color.g, color.b, color.a)
-            .setUv(minU, maxV) // left bottom
+            .setUv(minU, maxV)
             .setLight(0x00F000F0);
 
-        bufferIn.addVertex(matrix4f, x2 + px, y2 + py, z2) // bottom right back
+        bufferIn.addVertex(matrix4f, x2 + px, y2 + py, z2)
             .setColor(color.r, color.g, color.b, color.a)
-            .setUv(maxU, maxV) // right bottom
+            .setUv(maxU, maxV)
             .setLight(0x00F000F0);
     }
 }

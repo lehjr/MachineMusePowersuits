@@ -40,7 +40,7 @@ public record CosmeticInfoPacketClientBound(EquipmentSlot slotType, String tagNa
 
     public static void handle(CosmeticInfoPacketClientBound data, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
-            if (FMLEnvironment.dist == Dist.CLIENT) {
+            if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 CosmeticInfoPacketClientHandler.handlePacket(data.slotType, data.tagName, data.tagData);
             }
         });

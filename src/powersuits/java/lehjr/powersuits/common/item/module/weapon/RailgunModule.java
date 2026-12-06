@@ -1,29 +1,3 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.powersuits.common.item.module.weapon;
 
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
@@ -37,10 +11,11 @@ import lehjr.powersuits.common.config.module.WeaponModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -58,6 +33,10 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class RailgunModule extends AbstractPowerModule {
+
+    public RailgunModule(Properties properties) {
+        super(properties);
+    }
 
     public static class Ticker extends PlayerTickModule implements IRightClickModule {
 
@@ -87,55 +66,55 @@ public class RailgunModule extends AbstractPowerModule {
         }
 
         @Override
-        public InteractionResultHolder<ItemStack> use(ItemStack itemStack, Level level, Player player, InteractionHand hand) {
+        public InteractionResult use(ItemStack itemStack, Level level, Player player, InteractionHand hand) {
             if (hand == InteractionHand.MAIN_HAND) {
                 double range = 200;
                 double timer = TagUtils.getModularItemDouble(itemStack, MPSConstants.COOLDOWN_TIMER);
                 double energyConsumption = getEnergyUsage();
                 if (ElectricItemUtils.getPlayerEnergy(player) > energyConsumption && timer == 0) {
-                    ElectricItemUtils.drainPlayerEnergy(player, (int) energyConsumption, false);
-                    TagUtils.setModularItemDouble(itemStack, MPSConstants.COOLDOWN_TIMER, 15);
-                    HeatUtils.heatPlayer(player, applyPropertyModifiers(MPSConstants.HEAT_EMISSION));
                     HitResult hitResult = rayTrace(player, range);
-                    if (hitResult != null) {
-                        float damage = (float) (applyPropertyModifiers(MPSConstants.TOTAL_IMPULSE) / 100.0);
-                        double knockback = damage / 20.0;
-                        Vec3 lookVec = player.getLookAngle();
+                    float damage = (float) (applyPropertyModifiers(MPSConstants.TOTAL_IMPULSE) / 100.0);
+                    double knockback = damage / 20.0;
+                    Vec3 lookVec = player.getLookAngle();
 
-                        switch (hitResult.getType()) {
-                            case MISS:
-                                level.playSound(player, player.blockPosition(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 0.5F, 0.4F / ((float) Math.random() * 0.4F + 0.8F));
-                                break;
+                    if (level instanceof ServerLevel serverLevel) {
+                        ElectricItemUtils.drainPlayerEnergy(player, (int) energyConsumption, false);
+                        TagUtils.setModularItemDouble(itemStack, MPSConstants.COOLDOWN_TIMER, 15);
+                        HeatUtils.heatPlayer(player, applyPropertyModifiers(MPSConstants.HEAT_EMISSION));
 
-                            case BLOCK:
-                                drawParticleStreamTo(player, level, hitResult.getLocation().x, hitResult.getLocation().y, hitResult.getLocation().z);
-                                level.playSound(player, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.5F, 0.4F / ((float) Math.random() * 0.4F + 0.8F));
-                                break;
-
-                            case ENTITY:
-                                drawParticleStreamTo(player, level, hitResult.getLocation().x, hitResult.getLocation().y, hitResult.getLocation().z);
-                                level.playSound(player, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.5F, 0.4F / ((float) Math.random() * 0.4F + 0.8F));
-                                if(hitResult instanceof EntityHitResult entityHitResult) {
+                        if (hitResult != null) {
+                            switch (hitResult.getType()) {
+                            case MISS -> serverLevel.playSound(null, player.blockPosition(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 0.5F, 0.4F / ((float) Math.random() * 0.4F + 0.8F));
+                            case BLOCK -> {
+                                drawParticleStreamTo(player, serverLevel, hitResult.getLocation().x, hitResult.getLocation().y, hitResult.getLocation().z);
+                                serverLevel.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.5F, 0.4F / ((float) Math.random() * 0.4F + 0.8F));
+                            }
+                            case ENTITY -> {
+                                drawParticleStreamTo(player, serverLevel, hitResult.getLocation().x, hitResult.getLocation().y, hitResult.getLocation().z);
+                                serverLevel.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.5F, 0.4F / ((float) Math.random() * 0.4F + 0.8F));
+                                if (hitResult instanceof EntityHitResult entityHitResult) {
                                     Entity entity = entityHitResult.getEntity();
                                     if (entity instanceof LivingEntity livingEntity) {
                                         DamageSource damageSource = player.damageSources().playerAttack(player);
-                                        if (livingEntity.hurt(damageSource, (int) damage)) {
+                                        if (livingEntity.hurtServer(serverLevel, damageSource, (int) damage)) {
                                             livingEntity.push(lookVec.x * knockback, Math.abs(lookVec.y + 0.2f) * knockback, lookVec.z * knockback);
                                         }
                                     }
                                 }
-
-                                break;
+                            }
+                            }
                         }
+                    }
+
+                    if (hitResult != null) {
                         player.push(-lookVec.x * knockback, Math.abs(-lookVec.y + 0.2f) * knockback, -lookVec.z * knockback);
                     }
                 }
                 player.startUsingItem(hand);
-                return InteractionResultHolder.success(itemStack);
+                return InteractionResult.SUCCESS;
             }
-            return InteractionResultHolder.pass(itemStack);
+            return InteractionResult.PASS;
         }
-
         @Override
         public int getTier() {
             return 2;

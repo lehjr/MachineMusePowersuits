@@ -1,29 +1,3 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.powersuits.client.gui.cosmetic.partmanip;
 
 import lehjr.numina.client.gui.clickable.ClickableIndicatorArrow;
@@ -37,11 +11,11 @@ import lehjr.numina.common.capabilities.render.modelspec.NuminaModelSpecRegistry
 import lehjr.numina.common.capabilities.render.modelspec.PartSpecBase;
 import lehjr.numina.common.capabilities.render.modelspec.SpecBase;
 import lehjr.numina.common.capabilities.render.modelspec.SpecBinding;
+import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.serverbound.CosmeticInfoPacketServerBound;
 import lehjr.numina.common.registration.NuminaCapabilities;
-import lehjr.numina.common.utils.IconUtils;
 import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.StringUtils;
 import lehjr.powersuits.client.gui.cosmetic.colorpicker.ColorPickerFrame;
@@ -50,9 +24,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
+import org.jspecify.annotations.NonNull;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -63,6 +38,10 @@ import java.util.List;
  * Ported to Java by lehjr on 11/2/16.
  */
 public class ModelManipSubframe extends AbstractGuiFrame {
+    private static final Identifier TRANSPARENT_ARMOR_SPRITE = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "gui/transparentarmor");
+    private static final Identifier NORMAL_ARMOR_SPRITE = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "gui/normalarmor");
+    private static final Identifier GLOW_ARMOR_SPRITE = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "gui/glowarmor");
+
     ClickableIndicatorArrow openCloseButton;
 
     public SpecBase model;
@@ -106,34 +85,25 @@ public class ModelManipSubframe extends AbstractGuiFrame {
     @Override
     public double bottom() {
         if (partFrames != null && !partFrames.isEmpty() && open) {
-            return partFrames.get(partFrames.size()-1).bottom();
+            return partFrames.get(partFrames.size() - 1).bottom();
         }
         return super.bottom();
     }
 
-    /**
-     * FIXME: controls don't reflect actual tag settings on load and current code is kinda borked
-     *
-     *
-     *
-     * FIXME!!! for some reason, armor model spec stuff is empty
-     * @return
-     */
     public void refreshPartSpecs(boolean startClean) {
         this.partFrames = new ArrayList<>();
         LocalPlayer player = minecraft.player;
         IModelSpec iModelSpecNBT = getRenderCapability();
 
-        if(iModelSpecNBT != null) {
+        if (iModelSpecNBT != null) {
             CompoundTag renderTag = iModelSpecNBT.getRenderTag();
             if (startClean || partFrames.isEmpty()) {
-                // this ensures the ItemStack is actually equipped and not just being held (like armor in hand vs a tool)
                 EquipmentSlot slot = ItemUtils.getEquipmentSlotForItem(iModelSpecNBT.getItemStack());
                 if (slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
                     model.getPartSpecs().forEach(partSpecBase -> {
                         if (partSpecBase.hasArmorEquipmentSlot(slot)) {
                             String tagName = NuminaModelSpecRegistry.getInstance().makeName(partSpecBase);
-                            partFrames.add(createNewFrame(partSpecBase, renderTag.getCompound(tagName)));
+                            partFrames.add(createNewFrame(partSpecBase, renderTag.getCompound(tagName).orElse(new CompoundTag())));
                         }
                     });
                 } else {
@@ -141,9 +111,7 @@ public class ModelManipSubframe extends AbstractGuiFrame {
                         SpecBinding binding = partSpecBase.getBinding();
                         if (binding.getTarget().handMatches(player, slot)) {
                             String tagName = NuminaModelSpecRegistry.getInstance().makeName(partSpecBase);
-                            //                            NuminaLogger.logDebug("PowerFist tagName: \"" + tagName +"\": ");
-
-                            partFrames.add(createNewFrame(partSpecBase, renderTag.getCompound(tagName)));
+                            partFrames.add(createNewFrame(partSpecBase, renderTag.getCompound(tagName).orElse(new CompoundTag())));
                         }
                     });
                 }
@@ -152,34 +120,18 @@ public class ModelManipSubframe extends AbstractGuiFrame {
                     spec.setEnabled(this.open);
                     spec.setVisible(this.open);
                     spec.setTop(this.top() + specHeight);
-
-                    if (renderTag.contains(spec.tagname)) {
-                        spec.tagdata = renderTag.getCompound(spec.tagname);
-                    } else {
-                        spec.tagdata = new CompoundTag();
-                    }
+                    spec.tagdata = renderTag.getCompound(spec.tagname).orElse(new CompoundTag());
                 });
             }
         }
 
-        if (!partFrames.isEmpty()) {
-            if (this.open) {
-                // name line plus all spec lines
-                this.setHeight(specHeight + specHeight * partFrames.size());
-            } else {
-                // name line only
-                this.setHeight(specHeight);
-            }
+        if (!partFrames.isEmpty() && this.open) {
+            this.setHeight(specHeight + specHeight * partFrames.size());
         } else {
             this.setHeight(specHeight);
         }
     }
 
-    /**
-     * Creates the frame that displays the model part controls and part display name
-     * @param partSpec
-     * @return
-     */
     public PartManipSubFrame createNewFrame(PartSpecBase partSpec, CompoundTag tagdata) {
         PartManipSubFrame newFrame = new PartManipSubFrame(
             partSpec,
@@ -189,79 +141,51 @@ public class ModelManipSubframe extends AbstractGuiFrame {
             specHeight,
             tagdata);
 
-        if (partFrames.size() > 0) {
-            newFrame.setBelow(partFrames.get(partFrames.size() -1));
+        if (!partFrames.isEmpty()) {
+            newFrame.setBelow(partFrames.get(partFrames.size() - 1));
         }
         return newFrame;
     }
 
-    /**
-     * Updates settings for each part after a color is deleted
-     * @param index
-     */
     public void decrAbove(int index) {
         for (PartManipSubFrame subFrame : partFrames) {
             subFrame.decrAbove(index);
         }
     }
 
-    /**
-     * Gets the current NBT tag from the model
-     * @param partSpec
-     * @return
-     */
-    @Nonnull
+    @NonNull
     public CompoundTag getSpecTagOrEmpty(PartSpecBase partSpec) {
         IModelSpec iModelSpecNBT = getRenderCapability();
-        if(iModelSpecNBT != null) {
+        if (iModelSpecNBT != null) {
             CompoundTag renderTag = iModelSpecNBT.getRenderTag();
             String name = NuminaModelSpecRegistry.getInstance().makeName(partSpec);
-            return renderTag.contains(name) ? renderTag.getCompound(name) : new CompoundTag();
-            //                NuminaLogger.logDebug("spec: " + specTag);
+            return renderTag.getCompound(name).orElse(new CompoundTag());
         }
-        return new CompoundTag(); // this only returns empty
+        return new CompoundTag();
     }
 
-    /**
-     * Fixme: why are we setting render tag here
-     * @param partSpec
-     * @return
-     */
     public CompoundTag getOrMakeSpecTag(PartSpecBase partSpec) {
         CompoundTag nbt = getSpecTagOrEmpty(partSpec);
-        //        NuminaLogger.logDebug("specTag: " + nbt);
         if (nbt.isEmpty()) {
             String name = NuminaModelSpecRegistry.getInstance().makeName(partSpec);
             partSpec.multiSet(nbt, null, null);
-            //            NuminaLogger.logDebug("name here: " + name);
-            // update the render tag client side. The server side update is called below.
             IModelSpec specNBT = getRenderCapability();
             if (specNBT != null) {
-                CompoundTag renderTag  = specNBT.getRenderTag().copy();
-                //                    NuminaLogger.logDebug("render tag: " + renderTag);
+                CompoundTag renderTag = specNBT.getRenderTag().copy();
                 if (!renderTag.isEmpty()) {
                     renderTag.put(name, nbt);
                 }
             }
         }
-
-        //        NuminaLogger.logDebug("returning tag: " + nbt);
-
         return nbt;
     }
 
-    /**
-     * Draw model display name, open/close indicator, and parts with their controls
-     * Fixme: replace with a normal render loop
-     *
-     * @param gfx
-     */
     @Override
     public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         if (!partFrames.isEmpty()) {
             StringUtils.drawShadowedString(gfx, model.getDisaplayName(), left() + iconWidth, top() + StringUtils.getStringHeight() - iconWidth);
             openCloseButton.setPosition(new MusePoint2D(this.left() + 2, this.top() + iconWidth * 0.5));
-            openCloseButton.setDirection(open? ClickableIndicatorArrow.ArrowDirection.DOWN : ClickableIndicatorArrow.ArrowDirection.RIGHT);
+            openCloseButton.setDirection(open ? ClickableIndicatorArrow.ArrowDirection.DOWN : ClickableIndicatorArrow.ArrowDirection.RIGHT);
             openCloseButton.extractRenderState(gfx, mouseX, mouseY, partialTick);
             if (open) {
                 for (PartManipSubFrame partFrame : partFrames) {
@@ -272,29 +196,21 @@ public class ModelManipSubframe extends AbstractGuiFrame {
     }
 
     public void openClose() {
-        this.open =!open;
+        this.open = !open;
         refreshPartSpecs(false);
     }
 
-    /**
-     * FIXME!!!! actual buttons????
-     * @param x
-     * @param y
-     * @return
-     */
+    @Override
     public boolean mouseClicked(double x, double y, int button) {
-        // player clicked outside the area
         if (!this.containsPoint(x, y)) {
             return false;
         }
 
-        // opens the list of partSpecs
-        /** Open/Close button */
         if (openCloseButton.mouseClicked(x, y, button)) {
             return true;
         }
 
-        for (PartManipSubFrame partFrame: partFrames) {
+        for (PartManipSubFrame partFrame : partFrames) {
             if (partFrame.mouseClicked(x, y, button)) {
                 return true;
             }
@@ -302,9 +218,6 @@ public class ModelManipSubframe extends AbstractGuiFrame {
         return false;
     }
 
-    /**
-     * Note that these don't actually move, just rendered to look that way.
-     */
     class PartManipSubFrame extends AbstractGuiFrame {
         PartSpecBase partSpec;
         CompoundTag tagdata;
@@ -326,7 +239,7 @@ public class ModelManipSubframe extends AbstractGuiFrame {
             this.colorButtons = new ArrayList<>();
 
             /** Transparent (turns rendering off for part) */
-            transparent = new RadioButton(IconUtils.getIcon().transparentArmor, 8, 8, 0,0);
+            transparent = new RadioButton(TRANSPARENT_ARMOR_SPRITE, 8, 8, 0, 0);
             transparent.setOnPressed(pressed -> {
                 tagdata = new CompoundTag();
                 itemSelector.selectedType().ifPresent(slotType -> {
@@ -334,9 +247,8 @@ public class ModelManipSubframe extends AbstractGuiFrame {
                 });
             });
             buttons.add(transparent);
-
             /** Normal (enables rendering of part with normal lighting) */
-            normal = new RadioButton(IconUtils.INSTANCE.getIcon().normalArmor, 8, 8, 0,0);
+            normal = new RadioButton(NORMAL_ARMOR_SPRITE, 8, 8, 0, 0);
             normal.setOnPressed(pressed -> {
                 tagdata = getOrMakeSpecTag(partSpec);
                 partSpec.setGlow(tagdata, false);
@@ -346,95 +258,72 @@ public class ModelManipSubframe extends AbstractGuiFrame {
             });
             normal.setRightOf(transparent);
             buttons.add(normal);
-
             /** Glow (enables rendering of part with full brightness ) */
-            glow = new RadioButton(IconUtils.getIcon().glowArmor, 8, 8, 0,0);
+            glow = new RadioButton(GLOW_ARMOR_SPRITE, 8, 8, 0, 0);
             glow.setOnPressed(pressed -> {
                 tagname = NuminaModelSpecRegistry.getInstance().makeName(partSpec);
                 tagdata = getOrMakeSpecTag(partSpec);
                 partSpec.setGlow(tagdata, true);
                 itemSelector.selectedType().ifPresent(slotType -> {
-                        NuminaPackets.sendToServer(new CosmeticInfoPacketServerBound(slotType, tagname, tagdata));
-                    }
-                );
+                    NuminaPackets.sendToServer(new CosmeticInfoPacketServerBound(slotType, tagname, tagdata));
+                });
             });
             glow.setEnabled(true);
             glow.setRightOf(normal);
             buttons.add(glow);
-
-            /** pick selected button according to current part settings */
             int selcomp = tagdata.isEmpty() ? 0 : (partSpec.getGlow(tagdata) ? 2 : 1);
             buttons.get(selcomp).isSelected = true;
             spacerRect = new Rect(MusePoint2D.ZERO, new MusePoint2D(4, height)).setRightOf(glow);
-            //----------------------------
-
-            for (int i=0; i < colorframe.colors.size(); i++) {
+            for (int i = 0; i != colorframe.colors.size(); i++) {
                 Color color = new Color(colorframe.colors.get(i));
                 ColorRadioButton colorRadioButton = makeColorButton(color);
                 colorButtons.add(colorRadioButton);
             }
         }
-
-        /**
-         * Fixme??? no color button cleanup?
-         *
-         * @param index
-         */
         public void decrAbove(int index) {
             this.tagdata = getOrMakeSpecTag(partSpec);
             if (tagdata != null) {
                 int oldindex = partSpec.getColorIndex(tagdata);
-                if (oldindex >= index && oldindex > 0) {
-                    int newIndex = oldindex -1;
+                if (oldindex >= index && oldindex != 0 && oldindex >= 1) {
+                    int newIndex = oldindex - 1;
                     partSpec.setColorIndex(tagdata, newIndex);
-                    // remove extra buttons
                     while (colorButtons.size() > colorframe.colors.size()) {
-                        colorButtons.remove(colorButtons.size() -1);
+                        colorButtons.remove(colorButtons.size() - 1);
                     }
-
-                    // button arrayList is quite fluid so avoid index out of bounds
-                    for(int i =0; i < Math.min(colorButtons.size(), colorframe.colors.size()); i++) {
+                    for (int i = 0; i != Math.min(colorButtons.size(), colorframe.colors.size()); i++) {
                         ColorRadioButton button = colorButtons.get(i);
                         button.setColor(new Color(colorframe.colors.get(i)));
                         button.isSelected = i == newIndex;
                     }
-
                     itemSelector.selectedType().ifPresent(slotType -> {
-//                        NuminaLogger.logDebug("itemSelecter decAbove");
-
                         NuminaPackets.sendToServer(new CosmeticInfoPacketServerBound(slotType, tagname, tagdata));
                     });
                 }
             }
         }
-
         ColorRadioButton makeColorButton(Color color) {
-            ColorRadioButton colorRadioButton = new ColorRadioButton(0,0, color);
+            ColorRadioButton colorRadioButton = new ColorRadioButton(0, 0, color);
             colorRadioButton.setOnPressed(pressed -> {
-                int index  = colorButtons.indexOf(colorRadioButton);
+                int index = colorButtons.indexOf(colorRadioButton);
                 partSpec.setColorIndex(tagdata, index);
                 itemSelector.selectedType().ifPresent(slotType -> {
-//                    NuminaLogger.logDebug("color button tagName: " + tagname +", tagData " + tagdata);
-
                     NuminaPackets.sendToServer(new CosmeticInfoPacketServerBound(slotType, tagname, tagdata));
                 });
             });
-
             int colorIndex = partSpec.getColorIndex(tagdata);
             int i = colorButtons.size();
-            colorRadioButton.isSelected = i==colorIndex;
+            colorRadioButton.isSelected = i == colorIndex;
             if (i == 0) {
                 colorRadioButton.setRightOf(spacerRect);
             } else {
-                colorRadioButton.setRightOf(colorButtons.get(i-1));
+                colorRadioButton.setRightOf(colorButtons.get(i - 1));
             }
             return colorRadioButton;
         }
-
         @Override
         public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
-            if( this.isEnabled() && this.isVisible()) {
-                if(tagdata == null || tagdata.isEmpty()) {
+            if (this.isEnabled() && this.isVisible()) {
+                if (tagdata == null || tagdata.isEmpty()) {
                     transparent.isSelected = true;
                     normal.isSelected = false;
                     glow.isSelected = false;
@@ -447,37 +336,27 @@ public class ModelManipSubframe extends AbstractGuiFrame {
                     normal.isSelected = true;
                     glow.isSelected = false;
                 }
-
                 MusePoint2D pos = new MusePoint2D(this.left() + 3, this.centerY());
-                for(int i = 0; i < buttons.size(); i++) {
+                for (int i = 0; i != buttons.size(); i++) {
                     RadioButton button = buttons.get(i);
                     button.setPosition(pos);
                     button.extractRenderState(gfx, mouseX, mouseY, partialTick);
                 }
-
                 spacerRect.setPosition(pos);
-
-                // remove extra buttons
                 while (colorButtons.size() > colorframe.colors.size()) {
-                    colorButtons.remove(colorButtons.size() -1);
+                    colorButtons.remove(colorButtons.size() - 1);
                 }
-
-                // add missing buttons
                 while (colorButtons.size() < colorframe.colors.size()) {
-                    Color color = new Color(colorframe.colors.get(colorButtons.size())); // button not added yet
+                    Color color = new Color(colorframe.colors.get(colorButtons.size()));
                     colorButtons.add(makeColorButton(color));
                 }
-
-                for(int i =0; i < Math.min(colorButtons.size(), colorframe.colors.size()); i++) {
+                for (int i = 0; i != Math.min(colorButtons.size(), colorframe.colors.size()); i++) {
                     ColorRadioButton button = colorButtons.get(i);
                     button.setPosition(pos);
                     button.setColor(new Color(colorframe.colors.get(i)));
                     button.isSelected = i == partSpec.getColorIndex(tagdata);
                     button.extractRenderState(gfx, mouseX, mouseY, partialTick);
                 }
-
-                Color.WHITE.setGuiGraphicsExtractorColor(gfx);
-
                 if (!colorButtons.isEmpty()) {
                     StringUtils.drawText(gfx, partSpec.getDisaplayName(),
                         colorButtons.get(colorButtons.size() - 1).right() + 4,
@@ -490,23 +369,21 @@ public class ModelManipSubframe extends AbstractGuiFrame {
                 }
             }
         }
-
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             int i, j;
-            for(i=0; i < buttons.size(); i++) {
+            for (i = 0; i != buttons.size(); i++) {
                 if (buttons.get(i).mouseClicked(mouseX, mouseY, button)) {
-                    for (j=0; j < buttons.size(); j++) {
-                        buttons.get(j).isSelected = i==j;
+                    for (j = 0; j != buttons.size(); j++) {
+                        buttons.get(j).isSelected = i == j;
                     }
                     return true;
                 }
             }
-
-            for(i=0; i < colorButtons.size(); i++) {
+            for (i = 0; i != colorButtons.size(); i++) {
                 if (colorButtons.get(i).mouseClicked(mouseX, mouseY, button)) {
-                    for (j=0; j < colorButtons.size(); j++) {
-                        colorButtons.get(j).isSelected = i==j;
+                    for (j = 0; j != colorButtons.size(); j++) {
+                        colorButtons.get(j).isSelected = i == j;
                     }
                     return true;
                 }

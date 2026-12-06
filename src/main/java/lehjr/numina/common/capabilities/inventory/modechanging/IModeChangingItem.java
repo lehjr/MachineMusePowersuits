@@ -32,9 +32,6 @@ public interface IModeChangingItem extends IModularItem {
     default void drawModeChangeIcon(LocalPlayer player, int hotbarIndex, GuiGraphicsExtractor gfx, int screenWidth, int screenHeight) {
         ItemStack module = getActiveModule();
         if (!module.isEmpty()) {
-            double currX;
-            double currY;
-
             int baroffset = 22;
             if (!player.isCreative()) {
                 baroffset += 16;
@@ -42,9 +39,8 @@ public interface IModeChangingItem extends IModularItem {
                 baroffset += 8 * (int) Math.ceil((double) totalArmorValue / 20); // 20 points per row @ 2 armor points per icon
             }
             baroffset = screenHeight - baroffset;
-            currX = screenWidth / 2.0 - 89.0 + 20.0 * hotbarIndex;
-            currY = baroffset - 18;
-            Color.WHITE.setShaderColor();
+            double currX = screenWidth / 2.0 - 89.0 + 20.0 * hotbarIndex;
+            double currY = baroffset - 18;
 
             IPowerModule pm = getModuleCapability(module);
             if (pm == null) {
@@ -66,13 +62,11 @@ public interface IModeChangingItem extends IModularItem {
         }
     }
 
+
     @OnlyIn(Dist.CLIENT)
     default void drawModeChangingModularItemIcon(LocalPlayer player, int hotbarIndex, GuiGraphicsExtractor gfx, int screenWidth, int screenHeight) {
         ItemStack modularItem = getModularItemStack();
         if (!modularItem.isEmpty()) {
-            double currX;
-            double currY;
-
             int baroffset = 22;
             if (!player.isCreative()) {
                 baroffset += 16;
@@ -80,13 +74,11 @@ public interface IModeChangingItem extends IModularItem {
                 baroffset += 8 * (int) Math.ceil((double) totalArmorValue / 20); // 20 points per row @ 2 armor points per icon
             }
             baroffset = screenHeight - baroffset;
-            currX = screenWidth / 2.0 - 89.0 + 20.0 * hotbarIndex;
-            currY = baroffset - 18;
-            Color.WHITE.setShaderColor();
+            double currX = screenWidth / 2.0 - 89.0 + 20.0 * hotbarIndex;
+            double currY = baroffset - 18;
             gfx.item(modularItem, (int) currX, (int) currY);
         }
     }
-
     List<Integer> getValidModes();
 
     boolean isValidMode(ItemStack module);

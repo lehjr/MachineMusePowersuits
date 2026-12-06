@@ -42,7 +42,7 @@ public record TweakRequestDoublePacketClientBound(EquipmentSlot slotType, Identi
 
     public static void handle(TweakRequestDoublePacketClientBound data, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
-            if (FMLEnvironment.dist == Dist.CLIENT) {
+            if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 TweakRequestDoublePacketClientHander.handlePacket(data.slotType, data.moduleRegName, data.tweakName, data.tweakValue);
             }
         });

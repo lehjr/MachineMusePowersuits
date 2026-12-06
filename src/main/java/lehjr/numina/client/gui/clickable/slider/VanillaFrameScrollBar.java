@@ -1,18 +1,17 @@
 package lehjr.numina.client.gui.clickable.slider;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import lehjr.numina.client.gui.frame.ScrollableFrame;
 import lehjr.numina.common.constants.NuminaConstants;
-import lehjr.numina.common.utils.IconUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 public class VanillaFrameScrollBar extends AbstractSlider {
     Identifier SCROLL_TEXTURE = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "textures/gui/scrollbar.png");
     ScrollableFrame parent;
+
     public VanillaFrameScrollBar(ScrollableFrame parent, String id) {
-        super(parent.right() -6, parent.top(), parent.right(), parent.bottom(), id,  false);
+        super(parent.right() - 6, parent.top(), parent.right(), parent.bottom(), id, false);
         this.parent = parent;
         this.setValue(0);
     }
@@ -28,69 +27,73 @@ public class VanillaFrameScrollBar extends AbstractSlider {
     @Override
     public void renderBg(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float frameTime) {
         if (parent.getMaxScrollPixels() > 0) {
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.setShaderTexture(0, SCROLL_TEXTURE);
+            int x = (int) Math.round(this.left());
+            int w = (int) Math.round(this.width());
+            int halfH = (int) Math.round(this.height() * 0.5);
 
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.enableDepthTest();
-            IconUtils.blit(gfx.pose(),
-                (float)this.left(),  // left
-                (float)this.top(),   // top
-                (float)0,                  // texture start x
-                (float)0,                  // texture start y
-                (float)(this.width()), // texture uWidth
-                (float)(this.height() * 0.5)); // texture vHeight
+            gfx.blit(
+                RenderPipelines.GUI_TEXTURED,
+                SCROLL_TEXTURE,
+                x,
+                (int) Math.round(this.top()),
+                0.0F,
+                0.0F,
+                w,
+                halfH,
+                256,
+                256
+            );
 
-            IconUtils.blit(
-                gfx.pose(),
-                (float)this.left(), //  left
-                (float)centerY(), // top
-                (float) 0, // texture startX
-                (float) (256 - (this.height() * 0.5)),  // texture startY
-                (float)this.width(), // uWidth
-                (float)(this.height() * 0.5)); // vHeight
+            gfx.blit(
+                RenderPipelines.GUI_TEXTURED,
+                SCROLL_TEXTURE,
+                x,
+                (int) Math.round(centerY()),
+                0.0F,
+                (float) (256 - halfH),
+                w,
+                halfH,
+                256,
+                256
+            );
         }
     }
 
     @Override
     public void renderKnob(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float frameTime) {
-        if (getKnobSize() > 0) {
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.setShaderTexture(0, SCROLL_TEXTURE);
-            int textureLeft = (this.containsPoint(mouseX, mouseY) ? 2 : 1) * 6;
-            double knobTop = (this.top() + (this.sliderValue * (this.height() - getKnobSize())));
-            double halfKnobSize = getKnobSize() * 0.5;
+        double knobSize = getKnobSize();
+        if (knobSize > 0) {
+            int x = (int) Math.round(this.left());
+            int w = (int) Math.round(this.width());
+            float textureLeft = (this.containsPoint(mouseX, mouseY) ? 2 : 1) * 6.0F;
+            double knobTop = this.top() + (this.sliderValue * (this.height() - knobSize));
+            int halfKnobH = (int) Math.round(knobSize * 0.5);
 
-            IconUtils.blit(gfx.pose(),
-                // left pos
-                (float)left(),
-                // top pos
-                (float)knobTop,
-                // texture start x
-                (float)textureLeft,
-                // texture start y
-                0,
-                // texture end x
-                (float)width(),
-                // texture end y
-                (float)halfKnobSize);
+            gfx.blit(
+                RenderPipelines.GUI_TEXTURED,
+                SCROLL_TEXTURE,
+                x,
+                (int) Math.round(knobTop),
+                textureLeft,
+                0.0F,
+                w,
+                halfKnobH,
+                256,
+                256
+            );
 
-            IconUtils.blit(gfx.pose(),
-                // left pos
-                (float) this.left(),
-                // top pos
-                (float) (knobTop + halfKnobSize),
-                // texture start x
-                (float)textureLeft,
-                // texture start y
-                (float)(256 - halfKnobSize),
-                // texture end x
-                (float)this.width(),
-                // texture end y
-                (float)halfKnobSize);
+            gfx.blit(
+                RenderPipelines.GUI_TEXTURED,
+                SCROLL_TEXTURE,
+                x,
+                (int) Math.round(knobTop + halfKnobH),
+                textureLeft,
+                (float) (256 - halfKnobH),
+                w,
+                halfKnobH,
+                256,
+                256
+            );
         }
     }
 }

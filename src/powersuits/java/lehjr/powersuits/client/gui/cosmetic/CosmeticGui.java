@@ -1,32 +1,5 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.powersuits.client.gui.cosmetic;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import lehjr.numina.client.gui.ContainerlessGui;
 import lehjr.numina.client.gui.frame.EntityRenderFrame;
 import lehjr.numina.client.gui.frame.ModularItemSelectionFrame;
@@ -37,10 +10,10 @@ import lehjr.powersuits.client.gui.cosmetic.partmanip.ModelManipFrame;
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.players.ServerOpListEntry;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -65,7 +38,6 @@ public class CosmeticGui extends ContainerlessGui {
     public CosmeticGui(Inventory inventory, Component title) {
         super(title, 352, 217);
         this.player = inventory.player;
-        this.minecraft = Minecraft.getInstance();
     }
 
     /**
@@ -74,17 +46,12 @@ public class CosmeticGui extends ContainerlessGui {
     @Override
     public void init() {
         super.init();
-//        frames.clear();
         usingCosmeticPresets = false;//todo: !MPSClientConfig.useLegacyCosmeticSystem();
         if (usingCosmeticPresets) {
-            // check if player is the server owner
-            if (Minecraft.getInstance().hasSingleplayerServer()) {
-                allowCosmeticPresetCreation = player.getName().equals(minecraft.getSingleplayerServer().getSingleplayerProfile().getName());
+            if (Minecraft.getInstance().hasSingleplayerServer() && minecraft.getSingleplayerServer() != null && minecraft.getSingleplayerServer().getSingleplayerProfile() != null) {
+                allowCosmeticPresetCreation = player.getName().getString().equals(minecraft.getSingleplayerServer().getSingleplayerProfile().name());
             } else {
-                // check if player is top level op
-                ServerOpListEntry opEntry = minecraft.player.getServer().getPlayerList().getOps().get(player.getGameProfile());
-                int opLevel = opEntry != null ? opEntry.getLevel() : 0;
-                allowCosmeticPresetCreation = opLevel == 4;
+                allowCosmeticPresetCreation = player.permissions().hasPermission(Permissions.COMMANDS_OWNER);
             }
         } else {
             allowCosmeticPresetCreation = false;
@@ -112,7 +79,7 @@ public class CosmeticGui extends ContainerlessGui {
         addFrame(renderframe);
 
         /** for picking the colors ------------------------------------------------------------ */
-        colorpicker = new ColorPickerFrame(itemSelectFrame, leftPos + 220, topPos +91, leftPos + 344, topPos + 207);
+        colorpicker = new ColorPickerFrame(itemSelectFrame, leftPos + 220, topPos + 91, leftPos + 344, topPos + 207);
         addFrame(colorpicker);
 
         /** for manipulating part selections --------------------------------------------------- */
@@ -124,52 +91,24 @@ public class CosmeticGui extends ContainerlessGui {
         tabSelectFrame.setPosition(center());
         tabSelectFrame.setBottom(topPos);
         addFrame(tabSelectFrame);
-
-        /** for selecting modular item to adjust settings for ---------------------------------- */
-//        partframe.setWH(new MusePoint2D(201, 195));
-//        partframe.setUL(new MusePoint2D(leftPos + 7, topPos + 13));
-
-        // TODO
-//        // if not using presets then only the reset button is displayed
-//        loadSaveResetSubFrame = new LoadSaveResetSubFrame(
-//                colorpicker,
-//                player,
-//                new Rect(
-//                        absX(0.18f),
-//                        absY(-0.23f),
-//                        absX(0.95f),
-//                        absY(-0.025f)),
-//                Color.LIGHTBLUE.withAlpha(0.8F),
-//                Color.DARKBLUE.withAlpha(0.8F),
-//                itemSelect,
-//                usingCosmeticPresets,
-//                allowCosmeticPresetCreation,
-//                partframe,
-//                cosmeticFrame);
-//        frames.add(loadSaveResetSubFrame);
-
     }
 
     @Override
-    public void render(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTicks) {
-        super.render(gfx, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTicks) {
+        super.extractRenderState(gfx, mouseX, mouseY, partialTicks);
         renderTooltip(gfx, mouseX, mouseY);
     }
 
     @Override
     public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(gfx, mouseX, mouseY, partialTick);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-//        RenderSystem.setShaderTexture(0, BACKGROUND);
         int i = this.leftPos;
         int j = this.topPos;
-        gfx.blit(BACKGROUND, i, j, 0, 0, this.imageWidth, this.imageHeight, 512, 512);
+        gfx.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, i, j, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 512, 512);
     }
 
     @Override
     public void removed() {
         super.removed();
-//        loadSaveResetSubFrame.onClose();
     }
 }

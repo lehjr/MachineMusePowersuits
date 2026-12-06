@@ -3,7 +3,7 @@ package lehjr.numina.common.container.slot;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
-public abstract class IconSlotItemHandler extends HideableSlotItemHandler implements IIConProvider {
+public abstract class IconSlotItemHandler extends HideableSlotItemHandler {
     public IconSlotItemHandler(ResourceHandler<ItemResource> itemHandler, int parent, int index, int xPosition, int yPosition) {
         super(itemHandler, parent, index, xPosition, yPosition);
     }

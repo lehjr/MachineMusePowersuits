@@ -88,35 +88,35 @@ public class MPSCapabilities {
      */
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         // Block Entity ===============================================================================================
-        event.registerBlockEntity(NuminaCapabilities.ColorCap.COLOR_BLOCK, MPSBlocks.LUX_CAP_BLOCK_ENTITY_TYPE.get(), (o, direction)-> new ColorAttachmentStorage(o));
+        event.registerBlockEntity(NuminaCapabilities.ColorCap.COLOR_BLOCK, MPSBlockEntities.LUX_CAP_BLOCK_ENTITY_TYPE.get(), (o, direction)-> new ColorAttachmentStorage(o));
 
         // Armor ======================================================================================================
-        registerItem(event, NuminaCapabilities.Inventory.MODULAR_ITEM, (stack, ctx)-> new PowerArmorModularItemWrapper(stack, 1),
+        registerItem(event, NuminaCapabilities.Inventory.MODULAR_ITEM, (stack, ctx)-> new PowerArmorModularItemWrapper(ctx, 1),
             MPSItems.POWER_ARMOR_HELMET_1.get(),
             MPSItems.POWER_ARMOR_CHESTPLATE_1.get(),
             MPSItems.POWER_ARMOR_LEGGINGS_1.get(),
             MPSItems.POWER_ARMOR_BOOTS_1.get());
 
-        registerItem(event, NuminaCapabilities.Inventory.MODULAR_ITEM, (stack, ctx)-> new PowerArmorModularItemWrapper(stack, 2),
+        registerItem(event, NuminaCapabilities.Inventory.MODULAR_ITEM, (stack, ctx)-> new PowerArmorModularItemWrapper(ctx, 2),
             MPSItems.POWER_ARMOR_HELMET_2.get(),
             MPSItems.POWER_ARMOR_CHESTPLATE_2.get(),
             MPSItems.POWER_ARMOR_LEGGINGS_2.get(),
             MPSItems.POWER_ARMOR_BOOTS_2.get());
 
-        registerItem(event, NuminaCapabilities.Inventory.MODULAR_ITEM, (stack, ctx)-> new PowerArmorModularItemWrapper(stack, 3),
+        registerItem(event, NuminaCapabilities.Inventory.MODULAR_ITEM, (stack, ctx)-> new PowerArmorModularItemWrapper(ctx, 3),
             MPSItems.POWER_ARMOR_HELMET_3.get(),
             MPSItems.POWER_ARMOR_CHESTPLATE_3.get(),
             MPSItems.POWER_ARMOR_LEGGINGS_3.get(),
             MPSItems.POWER_ARMOR_BOOTS_3.get());
 
-        registerItem(event, NuminaCapabilities.Inventory.MODULAR_ITEM, (stack, ctx)-> new PowerArmorModularItemWrapper(stack, 4),
+        registerItem(event, NuminaCapabilities.Inventory.MODULAR_ITEM, (stack, ctx)-> new PowerArmorModularItemWrapper(ctx, 4),
             MPSItems.POWER_ARMOR_HELMET_4.get(),
             MPSItems.POWER_ARMOR_CHESTPLATE_4.get(),
             MPSItems.POWER_ARMOR_LEGGINGS_4.get(),
             MPSItems.POWER_ARMOR_BOOTS_4.get());
 
         // Energy
-        registerItem(event, Capabilities.EnergyStorage.ITEM, (stack, ctx) -> new ModularItemEnergyWrapper(stack),
+        registerItem(event, Capabilities.Energy.ITEM, ModularItemEnergyWrapper::new,
             MPSItems.POWER_ARMOR_HELMET_1.get(),
             MPSItems.POWER_ARMOR_CHESTPLATE_1.get(),
             MPSItems.POWER_ARMOR_LEGGINGS_1.get(),
@@ -163,16 +163,16 @@ public class MPSCapabilities {
             MPSItems.POWER_ARMOR_BOOTS_4.get());
 
         // Fluid
-        registerItem(event, Capabilities.FluidHandler.ITEM, (stack, context) -> new PowerArmorFluidWrapper(stack),
+        registerItem(event, Capabilities.Fluid.ITEM, PowerArmorFluidWrapper::new,
             MPSItems.POWER_ARMOR_CHESTPLATE_1.get(),
             MPSItems.POWER_ARMOR_CHESTPLATE_2.get(),
             MPSItems.POWER_ARMOR_CHESTPLATE_3.get(),
             MPSItems.POWER_ARMOR_CHESTPLATE_4.get());
 
-        registerItem(event, Capabilities.FluidHandler.ITEM, (stack, context) ->new CoolantTankModule.FluidHandlerItemStackMPS(stack, 1), MPSItems.COOLANT_TANK_MODULE_1.get());
-        registerItem(event, Capabilities.FluidHandler.ITEM, (stack, context) ->new CoolantTankModule.FluidHandlerItemStackMPS(stack, 2), MPSItems.COOLANT_TANK_MODULE_2.get());
-        registerItem(event, Capabilities.FluidHandler.ITEM, (stack, context) ->new CoolantTankModule.FluidHandlerItemStackMPS(stack, 3), MPSItems.COOLANT_TANK_MODULE_3.get());
-        registerItem(event, Capabilities.FluidHandler.ITEM, (stack, context) ->new CoolantTankModule.FluidHandlerItemStackMPS(stack, 4), MPSItems.COOLANT_TANK_MODULE_4.get());
+        registerItem(event, Capabilities.Fluid.ITEM, (stack, access) -> new CoolantTankModule.FluidHandlerItemStackMPS(access, 1), MPSItems.COOLANT_TANK_MODULE_1.get());
+        registerItem(event, Capabilities.Fluid.ITEM, (stack, access) -> new CoolantTankModule.FluidHandlerItemStackMPS(access, 2), MPSItems.COOLANT_TANK_MODULE_2.get());
+        registerItem(event, Capabilities.Fluid.ITEM, (stack, access) -> new CoolantTankModule.FluidHandlerItemStackMPS(access, 3), MPSItems.COOLANT_TANK_MODULE_3.get());
+        registerItem(event, Capabilities.Fluid.ITEM, (stack, access) -> new CoolantTankModule.FluidHandlerItemStackMPS(access, 4), MPSItems.COOLANT_TANK_MODULE_4.get());
 
         // Render
         registerItem(event, NuminaCapabilities.RENDER, (stack, ctx) -> new PowerArmorRenderWrapper(stack),
@@ -199,13 +199,13 @@ public class MPSCapabilities {
         // Power Fist =================================================================================================
         // Mode Changing
         if(PowerFistConfig.POWER_FIST_CONFIG_SPEC.isLoaded()) {
-            registerItem(event, NuminaCapabilities.Inventory.MODE_CHANGING_MODULAR_ITEM, (stack, context) -> new PowerFistModeChangingWrapper(stack, 1, PowerFistConfig.powerFistInventorySlots1), MPSItems.POWER_FIST_1.get());
-            registerItem(event, NuminaCapabilities.Inventory.MODE_CHANGING_MODULAR_ITEM, (stack, context) -> new PowerFistModeChangingWrapper(stack, 2, PowerFistConfig.powerFistInventorySlots2), MPSItems.POWER_FIST_2.get());
-            registerItem(event, NuminaCapabilities.Inventory.MODE_CHANGING_MODULAR_ITEM, (stack, context) -> new PowerFistModeChangingWrapper(stack, 3, PowerFistConfig.powerFistInventorySlots3), MPSItems.POWER_FIST_3.get());
-            registerItem(event, NuminaCapabilities.Inventory.MODE_CHANGING_MODULAR_ITEM, (stack, context) -> new PowerFistModeChangingWrapper(stack, 4, PowerFistConfig.powerFistInventorySlots4), MPSItems.POWER_FIST_4.get());
+            registerItem(event, NuminaCapabilities.Inventory.MODE_CHANGING_MODULAR_ITEM, (stack, context) -> new PowerFistModeChangingWrapper(context, 1, PowerFistConfig.powerFistInventorySlots1), MPSItems.POWER_FIST_1.get());
+            registerItem(event, NuminaCapabilities.Inventory.MODE_CHANGING_MODULAR_ITEM, (stack, context) -> new PowerFistModeChangingWrapper(context, 2, PowerFistConfig.powerFistInventorySlots2), MPSItems.POWER_FIST_2.get());
+            registerItem(event, NuminaCapabilities.Inventory.MODE_CHANGING_MODULAR_ITEM, (stack, context) -> new PowerFistModeChangingWrapper(context, 3, PowerFistConfig.powerFistInventorySlots3), MPSItems.POWER_FIST_3.get());
+            registerItem(event, NuminaCapabilities.Inventory.MODE_CHANGING_MODULAR_ITEM, (stack, context) -> new PowerFistModeChangingWrapper(context, 4, PowerFistConfig.powerFistInventorySlots4), MPSItems.POWER_FIST_4.get());
 
             // Energy
-            registerItem(event, Capabilities.EnergyStorage.ITEM, (stack, context) -> new ModularItemEnergyWrapper(stack),
+            registerItem(event, Capabilities.Energy.ITEM, ModularItemEnergyWrapper::new,
                 MPSItems.POWER_FIST_1.get(),
                 MPSItems.POWER_FIST_2.get(),
                 MPSItems.POWER_FIST_3.get(),
@@ -307,7 +307,7 @@ public class MPSCapabilities {
             }
         }, Items.RECOVERY_COMPASS);
 
-        Item ae2_compass = BuiltInRegistries.ITEM.get(MPSConstants.AE2_METEOR_COMPASS);
+        Item ae2_compass = BuiltInRegistries.ITEM.getValue(MPSConstants.AE2_METEOR_COMPASS);
         if(ae2_compass != Items.AIR){
             registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx)-> new HudModule(stack, ModuleCategory.SPECIAL, ModuleTarget.HEADONLY) {
                 @Override
@@ -385,7 +385,7 @@ public class MPSCapabilities {
         final Identifier DIAMOND_WAND = Identifier.fromNamespaceAndPath("wands", "diamond_wand");
         final Identifier NETHERITE_WAND = Identifier.fromNamespaceAndPath("wands", "netherite_wand");
 
-        Item copper_wand = BuiltInRegistries.ITEM.get(COPPER_WAND);
+        Item copper_wand = BuiltInRegistries.ITEM.getValue(COPPER_WAND);
         if(copper_wand != Items.AIR) {
             registerItem(event, NuminaCapabilities.Module.EXTERNAL_MOD_ITEMS_AS_MODULES, (stack, ctx) -> new OtherModItemsAsModules(stack,
                 ModuleTarget.TOOLONLY, ModuleCategory.TOOL, 1) {
@@ -399,7 +399,7 @@ public class MPSCapabilities {
                     return true;
                 }
             }, copper_wand);
-            Item iron_wand = BuiltInRegistries.ITEM.get(IRON_WAND);
+            Item iron_wand = BuiltInRegistries.ITEM.getValue(IRON_WAND);
             if(iron_wand != Items.AIR) {
                 registerItem(event, NuminaCapabilities.Module.EXTERNAL_MOD_ITEMS_AS_MODULES, (stack, ctx) -> new OtherModItemsAsModules(stack,
                     ModuleTarget.TOOLONLY, ModuleCategory.TOOL, 2) {
@@ -414,7 +414,7 @@ public class MPSCapabilities {
                     }
                 }, iron_wand);
 
-                Item diamond_wand = BuiltInRegistries.ITEM.get(DIAMOND_WAND);
+                Item diamond_wand = BuiltInRegistries.ITEM.getValue(DIAMOND_WAND);
                 if(diamond_wand != Items.AIR) {
                     registerItem(event, NuminaCapabilities.Module.EXTERNAL_MOD_ITEMS_AS_MODULES, (stack, ctx) -> new OtherModItemsAsModules(stack,
                         ModuleTarget.TOOLONLY, ModuleCategory.TOOL, 3) {
@@ -429,7 +429,7 @@ public class MPSCapabilities {
                         }
                     }, diamond_wand);
 
-                    Item netherite_wand = BuiltInRegistries.ITEM.get(NETHERITE_WAND);
+                    Item netherite_wand = BuiltInRegistries.ITEM.getValue(NETHERITE_WAND);
                     if(netherite_wand != Items.AIR) {
                         registerItem(event, NuminaCapabilities.Module.EXTERNAL_MOD_ITEMS_AS_MODULES, (stack, ctx) -> new OtherModItemsAsModules(stack,
                             ModuleTarget.TOOLONLY, ModuleCategory.TOOL, 4) {
@@ -448,7 +448,7 @@ public class MPSCapabilities {
             }
         }
 
-//        NuminaLogger.logDebug("finished with " + toggleableModules.size() + " modules");
+        //        NuminaLogger.logDebug("finished with " + toggleableModules.size() + " modules");
     }
 
     static <T, C extends @Nullable Object> void registerItem(RegisterCapabilitiesEvent event, ItemCapability<T, C> capability, ICapabilityProvider<ItemStack, C, T> provider, ItemLike... items){
@@ -465,7 +465,7 @@ public class MPSCapabilities {
 
     public static void addToggleableModule(ItemLike item){
         if(item != Items.AIR && !toggleableModules.contains(item)) {
-//            NuminaLogger.logDebug("adding toggleable module: " + item);
+            //            NuminaLogger.logDebug("adding toggleable module: " + item);
             toggleableModules.add(item);
         }
     }

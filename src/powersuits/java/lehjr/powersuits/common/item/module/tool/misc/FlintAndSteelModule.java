@@ -7,7 +7,7 @@ import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.powersuits.common.config.module.ToolModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -32,6 +32,10 @@ import javax.annotation.Nonnull;
  * 10:48 PM 6/11/13
  */
 public class FlintAndSteelModule extends AbstractPowerModule {
+    public FlintAndSteelModule(Properties properties) {
+        super(properties);
+    }
+
     public static class RightClickie extends RightClickModule {
         public RightClickie(@Nonnull ItemStack module) {
             super(module, ModuleCategory.TOOL, ModuleTarget.TOOLONLY);
@@ -84,11 +88,11 @@ public class FlintAndSteelModule extends AbstractPowerModule {
                     level.setBlock(blockpos1, blockstate1, 11);
                     level.gameEvent(player, GameEvent.BLOCK_PLACE, blockpos);
                     ItemStack itemstack = context.getItemInHand();
-                    if (player instanceof ServerPlayer) {
-                        CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer)player, blockpos1, itemstack);
+                    if (player instanceof ServerPlayer serverPlayer) {
+                        CriteriaTriggers.PLACED_BLOCK.trigger(serverPlayer, blockpos1, itemstack);
                         ElectricItemUtils.drainPlayerEnergy(player, energyConsumption, false);
                     }
-                    return InteractionResult.sidedSuccess(level.isClientSide());
+                    return InteractionResult.SUCCESS;
                 } else {
                     return InteractionResult.FAIL;
                 }
@@ -96,8 +100,10 @@ public class FlintAndSteelModule extends AbstractPowerModule {
                 level.playSound(player, blockpos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.4F + 0.8F);
                 level.setBlock(blockpos, blockstate.setValue(BlockStateProperties.LIT, true), 11);
                 level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockpos);
-                ElectricItemUtils.drainPlayerEnergy(player, energyConsumption, false);
-                return InteractionResult.sidedSuccess(level.isClientSide());
+                if (!level.isClientSide()) {
+                    ElectricItemUtils.drainPlayerEnergy(player, energyConsumption, false);
+                }
+                return InteractionResult.SUCCESS;
             }
         }
 

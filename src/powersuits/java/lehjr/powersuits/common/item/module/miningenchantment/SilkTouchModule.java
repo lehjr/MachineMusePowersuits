@@ -16,6 +16,10 @@ import javax.annotation.Nonnull;
 
 
 public class SilkTouchModule extends AbstractPowerModule {
+    public SilkTouchModule(Properties properties) {
+        super(properties);
+    }
+
     public static class TickingEnchantment extends EnchantmentModule {
         public TickingEnchantment(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MINING_ENCHANTMENT, ModuleTarget.TOOLONLY);

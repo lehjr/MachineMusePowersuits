@@ -1,16 +1,9 @@
 package lehjr.numina.common.constants;
 
-import lehjr.numina.client.gui.NuminaIcons;
-import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
-import net.minecraft.world.entity.EquipmentSlot;
-import org.jspecify.annotations.Nullable;
-
-import java.util.EnumMap;
-import java.util.Map;
 
 public class NuminaConstants {
     /**

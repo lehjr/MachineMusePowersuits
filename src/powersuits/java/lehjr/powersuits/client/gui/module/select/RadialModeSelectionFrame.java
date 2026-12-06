@@ -3,7 +3,6 @@ package lehjr.powersuits.client.gui.module.select;
 import lehjr.numina.client.gui.clickable.ClickableModule;
 import lehjr.numina.client.gui.frame.AbstractGuiFrame;
 import lehjr.numina.client.gui.geometry.DrawableTile;
-import lehjr.numina.client.gui.geometry.IDrawable;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.client.gui.geometry.SpiralPointToPoint2D;
 import lehjr.numina.client.gui.geometry.SwirlyMuseCircle;
@@ -43,23 +42,19 @@ public class RadialModeSelectionFrame extends AbstractGuiFrame<DrawableTile> {
         this.player = player;
         this.radius = Math.min(width(), height());
         this.zLevel = zLevel;
+        this.circle = new SwirlyMuseCircle();
         mcmi = NuminaCapabilities.getModeChangingModularItemOrStored(player.getMainHandItem(), player.level());
         loadItems();
-        circle = new SwirlyMuseCircle();
     }
 
     @Override
     public void update(double mouseX, double mouseY) {
-        //Update items
         loadItems();
-        //Determine which mode is selected
         if (System.currentTimeMillis() - spawnTime > 250) {
             selectModule(mouseX, mouseY);
         }
 
-        //Switch to selected mode if mode changed
         if (mcmi != null && selectedModuleNew != null) {
-            // update to detect mode changes
             selectedModule = selectedModuleNew;
             NuminaPackets.sendToServer(new ModeChangeRequestPacketServerBound(getSelectedModule().getInventorySlot()));
             selectedModuleNew = null;
@@ -67,40 +62,32 @@ public class RadialModeSelectionFrame extends AbstractGuiFrame<DrawableTile> {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor matrixStackIn, int mouseX, int mouseY, float partialTick) {
-        //Draw the installed power fist modes
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         for (ClickableModule mode : modeButtons) {
-            mode.extractRenderState(matrixStackIn, mouseX, mouseY, partialTick);
+            mode.extractRenderState(gfx, mouseX, mouseY, partialTick);
         }
-        //Draw the selected mode indicator
-        drawSelection(matrixStackIn);
-    }
-
-    @Override
-    public float getZLevel() {
-        return 0;
-    }
-
-    @Override
-    public IDrawable setZLevel(float v) {
-        return this;
+        drawSelection(gfx);
     }
 
     private void loadItems() {
         if (player != null && modeButtons.isEmpty()) {
             if (mcmi != null) {
                 int activeMode = mcmi.getActiveMode();
-
                 List<Integer> modes = mcmi.getValidModes();
 
                 int modeNum = 0;
                 for (int mode : modes) {
-                    ClickableModule clickie = new ClickableModule(mcmi.getStackInSlot(mode), new SpiralPointToPoint2D(center(), radius, ((3D * Math.PI / 2) - ((2D * Math.PI * modeNum) / modes.size())), 250D), mode, ModuleCategory.NONE);
+                    ClickableModule clickie = new ClickableModule(
+                        mcmi.getStackInSlot(mode),
+                        new SpiralPointToPoint2D(center(), radius, ((3D * Math.PI / 2) - ((2D * Math.PI * modeNum) / modes.size())), 250D),
+                        mode,
+                        ModuleCategory.NONE
+                    );
                     modeButtons.add(clickie);
                     if (mode == activeMode) {
                         selectedModule = clickie;
                     }
-                    modeNum ++;
+                    modeNum++;
                 }
             }
         }
@@ -108,8 +95,8 @@ public class RadialModeSelectionFrame extends AbstractGuiFrame<DrawableTile> {
 
     private void selectModule(double x, double y) {
         if (modeButtons != null) {
-            for (ClickableModule clickie: modeButtons) {
-                if(clickie.containsPoint(x, y) && clickie != selectedModule) {
+            for (ClickableModule clickie : modeButtons) {
+                if (clickie.containsPoint(x, y) && clickie != selectedModule) {
                     selectedModuleNew = clickie;
                     break;
                 }
@@ -125,7 +112,7 @@ public class RadialModeSelectionFrame extends AbstractGuiFrame<DrawableTile> {
         ClickableModule module = getSelectedModule();
         if (module != null) {
             MusePoint2D pos = module.center();
-            IconUtils.drawCircleAround(circle, gfx.pose(), pos.x(), pos.y(), 10, zLevel);
+            IconUtils.drawCircleAround(circle, gfx, pos.x(), pos.y(), 10);
         }
     }
 

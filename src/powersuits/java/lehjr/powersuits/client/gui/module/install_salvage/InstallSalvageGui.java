@@ -1,6 +1,6 @@
 package lehjr.powersuits.client.gui.module.install_salvage;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.platform.InputConstants;
 import lehjr.numina.client.gui.ExtendedContainerScreen;
 import lehjr.numina.client.gui.frame.ModularItemSelectionFrameContainered;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
@@ -17,19 +17,16 @@ import lehjr.powersuits.common.network.MPSPackets;
 import lehjr.powersuits.common.network.packets.serverbound.CreativeInstallPacketServerBound;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import org.lwjgl.glfw.GLFW;
+import org.jspecify.annotations.NonNull;
 
-import javax.annotation.Nonnull;
 import java.util.Objects;
 
-@OnlyIn(Dist.CLIENT)
 public class InstallSalvageGui extends ExtendedContainerScreen<InstallSalvageMenu> {
     Component modularItemInventoryLabel = Component.translatable("gui." + MPSConstants.MOD_ID + ".modularitem.inventory");
     Component moduleSelectionFrameLabel = Component.translatable(MPSConstants.GUI_COMPATIBLE_MODULES);
@@ -48,13 +45,11 @@ public class InstallSalvageGui extends ExtendedContainerScreen<InstallSalvageMen
     }
 
     public void restoreMouse() {
-        if(menu.preserveMouse()) {
+        if (menu.preserveMouse()) {
             Minecraft mc = Minecraft.getInstance();
-            long windowHandle = mc.getWindow().getWindow();
-            GLFW.glfwSetCursorPos(windowHandle, menu.getMouseX(), menu.getMouseY());
+            InputConstants.releaseMouse(mc.getWindow(), menu.getMouseX(), menu.getMouseY());
         }
     }
-
 
     @Override
     public void init() {
@@ -64,17 +59,14 @@ public class InstallSalvageGui extends ExtendedContainerScreen<InstallSalvageMen
         this.titleLabelX = 12;
         this.titleLabelY = 5;
 
-        // clickable buttons on the top for selecting GUI -------------------------------------------------------------
         tabSelectFrame = new TabSelectFrame(this.leftPos, this.topPos, this.imageWidth, playerInventory.player, 0);
         tabSelectFrame.setPosition(center());
         tabSelectFrame.setBottom(topPos);
         addFrame(tabSelectFrame);
 
-        // the buttons that select the equipped modular item if any ---------------------------------------------------
         itemSelectFrame = new ModularItemSelectionFrameContainered<>(menu, new MusePoint2D(leftPos - 30, topPos), menu.getEquipmentSlot());
         addFrame(itemSelectFrame);
 
-        /// frame to display and allow selecting of installed modules --------------------------------------------------
         moduleSelectFrame = new CompatibleModuleDisplayFrame(itemSelectFrame, new Rect(leftPos + 8, topPos + 13, leftPos + 172, topPos + 208));
         itemSelectFrame.getCreativeInstallButton().setOnPressed(pressed -> {
             itemSelectFrame.getCreativeInstallButton().playDownSound(Minecraft.getInstance().getSoundManager());
@@ -83,38 +75,26 @@ public class InstallSalvageGui extends ExtendedContainerScreen<InstallSalvageMen
             }
         });
 
-        // not perfect but better than nothing, I think
-        itemSelectFrame.getCreativeInstallAllButton().setOnPressed(pressed->{
+        itemSelectFrame.getCreativeInstallAllButton().setOnPressed(pressed -> {
             IModularItem modularItemCap = itemSelectFrame.getModularItemCapability();
             if (modularItemCap != null) {
                 itemSelectFrame.getCreativeInstallButton().playDownSound(Minecraft.getInstance().getSoundManager());
                 NonNullList<ItemStack> compatibleModules = getCompatibleModuleList();
                 int modularItemTier = modularItemCap.getTier();
 
-                for(ItemStack module : compatibleModules) {
+                for (ItemStack module : compatibleModules) {
                     IPowerModule powerModule = modularItemCap.getModuleCapability(module);
                     if (powerModule != null) {
                         int tier = powerModule.getTier();
 
-                        // tier -1 is just no tier.
-                        if(tier == -1 ||
-                            // already the highest tier the modular item will support
-                            tier == modularItemTier) {
+                        if (tier == -1 || tier == modularItemTier) {
                             MPSPackets.sendToServer(new CreativeInstallPacketServerBound(itemSelectFrame.selectedType().get(), ItemUtils.getRegistryName(module)));
-
-
-                         } else if (tier < modularItemTier) {
+                        } else if (tier != modularItemTier) {
                             NonNullList<ItemStack> otherModules = NonNullList.create();
                             ModuleCategory category = powerModule.getCategory();
-                            if(category != null) {}
-
-                            // FIXME: get highest tier matching item group if not blank
-
-
-
-
+                            if (category != null) {
+                            }
                             String group = powerModule.getModuleGroup();
-
                         }
                     }
                 }
@@ -124,8 +104,7 @@ public class InstallSalvageGui extends ExtendedContainerScreen<InstallSalvageMen
         addFrame(moduleSelectFrame);
 
         boolean keepOnReload = moduleSelectFrame != null;
-        // inventory frame for the modular item inventory. Changes with different selected modular items --------------
-        modularItemInventory = new ScrollableInventoryFrame2<>(menu, new Rect(178,14,353,118), itemSelectFrame, this.ulGetter());
+        modularItemInventory = new ScrollableInventoryFrame2<>(menu, new Rect(178, 14, 353, 118), itemSelectFrame, this.ulGetter());
         moduleSelectFrame.loadModules(keepOnReload);
         addFrame(modularItemInventory);
     }
@@ -133,8 +112,7 @@ public class InstallSalvageGui extends ExtendedContainerScreen<InstallSalvageMen
     @Override
     protected void containerTick() {
         super.containerTick();
-        // FIXME: replace button with something more native
-        if(Objects.requireNonNull(getMinecraft().player).isCreative()) {
+        if (Objects.requireNonNull(getMinecraft().player).isCreative()) {
             itemSelectFrame.getCreativeInstallButton().enableAndShow();
             itemSelectFrame.getCreativeInstallAllButton().enableAndShow();
         } else {
@@ -148,39 +126,38 @@ public class InstallSalvageGui extends ExtendedContainerScreen<InstallSalvageMen
     }
 
     @Override
-    public void render(@Nonnull GuiGraphicsExtractor gfx, int mouseX, int mouseY, float frameTime) {
-        //        this.renderBackground(gfx, mouseX, mouseY, frameTime);
-        super.render(gfx, mouseX, mouseY, frameTime);
-        this.renderTooltip(gfx, mouseX, mouseY);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor gfx, int mouseX, int mouseY, float frameTime) {
+        super.extractRenderState(gfx, mouseX, mouseY, frameTime);
+        this.extractTooltip(gfx, mouseX, mouseY);
     }
 
     @Override
-    public void renderLabels(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
-        gfx.drawString(this.font,
+    protected void extractLabels(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
+        gfx.text(this.font,
             this.moduleSelectionFrameLabel,
             this.titleLabelX,
             this.titleLabelY,
-            4210752, false);
+            0xFF404040, false);
 
-        gfx.drawString(this.font,
+        gfx.text(this.font,
             this.modularItemInventoryLabel,
             this.titleLabelX + 173,
-            this.titleLabelY, 4210752, false);
+            this.titleLabelY,
+            0xFF404040, false);
 
-        gfx.drawString(this.font,
+        gfx.text(this.font,
             this.playerInventory.getDisplayName(),
             this.inventoryLabelX,
             inventoryLabelY,
-            4210752,
+            0xFF404040,
             false);
     }
 
     @Override
-    protected void renderBg(GuiGraphicsExtractor gfx, float partialTick, int mouseX, int mouseY) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(gfx, mouseX, mouseY, partialTick);
         int i = this.leftPos;
         int j = this.topPos;
-        gfx.blit(BACKGROUND, i, j, 0, 0, imageWidth, imageHeight, 512, 512);
-        super.renderBg(gfx, partialTick, mouseX, mouseY);
+        gfx.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, i, j, 0.0F, 0.0F, imageWidth, imageHeight, 512, 512);
     }
 }

@@ -10,6 +10,10 @@ import net.minecraft.world.item.ItemStack;
 import javax.annotation.Nonnull;
 
 public class ParachuteModule extends AbstractPowerModule {
+    public ParachuteModule(Properties properties) {
+        super(properties);
+    }
+
     public static class Toggler extends ToggleableModule {
         public Toggler(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MOVEMENT, ModuleTarget.TORSOONLY);

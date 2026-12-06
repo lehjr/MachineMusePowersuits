@@ -11,7 +11,7 @@ import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.entity.PlasmaBallEntity;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +20,10 @@ import net.minecraft.world.level.Level;
 import javax.annotation.Nonnull;
 
 public class PlasmaCannonModule extends AbstractPowerModule {
+
+    public PlasmaCannonModule(Properties properties) {
+        super(properties);
+    }
 
     public static class RightClickie extends RightClickModule {
         public RightClickie(ItemStack module) {
@@ -33,30 +37,25 @@ public class PlasmaCannonModule extends AbstractPowerModule {
         }
 
         @Override
-        public InteractionResultHolder<ItemStack> use(@Nonnull ItemStack itemStackIn, Level level, Player playerIn, InteractionHand hand) {
-//            NuminaLogger.logDebug("use here() ");
-
+        public InteractionResult use(@Nonnull ItemStack itemStackIn, Level level, Player playerIn, InteractionHand hand) {
             if (hand == InteractionHand.MAIN_HAND && ElectricItemUtils.getPlayerEnergy(playerIn) > getEnergyUsage()) {
                 playerIn.startUsingItem(hand);
-                return InteractionResultHolder.consume(itemStackIn);
+                return InteractionResult.CONSUME;
             }
-            return InteractionResultHolder.fail(itemStackIn);
+            return InteractionResult.FAIL;
         }
 
         @Override
         public void releaseUsing(@Nonnull ItemStack stack, Level levelIn, LivingEntity entityLiving, int timeLeft) {
             int chargeTicks = (int) MathUtils.clampDouble(stack.getUseDuration(entityLiving) - timeLeft, 10, 50);
 
-//            NuminaLogger.logDebug("release using with charge ticks " + chargeTicks);
-
-            if (!levelIn.isClientSide && entityLiving instanceof Player) {
+            if (!levelIn.isClientSide() && entityLiving instanceof Player player && levelIn.getServer() != null) {
                 double chargePercent = chargeTicks * 0.02; // chargeticks/50
                 double energyConsumption = getEnergyUsage() * chargePercent;
-                Player player = (Player) entityLiving;
                 if (ElectricItemUtils.getPlayerEnergy(player) > energyConsumption) {
                     float explosiveness = (float) (applyPropertyModifiers(MPSConstants.PLASMA_CANNON_EXPLOSIVENESS) * chargePercent);
                     float damagingness = (float) (applyPropertyModifiers(MPSConstants.PLASMA_CANNON_DAMAGE_AT_FULL_CHARGE) * chargePercent);
-                    levelIn.getServer().execute(()-> {
+                    levelIn.getServer().execute(() -> {
                         PlasmaBallEntity plasmaBolt = new PlasmaBallEntity(levelIn, player, explosiveness, damagingness, (float) chargePercent);
                         if (levelIn.addFreshEntity(plasmaBolt)) {
                             HeatUtils.heatPlayer(player, energyConsumption / 5000F * chargePercent);

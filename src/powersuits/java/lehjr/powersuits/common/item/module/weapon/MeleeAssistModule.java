@@ -10,6 +10,10 @@ import net.minecraft.world.item.ItemStack;
 
 public class MeleeAssistModule extends AbstractPowerModule {
 
+    public MeleeAssistModule(Properties properties) {
+        super(properties);
+    }
+
     public static class PMCap extends PowerModule {
 
         public PMCap(ItemStack module) {

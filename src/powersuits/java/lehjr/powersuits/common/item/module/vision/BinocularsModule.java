@@ -15,6 +15,10 @@ import net.minecraft.world.item.ItemStack;
  * Ported to Java by lehjr on 10/11/16.
  */
 public class BinocularsModule extends AbstractPowerModule {
+    public BinocularsModule(Properties properties) {
+        super(properties);
+    }
+
     public static class BinocularCap extends ToggleableModule {
 
         public BinocularCap(ItemStack module) {

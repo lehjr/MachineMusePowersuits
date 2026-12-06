@@ -17,6 +17,8 @@ import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -26,14 +28,17 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
 import java.util.HashMap;
 
 public class VeinMinerModule extends AbstractPowerModule {
-    static final TagKey<Block> ORE_TAG = Tags.Blocks.ORES;
+    static final TagKey<Block> ORE_TAG = BlockTags.create(Identifier.fromNamespaceAndPath("c", "ores"));
+
+    public VeinMinerModule(Properties properties) {
+        super(properties);
+    }
 
     public static class Enhancement extends MiningEnhancement implements IHighlight {
 
@@ -88,7 +93,7 @@ public class VeinMinerModule extends AbstractPowerModule {
             if (mci != null) {
                 NonNullList<IBlockBreakingModule> modules = NonNullList.create();
 
-                for (int i = 0; i < mci.getSlots(); i++) {
+                for (int i = 0; i < mci.size(); i++) {
                     ItemStack module = mci.getStackInSlot(i);
                     IPowerModule pm = mci.getModuleCapability(module);
                     if (pm instanceof IBlockBreakingModule bm) {

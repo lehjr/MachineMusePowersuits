@@ -1,6 +1,7 @@
 package lehjr.powersuits.common.item.module.miningenhancement;
 
 import com.google.common.util.concurrent.AtomicDouble;
+import com.mojang.blaze3d.platform.InputConstants;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.module.blockbreaking.IBlockBreakingModule;
 import lehjr.numina.common.capabilities.module.enhancement.MiningEnhancement;
@@ -23,7 +24,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -35,12 +35,15 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import org.lwjgl.glfw.GLFW;
 
 import javax.annotation.Nonnull;
 import java.util.HashMap;
 
 public class SelectiveMiner extends AbstractPowerModule {
+    public SelectiveMiner(Properties properties) {
+        super(properties);
+    }
+
     public static class Enhancement extends MiningEnhancement implements IRightClickModule, IHighlight, IChameleon {
         public Enhancement(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MINING_ENHANCEMENT, ModuleTarget.TOOLONLY);
@@ -58,11 +61,11 @@ public class SelectiveMiner extends AbstractPowerModule {
         }
 
         @Override
-        public InteractionResultHolder<ItemStack> use(ItemStack itemStackIn, Level level, Player playerIn, InteractionHand hand) {
+        public InteractionResult use(ItemStack itemStackIn, Level level, Player playerIn, InteractionHand hand) {
             if (level.isClientSide()) {
-                if (KeymappingKeyHandler.isKeyPressed(GLFW.GLFW_KEY_LEFT_SHIFT) || KeymappingKeyHandler.isKeyPressed(GLFW.GLFW_KEY_RIGHT_SHIFT)) {
+                if (KeymappingKeyHandler.isKeyPressed(InputConstants.KEY_LSHIFT) || KeymappingKeyHandler.isKeyPressed(InputConstants.KEY_RSHIFT)) {
                     BlockHitResult rayTraceResult = getPlayerPOVHitResult(level, playerIn, ClipContext.Fluid.NONE);
-                    if ((rayTraceResult.getType() ==  HitResult.Type.BLOCK)) {
+                    if (rayTraceResult.getType() == HitResult.Type.BLOCK) {
                         setTargetBlockStateByPos(rayTraceResult.getBlockPos());
                     } else if (rayTraceResult.getType() == HitResult.Type.MISS) {
                         setClearTargetBlockState();
@@ -75,11 +78,11 @@ public class SelectiveMiner extends AbstractPowerModule {
 
         @Override
         public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
-            if(context.getPlayer() != null) {
+            if (context.getPlayer() != null) {
                 if (context.getHand().equals(InteractionHand.MAIN_HAND) && context.getLevel().isClientSide()) {
-                    if (KeymappingKeyHandler.isKeyPressed(GLFW.GLFW_KEY_LEFT_SHIFT) || KeymappingKeyHandler.isKeyPressed(GLFW.GLFW_KEY_RIGHT_SHIFT)) {
+                    if (KeymappingKeyHandler.isKeyPressed(InputConstants.KEY_LSHIFT) || KeymappingKeyHandler.isKeyPressed(InputConstants.KEY_RSHIFT)) {
                         BlockHitResult rayTraceResult = getPlayerPOVHitResult(context.getLevel(), context.getPlayer(), ClipContext.Fluid.NONE);
-                        if ((rayTraceResult.getType() ==  HitResult.Type.BLOCK)) {
+                        if (rayTraceResult.getType() == HitResult.Type.BLOCK) {
                             setTargetBlockStateByPos(rayTraceResult.getBlockPos());
                         } else if (rayTraceResult.getType() == HitResult.Type.MISS) {
                             setClearTargetBlockState();
@@ -126,50 +129,50 @@ public class SelectiveMiner extends AbstractPowerModule {
                 return false;
             }
 
-            IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(itemStack);
-            if (mci != null) {
-                NonNullList<IBlockBreakingModule> modules = NonNullList.create();
+            if (!level.isClientSide()) {
+                IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(itemStack);
+                if (mci != null) {
+                    NonNullList<IBlockBreakingModule> modules = NonNullList.create();
 
-                for (int i = 0; i < mci.getSlots(); i++) {
-                    ItemStack module = mci.getStackInSlot(i);
-                    IPowerModule pm = mci.getModuleCapability(module);
-                    if (pm instanceof IBlockBreakingModule bm) {
-                        modules.add(bm);
-                    }
-                }
-
-                double playerEnergy = ElectricItemUtils.getPlayerEnergy(player);
-
-                AtomicDouble energyUsage = new AtomicDouble(0);
-
-                HashMap<BlockPostionData, Integer>  posMap = getBlockPositions(itemStack, hitResult, player, level, modules, playerEnergy);
-
-                final double moduleEnergyUsage = getEnergyUsage();
-
-                posMap.forEach((blockPostionData, miningLevel) -> {
-                    if (blockPostionData.canHarvest()) {
-                        BlockPos blockPos = blockPostionData.pos().immutable();
-                        BlockEntity blockEntity = level.getBlockEntity(blockPos);
-                        // setup drops checking for enchantments
-                        Block.dropResources(state, level, blockPos, blockEntity, player, itemStack);
-                        // destroy block but don't drop default drops because they're already set above
-                        level.destroyBlock(blockPos, false, player, 512);
-
-                        // if creative then bbm will be null
-                        if (!player.isCreative()
-                            /*&& state.requiresCorrectToolForDrops()*/ // removing this since some states don't require a tool but will drain durability
-                            && blockPostionData.bbm() != null) {
-                            IBlockBreakingModule bbm = blockPostionData.bbm();
-                            if(miningLevel > 0) {
-                                energyUsage.getAndAdd(bbm.getEnergyUsage());
-                            }
-                            if(miningLevel > 1) {
-                                energyUsage.getAndAdd(moduleEnergyUsage);
-                            }
+                    for (int i = 0; i < mci.size(); i++) {
+                        ItemStack module = mci.getStackInSlot(i);
+                        IPowerModule pm = mci.getModuleCapability(module);
+                        if (pm instanceof IBlockBreakingModule bm) {
+                            modules.add(bm);
                         }
                     }
-                });
-                ElectricItemUtils.drainPlayerEnergy(player, energyUsage.get(), false);
+
+                    double playerEnergy = ElectricItemUtils.getPlayerEnergy(player);
+
+                    AtomicDouble energyUsage = new AtomicDouble(0);
+
+                    HashMap<BlockPostionData, Integer> posMap = getBlockPositions(itemStack, hitResult, player, level, modules, playerEnergy);
+
+                    final double moduleEnergyUsage = getEnergyUsage();
+
+                    posMap.forEach((blockPostionData, miningLevel) -> {
+                        if (blockPostionData.canHarvest()) {
+                            BlockPos blockPos = blockPostionData.pos().immutable();
+                            BlockEntity blockEntity = level.getBlockEntity(blockPos);
+                            // setup drops checking for enchantments
+                            Block.dropResources(state, level, blockPos, blockEntity, player, itemStack);
+                            // destroy block but don't drop default drops because they're already set above
+                            level.destroyBlock(blockPos, false, player, 512);
+
+                            // if creative then bbm will be null
+                            if (!player.isCreative() && blockPostionData.bbm() != null) {
+                                IBlockBreakingModule bbm = blockPostionData.bbm();
+                                if (miningLevel > 0) {
+                                    energyUsage.getAndAdd(bbm.getEnergyUsage());
+                                }
+                                if (miningLevel > 1) {
+                                    energyUsage.getAndAdd(moduleEnergyUsage);
+                                }
+                            }
+                        }
+                    });
+                    ElectricItemUtils.drainPlayerEnergy(player, energyUsage.get(), false);
+                }
             }
             return false;
         }
@@ -199,55 +202,45 @@ public class SelectiveMiner extends AbstractPowerModule {
 
             // Only one BBM is needed since the state is the same for each block
             IBlockBreakingModule bbm = null;
-
             // check for effective tool first
             for (IBlockBreakingModule module : modules) {
                 if (module.canHarvestBlock(ItemStack.EMPTY, state, player, pos, playerEnergyRemaining)) {
                     bbm = module;
                 }
             }
-
             double energyUsage = 0;
-
             // simulate the vanilla block breaking mechanic, draining power instead of draining durability
             // this would be for things like glass.
-            if(bbm == null && !state.requiresCorrectToolForDrops()) {
+            if (bbm == null && !state.requiresCorrectToolForDrops()) {
                 // Just go with the module that uses the least amount of energy
                 double toolEnergyTest = playerEnergyRemaining;
                 for (IBlockBreakingModule module : modules) {
-//                    if(module.isToolEffective(level, pos)) {
-                        energyUsage = module.getEnergyUsage();
-                        if (module.getEnergyUsage() < toolEnergyTest) {
-                            toolEnergyTest = energyUsage;
-                            bbm = module;
-                        }
+                    energyUsage = module.getEnergyUsage();
+                    if (module.getEnergyUsage() < toolEnergyTest) {
+                        toolEnergyTest = energyUsage;
+                        bbm = module;
+                    }
                 }
             }
-
-            if(bbm == null) {
+            if (bbm == null) {
                 return retMap;
             }
-
             energyUsage = bbm.getEnergyUsage() + getEnergyUsage();
-
             CheckBlocksFrom bcf = new CheckBlocksFrom(pos, blockLimit);
             NonNullList<BlockPos> matches = bcf.startCheck(level);
-
-            for(BlockPos posCheck : matches) {
+            for (BlockPos posCheck : matches) {
                 if (player.isCreative()) {
                     retMap.put(new BlockPostionData(posCheck, true, null), 2);
                     break;
                 } else {
-                    if(playerEnergyRemaining >= energyUsage) { // just need to know if there is enough energy left to break the block
+                    if (playerEnergyRemaining >= energyUsage) {
                         retMap.put(new BlockPostionData(posCheck, true, bbm), 1);
                         playerEnergyRemaining -= energyUsage;
-                        // ran out of energy?
                     } else {
                         break;
                     }
                 }
             }
-
             return retMap;
         }
     }

@@ -11,6 +11,10 @@ import net.minecraft.world.item.ItemStack;
 import javax.annotation.Nonnull;
 
 public class ClimbAssistModule extends AbstractPowerModule {
+    public ClimbAssistModule(Properties properties) {
+        super(properties);
+    }
+
     public static class ClimbAssistCap extends ToggleableModule {
         public ClimbAssistCap(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MOVEMENT, ModuleTarget.LEGSONLY);

@@ -1,0 +1,7 @@
+@ParametersAreNonnullByDefault
+@NullMarked
+package lehjr.powersuits.common.config;
+
+import org.jspecify.annotations.NullMarked;
+
+import javax.annotation.ParametersAreNonnullByDefault;

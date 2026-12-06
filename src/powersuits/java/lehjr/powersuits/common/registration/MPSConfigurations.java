@@ -92,7 +92,7 @@ public class MPSConfigurations {
     }
 
     static void registerCommon(ModContainer modContainer, ModConfigSpec spec, String path) {
-        modContainer.registerConfig(ModConfig.Type.COMMON, spec, ConfigHelper.setupConfigFile(path ,MPSConstants.MOD_ID).getAbsolutePath());
+        modContainer.registerConfig(ModConfig.Type.LOCAL, spec, ConfigHelper.setupConfigFile(path ,MPSConstants.MOD_ID).getAbsolutePath());
     }
 
     @SubscribeEvent

@@ -17,10 +17,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -31,9 +30,8 @@ import java.util.List;
 public class KeymapFrame extends ScrollableFrame {
     @Nullable
     MPSKeyMapping keybindingToRemap = null;
-    //    Map<MPSKeyBinding, Pair<Checkbox, VanillaButton>> checkBoxList = new HashMap<>();
     VanillaFrameScrollBar scrollBar;
-    List<KeyBindSubFrame> keyBindSubFrames;
+    List<KeyBindSubFrame> keyBindSubFrames = new ArrayList<>();
 
     public KeymapFrame(MusePoint2D topleft, MusePoint2D bottomright) {
         super(new Rect(topleft, bottomright));
@@ -50,19 +48,16 @@ public class KeymapFrame extends ScrollableFrame {
 
     public void loadConditions() {
         this.keyBindSubFrames = new ArrayList<>();
+        this.totalSize = 0;
         Arrays.stream(Minecraft.getInstance().options.keyMappings)
-                .filter(MPSKeyMapping.class::isInstance)
-                .map(MPSKeyMapping.class::cast)
-                .forEach(keyBinding -> {
-                    KeyBindSubFrame prev = !keyBindSubFrames.isEmpty() ? keyBindSubFrames.getLast() : null;
-                    KeyBindSubFrame subFrame = new KeyBindSubFrame(left(), top(), width() - 8, keyBinding, prev);
-                    keyBindSubFrames.add(subFrame);
-                    this.totalSize += subFrame.height();
-                });
-    }
-
-    static boolean isKeyPressed(int key) {
-        return GLFW.glfwGetKey(Minecraft.getInstance().getWindow().getWindow(), key) == GLFW.GLFW_PRESS;
+            .filter(MPSKeyMapping.class::isInstance)
+            .map(MPSKeyMapping.class::cast)
+            .forEach(keyBinding -> {
+                KeyBindSubFrame prev = !keyBindSubFrames.isEmpty() ? keyBindSubFrames.getLast() : null;
+                KeyBindSubFrame subFrame = new KeyBindSubFrame(left(), top(), width() - 8, keyBinding, prev);
+                keyBindSubFrames.add(subFrame);
+                this.totalSize += (int) subFrame.height();
+            });
     }
 
     @Override
@@ -70,13 +65,13 @@ public class KeymapFrame extends ScrollableFrame {
         super.extractRenderState(gfx, mouseX, mouseY, partialTick);
         if (this.isEnabled() && this.isVisible()) {
             super.preRender(gfx, mouseX, mouseY, partialTick);
-            gfx.pose().pushPose();
-            gfx.pose().translate(0.0, -this.currentScrollPixels, 0.0);
+            gfx.pose().pushMatrix();
+            gfx.pose().translate(0.0F, (float) -this.currentScrollPixels);
 
             for (KeyBindSubFrame subframe : keyBindSubFrames) {
                 subframe.extractRenderState(gfx, mouseX, (int) (currentScrollPixels + mouseY), partialTick);
             }
-            gfx.pose().popPose();
+            gfx.pose().popMatrix();
             super.postRender(gfx, mouseX, mouseY, partialTick);
             scrollBar.extractRenderState(gfx, mouseX, mouseY, partialTick);
         } else {
@@ -127,14 +122,17 @@ public class KeymapFrame extends ScrollableFrame {
     @Override
     public List<Component> getToolTip(int x, int y) {
         if (this.isEnabled() && this.isVisible()) {
-            // Just because you can doesn't mean you should :P
-            return keyBindSubFrames.stream().filter(subframe -> subframe.getToolTip(x, (int) (y + getCurrentScrollPixels())) !=null).map(subframe -> subframe.getToolTip(x, (int) (y + getCurrentScrollPixels()))).findFirst().orElse(null) ;
+            return keyBindSubFrames.stream()
+                .filter(subframe -> subframe.getToolTip(x, (int) (y + getCurrentScrollPixels())) != null)
+                .map(subframe -> subframe.getToolTip(x, (int) (y + getCurrentScrollPixels())))
+                .findFirst()
+                .orElse(null);
         }
         return super.getToolTip(x, y);
     }
 
     class KeyBindSubFrame extends AbstractGuiFrame {
-        @Nonnull
+        @NonNull
         ItemStack module;
         public Checkbox checkbox;
         public VanillaButton button;
@@ -143,22 +141,23 @@ public class KeymapFrame extends ScrollableFrame {
         public KeyBindSubFrame(double left, double top, double width, MPSKeyMapping kb, KeyBindSubFrame aboveThis) {
             super(new Rect(left, top, left + width, top + 22).setBelow(aboveThis));
             this.kb = kb;
-            this.module = new ItemStack(BuiltInRegistries.ITEM.get(kb.registryName));
+            this.module = new ItemStack(BuiltInRegistries.ITEM.getValue(kb.registryName));
             this.checkbox = new Checkbox(
-                    left() + 25, // x
-                    top(), // y
-                    150, // width
-                    //20, // height
-                    Component.translatable(module.getDescriptionId()), kb.showOnHud);
+                left() + 25,
+                top(),
+                150,
+                Component.translatable(module.getItem().getDescriptionId()),
+                kb.showOnHud
+            );
 
-            this.checkbox.setOnPressed(pressed ->{
+            this.checkbox.setOnPressed(pressed -> {
                 kb.showOnHud = this.checkbox.isChecked();
                 KeyMappingReaderWriter.INSTANCE.writeOutKeybindSetings();
                 MPSOverlay.makeKBDisplayList();
             });
 
             this.button = new VanillaButton(right() - 97, top() + 1, 95, kb.getKey().getDisplayName(), true);
-            this.button.setOnPressed(onPressed-> keybindingToRemap = kb);
+            this.button.setOnPressed(onPressed -> keybindingToRemap = kb);
         }
 
         @Override
@@ -169,14 +168,14 @@ public class KeymapFrame extends ScrollableFrame {
             if (keybindingToRemap != null && keybindingToRemap == kb) {
                 button.setLabel((Component.literal("> ")).append(kb.getKey().getDisplayName().copy().withStyle(ChatFormatting.YELLOW)).append(" <").withStyle(ChatFormatting.YELLOW));
             } else {
-                button.setLabel(kb.getKey().getDisplayName().copy().withStyle( /* keyCodeModifierConflict ? */ ChatFormatting.WHITE /*: ChatFormatting.RED*/));
+                button.setLabel(kb.getKey().getDisplayName().copy().withStyle(ChatFormatting.WHITE));
             }
             button.extractRenderState(gfx, mouseX, mouseY, partialTick);
         }
 
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            if(containsPoint(mouseX, mouseY) && this.isEnabled() && this.isVisible()) {
+            if (containsPoint(mouseX, mouseY) && this.isEnabled() && this.isVisible()) {
                 return checkbox.mouseClicked(mouseX, mouseY, button) || this.button.mouseClicked(mouseX, mouseY, button);
             }
             return false;

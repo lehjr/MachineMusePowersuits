@@ -7,13 +7,15 @@ import lehjr.numina.common.registration.NuminaItems;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.registration.IExtraIngredientRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +28,6 @@ public class NuminaJeiPlugin implements IModPlugin {
         return Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "jei_plugin");
     }
 
-    // 1. TELL JEI HOW TO DIFFERENTIATE THEM
     @Override
     public void registerItemSubtypes(ISubtypeRegistration registration) {
         List<DeferredHolder<Item, Battery>> batteries = List.of(
@@ -41,12 +42,7 @@ public class NuminaJeiPlugin implements IModPlugin {
                 registration.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, holder.get(), (itemStack, context) -> {
                     Integer energy = itemStack.get(NuminaCodecs.ENERGY);
                     if (energy != null && energy > 0) {
-                        // Check if it's fully charged or just partially charged
-                        IEnergyStorage energyCapability = itemStack.getCapability(Capabilities.EnergyStorage.ITEM);
-                        if (energyCapability != null && energy >= energyCapability.getMaxEnergyStored()) {
-                            return "charged";
-                        }
-                        return "charged"; // Grouping all non-empty configurations prevents subtype bloat
+                        return "charged";
                     }
                     return "empty";
                 });
@@ -54,9 +50,8 @@ public class NuminaJeiPlugin implements IModPlugin {
         }
     }
 
-    // 2. INJECT BOTH INTO THE JEI INGREDIENT LIST AT RUNTIME
     @Override
-    public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime jeiRuntime) {
+    public void registerExtraIngredients(IExtraIngredientRegistration registration) {
         List<ItemStack> batteryVariants = new ArrayList<>();
 
         List<DeferredHolder<Item, Battery>> batteries = List.of(
@@ -77,18 +72,18 @@ public class NuminaJeiPlugin implements IModPlugin {
 
             // Create Fully Charged Variant
             ItemStack chargedStack = new ItemStack(batteryItem);
-            IEnergyStorage energyCapability = chargedStack.getCapability(Capabilities.EnergyStorage.ITEM);
-            if (energyCapability != null) {
-                chargedStack.set(NuminaCodecs.ENERGY, energyCapability.getMaxEnergyStored());
+            EnergyHandler energyHandler = chargedStack.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(chargedStack));
+            if (energyHandler != null) {
+                chargedStack.set(NuminaCodecs.ENERGY, energyHandler.getCapacityAsInt());
             } else {
                 chargedStack.set(NuminaCodecs.ENERGY, 1000000);
             }
             batteryVariants.add(chargedStack);
+
         }
 
         if (!batteryVariants.isEmpty()) {
-            // Correct API call to add extra ItemStacks to the active ingredient list
-            jeiRuntime.getIngredientManager().addIngredientsAtRuntime(VanillaTypes.ITEM_STACK, batteryVariants);
+            registration.addExtraIngredients(VanillaTypes.ITEM_STACK, batteryVariants);
         }
     }
 }

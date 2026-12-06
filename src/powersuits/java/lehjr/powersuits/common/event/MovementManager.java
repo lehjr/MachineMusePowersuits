@@ -33,6 +33,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -217,7 +218,8 @@ public enum MovementManager {
         double percentJetBootsThrust = 0;
 
         // head
-        IModularItem helmetCap = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.HEAD).getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM);
+        ItemStack helmet = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.HEAD);
+        IModularItem helmetCap = helmet.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM, ItemAccess.forStack(helmet));
         IPowerModule flightControlCap = null;
         if (helmetCap != null) {
             //only need this if online
@@ -225,7 +227,8 @@ public enum MovementManager {
         }
 
         // chest
-        IModularItem chestCap = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.CHEST).getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM);
+        ItemStack chestplate = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.CHEST);
+        IModularItem chestCap = chestplate.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM,  ItemAccess.forStack(chestplate));
         IPowerModule parachuteCap = null;
         IPowerModule gliderCap = null;
         IPowerModule jetpackCap = null;
@@ -240,7 +243,8 @@ public enum MovementManager {
         }
 
         // legs
-        IModularItem legsCap = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.LEGS).getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM);
+        ItemStack leggings = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.LEGS);
+        IModularItem legsCap = leggings.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM,   ItemAccess.forStack(leggings));
         IPowerModule swimboostCap = null;
         if (legsCap != null) {
             // need this even if offline to cancel sound
@@ -248,7 +252,8 @@ public enum MovementManager {
         }
 
         // feet
-        IModularItem feetCap = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.FEET).getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM);
+        ItemStack boots = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.FEET);
+        IModularItem feetCap = boots.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM,    ItemAccess.forStack(boots));
         IPowerModule jetBootsCap = null;
         if(feetCap != null) {
             // need this even if offline to cancel sound
@@ -347,7 +352,7 @@ public enum MovementManager {
                                     // here thrust is a bit more constrained since throtting thrust actually shows on in the sound
                                 } else if (playerKeyStates.getJumpKeyState()) {
                                     // needed for sound on the client side even if not actually providing thrust.
-                                    if((level.isClientSide && NuminaClientConfig.useSounds) || player.getDeltaMovement().y < 0.5) {
+                                    if((level.isClientSide() && NuminaClientConfig.useSounds) || player.getDeltaMovement().y < 0.5) {
                                         // calculate how much thrust can be applied and apply it
                                         double appliedThrust = thrust(player, desiredThrust, playerKeyStates, false, flightControlCap);
                                         // calculate percentage of desired thrust applied
@@ -366,7 +371,7 @@ public enum MovementManager {
             }
         }
 
-        if(level.isClientSide && NuminaClientConfig.useSounds) {
+        if(level.isClientSide() && NuminaClientConfig.useSounds) {
             stopPlaying(player, level, inactiveModules);
 
             if( gliderCap != null && player.isFallFlying()) {
@@ -551,7 +556,8 @@ public enum MovementManager {
     public void handleLivingJumpEvent(LivingEvent.LivingJumpEvent event) {
         if (event.getEntity() instanceof Player player) {
             Level level = player.level();
-            IModularItem iModularItem = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.LEGS).getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM);
+            ItemStack leggings = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.LEGS);
+            IModularItem iModularItem = leggings.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM, ItemAccess.forStack(leggings));
             if (iModularItem != null) {
                 IPowerModule jumper = iModularItem.getOnlineModuleOrEmpty(MPSConstants.JUMP_ASSIST_MODULE).getCapability(NuminaCapabilities.Module.POWER_MODULE);
                 if (jumper != null) {
@@ -581,13 +587,14 @@ public enum MovementManager {
     public void handleFallEvent(LivingFallEvent event) {
         if (event.getEntity() instanceof Player player && event.getDistance() > 3.0) {
             Level level = player.level();
-            IModularItem iModularItem = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.FEET).getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM);
+            ItemStack boots =  ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.FEET);
+            IModularItem iModularItem = boots.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM, ItemAccess.forStack(boots));
             if (iModularItem != null) {
                 ItemStack shockAbsorbers = iModularItem.getOnlineModuleOrEmpty(MPSConstants.SHOCK_ABSORBER_MODULE);
                 IPowerModule sa = shockAbsorbers.getCapability(NuminaCapabilities.Module.POWER_MODULE);
                 if (sa != null) {
                     double distanceAbsorb = Math.abs(event.getDistance() * sa.applyPropertyModifiers(MPSConstants.DISTANCE_REDUCTION));
-                    if (level.isClientSide && NuminaClientConfig.useSounds) {
+                    if (level.isClientSide() && NuminaClientConfig.useSounds) {
                         Musique.playerSound(player, SoundDictionary.SOUND_EVENT_GUI_INSTALL.get(), SoundSource.PLAYERS, (float) (distanceAbsorb), (float) 1, false);
                     }
                     double drain = distanceAbsorb * sa.getEnergyUsage();

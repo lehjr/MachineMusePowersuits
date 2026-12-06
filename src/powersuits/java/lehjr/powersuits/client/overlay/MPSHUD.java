@@ -17,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -31,9 +32,10 @@ public class MPSHUD {
         // Misc Overlay Items ---------------------------------------------------------------------------------
         int index = 0;
         // Helmet modules with overlay
-        IModularItem iModularItem = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.HEAD).getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM);
+        ItemStack helmet = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.HEAD);
+        IModularItem iModularItem = helmet.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM, ItemAccess.forStack(helmet));
         if(iModularItem != null) {
-            for (int i = 0; i < iModularItem.getSlots(); i++) {
+            for (int i = 0; i < iModularItem.size(); i++) {
                 ItemStack module = iModularItem.getStackInSlot(i);
                 IPowerModule pm = iModularItem.getModuleCapability(module);
                 if (pm != null) {
@@ -53,7 +55,9 @@ public class MPSHUD {
                         } else if (Objects.equals(ItemUtils.getRegistryName(module), ItemUtils.getRegistryName(Items.CLOCK))) {
                             if (pm.isModuleOnline()) {
                                 String ampm;
-                                long time = level.getDayTime();
+                                long time = level.dimensionType().defaultClock()
+                                    .map(clock -> level.clockManager().getInstance(clock).totalTicks())
+                                    .orElse(0L);
                                 long hour = ((time % 24000) / 1000);
                                 if (MPSClientConfig.hud_use_24_hour_clock) {
                                     if (hour < 19) {

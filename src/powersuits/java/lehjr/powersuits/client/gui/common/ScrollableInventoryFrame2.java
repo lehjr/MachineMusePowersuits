@@ -14,31 +14,30 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import org.lwjgl.glfw.GLFW;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 
-public class ScrollableInventoryFrame2 <C extends AbstractContainerMenu> extends InventoryFrame implements IContainerULOffSet {
+public class ScrollableInventoryFrame2<C extends AbstractContainerMenu> extends InventoryFrame implements IContainerULOffSet {
     ModularItemSelectionFrameContainered<InstallSalvageMenu> modularItemSelectionFrame;
     ModularItemTabToggleWidget selected;
 
     public ScrollableInventoryFrame2(C containerIn,
-                                     Rect rect,
-                                     @Nonnull ModularItemSelectionFrameContainered<InstallSalvageMenu> modularItemSelectionFrame,
-                                     IContainerULOffSet.ulGetter ulgetter) {
+        Rect rect,
+        @Nonnull ModularItemSelectionFrameContainered<InstallSalvageMenu> modularItemSelectionFrame,
+        IContainerULOffSet.ulGetter ulgetter) {
         super(rect, containerIn, 9, getSlotIndexes(modularItemSelectionFrame), ulgetter);
         this.modularItemSelectionFrame = modularItemSelectionFrame;
-        modularItemSelectionFrame.getSelectedTab().ifPresent(tab-> selected = tab);
+        modularItemSelectionFrame.getSelectedTab().ifPresent(tab -> selected = tab);
     }
 
     static ArrayList<Integer> getSlotIndexes(ModularItemSelectionFrameContainered<InstallSalvageMenu> modularItemSelectionFrame) {
         ArrayList<Integer> ret = new ArrayList<>();
         IModularItem modularItem = modularItemSelectionFrame.getModularItemCapability();
-        if(modularItem != null) {
-            IntStream.range(0, modularItem.getSlots()).forEach(ret::add);
+        if (modularItem != null) {
+            IntStream.range(0, modularItem.size()).forEach(ret::add);
         }
         return ret;
     }
@@ -55,20 +54,21 @@ public class ScrollableInventoryFrame2 <C extends AbstractContainerMenu> extends
 
     @Override
     public void update(double mouseX, double mouseY) {
-        modularItemSelectionFrame.getSelectedTab().ifPresent(tab->{
+        modularItemSelectionFrame.getSelectedTab().ifPresent(tab -> {
             if (selected != tab) {
                 selected = tab;
                 EquipmentSlot type = tab.getSlotType();
                 Minecraft mc = Minecraft.getInstance();
 
-                if (mc.screen == null) {
+                if (!mc.isWindowActive()) {
                     return;
                 }
-                double[] xPos = new double[1];
-                double[] yPos = new double[1];
-                long windowHandle = mc.getWindow().getWindow();
-                GLFW.glfwGetCursorPos(windowHandle, xPos, yPos);
-                MPSPackets.sendToServer(new ContainerGuiOpenPacketServerBound(type, true, xPos[0], yPos[0]));
+                MPSPackets.sendToServer(new ContainerGuiOpenPacketServerBound(
+                    type,
+                    true,
+                    mc.mouseHandler.xpos(),
+                    mc.mouseHandler.ypos()
+                ));
             }
         });
         super.update(mouseX, mouseY);

@@ -15,6 +15,10 @@ import net.minecraft.world.level.Level;
 
 public class WaterElectrolyzerModule extends AbstractPowerModule {
 
+    public WaterElectrolyzerModule(Properties properties) {
+        super(properties);
+    }
+
     public static class Ticker extends PlayerTickModule {
 
         public Ticker(ItemStack module) {

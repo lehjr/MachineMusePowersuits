@@ -1,15 +1,12 @@
 package lehjr.powersuits.common.container;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.datafixers.util.Pair;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
+import lehjr.numina.common.constants.NuminaSlotBackgrounds;
 import lehjr.numina.common.container.slot.CategoryIconSlotItemHandler;
 import lehjr.numina.common.container.slot.EquipmentIconSlotItemHandler;
 import lehjr.numina.common.container.slot.HideableSlotItemHandler;
 import lehjr.numina.common.container.slot.IHideableSlot;
-import lehjr.numina.common.container.slot.SlotBackgrounds;
-import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.MathUtils;
 import lehjr.powersuits.common.registration.MPSMenuTypes;
@@ -20,9 +17,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import org.jetbrains.annotations.Nullable;
+
+import javax.annotation.Nullable;
 
 public class InstallSalvageMenu extends AbstractContainerMenu {
     EquipmentSlot slotType;
@@ -44,7 +40,7 @@ public class InstallSalvageMenu extends AbstractContainerMenu {
         this.mouseY = mouseY;
 
         int row, col;
-        int parentSlot = slotType == EquipmentSlot.MAINHAND ? playerInventory.selected : equipmentSlotToParent(slotType);
+        int parentSlot = slotType == EquipmentSlot.MAINHAND ? playerInventory.getSelectedSlot() : equipmentSlotToParent(slotType);
         ItemStack modularItemStack = playerInventory.player.getItemBySlot(slotType);
 
         IModularItem modularItemCapability = NuminaCapabilities.getModularItemOrModeChangingCapability(modularItemStack);
@@ -55,17 +51,17 @@ public class InstallSalvageMenu extends AbstractContainerMenu {
         mainInventoryStart = this.slots.size();
 
         // Main inventory
-        for(row = 0; row < 3; ++row) {
-            for(col = 0; col < 9; ++col) {
+        for (row = 0; row < 3; ++row) {
+            for (col = 0; col < 9; ++col) {
                 this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 178 + col * 18, 133 + row * 18));
             }
         }
 
         hotbarInventoryStart = this.slots.size();
 
-        // Hotbar with pickup disabled for modular items
-        for(col = 0; col < 9; ++col) {
-            if (col == playerInventory.selected && modularItemCapability != null) {
+        // Hotbar with pickup disabled for active modular mainhand item
+        for (col = 0; col < 9; ++col) {
+            if (col == parentSlot && modularItemCapability != null) {
                 this.addSlot(new Slot(playerInventory, col, 178 + col * 18, 191) {
                     @Override
                     public boolean mayPickup(Player player) {
@@ -78,49 +74,42 @@ public class InstallSalvageMenu extends AbstractContainerMenu {
         }
 
         for (Slot slot : this.slots) {
-            if(slot instanceof IHideableSlot) {
-                ((IHideableSlot) slot).disable();
+            if (slot instanceof IHideableSlot hideableSlot) {
+                hideableSlot.disable();
             }
         }
     }
 
     void addSlots(IModularItem cap, int parentSlot) {
-
         int innerrow = 0;
         int innercol = 0;
-        for (int modularItemInvIndex = 0; modularItemInvIndex < cap.getSlots(); modularItemInvIndex ++) {
+        for (int modularItemInvIndex = 0; modularItemInvIndex < cap.size(); modularItemInvIndex++) {
             innercol = modularItemInvIndex % 16;
-            innerrow = (modularItemInvIndex - innercol)/16;
+            innerrow = (modularItemInvIndex - innercol) / 16;
             int finalModularItemInvIndex = modularItemInvIndex;
 
             if (MathUtils.isIntInRange(cap.getRangeForCategory(ModuleCategory.ARMOR), modularItemInvIndex)) {
                 // OFFHAND
                 addSlot(new EquipmentIconSlotItemHandler(cap, parentSlot, modularItemInvIndex, 178 + innercol * 18, 14 + innerrow * 18, EquipmentSlot.OFFHAND) {
-                    @OnlyIn(Dist.CLIENT)
+                    @Nullable
                     @Override
-                    public void drawIconAt(PoseStack matrixStack, double posX, double posY, Color color) {
-
+                    public Identifier getNoItemIcon() {
+                        return super.getNoItemIcon();
                     }
 
                     @Override
                     public boolean mayPlace(ItemStack stack) {
-//                        NuminaLogger.logDebug("may place <" + stack +"> " + cap.isModuleValidForPlacement(finalModularItemInvIndex, stack));
-
                         return cap.isModuleValidForPlacement(finalModularItemInvIndex, stack);
                     }
                 });
-
             } else {
-                for (ModuleCategory category: ModuleCategory.values()) {
-                    if((MathUtils.isIntInRange(cap.getRangeForCategory(category), modularItemInvIndex))) {
-//                        NuminaLogger.logDebug("category " + category +" is in range for slot: " + modularItemInvIndex);
-                        if(category.hasContainerIcon()){
-                            if(category.usesNuminaGuiIcons()) {
+                for (ModuleCategory category : ModuleCategory.values()) {
+                    if (MathUtils.isIntInRange(cap.getRangeForCategory(category), modularItemInvIndex)) {
+                        if (category.hasContainerIcon()) {
+                            if (category.usesNuminaGuiIcons()) {
                                 addSlot(new CategoryIconSlotItemHandler(cap, parentSlot, finalModularItemInvIndex, 178 + innercol * 18, 14 + innerrow * 18, category) {
                                     @Override
                                     public boolean mayPlace(ItemStack stack) {
-//                                        NuminaLogger.logDebug("may place <" + stack + "> " + cap.isModuleValidForPlacement(finalModularItemInvIndex, stack));
-
                                         return cap.isModuleValidForPlacement(finalModularItemInvIndex, stack);
                                     }
                                 });
@@ -128,13 +117,12 @@ public class InstallSalvageMenu extends AbstractContainerMenu {
                                 addSlot(new HideableSlotItemHandler(cap, parentSlot, modularItemInvIndex, 178 + innercol * 18, 14 + innerrow * 18) {
                                     @Override
                                     @Nullable
-                                    public Pair<Identifier, Identifier> getNoItemIcon() {
-                                        return SlotBackgrounds.getIconLocationPairForCategory(category);
+                                    public Identifier getNoItemIcon() {
+                                        return NuminaSlotBackgrounds.getIconSpriteForCategory(category);
                                     }
 
                                     @Override
                                     public boolean mayPlace(ItemStack stack) {
-//                                        NuminaLogger.logDebug("may place <" + stack +"> " + cap.isModuleValidForPlacement(finalModularItemInvIndex, stack));
                                         return cap.isModuleValidForPlacement(finalModularItemInvIndex, stack);
                                     }
                                 });
@@ -144,7 +132,6 @@ public class InstallSalvageMenu extends AbstractContainerMenu {
                             addSlot(new HideableSlotItemHandler(cap, parentSlot, modularItemInvIndex, 178 + innercol * 18, 14 + innerrow * 18) {
                                 @Override
                                 public boolean mayPlace(ItemStack stack) {
-//                                    NuminaLogger.logDebug("may place <" + stack +"> " + cap.isModuleValidForPlacement(finalModularItemInvIndex, stack));
                                     return cap.isModuleValidForPlacement(finalModularItemInvIndex, stack);
                                 }
                             });
@@ -152,7 +139,6 @@ public class InstallSalvageMenu extends AbstractContainerMenu {
                     }
                 }
             }
-
         }
     }
 
@@ -173,20 +159,14 @@ public class InstallSalvageMenu extends AbstractContainerMenu {
     }
 
     int equipmentSlotToParent(EquipmentSlot slotType) {
-        switch (slotType) {
-        case HEAD:
-            return 39;
-        case CHEST:
-            return 38;
-        case LEGS:
-            return 37;
-        case FEET:
-            return 36;
-        case OFFHAND:
-            return 40;
-        default:
-            return  -1;
-        }
+        return switch (slotType) {
+            case HEAD -> 39;
+            case CHEST -> 38;
+            case LEGS -> 37;
+            case FEET -> 36;
+            case OFFHAND -> 40;
+            default -> -1;
+        };
     }
 
     public int getMainInventoryStart() {
@@ -197,27 +177,16 @@ public class InstallSalvageMenu extends AbstractContainerMenu {
         return hotbarInventoryStart;
     }
 
-    // InventoryMenu version
     @Override
     public void removed(Player player) {
         super.removed(player);
     }
 
-
-    // player container version
     @Override
     public boolean stillValid(Player player) {
         return true;
-        //        return this.container.stillValid(player);
     }
 
-
-    /**
-     * Only handles shift clicking
-     * @param player
-     * @param index
-     * @return
-     */
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         ItemStack itemStack = ItemStack.EMPTY;
@@ -225,12 +194,10 @@ public class InstallSalvageMenu extends AbstractContainerMenu {
         if (slot != null && slot.hasItem()) {
             ItemStack itemStack1 = slot.getItem();
             itemStack = itemStack1.copy();
-            // hotbar
             if (index < mainInventoryStart) {
                 if (!this.moveItemStackTo(itemStack1, mainInventoryStart, this.slots.size(), true)) {
                     return ItemStack.EMPTY;
                 }
-
             } else if (!this.moveItemStackTo(itemStack1, 0, mainInventoryStart, false)) {
                 return ItemStack.EMPTY;
             }
@@ -245,4 +212,3 @@ public class InstallSalvageMenu extends AbstractContainerMenu {
         return itemStack;
     }
 }
-

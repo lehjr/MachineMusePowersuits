@@ -1,29 +1,3 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.powersuits.client.model.block;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -38,21 +12,23 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.neoforged.neoforge.common.util.TransformationHelper;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import net.minecraft.util.Unit;
 
 import java.util.Random;
 
-public class TinkerTableModel extends Model {
+public class TinkerTableModel extends Model<Unit> {
     public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, "textures/models/tinkertable_tx.png");
     private final ModelPart root;
     private static Random random = new Random();
     public TinkerTableModel(ModelPart root) {
-        super(RenderType::itemEntityTranslucentCull);
+        super(root, RenderTypes::itemTranslucent);
         this.root = root;
     }
 
@@ -88,10 +64,9 @@ public class TinkerTableModel extends Model {
         return LayerDefinition.create(meshdefinition, 112, 70);
     }
 
-    @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+    public void renderModel(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
         poseStack.pushPose();
-        poseStack.mulPose(TransformationHelper.quatFromXYZ(new Vector3f(180.0F, 0.0F, 0.0F), true));
+        poseStack.mulPose(TransformationHelper.quatFromXYZ(new Vector3f(180.0F, 0.0F, 0.0F), true).get(new Matrix4f()));
         poseStack.translate(0.5F, -1.5F, -0.5F);
         root.children.keySet().stream().filter(name -> !name.equals("cube")).forEach(name ->
                 root.children.get(name).render(poseStack, vertexConsumer, packedLight, packedOverlay, color));
@@ -102,8 +77,8 @@ public class TinkerTableModel extends Model {
         double angle = timestep * Math.PI / 5000.0;
         poseStack.translate(0.5f, 1.05f, 0.5f);
         poseStack.translate(0, 0.02f * Math.sin(angle * 3), 0);
-        poseStack.mulPose(Axis.YP.rotationDegrees((float) (angle * 57.2957795131)));
-        poseStack.mulPose(Axis.XP.rotationDegrees(45f));
+        poseStack.mulPose(Axis.YP.rotationDegrees((float) (angle * 57.2957795131)).get(new Matrix4f()));
+        poseStack.mulPose(Axis.XP.rotationDegrees(45f).get(new Matrix4f()));;
         // arctangent of 0.5.
 //        poseStack.mulPose(new Vector3f(0,1,1).rotationDegrees(35.2643897f));// <- FIXME!!!
 
@@ -113,7 +88,7 @@ public class TinkerTableModel extends Model {
         poseStack.scale(0.5f, 0.5f, 0.5f);
 //        root.children.get("cube").render(poseStack, vertexConsumer, LightTexture.FULL_BRIGHT, packedOverlay, 1, 1, 1, 0.8F);
         // FIXME??
-        root.children.get("cube").render(poseStack, vertexConsumer, LightTexture.FULL_BRIGHT, packedOverlay, Color.WHITE.withAlpha(0.8F).getARGBInt());
+        root.children.get("cube").render(poseStack, vertexConsumer, LightCoordsUtil.FULL_BRIGHT, packedOverlay, Color.WHITE.withAlpha(0.8F).getARGBInt());
         poseStack.popPose();
     }
 

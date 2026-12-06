@@ -1,6 +1,5 @@
 package lehjr.powersuits.common.item.module.weapon;
 
-
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.rightclick.RightClickModule;
@@ -12,8 +11,10 @@ import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -21,13 +22,16 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * Created by User: Andrew2448
  * 5:56 PM 6/14/13
  */
 public class LightningModule extends AbstractPowerModule {
+    public LightningModule(Properties properties) {
+        super(properties);
+    }
+
     public static class RightClickie extends RightClickModule {
 
         public RightClickie(ItemStack module) {
@@ -37,7 +41,7 @@ public class LightningModule extends AbstractPowerModule {
         }
 
         @Override
-        public InteractionResultHolder<ItemStack> use(@NonNull ItemStack itemStackIn, Level level, Player playerIn, InteractionHand hand) {
+        public InteractionResult use(ItemStack itemStackIn, Level level, Player playerIn, InteractionHand hand) {
             if (hand == InteractionHand.MAIN_HAND) {
                 double energyConsumption = getEnergyUsage();
                 if (energyConsumption < ElectricItemUtils.getPlayerEnergy(playerIn)) {
@@ -46,25 +50,24 @@ public class LightningModule extends AbstractPowerModule {
 
                         HitResult raytraceResult = rayTrace(level, playerIn, ClipContext.Fluid.SOURCE_ONLY, range);
                         if (raytraceResult != null && raytraceResult.getType() != HitResult.Type.MISS) {
-                            BlockPos targetPos = new BlockPos((int)raytraceResult.getLocation().x, (int)raytraceResult.getLocation().y, (int)raytraceResult.getLocation().z);
+                            BlockPos targetPos = BlockPos.containing(raytraceResult.getLocation());
                             if (level.canSeeSky(targetPos)) {
                                 ElectricItemUtils.drainPlayerEnergy(playerIn, energyConsumption, false);
                                 HeatUtils.heatPlayer(playerIn, applyPropertyModifiers(MPSConstants.HEAT_EMISSION));
-                                LightningBolt sparkie = EntityType.LIGHTNING_BOLT.create(level);
+                                LightningBolt sparkie = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
 
                                 if (sparkie != null) {
-                                    sparkie.setCause((ServerPlayer) playerIn);
-                                    sparkie.moveTo(Vec3.atBottomCenterOf(targetPos));
-                                    sparkie.setCause(playerIn instanceof ServerPlayer ? (ServerPlayer)playerIn : null);
+                                    sparkie.snapTo(Vec3.atBottomCenterOf(targetPos));
+                                    sparkie.setCause(playerIn instanceof ServerPlayer serverPlayer ? serverPlayer : null);
                                     level.addFreshEntity(sparkie);
                                 }
                             }
                         }
                     }
-                    return InteractionResultHolder.success(itemStackIn);
+                    return InteractionResult.SUCCESS;
                 }
             }
-            return InteractionResultHolder.pass(itemStackIn);
+            return InteractionResult.PASS;
         }
 
         @Override

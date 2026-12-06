@@ -4,8 +4,10 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 /**
@@ -44,15 +46,27 @@ public class VanillaSlider extends AbstractSlider {
 
     @Override
     public void renderBg(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float frameTime) {
-        gfx.setColor(1.0F, 1.0F, 1.0F, this.alpha);
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.enableDepthTest();
-        gfx.blitSprite(this.containsPoint(mouseX, mouseY) ? HIGHLIGHTED_SPRITE : SLIDER_SPRITE, (int)this.left(), (int)this.top(), (int)this.width(), (int)this.height());
+        Identifier sprite = this.containsPoint(mouseX, mouseY) ? HIGHLIGHTED_SPRITE : SLIDER_SPRITE;
+        gfx.blitSprite(
+            RenderPipelines.GUI_TEXTURED,
+            sprite,
+            (int) this.left(),
+            (int) this.top(),
+            (int) this.width(),
+            (int) this.height(),
+            ARGB.white(this.alpha)
+        );
         Font fontrenderer = getMinecraft().font;
         int j = getFGColor();
-        gfx.drawCenteredString(fontrenderer, this.getMessage(), (int) (this.left() + this.width() / 2), (int) (this.top() + (this.height() - 8) / 2), j | Mth.ceil(255.0F) << 24);
+        gfx.centeredText(
+            fontrenderer,
+            this.getMessage(),
+            (int) (this.left() + this.width() / 2),
+            (int) (this.top() + (this.height() - 8) / 2),
+            j | Mth.ceil(this.alpha * 255.0F) << 24
+        );
     }
+
 
     Component getMessage() {
         return message;
@@ -60,11 +74,18 @@ public class VanillaSlider extends AbstractSlider {
 
     @Override
     public void renderKnob(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float frameTime) {
-        gfx.blitSprite(this.containsPoint(mouseX, mouseY) ? SLIDER_HANDLE_HIGHLIGHTED_SPRITE : SLIDER_HANDLE_SPRITE, (int)this.left() + (int)(this.sliderValue * (this.width()- 8)), (int)this.top(), 8, (int)this.height());
-        gfx.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        Identifier sprite = this.containsPoint(mouseX, mouseY) ? SLIDER_HANDLE_HIGHLIGHTED_SPRITE : SLIDER_HANDLE_SPRITE;
+        gfx.blitSprite(
+            RenderPipelines.GUI_TEXTURED,
+            sprite,
+            (int) this.left() + (int) (this.sliderValue * (this.width() - 8)),
+            (int) this.top(),
+            8,
+            (int) this.height(),
+            ARGB.white(this.alpha)
+        );
         updateSlider();
     }
-
     public void setDisplayString(Component dispString) {
         this.displayString = dispString;
     }

@@ -1,7 +1,5 @@
 package lehjr.powersuits.common.network;
 
-import lehjr.powersuits.common.network.packets.clientbound.CreativeInstallPacketClientBound;
-import lehjr.powersuits.common.network.packets.clientbound.SetSprintAssistDoubleClientBound;
 import lehjr.powersuits.common.network.packets.clientbound.ToggleableModuleListClientBound;
 import lehjr.powersuits.common.network.packets.serverbound.ContainerGuiOpenPacketServerBound;
 import lehjr.powersuits.common.network.packets.serverbound.CreativeInstallPacketServerBound;
@@ -9,6 +7,8 @@ import lehjr.powersuits.common.network.packets.serverbound.SetSprintAssistDouble
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -24,12 +24,6 @@ public class MPSPackets {
             CreativeInstallPacketServerBound.STREAM_CODEC,
             CreativeInstallPacketServerBound::handle);
 
-        registrar.playToClient(
-            CreativeInstallPacketClientBound.ID,
-            CreativeInstallPacketClientBound.STREAM_CODEC,
-            CreativeInstallPacketClientBound::handle);
-
-
         registrar.playToServer(
             ContainerGuiOpenPacketServerBound.ID,
             ContainerGuiOpenPacketServerBound.STREAM_CODEC,
@@ -42,16 +36,13 @@ public class MPSPackets {
         registrar.playToServer(SetSprintAssistDoubleAndDrainServerBound.ID,
             SetSprintAssistDoubleAndDrainServerBound.STREAM_CODEC,
             SetSprintAssistDoubleAndDrainServerBound::handle);
-
-        registrar.playToClient(SetSprintAssistDoubleClientBound.ID,
-            SetSprintAssistDoubleClientBound.STREAM_CODEC,
-            SetSprintAssistDoubleClientBound::handle);
     }
 
     public static void sendToServer(CustomPacketPayload message) {
-        PacketDistributor.sendToServer(message);
+        if (FMLEnvironment.getDist().isClient()) {
+            ClientPacketDistributor.sendToServer(message);
+        }
     }
-
 
     public static void sendToPlayer(CustomPacketPayload message, ServerPlayer player) {
         PacketDistributor.sendToPlayer(player, message);

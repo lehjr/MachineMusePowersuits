@@ -7,8 +7,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
+import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -58,10 +60,9 @@ public class ContainerlessGui extends Screen implements IRect {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float frameTime) {
+    public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         update(mouseX, mouseY);
-        super.render(gfx, mouseX, mouseY, frameTime);
-//        renderFrames(gfx, mouseX, mouseY, frameTime);
+        super.extractRenderState(gfx, mouseX, mouseY, partialTick);
         renderLabels(gfx, mouseX, mouseY);
         this.renderTooltip(gfx, mouseX, mouseY);
     }
@@ -81,9 +82,9 @@ public class ContainerlessGui extends Screen implements IRect {
     @Override
     public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(gfx, mouseX, mouseY, partialTick);
-        super.extractBlurredBackground(gfx);
         renderBg(gfx, mouseX, mouseY, partialTick);
     }
+
 
 //    public void renderFrames(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTicks) {
 //        for (IGuiFrame frame : frames) {
@@ -132,15 +133,15 @@ public class ContainerlessGui extends Screen implements IRect {
      * Called when the mouse is clicked.
      */
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         for (Renderable renderable : renderables) {
             if (renderable instanceof IGuiFrame frame) {
-                if (frame.mouseClicked(mouseX, mouseY, button)) {
+                if (frame.mouseClicked(event.x(), event.y(), event.button())) {
                     return true;
                 }
             }
         }
-        return false;
+        return super.mouseClicked(event, doubleClick);
     }
 
     /**
@@ -150,20 +151,22 @@ public class ContainerlessGui extends Screen implements IRect {
      */
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int which) {
+    public boolean mouseReleased(MouseButtonEvent event) {
         for (Renderable renderable : renderables) {
             if (renderable instanceof IGuiFrame frame) {
-                frame.mouseReleased(mouseX, mouseY, which);
+                if (frame.mouseReleased(event.x(), event.y(), event.button())) {
+                    return true;
+                }
             }
         }
-        return true;
+        return super.mouseReleased(event);
     }
+
 
     public void renderTooltip(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
         List<Component> tooltip = getToolTip(mouseX, mouseY);
         if (tooltip != null) {
-            // TODO: test this and if it doesn't work use the GuiGraphicsExtractor version
-            setTooltipForNextRenderPass(tooltip.stream().map(Component::getVisualOrderText).collect(Collectors.toList()));
+            gfx.setComponentTooltipForNextFrame(Minecraft.getInstance().font, tooltip, mouseX, mouseY);
         }
     }
 
@@ -173,6 +176,7 @@ public class ContainerlessGui extends Screen implements IRect {
      * @param mouseY
      * @return
      */
+    @Nullable
     public List<Component> getToolTip(int mouseX, int mouseY) {
         return renderables.stream()
                 .filter(IGuiFrame.class::isInstance)
@@ -237,12 +241,6 @@ public class ContainerlessGui extends Screen implements IRect {
     public void setYSize(int ySize) {
         this.imageHeight = ySize;
         this.topPos = (this.height - getYSize()) / 2;
-    }
-
-    @Override
-    public Minecraft getMinecraft() {
-        this.minecraft = Minecraft.getInstance();
-        return this.minecraft;
     }
 
     /**

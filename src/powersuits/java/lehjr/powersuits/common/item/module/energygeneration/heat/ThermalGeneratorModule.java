@@ -13,9 +13,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.NonNull;
 
 /**
@@ -23,52 +24,57 @@ import org.jspecify.annotations.NonNull;
  * 6:43 PM 4/23/13
  */
 public class ThermalGeneratorModule extends AbstractPowerModule {
+    public ThermalGeneratorModule(Properties properties) {
+        super(properties);
+    }
+
     public static class ThermalGeneratorTickingCapability extends PlayerTickModule {
         final int tier;
+
         public ThermalGeneratorTickingCapability(ItemStack module, int tier) {
             super(module, ModuleCategory.ENERGY_GENERATION, ModuleTarget.TORSOONLY);
             this.tier = tier;
-            switch(tier) {
-                case 1 -> {
-                    addBaseProperty(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_thermoelectricEnergyGeneration);
+            switch (tier) {
+            case 1 -> {
+                addBaseProperty(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_thermoelectricEnergyGeneration);
 
-                    addBaseProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_steamElectricEnergyGenerationBase, "FE");
-                    addBaseProperty(MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_steamElectricWaterConsumptionBase, "mb");
-                    addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_steamElectricEnergyGenerationMultiplier);
-                    addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_steamElectricWaterConsumptionMultiplier);
-                }
-                case 2 -> {
-                    addBaseProperty(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_thermoelectricEnergyGeneration);
+                addBaseProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_steamElectricEnergyGenerationBase, "FE");
+                addBaseProperty(MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_steamElectricWaterConsumptionBase, "mb");
+                addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_steamElectricEnergyGenerationMultiplier);
+                addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_steamElectricWaterConsumptionMultiplier);
+            }
+            case 2 -> {
+                addBaseProperty(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_thermoelectricEnergyGeneration);
 
-                    addBaseProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_steamElectricEnergyGenerationBase, "FE");
-                    addBaseProperty(MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_steamElectricWaterConsumptionBase, "mb");
-                    addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_steamElectricEnergyGenerationMultiplier);
-                    addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_steamElectricWaterConsumptionMultiplier);
-                }
-                case 3 -> {
-                    addBaseProperty(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_thermoelectricEnergyGeneration);
+                addBaseProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_steamElectricEnergyGenerationBase, "FE");
+                addBaseProperty(MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_steamElectricWaterConsumptionBase, "mb");
+                addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_steamElectricEnergyGenerationMultiplier);
+                addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_steamElectricWaterConsumptionMultiplier);
+            }
+            case 3 -> {
+                addBaseProperty(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_thermoelectricEnergyGeneration);
 
-                    addBaseProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_steamElectricEnergyGenerationBase, "FE");
-                    addBaseProperty(MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_steamElectricWaterConsumptionBase, "mb");
-                    addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_steamElectricEnergyGenerationMultiplier);
-                    addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_steamElectricWaterConsumptionMultiplier);
-                }
-                case 4 -> {
-                    addBaseProperty(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_thermoelectricEnergyGeneration);
+                addBaseProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_steamElectricEnergyGenerationBase, "FE");
+                addBaseProperty(MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_steamElectricWaterConsumptionBase, "mb");
+                addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_steamElectricEnergyGenerationMultiplier);
+                addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_steamElectricWaterConsumptionMultiplier);
+            }
+            case 4 -> {
+                addBaseProperty(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_thermoelectricEnergyGeneration);
 
-                    addBaseProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_steamElectricEnergyGenerationBase, "FE");
-                    addBaseProperty(MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_steamElectricWaterConsumptionBase, "mb");
-                    addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_steamElectricEnergyGenerationMultiplier);
-                    addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_steamElectricWaterConsumptionMultiplier);
-                }
+                addBaseProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_steamElectricEnergyGenerationBase, "FE");
+                addBaseProperty(MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_steamElectricWaterConsumptionBase, "mb");
+                addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_steamElectricEnergyGenerationMultiplier);
+                addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_steamElectricWaterConsumptionMultiplier);
+            }
             }
         }
 
-        int ticksPerAction = 20; // Todo: test and implement where possible... maybe add another config for this
+        int ticksPerAction = 20;
 
         @Override
         public boolean onPlayerTickActive(@NonNull Player player, Level level, @NonNull ItemStack item, int moduleIndex) {
-            if(level.isClientSide) {
+            if (level.isClientSide()) {
                 return false;
             }
 
@@ -78,88 +84,60 @@ public class ThermalGeneratorModule extends AbstractPowerModule {
             double coolingAmount = 0;
             double coolingFactor = 1;
             double generationAmount = 0;
+
             if (level.getGameTime() % ticksPerAction == 0) {
                 int waterAmount = 0;
                 double waterConsumption = 0;
                 HeatUtils.PlayerHeat heat = HeatUtils.getPlayerHeat(player);
-                if(heat.currentHeat() == 0) {
+                if (heat.currentHeat() == 0) {
                     return false;
                 }
                 double efficiency = heat.currentHeat() / heat.maxHeat();
 
                 // Steam electric
-                IFluidHandlerItem fluidHander = item.getCapability(Capabilities.FluidHandler.ITEM);
-                if (fluidHander != null) {
-                    FluidStack fluidStack = fluidHander.getFluidInTank(0);
-                    if (fluidStack.is(Fluids.WATER) && fluidStack.getAmount() > 0) {
-                        waterAmount = fluidStack.getAmount();
+                ResourceHandler<FluidResource> fluidHandler = item.getCapability(Capabilities.Fluid.ITEM, ItemAccess.forStack(item));
+                if (fluidHandler != null && fluidHandler.size() > 0) {
+                    FluidResource fluidResource = fluidHandler.getResource(0);
+                    int amountInTank = fluidHandler.getAmountAsInt(0);
+                    if (fluidResource.is(Fluids.WATER) && amountInTank > 0) {
+                        waterAmount = amountInTank;
                     }
                     waterConsumption = ticksPerAction * applyPropertyModifiers(MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION);
                 }
 
-                // fixme: water consumption is 0???????!!!!!!!
-
-                if(waterAmount > 0 && waterConsumption > 0) {
-//                    NuminaLogger.logDebug("using steam power");
-
-                    if(waterConsumption > waterAmount){
-                        steamPowerPercent = waterAmount/waterConsumption;
+                if (fluidHandler != null && waterAmount > 0 && waterConsumption > 0) {
+                    if (waterConsumption > waterAmount) {
+                        steamPowerPercent = waterAmount / waterConsumption;
                     }
-//                    NuminaLogger.logDebug("steam power percent: " +  steamPowerPercent);
 
+                    generationAmount = ElectricItemUtils.givePlayerEnergy(
+                        player,
+                        (int) (ticksPerAction * steamPowerPercent * applyPropertyModifiers(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION)),
+                        true
+                    );
 
-                    generationAmount = ElectricItemUtils.givePlayerEnergy(player, (int) (ticksPerAction * steamPowerPercent * applyPropertyModifiers(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION)), true);
-//                    NuminaLogger.logDebug("generation amount first calc: " + generationAmount);
-//                    NuminaLogger.logDebug("steamPowerPercent * waterConsumption: " + (steamPowerPercent * waterConsumption));
-
-                    fluidHander.drain((int)(steamPowerPercent * waterConsumption), IFluidHandler.FluidAction.EXECUTE);
-
+                    int toDrain = (int) (steamPowerPercent * waterConsumption);
+                    if (toDrain > 0) {
+                        try (Transaction tx = Transaction.openRoot()) {
+                            fluidHandler.extract(FluidResource.of(Fluids.WATER), toDrain, tx);
+                            tx.commit();
+                        }
+                    }
                 } else {
-                    coolingFactor = currentHeat/maxHeat;
+                    coolingFactor = currentHeat / maxHeat;
                     efficiency = coolingFactor;
-                    generationAmount = ElectricItemUtils.givePlayerEnergy(player, (int) (ticksPerAction *  applyPropertyModifiers(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION)),
-                        true);
-
-//                    if (player.isOnFire()) {
-//                        generationAmount = ElectricItemUtils.givePlayerEnergy(player, (int) ( ticksPerAction * 4 * applyPropertyModifiers(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION)),
-//                            true);
-//                        NuminaLogger.logDebug("cooling on fire");
-//                        coolingFactor = 0.5;
-//                    } else if (currentHeat > maxHeat) {
-//                        generationAmount = ElectricItemUtils.givePlayerEnergy(player, (int) (ticksPerAction* 4 * applyPropertyModifiers(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION)),
-//                            true);
-//                    } else if(currentHeat > maxHeat * 0.75) {
-//
-//                    }
-//
-//
-//
-//
-//                        currentHeat >= 200) {
-//                        generationAmount = ElectricItemUtils.givePlayerEnergy(player, (int) (ticksPerAction* 2 * applyPropertyModifiers(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION)),
-//                            true);
-//
-//                        NuminaLogger.logDebug("cooling heat over 200");
-//                        coolingFactor = 0.6;
-//                    } else if ((currentHeat / maxHeat) >= 0.5) {
-//                        NuminaLogger.logDebug("cooling on fire");
-//
-//                        generationAmount = ElectricItemUtils.givePlayerEnergy(player,
-//                            (int) (ticksPerAction * applyPropertyModifiers(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION)), true);
-//                        coolingFactor = 0.3;
-//                    }
+                    generationAmount = ElectricItemUtils.givePlayerEnergy(
+                        player,
+                        (int) (ticksPerAction * applyPropertyModifiers(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION)),
+                        true
+                    );
                 }
 
                 coolingAmount = Math.min(generationAmount, currentHeat) * coolingFactor;
                 generationAmount = generationAmount * efficiency;
 
-//                NuminaLogger.logDebug("generation: " + generationAmount);
-//                NuminaLogger.logDebug("cooling: " + coolingAmount);
-
-                if(coolingAmount > 0 && generationAmount > 0) {
-                    double gaveEnergy = ElectricItemUtils.givePlayerEnergy(player, generationAmount, false);
-//                    NuminaLogger.logDebug("gave energy: " + gaveEnergy);
-
+                if (coolingAmount > 0 && generationAmount > 0) {
+                    ElectricItemUtils.givePlayerEnergy(player, generationAmount, false);
                     HeatUtils.coolPlayer(player, coolingAmount);
                 }
             }
@@ -179,14 +157,13 @@ public class ThermalGeneratorModule extends AbstractPowerModule {
         @Override
         public boolean isAllowed() {
             return switch (tier) {
-                case 1-> EnergyGenerationModuleConfig.thermalEnergyGenerator_1_isAllowed;
-                case 2-> EnergyGenerationModuleConfig.thermalEnergyGenerator_2_isAllowed;
-                case 3-> EnergyGenerationModuleConfig.thermalEnergyGenerator_3_isAllowed;
-                case 4-> EnergyGenerationModuleConfig.thermalEnergyGenerator_4_isAllowed;
+                case 1 -> EnergyGenerationModuleConfig.thermalEnergyGenerator_1_isAllowed;
+                case 2 -> EnergyGenerationModuleConfig.thermalEnergyGenerator_2_isAllowed;
+                case 3 -> EnergyGenerationModuleConfig.thermalEnergyGenerator_3_isAllowed;
+                case 4 -> EnergyGenerationModuleConfig.thermalEnergyGenerator_4_isAllowed;
                 default -> false;
             };
         }
-
         @Override
         public boolean onPlayerTickInactive(@NonNull Player player, @NonNull Level level, @NonNull ItemStack item, int moduleIndex) {
             return super.onPlayerTickInactive(player, level, item, moduleIndex);

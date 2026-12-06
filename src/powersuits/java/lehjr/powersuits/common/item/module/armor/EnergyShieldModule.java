@@ -15,6 +15,10 @@ import net.minecraft.world.level.Level;
 import javax.annotation.Nonnull;
 
 public class EnergyShieldModule extends AbstractPowerModule {
+    public EnergyShieldModule(Properties properties) {
+        super(properties);
+    }
+
     public static class EnergyShieldCapabilityWrapper extends PlayerTickModule {
         public EnergyShieldCapabilityWrapper(ItemStack module) {
             super(module, ModuleCategory.ARMOR, ModuleTarget.ARMORONLY);

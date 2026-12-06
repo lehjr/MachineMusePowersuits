@@ -1,10 +1,8 @@
 package lehjr.numina.common.capabilities.render.color;
 
 import lehjr.numina.common.math.Color;
-import net.minecraft.nbt.Tag;
-import net.neoforged.neoforge.common.util.INBTSerializable;
 
-public class ColorStorage implements IColorTag, INBTSerializable<Tag> {
+public class ColorStorage implements IColorTag {
     Color color;
 
     public ColorStorage() {

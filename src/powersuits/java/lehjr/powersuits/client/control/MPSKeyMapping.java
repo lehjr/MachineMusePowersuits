@@ -17,7 +17,7 @@ public class MPSKeyMapping extends KeyMapping {
     public boolean showOnHud = true;
     public boolean toggleVal = false; // fixme: get value on load?
 
-    public MPSKeyMapping(Identifier registryName, String name, int key, String category, boolean showOnHud) {
+    public MPSKeyMapping(Identifier registryName, String name, int key, KeyMapping.Category category, boolean showOnHud) {
         super(name, key, category);
         this.registryName = registryName;
         this.showOnHud = showOnHud;
@@ -47,7 +47,7 @@ public class MPSKeyMapping extends KeyMapping {
             Player player = Minecraft.getInstance().player;
             for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
                 IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(player.getInventory().getItem(i));
-                if(iModularItem != null && iModularItem.isModuleOnline(registryName)) {
+                if (iModularItem != null && iModularItem.isModuleOnline(registryName)) {
                     toggleVal = true;
                     break;
                 }
@@ -74,7 +74,6 @@ public class MPSKeyMapping extends KeyMapping {
         // reload after changing to verify changes
         initToggleVal();
     }
-
 
     public void toggleModules() {
         syncModules(!toggleVal);

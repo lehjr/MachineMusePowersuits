@@ -7,28 +7,32 @@ import lehjr.numina.common.capabilities.render.modelspec.IModelSpec;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.registration.RecipeSerializersRegistry;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SmithingRecipe;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
-import java.util.stream.Stream;
+import java.util.List;
+import java.util.Optional;
 
 public class SmithingUpgradeRecipe implements SmithingRecipe {
     final Ingredient template;
     final Ingredient base;
     final SizedIngredient addition;
-    final ItemStack result;
+    final ItemStackTemplate result;
 
-    public SmithingUpgradeRecipe(Ingredient template, Ingredient base, SizedIngredient addition, ItemStack result) {
+    public SmithingUpgradeRecipe(Ingredient template, Ingredient base, SizedIngredient addition, ItemStackTemplate result) {
         this.template = template;
         this.base = base;
         this.addition = addition;
@@ -39,81 +43,82 @@ public class SmithingUpgradeRecipe implements SmithingRecipe {
         return addition;
     }
 
-    public Ingredient templateIngredient() {
-        return this.template;
+    @Override
+    public Optional<Ingredient> templateIngredient() {
+        return Optional.of(this.template);
     }
 
+    @Override
     public Ingredient baseIngredient() {
         return this.base;
     }
 
+    @Override
+    public Optional<Ingredient> additionIngredient() {
+        return Optional.of(this.addition.ingredient());
+    }
+
     public ItemStack additionIngredientStack() {
-        ItemStack[] ingredients = this.addition.getItems();
-
-        if (ingredients.length > 0) {
-            ItemStack out = ingredients[0];
-            for (int i = 1; i < ingredients.length; i++) {
-                ItemStack current = ingredients[i];
-                if(out.is(current.getItem())) {
-                    out.setCount(out.getCount() + current.getCount());
-                }
-            }
-            return out;
-        }
-
-        return ItemStack.EMPTY;
+        return this.addition.ingredient().items()
+            .findFirst()
+            .map(holder -> new ItemStack(holder, this.addition.count()))
+            .orElse(ItemStack.EMPTY);
     }
 
     public ItemStack resultStack() {
-        return this.result;
+        return this.result.create();
     }
 
+    @Override
     public boolean matches(SmithingRecipeInput input, Level level) {
         return this.template.test(input.template()) && this.base.test(input.base()) && this.addition.test(input.addition());
     }
 
     /**
      * Modules should be reset but modular items should have their contents and cosmetic settings carried over
-     * @param input
-     * @param registries
-     * @return
      */
-    public ItemStack assemble(SmithingRecipeInput input, HolderLookup.Provider registries) {
-        ItemStack itemstack = input.base().transmuteCopy(this.result.getItem(), this.result.getCount());
-        itemstack.applyComponents(this.result.getComponentsPatch());
+    @Override
+    public ItemStack assemble(SmithingRecipeInput input) {
+        ItemStack itemstack = input.base().transmuteCopy(this.result.item().value(), this.result.count());
+        itemstack.applyComponents(this.result.components());
 
         ItemStack baseItem = input.base();
         IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(baseItem);
-        if(iModularItem != null) {
-            // Copy the render tag
+        if (iModularItem != null) {
             CompoundTag renderTag = null;
-            IModelSpec spec = itemstack.getCapability(NuminaCapabilities.RENDER);
-            if(spec != null) {
+            IModelSpec spec = baseItem.getCapability(NuminaCapabilities.RENDER);
+            if (spec != null) {
                 renderTag = spec.getRenderTag();
             }
 
-            // make a copy the installed modules
             NonNullList<ItemStack> modules = NonNullList.create();
-            for (int slot=0; slot < iModularItem.getSlots(); slot++) {
-                ItemStack module = iModularItem.getStackInSlot(slot);
-                if (!module.isEmpty()) {
-                    modules.add(module);
+            for (int slot = 0; slot < iModularItem.size(); slot++) {
+                int count = iModularItem.getAmountAsInt(slot);
+                if (count > 0) {
+                    ItemStack module = iModularItem.getResource(slot).toStack(count);
+                    if (!module.isEmpty()) {
+                        modules.add(module);
+                    }
                 }
             }
 
             IModularItem iModularItemDest = NuminaCapabilities.getModularItemOrModeChangingCapability(itemstack);
-            if(iModularItemDest != null && !modules.isEmpty()) {
-                // Copy the render tag
+            if (iModularItemDest != null && !modules.isEmpty()) {
                 IModelSpec specDest = itemstack.getCapability(NuminaCapabilities.RENDER);
-                if(renderTag != null && !renderTag.isEmpty() && specDest != null) {
+                if (renderTag != null && !renderTag.isEmpty() && specDest != null) {
                     specDest.setRenderTag(renderTag, NuminaConstants.RENDER_TAG);
                 }
-                // Copy the installed modules
+
                 for (ItemStack module : modules) {
-                    for (int slot = 0; slot < iModularItemDest.getSlots(); slot++) {
+                    for (int slot = 0; slot < iModularItemDest.size(); slot++) {
                         if (iModularItemDest.isModuleValidForPlacement(slot, module)) {
-                            iModularItemDest.insertItem(slot, module, false);
-                            break;
+                            try (Transaction tx = Transaction.openRoot()) {
+                                int inserted = iModularItemDest.insert(slot, ItemResource.of(module), module.getCount(), tx);
+                                if (inserted > 0) {
+                                    tx.commit();
+                                    break;
+                                }
+                            }
                         }
                     }
                 }
@@ -122,67 +127,46 @@ public class SmithingUpgradeRecipe implements SmithingRecipe {
         return itemstack;
     }
 
-    public ItemStack getResultItem(HolderLookup.Provider registries) {
-        return this.result;
+    @Override
+    public boolean showNotification() {
+        return true;
     }
 
-    public boolean isTemplateIngredient(ItemStack stack) {
-        return this.template.test(stack);
+    @Override
+    public String group() {
+        return "";
     }
 
-    public boolean isBaseIngredient(ItemStack stack) {
-        return this.base.test(stack);
+    @Override
+    public PlacementInfo placementInfo() {
+        return PlacementInfo.createFromOptionals(List.of(
+            Optional.of(this.template),
+            Optional.of(this.base),
+            Optional.of(this.addition.ingredient())
+        ));
     }
 
-    public boolean isAdditionIngredient(ItemStack stack) {
-        return this.addition.test(stack);
-    }
-
-    public RecipeSerializer<?> getSerializer() {
+    @Override
+    public RecipeSerializer<? extends SmithingRecipe> getSerializer() {
         return RecipeSerializersRegistry.SMITHING_UPGRADE_SERIALIZER.get();
     }
 
-    public boolean isIncomplete() {
-        return Stream.of(this.template, this.base).anyMatch(Ingredient::hasNoItems) || addition.count() == 0;
-    }
+    public static final MapCodec<SmithingUpgradeRecipe> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(
+            Ingredient.CODEC.fieldOf("template").forGetter(recipe -> recipe.template),
+            Ingredient.CODEC.fieldOf("base").forGetter(recipe -> recipe.base),
+            SizedIngredient.NESTED_CODEC.fieldOf("addition").forGetter(recipe -> recipe.addition),
+            ItemStackTemplate.CODEC.fieldOf("result").forGetter(recipe -> recipe.result)
+        ).apply(instance, SmithingUpgradeRecipe::new)
+    );
 
-    public static class SmithingUpgradeSerializer implements RecipeSerializer<SmithingUpgradeRecipe> {
-        private static final MapCodec<SmithingUpgradeRecipe> CODEC =
-            RecordCodecBuilder.mapCodec((instance) -> instance.group(
-                    Ingredient.CODEC.fieldOf("template").forGetter((recipe) -> recipe.template),
-                    Ingredient.CODEC.fieldOf("base").forGetter((recipe) -> recipe.base),
-                    SizedIngredient.NESTED_CODEC.fieldOf("addition").forGetter((recipe) -> recipe.addition),
-                    ItemStack.STRICT_CODEC.fieldOf("result").forGetter((recipe) -> recipe.result)
-                ).apply(instance, SmithingUpgradeRecipe::new)
-            );
+    public static final StreamCodec<RegistryFriendlyByteBuf, SmithingUpgradeRecipe> STREAM_CODEC = StreamCodec.composite(
+        Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.template,
+        Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.base,
+        SizedIngredient.STREAM_CODEC, recipe -> recipe.addition,
+        ItemStackTemplate.STREAM_CODEC, recipe -> recipe.result,
+        SmithingUpgradeRecipe::new
+    );
 
-        public static final StreamCodec<RegistryFriendlyByteBuf, SmithingUpgradeRecipe> STREAM_CODEC =
-            StreamCodec.of(SmithingUpgradeSerializer::toNetwork, SmithingUpgradeSerializer::fromNetwork);
-
-        public SmithingUpgradeSerializer() {
-        }
-
-        public MapCodec<SmithingUpgradeRecipe> codec() {
-            return CODEC;
-        }
-
-        public StreamCodec<RegistryFriendlyByteBuf, SmithingUpgradeRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
-
-        private static SmithingUpgradeRecipe fromNetwork(RegistryFriendlyByteBuf buffer) {
-            Ingredient template = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
-            Ingredient base = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
-            SizedIngredient addition = SizedIngredient.STREAM_CODEC.decode(buffer);
-            ItemStack itemstack = ItemStack.STREAM_CODEC.decode(buffer);
-            return new SmithingUpgradeRecipe(template, base, addition, itemstack);
-        }
-
-        private static void toNetwork(RegistryFriendlyByteBuf buffer, SmithingUpgradeRecipe recipe) {
-            Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.template);
-            Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.base);
-            SizedIngredient.STREAM_CODEC.encode(buffer, recipe.addition);
-            ItemStack.STREAM_CODEC.encode(buffer, recipe.result);
-        }
-    }
+    public static final RecipeSerializer<SmithingUpgradeRecipe> SERIALIZER = new RecipeSerializer<>(CODEC, STREAM_CODEC);
 }

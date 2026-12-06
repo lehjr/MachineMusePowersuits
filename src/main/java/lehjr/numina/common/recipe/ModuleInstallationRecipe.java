@@ -1,22 +1,22 @@
 package lehjr.numina.common.recipe;
 
+import com.mojang.serialization.MapCodec;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.registration.RecipeSerializersRegistry;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
-
 
 /**
  * Recipe for installing modules into a modular item without the use of a TinkerTable
@@ -26,8 +26,8 @@ import java.util.List;
  * }
  */
 public class ModuleInstallationRecipe extends CustomRecipe {
-    public ModuleInstallationRecipe(CraftingBookCategory categoryIn) {
-        super(categoryIn);
+    public ModuleInstallationRecipe() {
+        super();
     }
 
     @Override
@@ -35,12 +35,12 @@ public class ModuleInstallationRecipe extends CustomRecipe {
         List<Integer> modularItemSlots = new ArrayList<>();
         List<Integer> moduleSlots = new ArrayList<>();
 
-        for (int i=0; i < container.ingredientCount(); i ++) {
+        for (int i = 0; i < container.size(); i++) {
             ItemStack itemStack = container.getItem(i);
-            if(!itemStack.isEmpty()) {
+            if (!itemStack.isEmpty()) {
                 IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(itemStack);
                 IPowerModule pm = itemStack.getCapability(NuminaCapabilities.Module.POWER_MODULE);
-                if(iModularItem != null) {
+                if (iModularItem != null) {
                     modularItemSlots.add(i);
                 } else if (pm != null) {
                     moduleSlots.add(i);
@@ -55,14 +55,14 @@ public class ModuleInstallationRecipe extends CustomRecipe {
 
         ItemStack modularItem = container.getItem(modularItemSlots.getFirst());
         IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(modularItem);
-        if(iModularItem != null) {
-            return moduleSlots.stream().allMatch(index-> {
+        if (iModularItem != null) {
+            return moduleSlots.stream().allMatch(index -> {
                 ItemStack module = container.getItem(index);
-                if(iModularItem.isModuleInstalled(module)) {
+                if (iModularItem.isModuleInstalled(module)) {
                     return false;
                 }
-                for (int i=0; i< iModularItem.getSlots(); i++) {
-                    if(iModularItem.isModuleValidForPlacement(i, module)){
+                for (int i = 0; i < iModularItem.size(); i++) {
+                    if (iModularItem.isModuleValidForPlacement(i, module)) {
                         return true;
                     }
                 }
@@ -73,19 +73,19 @@ public class ModuleInstallationRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput container, @Nonnull HolderLookup.Provider provider) {
+    public ItemStack assemble(CraftingInput container) {
         List<Integer> modularItemSlots = new ArrayList<>();
         List<Integer> moduleSlots = new ArrayList<>();
 
-        for (int i=0; i < container.ingredientCount(); i ++) {
+        for (int i = 0; i < container.size(); i++) {
             ItemStack itemStack = container.getItem(i);
-            if(!itemStack.isEmpty()) {
+            if (!itemStack.isEmpty()) {
                 IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(itemStack);
-                if(iModularItem != null) {
+                if (iModularItem != null) {
                     modularItemSlots.add(i);
                 }
                 IPowerModule pm = itemStack.getCapability(NuminaCapabilities.Module.POWER_MODULE);
-                if(pm != null) {
+                if (pm != null) {
                     moduleSlots.add(i);
                 }
             }
@@ -93,58 +93,42 @@ public class ModuleInstallationRecipe extends CustomRecipe {
 
         ItemStack modularItem = container.getItem(modularItemSlots.getFirst()).copy();
         IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(modularItem);
-        if(iModularItem != null) {
-            for(Integer index : moduleSlots) {
+        if (iModularItem != null) {
+            for (Integer index : moduleSlots) {
                 ItemStack module = container.getItem(index);
-                if(iModularItem.isModuleInstalled(module)) {
+                if (iModularItem.isModuleInstalled(module)) {
                     return ItemStack.EMPTY;
                 } else {
-                    for (int i=0; i< iModularItem.getSlots(); i++) {
-                        if(iModularItem.isModuleValidForPlacement(i, module)){
-                            iModularItem.insertItem(i, module, false);
-                            break;
+                    for (int i = 0; i < iModularItem.size(); i++) {
+                        if (iModularItem.isModuleValidForPlacement(i, module)) {
+                            try (Transaction tx = Transaction.openRoot()) {
+                                int inserted = iModularItem.insert(i, ItemResource.of(module), module.getCount(), tx);
+                                if (inserted > 0) {
+                                    tx.commit();
+                                    break;
+                                }
+                            }
                         }
                     }
                 }
             }
             return iModularItem.getModularItemStack().copy();
         }
-
-//        // single module install
-//        ItemStack modularItem = container.getItem(modularItemSlots.getFirst()).copy();
-//        IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(modularItem);
-//        if(iModularItem != null) {
-//            ItemStack module = container.getItem(moduleSlots.getFirst());
-//            for (int i=0; i< iModularItem.getSlots(); i++) {
-//                if(iModularItem.isModuleValidForPlacement(i, module)){
-//                    iModularItem.insertItem(i, module, false);
-//                    break;
-//                }
-//            }
-//            return iModularItem.getModularItemStack().copy();
-//        }
         return ItemStack.EMPTY;
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width * height >= 2;
-    }
-
-    @Override
     public NonNullList<ItemStack> getRemainingItems(CraftingInput inv) {
-        return NonNullList.withSize(inv.ingredientCount(), ItemStack.EMPTY);
+        return NonNullList.withSize(inv.size(), ItemStack.EMPTY);
     }
 
+    public static final RecipeSerializer<ModuleInstallationRecipe> SERIALIZER = new RecipeSerializer<>(
+        MapCodec.unit(ModuleInstallationRecipe::new),
+        StreamCodec.unit(new ModuleInstallationRecipe())
+    );
+
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<? extends CustomRecipe> getSerializer() {
         return RecipeSerializersRegistry.ATTACHMENT.get();
     }
 }
-
-
-
-
-
-
-

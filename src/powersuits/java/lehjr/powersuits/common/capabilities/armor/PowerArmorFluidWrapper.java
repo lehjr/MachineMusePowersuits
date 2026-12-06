@@ -5,118 +5,77 @@ import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import static lehjr.numina.common.registration.NuminaCapabilities.getModularItem;
 
-public class PowerArmorFluidWrapper implements IFluidHandlerItem {
+public class PowerArmorFluidWrapper implements ResourceHandler<FluidResource> {
     int moduleIndex = -1;
-    // TODO: use this map in if multiple modules have fluid..
-//    Map<IFluidHandlerItem, Integer> fluidHandlers = new HashMap<>();
-    IFluidHandlerItem fluidHandler = null;
+    ResourceHandler<FluidResource> fluidHandler = null;
     IModularItem modularItem;
-    ItemStack container = ItemStack.EMPTY;
+    final ItemAccess hostAccess;
 
-    public PowerArmorFluidWrapper(ItemStack host) {
-        modularItem = getModularItem(host);
-        if(modularItem != null) {
+    public PowerArmorFluidWrapper(ItemStack host, ItemAccess hostAccess) {
+        this.hostAccess = hostAccess;
+        this.modularItem = getModularItem(host);
+        if (modularItem != null) {
             Pair<Integer, Integer> range = modularItem.getRangeForCategory(ModuleCategory.FLUID_STORAGE);
-            if(range.getFirst() >= 0 && range.getSecond() >= range.getFirst()) {
-                for(int i = range.getFirst(); i < range.getSecond(); i++) {
+            if (range != null && range.getFirst() >= 0 && range.getSecond() >= range.getFirst()) {
+                for (int i = range.getFirst(); i != range.getSecond(); i++) {
                     ItemStack module = modularItem.getStackInSlot(i);
-                    fluidHandler = module.getCapability(Capabilities.FluidHandler.ITEM);
-                    if(fluidHandler != null) {
-                        moduleIndex = i;
-                        container = module;
+                    ItemAccess moduleAccess = ItemAccess.forHandlerIndex(modularItem, i);
+                    ResourceHandler<FluidResource> candidate = module.getCapability(Capabilities.Fluid.ITEM, moduleAccess);
+                    if (candidate != null) {
+                        this.fluidHandler = candidate;
+                        this.moduleIndex = i;
                         break;
                     }
                 }
             }
-
-            // --------------------------------------
-//            Pair<Integer, Integer> range = modularItem.getRangeForCategory(ModuleCategory.FLUID_STORAGE);
-//            if(range.getFirst() >= 0 && range.getSecond() >= range.getFirst()) {
-//                for(int i = range.getFirst(); i < range.getSecond(); i++) {
-//                    ItemStack module = modularItem.getStackInSlot(i);
-//                    IFluidHandler fluidHandler= module.getCapability(Capabilities.FluidHandler.ITEM);
-//                    if(fluidHandler != null) {
-//                        fluidHandlers.put(fluidHandler, moduleIndex);
-//                    }
-//                }
-//            }
         }
     }
 
-    /**
-     * This probably doesn't matter that much since data is set on each fluid handler's data internally
-     * @return
-     */
     @Override
-    public ItemStack getContainer() {
-        return container;
+    public int size() {
+        return fluidHandler != null ? fluidHandler.size() : 0;
     }
 
     @Override
-    public int getTanks() {
-        if(fluidHandler != null) {
-            return fluidHandler.getTanks();
-        }
-        return 0;
+    public FluidResource getResource(int index) {
+        return fluidHandler != null ? fluidHandler.getResource(index) : FluidResource.EMPTY;
     }
 
     @Override
-    public FluidStack getFluidInTank(int i) {
-        if(fluidHandler != null) {
-            return fluidHandler.getFluidInTank(i);
-        }
-        return FluidStack.EMPTY;
+    public long getAmountAsLong(int index) {
+        return fluidHandler != null ? fluidHandler.getAmountAsLong(index) : 0L;
     }
 
     @Override
-    public int getTankCapacity(int i) {
-        if(fluidHandler != null) {
-            return fluidHandler.getTankCapacity(i);
+    public long getCapacityAsLong(int index, FluidResource resource) {
+        return fluidHandler != null ? fluidHandler.getCapacityAsLong(index, resource) : 0L;
+    }
+
+    @Override
+    public boolean isValid(int index, FluidResource resource) {
+        return fluidHandler != null && fluidHandler.isValid(index, resource);
+    }
+
+    @Override
+    public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+        if (fluidHandler != null && modularItem != null) {
+            return fluidHandler.insert(index, resource, amount, transaction);
         }
         return 0;
     }
 
     @Override
-    public boolean isFluidValid(int i, FluidStack fluidStack) {
-        if(fluidHandler != null) {
-            return fluidHandler.isFluidValid(i, fluidStack);
+    public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+        if (fluidHandler != null && modularItem != null) {
+            return fluidHandler.extract(index, resource, amount, transaction);
         }
-        return false;
-    }
-
-    @Override
-    public int fill(FluidStack fluidStack, FluidAction fluidAction) {
-        if(fluidHandler != null && modularItem != null) {
-            int result = fluidHandler.fill(fluidStack, fluidAction);
-            modularItem.updateModuleInSlot(moduleIndex, fluidHandler.getContainer());
-            return result;
-        }
-
         return 0;
-    }
-
-    @Override
-    public FluidStack drain(FluidStack fluidStack, FluidAction fluidAction) {
-        if(fluidHandler != null && modularItem != null) {
-            FluidStack result = fluidHandler.drain(fluidStack, fluidAction);
-            modularItem.updateModuleInSlot(moduleIndex, fluidHandler.getContainer());
-            return result;
-        }
-        return FluidStack.EMPTY;
-    }
-
-    @Override
-    public FluidStack drain(int i, FluidAction fluidAction) {
-        if(fluidHandler != null && modularItem != null) {
-            FluidStack result = fluidHandler.drain(i, fluidAction);
-            modularItem.updateModuleInSlot(moduleIndex, fluidHandler.getContainer());
-            return result;
-        }
-        return FluidStack.EMPTY;
     }
 }

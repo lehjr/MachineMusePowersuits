@@ -1,17 +1,17 @@
 package lehjr.numina.client.gui.clickable;
 
-import com.mojang.blaze3d.platform.Lighting;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.common.capabilities.module.externalitems.IOtherModItemsAsModules;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
+import lehjr.numina.common.constants.NuminaIcons;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.IconUtils;
 import lehjr.numina.common.utils.StringUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -108,12 +108,24 @@ public class ClickableModule extends Clickable {
     @Override
     public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         if (!getModule().isEmpty()) {
-            IconUtils.drawModuleAt(gfx, left(), top(), getModule(), true);
+            int x = (int) Math.round(left());
+            int y = (int) Math.round(top());
+            gfx.item(getModule(), x, y);
+            gfx.itemDecorations(Minecraft.getInstance().font, getModule(), x, y);
+
             if (!allowed) {
                 String string = StringUtils.wrapMultipleFormatTags("X", StringUtils.FormatCodes.Bold, StringUtils.FormatCodes.DarkRed);
                 StringUtils.drawShadowedString(gfx, string, centerX() + 3, centerY() + 1);
             } else if (installed) {
-                IconUtils.getIcon().checkmark.draw(gfx, left() + 1, top() + 1, Color.LIGHT_GREEN);
+                gfx.blitSprite(
+                    RenderPipelines.GUI_TEXTURED,
+                    NuminaIcons.checkmark,
+                    x + 1,
+                    y + 1,
+                    16,
+                    16,
+                    Color.LIGHT_GREEN.getARGBInt()
+                );
             }
         }
     }

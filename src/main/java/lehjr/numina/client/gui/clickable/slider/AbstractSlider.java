@@ -1,18 +1,10 @@
 package lehjr.numina.client.gui.clickable.slider;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import lehjr.numina.client.gui.clickable.Clickable;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
-import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.utils.MathUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -78,7 +70,11 @@ public abstract class AbstractSlider extends Clickable implements ISlider {
             this.renderBg(gfx, mouseX, mouseY, partialTick);
             if (showTickLines && tickVal != 0) {
                 for (double val : calculateTickCoordinates()) {
-                    drawSingleLine(gfx, val, top(), val, bottom(), Color.WHITE);
+                    if (isHorizontal) {
+                        drawSingleLine(gfx, val, top(), val, bottom(), Color.WHITE);
+                    } else {
+                        drawSingleLine(gfx, left(), val, right(), val, Color.WHITE);
+                    }
                 }
             }
             this.renderKnob(gfx, mouseX, mouseY, partialTick);
@@ -225,16 +221,14 @@ public abstract class AbstractSlider extends Clickable implements ISlider {
         this.maxValue = max;
         return this;
     }
-
     void drawSingleLine(GuiGraphicsExtractor gfx, double xStart, double yStart, double xEnd, double yEnd, Color color) {
-        NuminaLogger.logDebug("fixme Abstract slider line");
-        PoseStack poseStack = gfx.pose();
-        Matrix4f matrix4f = poseStack.last().pose();
-        BufferBuilder builder = preDraw(VertexFormat.Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
-        RenderSystem.lineWidth(1);
-        builder.addVertex(matrix4f, (float) xStart, (float) yStart, getZLevel()).setColor(color.r, color.g, color.b, color.a);
-        builder.addVertex(matrix4f, (float) xEnd, (float) yEnd, getZLevel()).setColor(color.r, color.g, color.b, color.a);
-        postDraw(builder);
+        int x1 = (int) Math.round(Math.min(xStart, xEnd));
+        int y1 = (int) Math.round(Math.min(yStart, yEnd));
+        int x2 = (int) Math.round(Math.max(xStart, xEnd));
+        int y2 = (int) Math.round(Math.max(yStart, yEnd));
+        if (x1 == x2) x2++;
+        if (y1 == y2) y2++;
+        gfx.fill(x1, y1, x2, y2, color.getARGBInt());
     }
 
     public IUpdated updated;

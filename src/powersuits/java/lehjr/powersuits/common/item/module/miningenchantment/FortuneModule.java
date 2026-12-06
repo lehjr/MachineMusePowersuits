@@ -17,6 +17,10 @@ import net.minecraft.world.level.Level;
 import javax.annotation.Nonnull;
 
 public class FortuneModule extends AbstractPowerModule {
+    public FortuneModule(Properties properties) {
+        super(properties);
+    }
+
     public static class TickingEnchantment extends EnchantmentModule {
         boolean added;
         boolean removed;

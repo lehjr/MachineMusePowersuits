@@ -11,7 +11,8 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
 
 import java.util.List;
@@ -19,9 +20,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 
-public record ShapedEnergyRecipePattern (int width, int height, NonNullList<Ingredient> ingredients, Optional<Data> data) {
-    /** @deprecated Neo: use {@link #getMaxWidth} and {@link #getMaxHeight} */ @Deprecated
-    private static final int MAX_SIZE = 3;
+public record ShapedEnergyRecipePattern(int width, int height, List<Optional<Ingredient>> ingredients, Optional<Data> data) {
     static int maxWidth = 3;
     static int maxHeight = 3;
 
@@ -33,24 +32,18 @@ public record ShapedEnergyRecipePattern (int width, int height, NonNullList<Ingr
         return maxHeight;
     }
 
-    /**
-     * Expand the max width and height allowed in the deserializer.
-     * This should be called by modders who add custom crafting tables that are larger than the vanilla 3x3.
-     * @param width your max recipe width
-     * @param height your max recipe height
-     */
     public static void setCraftingSize(int width, int height) {
         if (maxWidth < width) maxWidth = width;
         if (maxHeight < height) maxHeight = height;
     }
 
     public static final MapCodec<ShapedEnergyRecipePattern> MAP_CODEC = Data.MAP_CODEC
-            .flatXmap(
-                    ShapedEnergyRecipePattern::unpack,
-                    recipePattern -> recipePattern.data().map(DataResult::success).orElseGet(() -> DataResult.error(() -> "Cannot encode unpacked recipe"))
-            );
+        .flatXmap(
+            ShapedEnergyRecipePattern::unpack,
+            recipePattern -> recipePattern.data().map(DataResult::success).orElseGet(() -> DataResult.error(() -> "Cannot encode unpacked recipe"))
+        );
     public static final StreamCodec<RegistryFriendlyByteBuf, ShapedEnergyRecipePattern> STREAM_CODEC = StreamCodec.ofMember(
-            ShapedEnergyRecipePattern::toNetwork, ShapedEnergyRecipePattern::fromNetwork
+        ShapedEnergyRecipePattern::toNetwork, ShapedEnergyRecipePattern::fromNetwork
     );
 
     public static ShapedEnergyRecipePattern of(Map<Character, Ingredient> pKey, String... pPattern) {
@@ -58,15 +51,18 @@ public record ShapedEnergyRecipePattern (int width, int height, NonNullList<Ingr
     }
 
     public static ShapedEnergyRecipePattern of(Map<Character, Ingredient> pKey, List<String> pPattern) {
-        Data ShapedEnergyRecipePattern$data = new Data(pKey, pPattern);
-        return unpack(ShapedEnergyRecipePattern$data).getOrThrow();
+        Data data = new Data(pKey, pPattern);
+        return unpack(data).getOrThrow();
     }
 
     private static DataResult<ShapedEnergyRecipePattern> unpack(Data data) {
         String[] astring = shrink(data.pattern);
+        if (astring.length == 0) {
+            return DataResult.error(() -> "Invalid pattern: empty pattern not allowed");
+        }
         int i = astring[0].length();
         int j = astring.length;
-        NonNullList<Ingredient> nonnulllist = NonNullList.withSize(i * j, Ingredient.EMPTY);
+        NonNullList<Optional<Ingredient>> nonnulllist = NonNullList.withSize(i * j, Optional.empty());
         CharSet charset = new CharArraySet(data.key.keySet());
 
         for (int k = 0; k < astring.length; k++) {
@@ -74,9 +70,15 @@ public record ShapedEnergyRecipePattern (int width, int height, NonNullList<Ingr
 
             for (int l = 0; l < s.length(); l++) {
                 char c0 = s.charAt(l);
-                Ingredient ingredient = c0 == ' ' ? Ingredient.EMPTY : data.key.get(c0);
-                if (ingredient == null) {
-                    return DataResult.error(() -> "Pattern references symbol '" + c0 + "' but it's not defined in the key");
+                Optional<Ingredient> ingredient;
+                if (c0 == ' ') {
+                    ingredient = Optional.empty();
+                } else {
+                    Ingredient found = data.key.get(c0);
+                    if (found == null) {
+                        return DataResult.error(() -> "Pattern references symbol '" + c0 + "' but it's not defined in the key");
+                    }
+                    ingredient = Optional.of(found);
                 }
 
                 charset.remove(c0);
@@ -85,8 +87,8 @@ public record ShapedEnergyRecipePattern (int width, int height, NonNullList<Ingr
         }
 
         return !charset.isEmpty()
-                ? DataResult.error(() -> "Key defines symbols that aren't used in pattern: " + charset)
-                : DataResult.success(new ShapedEnergyRecipePattern(i, j, nonnulllist, Optional.of(data)));
+            ? DataResult.error(() -> "Key defines symbols that aren't used in pattern: " + charset)
+            : DataResult.success(new ShapedEnergyRecipePattern(i, j, nonnulllist, Optional.of(data)));
     }
 
     @VisibleForTesting
@@ -145,9 +147,9 @@ public record ShapedEnergyRecipePattern (int width, int height, NonNullList<Ingr
         return i;
     }
 
-    public boolean matches(CraftingContainer pContainer) {
-        for (int i = 0; i <= pContainer.getWidth() - this.width; i++) {
-            for (int j = 0; j <= pContainer.getHeight() - this.height; j++) {
+    public boolean matches(CraftingInput pContainer) {
+        for (int i = 0; i <= pContainer.width() - this.width; i++) {
+            for (int j = 0; j <= pContainer.height() - this.height; j++) {
                 if (this.matches(pContainer, i, j, true)) {
                     return true;
                 }
@@ -161,12 +163,12 @@ public record ShapedEnergyRecipePattern (int width, int height, NonNullList<Ingr
         return false;
     }
 
-    private boolean matches(CraftingContainer pContainer, int pStartX, int pStartY, boolean pReverse) {
-        for (int i = 0; i < pContainer.getWidth(); i++) {
-            for (int j = 0; j < pContainer.getHeight(); j++) {
+    private boolean matches(CraftingInput pContainer, int pStartX, int pStartY, boolean pReverse) {
+        for (int i = 0; i < pContainer.width(); i++) {
+            for (int j = 0; j < pContainer.height(); j++) {
                 int k = i - pStartX;
                 int l = j - pStartY;
-                Ingredient ingredient = Ingredient.EMPTY;
+                Optional<Ingredient> ingredient = Optional.empty();
                 if (k >= 0 && l >= 0 && k < this.width && l < this.height) {
                     if (pReverse) {
                         ingredient = this.ingredients.get(this.width - k - 1 + l * this.width);
@@ -175,7 +177,12 @@ public record ShapedEnergyRecipePattern (int width, int height, NonNullList<Ingr
                     }
                 }
 
-                if (!ingredient.test(pContainer.getItem(i + j * pContainer.getWidth()))) {
+                ItemStack stack = pContainer.getItem(i + j * pContainer.width());
+                if (ingredient.isPresent()) {
+                    if (!ingredient.get().test(stack)) {
+                        return false;
+                    }
+                } else if (!stack.isEmpty()) {
                     return false;
                 }
             }
@@ -188,20 +195,20 @@ public record ShapedEnergyRecipePattern (int width, int height, NonNullList<Ingr
         byteBuf.writeVarInt(this.width);
         byteBuf.writeVarInt(this.height);
 
-        for (Ingredient ingredient : this.ingredients) {
-            Ingredient.CONTENTS_STREAM_CODEC.encode(byteBuf, ingredient);
+        for (Optional<Ingredient> ingredient : this.ingredients) {
+            Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC.encode(byteBuf, ingredient);
         }
     }
 
     private static ShapedEnergyRecipePattern fromNetwork(RegistryFriendlyByteBuf byteBuf) {
         int i = byteBuf.readVarInt();
         int j = byteBuf.readVarInt();
-        NonNullList<Ingredient> nonnulllist = NonNullList.withSize(i * j, Ingredient.EMPTY);
-        nonnulllist.replaceAll(p_319733_ -> Ingredient.CONTENTS_STREAM_CODEC.decode(byteBuf));
+        NonNullList<Optional<Ingredient>> nonnulllist = NonNullList.withSize(i * j, Optional.empty());
+        nonnulllist.replaceAll(ignored -> Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC.decode(byteBuf));
         return new ShapedEnergyRecipePattern(i, j, nonnulllist, Optional.empty());
     }
 
-    public static record Data(Map<Character, Ingredient> key, List<String> pattern) {
+    public record Data(Map<Character, Ingredient> key, List<String> pattern) {
         private static final Codec<List<String>> PATTERN_CODEC = Codec.STRING.listOf().comapFlatMap(strings -> {
             if (strings.size() > maxHeight) {
                 return DataResult.error(() -> "Invalid pattern: too many rows, %s is maximum".formatted(maxHeight));
@@ -233,9 +240,9 @@ public record ShapedEnergyRecipePattern (int width, int height, NonNullList<Ingr
         }, String::valueOf);
 
         public static final MapCodec<Data> MAP_CODEC = RecordCodecBuilder.mapCodec(instance ->
-                instance.group(
-                                ExtraCodecs.strictUnboundedMap(SYMBOL_CODEC, Ingredient.CODEC_NONEMPTY).fieldOf("key").forGetter(data -> data.key),
-                                PATTERN_CODEC.fieldOf("pattern").forGetter(data -> data.pattern)
-                        ).apply(instance, Data::new));
+            instance.group(
+                ExtraCodecs.strictUnboundedMap(SYMBOL_CODEC, Ingredient.CODEC).fieldOf("key").forGetter(data -> data.key),
+                PATTERN_CODEC.fieldOf("pattern").forGetter(data -> data.pattern)
+            ).apply(instance, Data::new));
     }
 }

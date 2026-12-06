@@ -163,10 +163,12 @@ def setupTasks(SourceSet sourceSet) {
                 minecraft_version      : minecraft_version,
                 minecraft_version_range: minecraft_version_range,
                 neo_version            : neo_version,
+                neo_version_range      : neo_version_range,
                 mod_id                 : mod_id,
                 mod_name               : mod_name,
                 mod_license            : mod_license,
                 mod_version            : mod_version,
+                loader_version_range   : loader_version_range
         ]
 
         //Mark the properties as inputs so that when they change things update
@@ -321,18 +323,41 @@ static void exclusiveRepo(RepositoryHandler handler, String url, Consumer<Inclus
 }
 
 repositories {
-    RepositoryHandler handler ->
-//        exclusiveRepo(handler, 'https://maven.blamejared.com', filter -> {
-//            filter.includeGroup('org.openzen.zencode')
-//        })
-        gradlePluginPortal()
-        mavenLocal()
-        flatDir {
-            dirs("${project.rootDir}/libs")
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "BlameJared"
+                url = uri("https://maven.blamejared.com/")
+            }
         }
+        filter {
+            includeGroup("org.openzen.zencode")
+            includeGroup("mezz.jei")
+            includeGroup "net.mezzdev.config"
+        }
+    }
+    gradlePluginPortal()
+    mavenLocal()
+    flatDir {
+        dirs("${project.rootDir}/libs")
+    }
 }
 
 dependencies {
+    compileOnly "mezz.jei:jei-26.3-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-26.3-neoforge-api:${jei_version}"
+    localRuntime "mezz.jei:jei-26.3-neoforge:${jei_version}"
+
+    compileOnly "net.mezzdev.config:mezz_config-26.3-config-api:0.7.1"
+    runtimeOnly "net.mezzdev.config:mezz_config-26.3-neoforge:0.7.1"
+
+//    // Compile against the common API (replace MC_VERSION and VERSION, e.g., 1.21.11 and 0.6.6)
+//    compileOnly "net.mezzdev.config:mezz_config-${mc_version}-config-api:${mezz_config_version}"
+//
+//    // Run with the loader-specific mod in dev (e.g., fabric, forge, or neoforge)
+//    runtimeOnly "net.mezzdev.config:mezz_config-${mc_version}-${loader}:${mezz_config_version}"
+
+
 //    localRuntime("blank:appliedenergistics2-19.2.17")
 //    localRuntime "blank:guideme-21.1.15"
 //    localRuntime "blank:ae2jeiintegration-1.2.0"

@@ -19,12 +19,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class KBDisplay extends DrawableRect {
@@ -43,41 +43,49 @@ public class KBDisplay extends DrawableRect {
     }
 
     public void addKeyBind(MPSKeyMapping kb) {
-        if (!boundKeybinds.contains(kb)){
+        if (!boundKeybinds.contains(kb)) {
             boundKeybinds.add(kb);
         }
     }
 
     void refreshKBList() {
+        LocalPlayer player = getPlayer();
+        if (player == null) {
+            return;
+        }
+
         // clear the map first...
         keybindsToRender.clear();
 
         List<MPSKeyMapping> syncKBList = new ArrayList<>();
 
         // ...then filter and repopulate it
-        for (MPSKeyMapping  kb : boundKeybinds) {
-            if(kb.showOnHud) {
+        for (MPSKeyMapping kb : boundKeybinds) {
+            if (kb.showOnHud) {
                 boolean installed = false;
                 boolean active = false;
                 // just using the icon
-                Item module = BuiltInRegistries.ITEM.get(kb.registryName);
+                Item module = BuiltInRegistries.ITEM.getValue(kb.registryName);
+                if (module == Items.AIR) {
+                    continue;
+                }
                 for (EquipmentSlot slot : EquipmentSlot.values()) {
-                    IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(getPlayer().getItemBySlot(slot));
-                    if(iModularItem != null) {
+                    IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(player.getItemBySlot(slot));
+                    if (iModularItem != null) {
                         int index = iModularItem.findInstalledModule(module);
                         if (index != -1) {
                             installed = true;
                             if (iModularItem instanceof IModeChangingItem mci) {
-                                if(index >= 0 && index < mci.getSlots()) {
+                                if (index >= 0 && index < mci.size()) {
                                     // check if selected module is the module and if it's online and allowed
-                                    if(index == mci.getActiveMode()) {
+                                    if (index == mci.getActiveMode()) {
                                         active = mci.hasActiveModule(index, module);
                                     } else {
                                         // see if the module in question is a block breaking module that doesn't need to be selected to work
                                         IPowerModule pm = mci.getModuleCapability(mci.getStackInSlot(index));
-                                        if(pm != null && pm.isAllowed() && pm.isModuleOnline()) {
+                                        if (pm != null && pm.isAllowed() && pm.isModuleOnline()) {
                                             for (String group : List.of("shovel", "axe", "pickaxe", "hoe", "shears")) {
-                                                if(pm.isGroup(group)) {
+                                                if (pm.isGroup(group)) {
                                                     active = true;
                                                     break;
                                                 }
@@ -90,14 +98,9 @@ public class KBDisplay extends DrawableRect {
                             }
                         }
                     }
-
-//                    // stop at the first active instance // keep going anyway so we can sync
-//                    if(active) {
-//                        break;
-//                    }
                 }
                 if (installed) {
-                    if(keybindsToRender.containsKey(kb) && keybindsToRender.get(kb) != active) {
+                    if (keybindsToRender.containsKey(kb) && keybindsToRender.get(kb) != active) {
                         syncKBList.add(kb);
                     } else {
                         keybindsToRender.put(kb, active);
@@ -106,8 +109,8 @@ public class KBDisplay extends DrawableRect {
             }
         }
 
-        if(!syncKBList.isEmpty()) {
-            for(MPSKeyMapping kb : syncKBList) {
+        if (!syncKBList.isEmpty()) {
+            for (MPSKeyMapping kb : syncKBList) {
                 kb.syncModules(true);
             }
         }
@@ -119,19 +122,19 @@ public class KBDisplay extends DrawableRect {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
-        if(keybindsToRender.isEmpty()) {
+        if (keybindsToRender.isEmpty()) {
             return;
         }
         float stringwidth = (float) StringUtils.getFontRenderer().width(getLabel());
-        setWidth(stringwidth + 8 + keybindsToRender.keySet().stream().toList().size() * 18);
+        setWidth(stringwidth + 8 + keybindsToRender.size() * 18);
         super.extractRenderState(gfx, 0, 0, partialTick);
         AtomicBoolean kbToggleVal = new AtomicBoolean(false);
         AtomicDouble x = new AtomicDouble(left() + stringwidth + 8);
 
-        keybindsToRender.forEach((kb, active)-> {
+        keybindsToRender.forEach((kb, active) -> {
             // just using the icon
-            ItemStack module = new ItemStack(Objects.requireNonNull(BuiltInRegistries.ITEM.get(kb.registryName)));
-            if(active) {
+            ItemStack module = new ItemStack(BuiltInRegistries.ITEM.getValue(kb.registryName));
+            if (active) {
                 kbToggleVal.set(true);
             }
 
@@ -139,9 +142,8 @@ public class KBDisplay extends DrawableRect {
             x.getAndAdd(16);
         });
 
-        gfx.pose().pushPose();
-        gfx.pose().translate(0,0,100);
+        gfx.pose().pushMatrix();
         StringUtils.drawLeftAlignedText(gfx, getLabel(), (float) left() + 4, (float) top() + 9, (kbToggleVal.get()) ? Color.GREEN : Color.RED);
-        gfx.pose().popPose();
+        gfx.pose().popMatrix();
     }
 }

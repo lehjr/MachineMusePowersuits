@@ -5,8 +5,6 @@ import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.ItemUtils;
 import lehjr.powersuits.common.constants.MPSConstants;
-import lehjr.powersuits.common.network.MPSPackets;
-import lehjr.powersuits.common.network.packets.clientbound.SetSprintAssistDoubleClientBound;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -45,11 +43,6 @@ public record SetSprintAssistDoubleAndDrainServerBound(double boost, int drainAm
             packetBuffer.readInt());
     }
 
-    // probably not needed
-    public static void sendToClient(ServerPlayer player, int value) {
-                MPSPackets.sendToPlayer(new SetSprintAssistDoubleClientBound(value), player);
-    }
-
     public static void handle(SetSprintAssistDoubleAndDrainServerBound data, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             Player player = ctx.player();
@@ -59,7 +52,7 @@ public record SetSprintAssistDoubleAndDrainServerBound(double boost, int drainAm
             if(((ServerPlayer) player).connection.clientIsFloating) {
                 valueToSet = 0;
             }
-            if (player.getAbilities().flying || player.isPassenger() || player.isFallFlying()  || player.isInWaterOrBubble()) {
+            if (player.getAbilities().flying || player.isPassenger() || player.isFallFlying()  || player.isInLiquid()) {
                 valueToSet = 0;
             }
 

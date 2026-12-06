@@ -1,94 +1,76 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.powersuits.client.render.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.utils.TagUtils;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.entity.LuxCapacitorEntity;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.common.util.TransformationHelper;
-import org.jetbrains.annotations.NotNull;
-import org.joml.Vector3f;
+import org.joml.Matrix4f;
 
-import javax.annotation.Nullable;
-import java.util.Random;
+public class LuxCapacitorEntityRenderer extends EntityRenderer<LuxCapacitorEntity, LuxCapacitorEntityRenderer.LuxCapacitorRenderState> {
+    private final ItemModelResolver itemModelResolver;
 
-public class LuxCapacitorEntityRenderer extends EntityRenderer<LuxCapacitorEntity> {
-    public LuxCapacitorEntityRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager);
+    public LuxCapacitorEntityRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        this.itemModelResolver = context.getItemModelResolver();
     }
 
-    @Nullable
-    @Override
-    public Identifier getTextureLocation(LuxCapacitorEntity luxCapacitorEntity) {
-        return null;
-    }
-
-    private final Random random = new Random();
-
-    ItemStack getStack(Color color) {
-        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(MPSConstants.LUX_CAPACITOR));
+    private static ItemStack getStack(Color color) {
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(MPSConstants.LUX_CAPACITOR));
         return TagUtils.setColor(stack, color);
     }
 
     @Override
-    public void render(LuxCapacitorEntity entityIn, float entityYaw, float partialTicks, PoseStack matrixStackIn, @NotNull MultiBufferSource bufferIn, int packedLightIn) {
-        matrixStackIn.pushPose();
-        ItemStack itemstack = getStack(entityIn.getColor());
-        int i = itemstack.isEmpty() ? 187 : Item.getId(itemstack.getItem()) + itemstack.getDamageValue();
-        this.random.setSeed((long) i);
-        BakedModel ibakedmodel = Minecraft.getInstance().getItemRenderer().getModel(itemstack, entityIn.level(), (LivingEntity) null, entityIn.getId());
-        int time = (int) System.currentTimeMillis() % 360;
-        matrixStackIn.mulPose(TransformationHelper.quatFromXYZ(new Vector3f(0, time * 0.5F, 0), true));
-        matrixStackIn.scale(1.8F, 1.8F, 1.8F);
+    public LuxCapacitorRenderState createRenderState() {
+        return new LuxCapacitorRenderState();
+    }
 
-        boolean flag = ibakedmodel.isGui3d();
-        matrixStackIn.pushPose();
-        Minecraft.getInstance().getItemRenderer().render(itemstack, ItemDisplayContext.GROUND, false, matrixStackIn, bufferIn, packedLightIn, OverlayTexture.NO_OVERLAY, ibakedmodel);
-        matrixStackIn.popPose();
+    @Override
+    public void extractRenderState(LuxCapacitorEntity entity, LuxCapacitorRenderState renderState, float partialTick) {
+        super.extractRenderState(entity, renderState, partialTick);
+        int time = (int) (System.currentTimeMillis() % 360L);
+        renderState.spinDegrees = time * 0.5F;
 
-        // fixme ???? what is this for?
-        if (!flag) {
-            matrixStackIn.translate(0.0, 0.0, 0.09375F);
-        }
-        matrixStackIn.popPose();
-        super.render(entityIn, entityYaw, partialTicks, matrixStackIn, bufferIn, packedLightIn);
+        ItemStack stack = getStack(entity.getColor());
+        this.itemModelResolver.updateForNonLiving(renderState.item, stack, ItemDisplayContext.GROUND, entity);
+    }
+
+    @Override
+    public void submit(
+        LuxCapacitorRenderState renderState,
+        PoseStack poseStack,
+        SubmitNodeCollector submitNodeCollector,
+        CameraRenderState cameraRenderState
+    ) {
+        poseStack.pushPose();
+        poseStack.mulPose(Axis.YP.rotationDegrees(renderState.spinDegrees).get(new Matrix4f()));
+        poseStack.scale(1.8F, 1.8F, 1.8F);
+
+        renderState.item.submit(
+            poseStack,
+            submitNodeCollector,
+            renderState.lightCoords,
+            OverlayTexture.NO_OVERLAY,
+            renderState.outlineColor
+        );
+        poseStack.popPose();
+        super.submit(renderState, poseStack, submitNodeCollector, cameraRenderState);
+    }
+
+    public static class LuxCapacitorRenderState extends EntityRenderState {
+        public float spinDegrees;
+        public final ItemStackRenderState item = new ItemStackRenderState();
     }
 }

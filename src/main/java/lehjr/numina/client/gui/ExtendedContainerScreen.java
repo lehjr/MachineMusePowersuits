@@ -4,11 +4,11 @@ import lehjr.numina.client.gui.frame.IGuiFrame;
 import lehjr.numina.client.gui.geometry.IRect;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.common.container.slot.IHideableSlot;
-import lehjr.numina.common.container.slot.IIConProvider;
 import lehjr.numina.common.math.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -30,17 +30,14 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
     public ExtendedContainerScreen(T screenAbstractContainerMenu, Inventory inv, Component titleIn) {
         super(screenAbstractContainerMenu, inv, titleIn);
         frames = new ArrayList();
-        this.minecraft = Minecraft.getInstance();
     }
 
     public ExtendedContainerScreen(T screenAbstractContainerMenu, Inventory inv, Component titleIn, int guiWidth, int guiHeight) {
-        this(screenAbstractContainerMenu, inv, titleIn);
-        this.imageWidth = guiWidth;
-        this.imageHeight = guiHeight;
+        super(screenAbstractContainerMenu, inv, titleIn, guiWidth, guiHeight);
     }
 
     MusePoint2D getUlOffset () {
-        return new MusePoint2D(getGuiLeft(), getGuiTop());
+        return new MusePoint2D(leftPos, topPos);
     }
 
     public IContainerULOffSet.ulGetter ulGetter() {
@@ -48,27 +45,13 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
     }
 
     @Override
-    public void renderSlot(GuiGraphicsExtractor gfx, Slot slot) {
-        if (slot!= null && slot instanceof IHideableSlot) {
+    protected void extractSlot(GuiGraphicsExtractor gfx, Slot slot, int mouseX, int mouseY) {
+        if (slot instanceof IHideableSlot) {
             if (slot.isActive()) {
-                super.renderSlot(gfx, slot);
+                super.extractSlot(gfx, slot, mouseX, mouseY);
             }
-//            else {
-//                NuminaLogger.logDebug("index: "+ menu.slots.indexOf(slot));
-//            }
         } else {
-            super.renderSlot(gfx, slot);
-
-
-//            NuminaLogger.logDebug("index: "+ menu.slots.indexOf(slot) +", class: " + slot.getClass());
-        }
-
-        if (slot instanceof IIConProvider && slot.getItem().isEmpty() && slot.isActive() ) {
-//            NuminaLogger.logDebug("rendering");
-            gfx.pose().pushPose();
-            gfx.pose().translate(0,0,100);
-            ((IIConProvider) slot).drawIconAt(gfx.pose(), slot.x, slot.y, Color.WHITE);
-            gfx.pose().popPose();
+            super.extractSlot(gfx, slot, mouseX, mouseY);
         }
     }
 
@@ -91,15 +74,8 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
         frames.add(frame);
     }
 
-    /**
-     * inherited from AbstractContainerMenuScreen..
-     * @param gfx
-     * @param partialTick
-     * @param mouseX
-     * @param mouseY
-     */
     @Override
-    protected void renderBg(GuiGraphicsExtractor gfx, float partialTick, int mouseX, int mouseY) {
+    public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         update(mouseX, mouseY);
         renderFrames(gfx, mouseX, mouseY, partialTick);
     }
@@ -113,10 +89,11 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
     }
 
     @Override
-    public void renderLabels(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
-        super.renderLabels(gfx, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
+        super.extractLabels(gfx, mouseX, mouseY);
         renderFrameLabels(gfx, mouseX, mouseY);
     }
+
 
     public void renderFrameLabels(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
         frames.forEach(frame -> frame.renderLabels(gfx, mouseX, mouseY));
@@ -134,11 +111,11 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
      * Called when the mouse is clicked.
      */
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (frames.stream().anyMatch(frame->frame.mouseClicked(mouseX, mouseY, button))) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (frames.stream().anyMatch(frame -> frame.mouseClicked(event.x(), event.y(), event.button()))) {
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
@@ -152,28 +129,28 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
      * mouseUp
      */
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int which) {
-        if (frames.stream().anyMatch(frame->frame.mouseReleased(mouseX, mouseY, which))) {
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (frames.stream().anyMatch(frame -> frame.mouseReleased(event.x(), event.y(), event.button()))) {
             return true;
         }
-        return super.mouseReleased(mouseX, mouseY, which);
+        return super.mouseReleased(event);
     }
 
     @Override
-    public void renderTooltip(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
-        super.renderTooltip(gfx, mouseX, mouseY);
+    protected void extractTooltip(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
+        super.extractTooltip(gfx, mouseX, mouseY);
         List<Component> tooltip = getToolTip(mouseX, mouseY);
         if (tooltip != null) {
-            gfx.renderTooltip(Minecraft.getInstance().font, tooltip.stream().map(Component::getVisualOrderText).collect(Collectors.toList()), mouseX, mouseY);
+            gfx.setComponentTooltipForNextFrame(Minecraft.getInstance().font, tooltip, mouseX, mouseY);
         }
     }
 
     // FIXME: Temporary method for rendering tooltips for slots until I fix the GUI's using workarounds, or until I forget
-    public void superRenderTooltip(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
-            if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-                ItemStack itemstack = this.hoveredSlot.getItem();
-                gfx.renderTooltip(this.font, this.getTooltipFromContainerItem(itemstack), itemstack.getTooltipImage(), itemstack, mouseX, mouseY);
 
+    public void superRenderTooltip(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
+        if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
+            ItemStack itemstack = this.hoveredSlot.getItem();
+            gfx.setTooltipForNextFrame(this.font, this.getTooltipFromContainerItem(itemstack), itemstack.getTooltipImage(), itemstack, mouseX, mouseY);
         }
     }
 
@@ -188,68 +165,8 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
         return null;
     }
 
-    public void setXSize(int xSize) {
-        this.imageWidth = xSize;
-        this.leftPos = (this.width - getXSize()) / 2;
-    }
-
-    public void setYSize(int ySize) {
-        this.imageHeight = ySize;
-        this.topPos = (this.height - getYSize()) / 2;
-    }
-
     public MusePoint2D center() {
-        return new MusePoint2D(getGuiLeft(), getGuiTop()).plus(getXSize() * 0.5, getYSize() * 0.5);
-    }
-
-    /**
-     * Returns absolute screen coordinates (int 0 to width) from a relative
-     * coordinate (float -1.0F to +1.0F)
-     *
-     * @param relx Relative X coordinate
-     * @return Absolute X coordinate
-     */
-    public int absX(double relx) {
-        int absx = (int) ((relx + 1) * getXSize() / 2);
-        int xpadding = (width - getXSize()) / 2;
-        return absx + xpadding;
-    }
-
-    /**
-     * Returns relative coordinate (float -1.0F to +1.0F) from absolute
-     * coordinates (int 0 to width)
-     */
-    public int relX(double absx) {
-        int padding = (width - getXSize()) / 2;
-        return (int) ((absx - padding) * 2 / getXSize() - 1);
-    }
-
-    /**
-     * Returns absolute screen coordinates (int 0 to width) from a relative
-     * coordinate (float -1.0F to +1.0F)
-     *
-     * @param rely Relative Y coordinate
-     * @return Absolute Y coordinate
-     */
-    public int absY(double rely) {
-        int absy = (int) ((rely + 1) * getYSize() / 2);
-        int ypadding = (height - getYSize()) / 2;
-        return absy + ypadding;
-    }
-
-    /**
-     * Returns relative coordinate (float -1.0F to +1.0F) from absolute
-     * coordinates (int 0 to width)
-     */
-    public int relY(float absy) {
-        int padding = (height - getYSize()) / 2;
-        return (int) ((absy - padding) * 2 / getYSize() - 1);
-    }
-
-    @Override
-    public Minecraft getMinecraft() {
-        this.minecraft = Minecraft.getInstance();
-        return this.minecraft;
+        return new MusePoint2D(leftPos, topPos).plus(width * 0.5, height * 0.5);
     }
 
     protected IRect belowMe;
@@ -306,7 +223,7 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
 
     @Override
     public IRect setWidth(double value) {
-        this.imageWidth = (int) value;
+//        this.imageWidth = (int) value;
         return this;
     }
 
@@ -317,7 +234,7 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
 
     @Override
     public IRect setHeight(double value) {
-        this.imageHeight = (int) value;
+//        this.imageHeight = (int) value;
         return this;
     }
 

@@ -3,6 +3,7 @@ package lehjr.powersuits.common.item.module.energygeneration.kinetic;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
+import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
@@ -12,14 +13,18 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 public class KineticGeneratorModule extends AbstractPowerModule {
+    public KineticGeneratorModule(Properties properties) {
+        super(properties);
+    }
+
     public static class KineticGeneratorTickingCapability extends PlayerTickModule {
 
         public KineticGeneratorTickingCapability(ItemStack module) {
             super(module, ModuleCategory.ENERGY_GENERATION, ModuleTarget.LEGSONLY);
-            //                addBaseProperty(MPSConstants.ENERGY_GENERATION, 2000);
-            //                addTradeoffProperty(MPSConstants.ENERGY_GENERATED, MPSConstants.ENERGY_GENERATION, 6000, "FE");
-            //                addBaseProperty(MPSConstants.MOVEMENT_RESISTANCE, 0.01F);
-            //                addTradeoffProperty(MPSConstants.ENERGY_GENERATED, MPSConstants.MOVEMENT_RESISTANCE, 0.49F, "%");
+                            addBaseProperty(MPSConstants.ENERGY_GENERATION, 2000);
+                            addTradeoffProperty(MPSConstants.ENERGY_GENERATED, MPSConstants.ENERGY_GENERATION, 6000, "FE");
+                            addBaseProperty(NuminaConstants.MOVEMENT_RESISTANCE, 0.01F);
+                            addTradeoffProperty(MPSConstants.ENERGY_GENERATED, NuminaConstants.MOVEMENT_RESISTANCE, 0.49F, "%");
         }
 
         @Override
@@ -51,7 +56,7 @@ public class KineticGeneratorModule extends AbstractPowerModule {
                     (player.level().getGameTime() % 20) == 0 &&
                     // player not jumping, flying, or riding
                     player.onGround()) {
-                    double distance = player.walkDist - player.walkDistO;
+                    double distance = Math.hypot(player.getX() - player.xo, player.getZ() - player.zo);
                     ElectricItemUtils.givePlayerEnergy(player, (int) (distance * 20 * applyPropertyModifiers(MPSConstants.ENERGY_GENERATION)), false);
                 }
             }

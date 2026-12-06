@@ -17,6 +17,10 @@ import javax.annotation.Nonnull;
 
 // Note: tried as an enchantment, but failed to function properly due to how block breaking code works
 public class AquaAffinityModule extends AbstractPowerModule {
+    public AquaAffinityModule(Properties properties) {
+        super(properties);
+    }
+
     public static class TickingEnchantment extends EnchantmentModule {
         public TickingEnchantment(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MINING_ENCHANTMENT, ModuleTarget.TOOLONLY);

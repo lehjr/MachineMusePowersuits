@@ -8,21 +8,21 @@ public class SmithingUpgradeCategoryExtension implements ISmithingCategoryExtens
 
     @Override
     public <T extends IIngredientAcceptor<T>> void setTemplate(SmithingUpgradeRecipe recipe, T acceptor) {
-        acceptor.addIngredients(recipe.templateIngredient());
+        recipe.templateIngredient().ifPresent(acceptor::add);
     }
 
     @Override
     public <T extends IIngredientAcceptor<T>> void setBase(SmithingUpgradeRecipe recipe, T acceptor) {
-        acceptor.addIngredients(recipe.baseIngredient());
+        acceptor.add(recipe.baseIngredient());
     }
 
     @Override
     public <T extends IIngredientAcceptor<T>> void setAddition(SmithingUpgradeRecipe recipe, T acceptor) {
-        acceptor.addItemStack(recipe.additionIngredientStack());
+        acceptor.add(recipe.additionIngredientStack());
     }
 
     @Override
     public <T extends IIngredientAcceptor<T>> void setOutput(SmithingUpgradeRecipe recipe, T acceptor) {
-        acceptor.addItemStack(recipe.resultStack());
+        acceptor.add(recipe.resultStack());
     }
 }

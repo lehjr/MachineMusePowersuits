@@ -16,6 +16,10 @@ import org.jetbrains.annotations.NotNull;
 
 public class SolarGeneratorModule extends AbstractPowerModule {
 
+    public SolarGeneratorModule(Properties properties) {
+        super(properties);
+    }
+
     public static class SolarGeneratorTickingCapability extends PlayerTickModule {
         int tier;
         public SolarGeneratorTickingCapability(ItemStack module, int tier) {
@@ -73,17 +77,19 @@ public class SolarGeneratorModule extends AbstractPowerModule {
 
         @Override
         public boolean onPlayerTickActive(Player player, Level level, @NotNull ItemStack item, int moduleIndex) {
-            Level world = player.level();
-            boolean isRaining, canRain = true;
-            if (world.getGameTime() % 20 == 0) {
-                canRain = world.getBiome(player.blockPosition()).value().hasPrecipitation();
+            if (level.isClientSide()) {
+                return false;
             }
-            isRaining = canRain && (world.isRaining() || world.isThundering());
-            boolean sunVisible = world.isDay() && !isRaining && world.canSeeSkyFromBelowWater(player.blockPosition().above());
-            boolean moonVisible = !world.isDay() && !isRaining && world.canSeeSkyFromBelowWater(player.blockPosition().above());
 
-            if (!world.isClientSide && world.dimensionType().hasSkyLight() && (world.getGameTime() % 80) == 0) {
-                float lightLevelScaled = (world.getBrightness(LightLayer.SKY, player.blockPosition().above()) - world.getSkyDarken())/15F;
+            if (level.dimensionType().hasSkyLight() && (level.getGameTime() % 80) == 0) {
+                boolean canRain = level.getBiome(player.blockPosition()).value().hasPrecipitation();
+                boolean isRaining = canRain && (level.isRaining() || level.isThundering());
+                boolean canSeeSky = level.canSeeSkyFromBelowWater(player.blockPosition().above());
+
+                boolean sunVisible = level.isBrightOutside() && !isRaining && canSeeSky;
+                boolean moonVisible = level.isDarkOutside() && !isRaining && canSeeSky;
+
+                float lightLevelScaled = (level.getBrightness(LightLayer.SKY, player.blockPosition().above()) - level.getSkyDarken()) / 15F;
 
                 if (sunVisible) {
                     ElectricItemUtils.givePlayerEnergy(player, (int) (applyPropertyModifiers(MPSConstants.ENERGY_GENERATION_DAY) * lightLevelScaled), false);

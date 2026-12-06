@@ -4,30 +4,27 @@ import lehjr.numina.common.capabilities.render.color.ColorAttachmentStorage;
 import lehjr.numina.common.capabilities.render.color.IColorTag;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.math.Color;
-import lehjr.powersuits.client.model.LuxCapHelper;
-import lehjr.powersuits.common.registration.MPSBlocks;
+import lehjr.powersuits.common.registration.MPSBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.util.Lazy;
-
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import java.util.Objects;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public class LuxCapacitorBlockEntity extends BlockEntity {
     private final ColorAttachmentStorage colorStorage = createColorStorage();
 
     public LuxCapacitorBlockEntity(BlockPos blockPos, BlockState state) {
-        super(MPSBlocks.LUX_CAP_BLOCK_ENTITY_TYPE.get(), blockPos, state);
-//        NuminaLogger.logDebug("placed luxCap at: " + blockPos + " with state " + state);
+        super(MPSBlockEntities.LUX_CAP_BLOCK_ENTITY_TYPE.get(), blockPos, state);
     }
 
     private final Lazy<IColorTag> colorHandler = Lazy.of(() -> colorStorage);
@@ -37,45 +34,20 @@ public class LuxCapacitorBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
-        tag.put(NuminaConstants.COLOR, colorStorage.serializeNBT(provider));
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        colorStorage.serialize(output.child(NuminaConstants.COLOR));
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
-        if(tag.contains(NuminaConstants.COLOR)) {
-            colorStorage.deserializeNBT(provider, Objects.requireNonNull(tag.get(NuminaConstants.COLOR)));
-        }
-    }
-
-    @Nonnull
-    @Override
-    public ModelData getModelData() {
-        return LuxCapHelper.getItemModelData(getStoredColor().getARGBInt());
-    }
-
-//    @Override
-//    public void requestModelDataUpdate() {
-//        super.requestModelDataUpdate();
-//    }
-
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider pRegistries) {
-        CompoundTag tag = super.getUpdateTag(pRegistries);
-        saveAdditional(tag, pRegistries);
-        return tag;
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        input.child(NuminaConstants.COLOR).ifPresent(colorStorage::deserialize);
     }
 
     @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider lookupProvider) {
-        super.handleUpdateTag(tag, lookupProvider);
-    }
-
-    @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider lookupProvider) {
-        super.onDataPacket(net, pkt, lookupProvider);
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return this.saveWithoutMetadata(registries);
     }
 
     @Nullable
@@ -84,19 +56,22 @@ public class LuxCapacitorBlockEntity extends BlockEntity {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    @Nonnull
+    @NonNull
     private ColorAttachmentStorage createColorStorage() {
         return new ColorAttachmentStorage(this) {
             @Override
             public void setColor(Color color) {
                 super.setColor(color);
-                requestModelDataUpdate(); // update the color data when created
+                if (level != null) {
+                    BlockState state = getBlockState();
+                    level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_ALL);
+                }
             }
         };
     }
 
     public void setColor(int argbColor) {
-       setColor(Color.fromARGB(argbColor));
+        setColor(Color.fromARGB(argbColor));
     }
 
     public void setColor(Color color) {
