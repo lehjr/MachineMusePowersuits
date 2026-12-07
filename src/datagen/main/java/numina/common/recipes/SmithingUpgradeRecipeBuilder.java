@@ -4,15 +4,21 @@ import lehjr.numina.common.recipe.SmithingUpgradeRecipe;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderOwner;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeUnlockAdvancementBuilder;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
@@ -25,7 +31,7 @@ public class SmithingUpgradeRecipeBuilder {
     private final SizedIngredient addition;
     private final RecipeCategory category;
     private final Item result;
-    private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
+    private final RecipeUnlockAdvancementBuilder advancementBuilder = new RecipeUnlockAdvancementBuilder();
 
     public SmithingUpgradeRecipeBuilder(Ingredient template, Ingredient base, SizedIngredient addition, RecipeCategory category, Item result) {
         this.category = category;
@@ -36,16 +42,17 @@ public class SmithingUpgradeRecipeBuilder {
     }
 
     public static SmithingUpgradeRecipeBuilder smithing(
-                                                                Ingredient template,
-                                                                Ingredient base,
-                                                                SizedIngredient addition,
-                                                                RecipeCategory category,
-                                                                Item result) {
+        Ingredient template,
+        Ingredient base,
+        SizedIngredient addition,
+        RecipeCategory category,
+        Item result
+    ) {
         return new SmithingUpgradeRecipeBuilder(template, base, addition, category, result);
     }
 
     public SmithingUpgradeRecipeBuilder unlockedBy(String key, Criterion<?> criterion) {
-        this.criteria.put(key, criterion);
+        this.advancementBuilder.unlockedBy(key, criterion);
         return this;
     }
 
@@ -63,19 +70,21 @@ public class SmithingUpgradeRecipeBuilder {
     }
 
     public void save(RecipeOutput recipeOutput, Identifier recipeId) {
-        this.ensureValid(recipeId);
-        Advancement.Builder advancementBuilder = recipeOutput.advancement()
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
-            .rewards(AdvancementRewards.Builder.recipe(recipeId))
-            .requirements(AdvancementRequirements.Strategy.OR);
-        this.criteria.forEach(advancementBuilder::addCriterion);
-        SmithingUpgradeRecipe smithingtransformrecipe = new SmithingUpgradeRecipe(this.template, this.base, this.addition, new ItemStack(this.result));
-        recipeOutput.accept(recipeId, smithingtransformrecipe, advancementBuilder.build(recipeId.withPrefix("recipes/" + this.category.getFolderName() + "/")));
+        ResourceKey<Recipe<?>> recipeKey = ResourceKey.create(Registries.RECIPE, recipeId);
+        this.save(recipeOutput, recipeKey);
     }
 
-    private void ensureValid(Identifier location) {
-        if (this.criteria.isEmpty()) {
-            throw new IllegalStateException("No way of obtaining recipe " + location);
-        }
+    public void save(RecipeOutput recipeOutput, ResourceKey<Recipe<?>> recipeKey) {
+        SmithingUpgradeRecipe smithingTransformRecipe = new SmithingUpgradeRecipe(
+            this.template,
+            this.base,
+            this.addition,
+            new ItemStackTemplate(this.result)
+        );
+        recipeOutput.accept(
+            recipeKey,
+            smithingTransformRecipe,
+            this.advancementBuilder.build(recipeOutput, recipeKey, this.category)
+        );
     }
 }

@@ -22,14 +22,13 @@ plugins {
 }
 
 tasks.named('wrapper', Wrapper).configure {
-    //Define wrapper values here so as to not have to always do so when updating gradlew.properties
-    gradleVersion = '9.2.1'
+    gradleVersion = '9.9.0'
     distributionType = Wrapper.DistributionType.ALL
 }
 
-tasks.named('updateDaemonJvm', UpdateDaemonJvm) {
+tasks.named('updateDaemonJvm', UpdateDaemonJvm, {
     languageVersion = JavaLanguageVersion.of("${java_version}")
-}
+})
 
 defaultTasks('build')
 
@@ -254,7 +253,6 @@ neoForge {
             if (javaToolchains.launcherFor(java.toolchain).map { it.metadata.vendor }.getOrElse('').contains('JetBrains')) {
                 jvmArguments.addAll('-XX:+IgnoreUnrecognizedVMOptions', '-XX:+AllowEnhancedClassRedefinition')
             }
-
             // Uncomment this to get verbose debug logging
             // logLevel = org.slf4j.event.Level.DEBUG
 
@@ -282,36 +280,35 @@ neoForge {
         }
 
         // Helper closure to share arguments between clientData and serverData
-        def configureDataRun = { run ->
+        def configureDataRun = { run, modId, outputDir, existingDir ->
             run.gameDirectory.value(runsFolder.dir('data'))
-            run.programArguments.addAll('--all', '--output', file('src/datagen/generated/').absolutePath,
-                    '--mod', 'numina', '--existing', file('src/main/resources/').absolutePath)
+            run.programArguments.addAll('--all', '--output', file(outputDir).absolutePath,
+                    '--mod', modId, '--existing', file(existingDir).absolutePath)
             run.sourceSet = sourceSets.runData
             run.loadedMods = [mods.numinaData, mods.powersuitsData]
-            run.programArguments.addAll('--mod', 'powersuits', '--existing', file('src/powersuits/resources/').absolutePath)
         }
 
-        clientData {
+        dataNumina {
             clientData()
-            configureDataRun(it)
+            configureDataRun(it, 'numina', 'src/datagen/generated/numina', 'src/main/resources/')
         }
 
-        serverData {
-            serverData()
-            configureDataRun(it)
+        dataPowersuits {
+            clientData()
+            configureDataRun(it, 'powersuits', 'src/datagen/generated/powersuits', 'src/powersuits/resources/')
         }
+
     }
 }
 
 tasks.register('runData') {
     group = 'moddev'
-    description = 'Runs both clientData and serverData generation tasks'
-    dependsOn('runClientData', 'runServerData')
+    description = 'Runs data generation tasks for Numina and Powersuits'
+    dependsOn('runDataNumina', 'runDataPowersuits')
 }
 
-// Ensure any jar without the necessary FML manifest attributes gets picked up via legacy classpath.
-configurations.clientDataAdditionalRuntimeClasspath.extendsFrom configurations.datagenNonMod
-configurations.serverDataAdditionalRuntimeClasspath.extendsFrom configurations.datagenNonMod
+configurations.dataNuminaAdditionalRuntimeClasspath.extendsFrom configurations.datagenNonMod
+configurations.dataPowersuitsAdditionalRuntimeClasspath.extendsFrom configurations.datagenNonMod
 
 static void exclusiveRepo(RepositoryHandler handler, String url, Consumer<InclusiveRepositoryContentDescriptor> filterSetup) {
     handler.exclusiveContent {

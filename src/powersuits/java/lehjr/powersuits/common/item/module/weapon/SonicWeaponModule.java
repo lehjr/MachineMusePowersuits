@@ -38,7 +38,7 @@
 //import org.jetbrains.annotations.NotNull;
 //
 //import javax.annotation.Nonnull;
-//import javax.annotation.Nullable;
+//import org.jspecify.annotations.Nullable;
 //
 // TODO: On hold until I figure out how to render the beam
 //
@@ -377,7 +377,7 @@
 ////import net.minecraftforge.common.util.LazyOptional;
 ////
 ////import javax.annotation.Nonnull;
-////import javax.annotation.Nullable;
+////import org.jspecify.annotations.Nullable;
 ////
 /////*
 ////See these for ideas:

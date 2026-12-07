@@ -23,7 +23,7 @@ public class ModeChangingIconOverlay {
                     if (modeChangingItemCap != null) {
                         modeChangingItemCap.drawModeChangeIcon(player, i, gfx, gfx.guiWidth(), gfx.guiHeight());
                     } else {
-                        IOtherModItemsAsModules foreignModuleCap = itemStack.getCapability(NuminaCapabilities.Module.EXTERNAL_MOD_ITEMS_AS_MODULES);
+                        IOtherModItemsAsModules foreignModuleCap = NuminaCapabilities.getOtherModItemsAsModules(itemStack);
                         if (foreignModuleCap != null) {
                             IModeChangingItem storedMCIC = foreignModuleCap.getStoredModeChangingModuleCapInStorage(NuminaCapabilities.getProvider(level));
                             if (storedMCIC != null) {

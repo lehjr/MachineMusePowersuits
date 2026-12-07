@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 /**
@@ -41,13 +41,14 @@ public class ClickableModule extends Clickable {
     Integer tier;
     Identifier regName;
 
-    public ClickableModule(@Nonnull ItemStack module, MusePoint2D position, int inventorySlot, ModuleCategory category) {
+    public ClickableModule(ItemStack module, MusePoint2D position, int inventorySlot, ModuleCategory category) {
         super(MusePoint2D.ZERO, new MusePoint2D(16, 16));
         super.setPosition(position);
         this.module = module;
         this.inventorySlot = inventorySlot;
         this.category = category;
-        IOtherModItemsAsModules otherCap = module.getCapability(NuminaCapabilities.Module.EXTERNAL_MOD_ITEMS_AS_MODULES);
+
+        IOtherModItemsAsModules otherCap = NuminaCapabilities.getOtherModItemsAsModules(module);
         if(otherCap != null) {
             allowed = otherCap.isAllowed();
             tier = otherCap.getTier();
@@ -129,11 +130,10 @@ public class ClickableModule extends Clickable {
         }
     }
 
-    public void setModule(@Nonnull ItemStack module) {
+    public void setModule(ItemStack module) {
         this.module = module;
     }
 
-    @Nonnull
     public ItemStack getModule() {
         return module;
     }

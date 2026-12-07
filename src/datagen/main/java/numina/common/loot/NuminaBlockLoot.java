@@ -3,22 +3,21 @@ package numina.common.loot;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaBlocks;
 import lehjr.numina.common.registration.NuminaCodecs;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.data.loot.packs.VanillaBlockLoot;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-
-import java.util.stream.Collectors;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 
 public class NuminaBlockLoot extends VanillaBlockLoot {
-    public NuminaBlockLoot(HolderLookup.Provider registries) {
-        super(registries);
+    public NuminaBlockLoot(LootTableSubProvider.Context context) {
+        super(context);
     }
 
     @Override
@@ -27,23 +26,28 @@ public class NuminaBlockLoot extends VanillaBlockLoot {
     }
 
     protected LootTable.Builder createChargedInventoryLoot(Block block) {
-        return LootTable.lootTable().withPool(this.
-            applyExplosionCondition(block, LootPool.lootPool()
-            .setRolls(ConstantValue.exactly(1.0F))
-            .add(LootItem.lootTableItem(block)
-            .apply(CopyComponentsFunction.copyComponents(
-            CopyComponentsFunction.Source.BLOCK_ENTITY)
-                .include(DataComponents.CONTAINER)
-                .include(NuminaCodecs.ENERGY)
-            ))));
+        return LootTable.lootTable().withPool(
+            this.applyExplosionCondition(
+                block,
+                LootPool.lootPool()
+                    .setRolls(ContextIntProviders.exactly(1))
+                    .add(
+                        LootItem.lootTableItem(block)
+                            .apply(
+                                CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
+                                    .include(DataComponents.CONTAINER)
+                                    .include(NuminaCodecs.ENERGY)
+                            )
+                    )
+            )
+        );
     }
 
     @Override
-    protected Iterable<Block> getKnownBlocks() {
-        return BuiltInRegistries.BLOCK.keySet().stream()
-                .filter(e -> e.getNamespace().equals(NuminaConstants.MOD_ID))
-                .map(BuiltInRegistries.BLOCK::get)
-                .collect(Collectors.toList());
+    public Iterable<Block> getKnownBlocks() {
+        return BuiltInRegistries.BLOCK.entrySet().stream()
+            .filter(e -> e.getKey().identifier().getNamespace().equals(NuminaConstants.MOD_ID))
+            .map(java.util.Map.Entry::getValue)
+            .toList();
     }
 }
-

@@ -2,26 +2,20 @@ package lehjr.numina.common.network.serverbound;
 
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.constants.NuminaConstants;
-import lehjr.numina.common.network.NuminaPackets;
-import lehjr.numina.common.network.clientbound.TweakRequestDoublePacketClientBound;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ItemUtils;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import javax.annotation.Nonnull;
-
 public record TweakRequestDoublePacketServerBound(EquipmentSlot slotType, Identifier moduleRegName, String tweakName, double tweakValue) implements CustomPacketPayload {
     public static final Type<TweakRequestDoublePacketServerBound> ID = new Type<>(Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "tweak_request_to_server"));
 
-    @Nonnull
     public Type<? extends CustomPacketPayload> type() {
         return ID;
     }
@@ -44,10 +38,6 @@ public record TweakRequestDoublePacketServerBound(EquipmentSlot slotType, Identi
             packetBuffer.readDouble());
     }
 
-    public static void sendToClient(ServerPlayer entity, EquipmentSlot slotType, Identifier moduleRegName, String tweakName, double tweakValue) {
-        NuminaPackets.sendToPlayer(new TweakRequestDoublePacketClientBound(slotType, moduleRegName, tweakName, tweakValue), entity);
-    }
-
     public static void handle(TweakRequestDoublePacketServerBound message, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             Player player = ctx.player();
@@ -56,7 +46,6 @@ public record TweakRequestDoublePacketServerBound(EquipmentSlot slotType, Identi
                 IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(stack);
                 if (iModularItem != null) {
                     iModularItem.setModuleDouble(message.moduleRegName, message.tweakName, message.tweakValue);
-                    sendToClient((ServerPlayer) player, message.slotType, message.moduleRegName, message.tweakName, message.tweakValue);
                 }
             }
         });

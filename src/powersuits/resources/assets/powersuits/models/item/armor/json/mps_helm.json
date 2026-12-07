@@ -1,6 +1,6 @@
 {
   "parent": "builtin/entity",
-  "loader": "numina:obj",
+  "loader": "neoforge:obj",
   "model": "powersuits:models/item/armor/mps_helm.obj",
   "flip_v": true,
   "textures": {

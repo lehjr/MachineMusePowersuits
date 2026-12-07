@@ -92,7 +92,7 @@ public class AdditionalInfo {
             }
         }
 
-        EnergyHandler energyHandler = stack.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(stack));
+        EnergyHandler energyHandler = NuminaCapabilities.getItemCapability(stack, Capabilities.Energy.ITEM);
         if (energyHandler != null) {
             components.add(Component.literal(I18n.get(NuminaConstants.TOOLTIP_BATTERY_ENERGY,
                     StringUtils.formatNumberShort(energyHandler.getAmountAsLong()),
@@ -140,18 +140,6 @@ public class AdditionalInfo {
 
         FluidInfo(Component displayName) {
             this.displayName = displayName;
-        }
-
-        public Component getDisplayName() {
-            return displayName;
-        }
-
-        public int getMaxAmount() {
-            return maxAmount;
-        }
-
-        public int getCurrentAmount() {
-            return currentAmount;
         }
 
         public FluidInfo addMax(int maxAmountIn) {

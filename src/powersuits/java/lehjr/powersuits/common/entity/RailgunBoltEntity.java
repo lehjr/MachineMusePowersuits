@@ -24,7 +24,7 @@
 //import net.minecraftforge.entity.IEntityAdditionalSpawnData;
 //import net.minecraftforge.network.NetworkHooks;
 //
-//import javax.annotation.Nullable;
+//import org.jspecify.annotations.Nullable;
 //
 //public class RailgunBoltEntity extends ThrowableProjectile implements IEntityAdditionalSpawnData {
 //    private double damage = 2.0D;

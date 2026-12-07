@@ -66,7 +66,7 @@ public class ModelManipFrame extends ScrollableFrame {
 
     @Nullable
     public IModelSpec getRenderCapability() {
-        return itemSelect.getModularItemOrEmpty().getCapability(NuminaCapabilities.RENDER);
+        return NuminaCapabilities.getRenderCapability(itemSelect.getModularItemOrEmpty());
     }
 
     @NonNull

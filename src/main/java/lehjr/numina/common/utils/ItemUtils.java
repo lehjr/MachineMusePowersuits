@@ -18,7 +18,7 @@ import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class ItemUtils {
     /**
@@ -69,7 +69,7 @@ public class ItemUtils {
         HolderLookup.Provider provider = NuminaCapabilities.getProvider(level);
 
         @Nullable
-        IOtherModItemsAsModules foreignModuleCap = itemStack.getCapability(NuminaCapabilities.Module.EXTERNAL_MOD_ITEMS_AS_MODULES);
+        IOtherModItemsAsModules foreignModuleCap = NuminaCapabilities.getOtherModItemsAsModules(itemStack);
         IModeChangingItem mcmi = NuminaCapabilities.getModeChangingModularItemOrStored(itemStack, provider);
         // held item is item from another mod
 
@@ -80,7 +80,7 @@ public class ItemUtils {
                 if (mcmi.returnForeignModuleToModularItem(itemStack)) {
                     mcmi.setActiveMode(mode);
                     newModule = mcmi.getActiveModule();
-                    IOtherModItemsAsModules foreignModuleCap1 = newModule.getCapability(NuminaCapabilities.Module.EXTERNAL_MOD_ITEMS_AS_MODULES);
+                    IOtherModItemsAsModules foreignModuleCap1 = NuminaCapabilities.getOtherModItemsAsModules(newModule);
                     if (foreignModuleCap1 != null) {
                         foreignModuleCap1.storeHostStack(NuminaCapabilities.getProvider(level), host.copy());
                         stackToSet = newModule.copy();
@@ -93,7 +93,7 @@ public class ItemUtils {
         } else if (mcmi != null) {
             mcmi.setActiveMode(mode);
             newModule = mcmi.getActiveModule();
-            IOtherModItemsAsModules foreignModuleCap1 = newModule.getCapability(NuminaCapabilities.Module.EXTERNAL_MOD_ITEMS_AS_MODULES);
+            IOtherModItemsAsModules foreignModuleCap1 = NuminaCapabilities.getOtherModItemsAsModules(newModule);
             if (foreignModuleCap1 != null) {
                 foreignModuleCap1.storeHostStack(NuminaCapabilities.getProvider(level), itemStack.copy());
                 stackToSet = newModule;

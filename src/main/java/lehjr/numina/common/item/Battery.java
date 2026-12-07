@@ -4,6 +4,7 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.powermodule.PowerModule;
 import lehjr.numina.common.config.NuminaCommonConfig;
+import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.AdditionalInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -63,7 +64,7 @@ public class Battery extends Item {
 
     @Override
     public boolean isBarVisible(ItemStack stack) {
-        EnergyHandler energyHandler = stack.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(stack));
+        EnergyHandler energyHandler = NuminaCapabilities.getItemCapability(stack, Capabilities.Energy.ITEM);
         if (energyHandler != null) {
             return energyHandler.getCapacityAsLong() > 0;
         }
@@ -72,7 +73,7 @@ public class Battery extends Item {
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        EnergyHandler energyHandler = stack.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(stack));
+        EnergyHandler energyHandler = NuminaCapabilities.getItemCapability(stack, Capabilities.Energy.ITEM);
         // prevent integer overflow by using double in calculation
         double retVal = 1D;
         if(energyHandler != null) {
@@ -83,7 +84,7 @@ public class Battery extends Item {
 
     @Override
     public int getBarColor(ItemStack stack) {
-        EnergyHandler energyHandler = stack.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(stack));
+        EnergyHandler energyHandler = NuminaCapabilities.getItemCapability(stack, Capabilities.Energy.ITEM);
         if (energyHandler == null) {
             return super.getBarColor(stack);
         }

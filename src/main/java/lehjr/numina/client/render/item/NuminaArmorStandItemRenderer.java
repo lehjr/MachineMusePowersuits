@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import lehjr.numina.common.constants.NuminaConstants;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.model.object.armorstand.ArmorStandArmorModel;
+import net.minecraft.client.model.object.armorstand.ArmorStandModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.NoDataSpecialModelRenderer;
@@ -15,10 +15,10 @@ import org.joml.Vector3fc;
 import java.util.function.Consumer;
 
 public class NuminaArmorStandItemRenderer implements NoDataSpecialModelRenderer {
-    private final ArmorStandArmorModel model;
+    private final ArmorStandModel model;
 
     public NuminaArmorStandItemRenderer(EntityModelSet modelSet) {
-        this.model = new ArmorStandArmorModel(modelSet.bakeLayer(ModelLayers.ARMOR_STAND));
+        this.model = new ArmorStandModel(modelSet.bakeLayer(ModelLayers.ARMOR_STAND));
     }
 
     @Override

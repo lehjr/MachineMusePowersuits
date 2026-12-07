@@ -225,7 +225,8 @@ public abstract class InventoryFrame extends ScrollableFrame implements IContain
 
 
     class SlotRect extends Rect implements IDrawableRect {
-        public final Identifier BACKGROUND = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "textures/gui/container/slot_rect.png");
+        public final Identifier BACKGROUND = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "container/slot/slot_rect");
+
         float zLevel = 0;
         int slot;
 
@@ -236,17 +237,13 @@ public abstract class InventoryFrame extends ScrollableFrame implements IContain
 
         @Override
         public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
-            gfx.blit(
+            gfx.blitSprite(
                 RenderPipelines.GUI_TEXTURED,
                 BACKGROUND,
                 (int) left(),
                 (int) top(),
-                0.0F,
-                0.0F,
                 (int) width(),
-                (int) height(),
-                18,
-                18
+                (int) height()
             );
         }
 

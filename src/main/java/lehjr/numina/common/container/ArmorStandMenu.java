@@ -62,7 +62,7 @@ public class ArmorStandMenu extends AbstractContainerMenu {
                 @Override
                 public boolean mayPickup(Player playerIn) {
                     ItemStack itemstack = this.getItem();
-                    return !itemstack.isEmpty() && !playerIn.isCreative() && !itemstack.has(DataComponents.CREATIVE_SLOT_LOCK) && super.mayPickup(playerIn);
+                    return !itemstack.isEmpty() && !itemstack.has(DataComponents.CREATIVE_SLOT_LOCK) && super.mayPickup(playerIn);
                 }
 
                 @Override
@@ -154,7 +154,7 @@ public class ArmorStandMenu extends AbstractContainerMenu {
                 @Override
                 public boolean mayPickup(Player playerIn) {
                     ItemStack itemstack = this.getItem();
-                    return !itemstack.isEmpty() && !playerIn.isCreative() && !itemstack.has(DataComponents.CREATIVE_SLOT_LOCK) && super.mayPickup(playerIn);
+                    return !itemstack.isEmpty() && !itemstack.has(DataComponents.CREATIVE_SLOT_LOCK) && super.mayPickup(playerIn);
                 }
 
                 @Override
@@ -215,13 +215,13 @@ public class ArmorStandMenu extends AbstractContainerMenu {
 
             // from Armor Stand to Player Inventory
             if (index < 6) {
-                if (!this.moveItemStackTo(itemstack1, 9, 45, true)) {
+                if (!this.moveItemStackTo(itemstack1, 10, 46, true)) {
                     return ItemStack.EMPTY;
                 }
 
                 // from Player Armor Slots to Player Inventory
             } else if (index < 10) {
-                if (!this.moveItemStackTo(itemstack1, 9, 45, false)) {
+                if (!this.moveItemStackTo(itemstack1, 10, 46, false)) {
                     return ItemStack.EMPTY;
                 }
 
@@ -255,13 +255,13 @@ public class ArmorStandMenu extends AbstractContainerMenu {
 
                 // player main inventory
             } else if (index < 37) {
-                if (!this.moveItemStackTo(itemstack1, 36, 45, false)) {
+                if (!this.moveItemStackTo(itemstack1, 37, 46, false)) {
                     return ItemStack.EMPTY;
                 }
 
                 // player hotbar
-            } else if (index < 45) {
-                if (!this.moveItemStackTo(itemstack1, 9, 36, false)) {
+            } else if (index < 46) {
+                if (!this.moveItemStackTo(itemstack1, 10, 37, false)) {
                     return ItemStack.EMPTY;
                 }
 

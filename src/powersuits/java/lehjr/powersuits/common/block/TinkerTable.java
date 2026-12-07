@@ -18,6 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -90,6 +91,11 @@ public class TinkerTable extends HorizontalDirectionalBlock implements SimpleWat
                         new InstallSalvageMenu(id, inventory, slotType, false, -1, -1),
                 Component.translatable(MPSConstants.GUI_INSTALL_SALVAGE));
 
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.INVISIBLE;
     }
 
     static final VoxelShape makeRotationZeroShape() {

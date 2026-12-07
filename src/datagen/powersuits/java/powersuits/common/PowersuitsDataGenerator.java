@@ -1,56 +1,48 @@
 package powersuits.common;
 
 import lehjr.powersuits.common.constants.MPSConstants;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.LootTableProvider;
+import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 import powersuits.client.lang.MPSLanguageProvider_EN_US;
-import powersuits.client.model.block.MPSBlockModelProvider;
-import powersuits.client.model.block.MPSBlockStateProvider;
-import powersuits.client.model.item.MPSItemModelProvider;
+import powersuits.client.model.MPSModelProvider;
 import powersuits.common.loot.MPSBlockLoot;
 import powersuits.common.loot.MPSBlockTagProvider;
 import powersuits.common.recipes.MPSRecipeGenerator;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
+import java.util.Set;
 
 @EventBusSubscriber(modid = MPSConstants.MOD_ID)
 public class PowersuitsDataGenerator {
 
     @SubscribeEvent
-    public static void gatherData(GatherDataEvent event) {
-        DataGenerator generator = event.getGenerator();
-        PackOutput output = generator.getPackOutput();
-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
-        ExistingFileHelper helper = event.getExistingFileHelper();
+    public static void gatherClientData(GatherDataEvent.Client event) {
+        event.createProvider(MPSLanguageProvider_EN_US::new);
+        event.createProvider(MPSModelProvider::new);
+//        event.createProvider(MPSSpriteSourceProvider::new);
+    }
 
-        //        //Client side data generators
-        generator.addProvider(event.includeClient(), new MPSLanguageProvider_EN_US(output));
-        generator.addProvider(event.includeClient(), new MPSItemModelProvider(output, helper));
-        generator.addProvider(event.includeClient(), new MPSBlockModelProvider(output, helper));
-        generator.addProvider(event.includeClient(), new MPSBlockStateProvider(output, helper));
+    @SubscribeEvent
+    public static void gatherServerData(GatherDataEvent.Server event) {
+        event.createProvider(MPSBlockTagProvider::new);
+    }
 
-        ////        translator.quit();
-        //
-        //        //Server side data generators
-        ////        generator.addProvider(event.includeServer(), new MPSLootTableProvider(generator));
-        generator.addProvider(event.includeServer(), new MPSBlockTagProvider(output, lookupProvider, helper));
+    @SubscribeEvent
+    public static void gatherRegistryEntries(GatherDataRegistryEntriesEvent event) {
+        event.add(RecipeProvider.asBootstrap(MPSRecipeGenerator::new));
 
-        generator.addProvider(event.includeServer(), new LootTableProvider(
-            output,
-            Collections.emptySet(),
-            List.of(new LootTableProvider.SubProviderEntry(MPSBlockLoot::new, LootContextParamSets.BLOCK)),
-            lookupProvider));
-
-        generator.addProvider(event.includeServer(), new MPSRecipeGenerator(output, lookupProvider));
-
+        event.add(
+            Registries.LOOT_TABLE,
+            new LootTableProvider(
+                Set.of(),
+                List.of(new LootTableProvider.SubProviderEntry(MPSBlockLoot::new, LootContextParamSets.BLOCK))
+            )
+        );
     }
 }

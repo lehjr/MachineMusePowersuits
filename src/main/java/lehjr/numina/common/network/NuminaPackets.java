@@ -1,10 +1,6 @@
 package lehjr.numina.common.network;
 
 import lehjr.numina.common.constants.NuminaConstants;
-import lehjr.numina.common.network.clientbound.ColorInfoPacketClientBound;
-import lehjr.numina.common.network.clientbound.CosmeticInfoPacketClientBound;
-import lehjr.numina.common.network.clientbound.ModeChangeRequestPacketClientBound;
-import lehjr.numina.common.network.clientbound.TweakRequestDoublePacketClientBound;
 import lehjr.numina.common.network.serverbound.BlockPositionPacketServerBound;
 import lehjr.numina.common.network.serverbound.BlockStateClearPacketServerBound;
 import lehjr.numina.common.network.serverbound.ColorInfoPacketServerBound;
@@ -47,21 +43,11 @@ public class NuminaPackets {
                 ColorInfoPacketServerBound.STREAM_CODEC,
                 ColorInfoPacketServerBound::handle);
 
-        registrar.playToClient(
-                ColorInfoPacketClientBound.ID,
-                ColorInfoPacketClientBound.STREAM_CODEC,
-                ColorInfoPacketClientBound::handle);
-
         // -----------------------------------------------------
         registrar.playToServer(
                 CosmeticInfoPacketServerBound.ID,
                 CosmeticInfoPacketServerBound.STREAM_CODEC,
                 CosmeticInfoPacketServerBound::handle);
-
-        registrar.playToClient(
-                CosmeticInfoPacketClientBound.ID,
-                CosmeticInfoPacketClientBound.STREAM_CODEC,
-                CosmeticInfoPacketClientBound::handle);
 
         // -----------------------------------------------------
         registrar.playToServer(
@@ -69,21 +55,11 @@ public class NuminaPackets {
                 ToggleRequestPacketServerBound.STREAM_CODEC,
                 ToggleRequestPacketServerBound::handle);
 
-//        registrar.playToClient(
-//                ToggleRequestPacketClientBound.ID,
-//                ToggleRequestPacketClientBound.STREAM_CODEC,
-//                ToggleRequestPacketClientBound::handle);
-
         // -----------------------------------------------------
         registrar.playToServer(
                 ModeChangeRequestPacketServerBound.ID,
                 ModeChangeRequestPacketServerBound.STREAM_CODEC,
                 ModeChangeRequestPacketServerBound::handle);
-
-        registrar.playToClient(
-                ModeChangeRequestPacketClientBound.ID,
-                ModeChangeRequestPacketClientBound.STREAM_CODEC,
-                ModeChangeRequestPacketClientBound::handle);
 
         // -----------------------------------------------------
         registrar.playToServer(
@@ -96,13 +72,7 @@ public class NuminaPackets {
                 TweakRequestDoublePacketServerBound.ID,
                 TweakRequestDoublePacketServerBound.STREAM_CODEC,
                 TweakRequestDoublePacketServerBound::handle);
-
-        registrar.playToClient(
-                TweakRequestDoublePacketClientBound.ID,
-                TweakRequestDoublePacketClientBound.STREAM_CODEC,
-                TweakRequestDoublePacketClientBound::handle);
     }
-
 
     public static void sendToServer(CustomPacketPayload message) {
         if (FMLEnvironment.getDist().isClient()) {

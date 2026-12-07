@@ -34,7 +34,7 @@ public class TinkerTableSpecialRenderer implements NoDataSpecialModelRenderer {
             PoseStack localStack = new PoseStack();
             localStack.last().pose().set(pose.pose());
             localStack.last().normal().set(pose.normal());
-            tinkerTableModel.renderToBuffer(localStack, consumer, packedLight, packedOverlay, WHITE);
+            tinkerTableModel.renderModel(localStack, consumer, packedLight, packedOverlay, WHITE);
         });
     }
 

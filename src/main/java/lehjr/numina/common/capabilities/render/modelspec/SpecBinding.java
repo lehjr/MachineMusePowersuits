@@ -2,7 +2,7 @@ package lehjr.numina.common.capabilities.render.modelspec;
 
 import net.minecraft.world.entity.EquipmentSlot;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class SpecBinding {
     private final MorphTarget target;

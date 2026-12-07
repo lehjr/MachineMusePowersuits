@@ -2,6 +2,7 @@ package lehjr.numina.common.jei;
 
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.item.Battery;
+import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.registration.NuminaCodecs;
 import lehjr.numina.common.registration.NuminaItems;
 import mezz.jei.api.IModPlugin;
@@ -72,14 +73,13 @@ public class NuminaJeiPlugin implements IModPlugin {
 
             // Create Fully Charged Variant
             ItemStack chargedStack = new ItemStack(batteryItem);
-            EnergyHandler energyHandler = chargedStack.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(chargedStack));
+            EnergyHandler energyHandler = NuminaCapabilities.getItemCapability(chargedStack, Capabilities.Energy.ITEM);
             if (energyHandler != null) {
                 chargedStack.set(NuminaCodecs.ENERGY, energyHandler.getCapacityAsInt());
             } else {
                 chargedStack.set(NuminaCodecs.ENERGY, 1000000);
             }
             batteryVariants.add(chargedStack);
-
         }
 
         if (!batteryVariants.isEmpty()) {

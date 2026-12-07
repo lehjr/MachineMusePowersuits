@@ -2,70 +2,72 @@ package numina.common;
 
 import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.constants.NuminaConstants;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
+import lehjr.numina.common.utils.HeatUtils;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.LootTableProvider;
-import net.minecraft.data.models.blockstates.BlockStateGenerator;
+import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.world.damagesource.DamageEffects;
+import net.minecraft.world.damagesource.DamageScaling;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DeathMessageType;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 import numina.client.lang.NuminaLanguageProvider_EN_US;
-import numina.client.model.block.NuminaBlockStateProvider;
-import numina.client.model.item.NuminaItemModelProvider;
-import numina.common.damage.HeatDamageDataGen;
+import numina.client.model.NuminaModelProvider;
 import numina.common.loot.NuminaBlockLoot;
 import numina.common.loot.NuminaBlockTagProvider;
 import numina.common.recipes.NuminaRecipeGenerator;
 
-import java.util.Collections;
+import java.util.Set;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
 
 @EventBusSubscriber(modid = NuminaConstants.MOD_ID)
 public class NuminaDataGenerator {
-    Consumer<BlockStateGenerator> blockStateOutput;
 
     @SubscribeEvent
-    public static void gatherData(GatherDataEvent event) {
-        NuminaLogger.logError("Hello from Numina Data generator");
-        DataGenerator generator = event.getGenerator();
-        PackOutput output = generator.getPackOutput();
-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
+    public static void gatherClientData(GatherDataEvent.Client event) {
+        NuminaLogger.logError("Hello from Numina Client Data generator");
+        event.createProvider(NuminaLanguageProvider_EN_US::new);
+        event.createProvider(NuminaModelProvider::new);
+    }
 
-        ExistingFileHelper helper = event.getExistingFileHelper();
+    @SubscribeEvent
+    public static void gatherServerData(GatherDataEvent.Server event) {
+        NuminaLogger.logError("Hello from Numina Server Data generator");
+        event.createProvider(NuminaBlockTagProvider::new);
+    }
 
-        //Client side data generators
-        generator.addProvider(event.includeClient(), new NuminaLanguageProvider_EN_US(output));
-        generator.addProvider(event.includeClient(), new NuminaItemModelProvider(output, helper));
-        generator.addProvider(event.includeClient(), new NuminaBlockStateProvider(output, helper));
+    @SubscribeEvent
+    public static void gatherRegistryEntries(GatherDataRegistryEntriesEvent event) {
+        NuminaLogger.logError("Hello from Numina Registry Data generator");
 
-//        translator.quit();
+        // Recipes + Recipe Advancements
+        event.add(RecipeProvider.asBootstrap(NuminaRecipeGenerator::new));
 
-//        PackOutput pOutput,
-//        Set<ResourceKey<LootTable>> pRequiredTables,
-//        List<LootTableProvider.SubProviderEntry> pSubProviders,
-//        CompletableFuture<HolderLookup.Provider> pRegistries
+        // Block Loot Tables
+        event.add(
+            Registries.LOOT_TABLE,
+            new LootTableProvider(
+                Set.of(),
+                List.of(new LootTableProvider.SubProviderEntry(NuminaBlockLoot::new, LootContextParamSets.BLOCK))
+            )
+        );
 
-        //Server side data generators
-        generator.addProvider(event.includeServer(), new LootTableProvider(
-                output,
-                Collections.emptySet(),
-                List.of(new LootTableProvider.SubProviderEntry(NuminaBlockLoot::new, LootContextParamSets.BLOCK)),
-                lookupProvider));
-
-        generator.addProvider(event.includeServer(), new NuminaBlockTagProvider(
-                generator,
-                lookupProvider,
-                helper));
-
-        NuminaLogger.logError("output: " + output.getOutputFolder().toAbsolutePath());
-
-        generator.addProvider(event.includeServer(), new NuminaRecipeGenerator(output, lookupProvider));
-
-        HeatDamageDataGen.onGatherData(event);
+        // Overheat Damage Type
+        event.add(Registries.DAMAGE_TYPE, bootstrap ->
+            bootstrap.register(
+                HeatUtils.OVERHEAT_DAMAGE,
+                new DamageType(
+                    HeatUtils.OVERHEAT_DAMAGE.identifier() + ".damage",
+                    DamageScaling.WHEN_CAUSED_BY_LIVING_NON_PLAYER,
+                    0.1F,
+                    DamageEffects.HURT,
+                    DeathMessageType.DEFAULT
+                )
+            )
+        );
     }
 }

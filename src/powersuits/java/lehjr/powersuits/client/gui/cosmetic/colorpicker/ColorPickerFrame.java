@@ -130,7 +130,7 @@ public class ColorPickerFrame extends ScrollableFrame {
 
     public IntArrayTag getOrCreateColorTag() {
         final int[] newColorArray = new int[]{-1};
-        IModelSpec spec = this.itemSelector.getModularItemOrEmpty().getCapability(NuminaCapabilities.RENDER);
+        IModelSpec spec = NuminaCapabilities.getRenderCapability(this.itemSelector.getModularItemOrEmpty());
         if (spec != null) {
             CompoundTag renderTag = spec.getRenderTag();
             if (renderTag.isEmpty()) {
@@ -228,7 +228,7 @@ public class ColorPickerFrame extends ScrollableFrame {
     @Override
     public void update(double mousex, double mousey) {
         super.update(mousex, mousey);
-        IModelSpec spec = this.itemSelector.getModularItemOrEmpty().getCapability(NuminaCapabilities.RENDER);
+        IModelSpec spec = NuminaCapabilities.getRenderCapability(this.itemSelector.getModularItemOrEmpty());
         if (spec != null) {
             CompoundTag renderTag = spec.getRenderTag();
             if (!renderTag.isEmpty()) {

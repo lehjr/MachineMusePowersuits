@@ -6,7 +6,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class EquipmentIconSlotItemHandler extends IconSlotItemHandler {
     final EquipmentSlot equipmentSlot;

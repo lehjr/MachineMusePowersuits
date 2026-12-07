@@ -5,8 +5,6 @@ import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 
-import javax.annotation.Nullable;
-
 public class TinkerIntSlider extends AbstractTinkerSlider {
     CompoundTag moduleTagCopy;
     IPowerModule.PropertyModifierIntLinearAdditive modifier;
@@ -16,7 +14,7 @@ public class TinkerIntSlider extends AbstractTinkerSlider {
                            CompoundTag moduleTag,
                            String id,
                            Component label,
-                           @Nullable IPowerModule.PropertyModifierIntLinearAdditive modifier) {
+                           IPowerModule.PropertyModifierIntLinearAdditive modifier) {
         super(ul, width, id, label);
         this.moduleTagCopy = moduleTag.copy();
         this.modifier = modifier;

@@ -79,7 +79,7 @@ public class ModelManipSubframe extends AbstractGuiFrame {
     }
 
     public IModelSpec getRenderCapability() {
-        return this.itemSelector.getModularItemOrEmpty().getCapability(NuminaCapabilities.RENDER);
+        return NuminaCapabilities.getRenderCapability(this.itemSelector.getModularItemOrEmpty());
     }
 
     @Override

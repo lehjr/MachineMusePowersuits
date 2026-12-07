@@ -86,7 +86,7 @@ public class SmithingUpgradeRecipe implements SmithingRecipe {
         IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(baseItem);
         if (iModularItem != null) {
             CompoundTag renderTag = null;
-            IModelSpec spec = baseItem.getCapability(NuminaCapabilities.RENDER);
+            IModelSpec spec = NuminaCapabilities.getRenderCapability(baseItem);
             if (spec != null) {
                 renderTag = spec.getRenderTag();
             }
@@ -104,7 +104,7 @@ public class SmithingUpgradeRecipe implements SmithingRecipe {
 
             IModularItem iModularItemDest = NuminaCapabilities.getModularItemOrModeChangingCapability(itemstack);
             if (iModularItemDest != null && !modules.isEmpty()) {
-                IModelSpec specDest = itemstack.getCapability(NuminaCapabilities.RENDER);
+                IModelSpec specDest = NuminaCapabilities.getRenderCapability(itemstack);
                 if (renderTag != null && !renderTag.isEmpty() && specDest != null) {
                     specDest.setRenderTag(renderTag, NuminaConstants.RENDER_TAG);
                 }

@@ -6,156 +6,144 @@ import lehjr.numina.common.recipe.ShapedEnergyRecipe;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderOwner;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeUnlockAdvancementBuilder;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.level.ItemLike;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
 public class ShapedEnergyRecipeBuilder implements RecipeBuilder {
+    private final HolderGetter<Item> items;
     private final RecipeCategory category;
-    private int count;
-    private final Item result;
-    private final ItemStack resultStack; // Neo: add stack result support
+    private final ItemStackTemplate resultStack;
     private final List<String> rows = Lists.newArrayList();
     private final Map<Character, Ingredient> key = Maps.newLinkedHashMap();
-    private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
+    private final RecipeUnlockAdvancementBuilder advancementBuilder = new RecipeUnlockAdvancementBuilder();
 
     @Nullable
     private String group;
     private boolean showNotification = true;
 
-    public ShapedEnergyRecipeBuilder(RecipeCategory pCategory, ItemLike result, int count) {
-        this(pCategory, new ItemStack(result, count));
+    public ShapedEnergyRecipeBuilder(HolderGetter<Item> items, RecipeCategory category, ItemLike result, int count) {
+        this(items, category, new ItemStackTemplate(result.asItem(), count));
     }
 
-    public ShapedEnergyRecipeBuilder(RecipeCategory category, ItemStack result) {
+    public ShapedEnergyRecipeBuilder(HolderGetter<Item> items, RecipeCategory category, ItemStack result) {
+        this(items, category, ItemStackTemplate.fromNonEmptyStack(result));
+    }
+
+    public ShapedEnergyRecipeBuilder(HolderGetter<Item> items, RecipeCategory category, ItemStackTemplate result) {
+        this.items = items;
         this.category = category;
-        this.result = result.getItem();
-        this.count = result.getCount();
         this.resultStack = result;
     }
 
-    /**
-     * Creates a new builder for a shaped recipe.
-     */
-    public static ShapedEnergyRecipeBuilder shaped(RecipeCategory category, ItemLike result, int count) {
-        return new ShapedEnergyRecipeBuilder(category, result, count);
+    public static ShapedEnergyRecipeBuilder shaped(HolderGetter<Item> items, RecipeCategory category, ItemLike result, int count) {
+        return new ShapedEnergyRecipeBuilder(items, category, result, count);
     }
 
-    /**
-     * Creates a new builder for a shaped recipe.
-     */
-    public static ShapedEnergyRecipeBuilder shaped(RecipeCategory category, ItemLike result) {
-        return shaped(category, result, 1);
+    public static ShapedEnergyRecipeBuilder shaped(HolderGetter<Item> items, RecipeCategory category, ItemLike result) {
+        return shaped(items, category, result, 1);
     }
 
-    /**
-     * Creates a new builder for a shaped recipe.
-     */
-    public static ShapedEnergyRecipeBuilder shaped(RecipeCategory category, ItemStack result) {
-        return new ShapedEnergyRecipeBuilder(category, result);
+    public static ShapedEnergyRecipeBuilder shaped(HolderGetter<Item> items, RecipeCategory category, ItemStack result) {
+        return new ShapedEnergyRecipeBuilder(items, category, result);
     }
 
-    // --------------------------------------------------------------------------------------------
-    /**
-     * Adds a key to the recipe pattern.
-     */
+    public static ShapedEnergyRecipeBuilder shaped(HolderGetter<Item> items, RecipeCategory category, ItemStackTemplate result) {
+        return new ShapedEnergyRecipeBuilder(items, category, result);
+    }
+
     public ShapedEnergyRecipeBuilder define(Character character, TagKey<Item> tag) {
-        return this.define(character, Ingredient.of(tag));
+        return this.define(character, Ingredient.of(this.items.getOrThrow(tag)));
     }
 
-    /**
-     * Adds a key to the recipe pattern.
-     */
     public ShapedEnergyRecipeBuilder define(Character character, ItemLike item) {
         return this.define(character, Ingredient.of(item));
     }
 
-    /**
-     * Adds a key to the recipe pattern.
-     */
-    public  ShapedEnergyRecipeBuilder define(Character pSymbol, Ingredient ingredient) {
-        if (this.key.containsKey(pSymbol)) {
-            throw new IllegalArgumentException("Symbol '" + pSymbol + "' is already defined!");
-        } else if (pSymbol == ' ') {
+    public ShapedEnergyRecipeBuilder define(Character symbol, Ingredient ingredient) {
+        if (this.key.containsKey(symbol)) {
+            throw new IllegalArgumentException("Symbol '" + symbol + "' is already defined!");
+        } else if (symbol == ' ') {
             throw new IllegalArgumentException("Symbol ' ' (whitespace) is reserved and cannot be defined");
         } else {
-            this.key.put(pSymbol, ingredient);
+            this.key.put(symbol, ingredient);
             return this;
         }
     }
 
-    /**
-     * Adds a new entry to the patterns for this recipe.
-     */
-    public ShapedEnergyRecipeBuilder pattern(String pPattern) {
-        if (!this.rows.isEmpty() && pPattern.length() != this.rows.get(0).length()) {
+    public ShapedEnergyRecipeBuilder pattern(String pattern) {
+        if (!this.rows.isEmpty() && pattern.length() != this.rows.get(0).length()) {
             throw new IllegalArgumentException("Pattern must be the same width on every line!");
         } else {
-            this.rows.add(pPattern);
+            this.rows.add(pattern);
             return this;
         }
     }
 
-    public ShapedEnergyRecipeBuilder unlockedBy(String pName, Criterion<?> pCriterion) {
-        this.criteria.put(pName, pCriterion);
-        return this;
-    }
-
-    public ShapedEnergyRecipeBuilder group(@Nullable String pGroupName) {
-        this.group = pGroupName;
-        return this;
-    }
-
-    public ShapedEnergyRecipeBuilder showNotification(boolean pShowNotification) {
-        this.showNotification = pShowNotification;
+    @Override
+    public ShapedEnergyRecipeBuilder unlockedBy(String name, Criterion<?> criterion) {
+        this.advancementBuilder.unlockedBy(name, criterion);
         return this;
     }
 
     @Override
-    public Item getResult() {
-        return this.result;
+    public ShapedEnergyRecipeBuilder group(@Nullable String groupName) {
+        this.group = groupName;
+        return this;
+    }
+
+    public ShapedEnergyRecipeBuilder showNotification(boolean showNotification) {
+        this.showNotification = showNotification;
+        return this;
     }
 
     @Override
+    public @Nullable ResourceKey<Recipe<?>> defaultId() {
+        return RecipeBuilder.getDefaultRecipeId(this.resultStack);
+    }
+
     public void save(RecipeOutput recipeOutput, Identifier location) {
-        ShapedRecipePattern shapedrecipepattern = this.ensureValid(location);
-        Advancement.Builder advancement$builder = recipeOutput.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(location))
-                .rewards(AdvancementRewards.Builder.recipe(location))
-                .requirements(AdvancementRequirements.Strategy.OR);
-
-        this.criteria.forEach(advancement$builder::addCriterion);
-        ShapedEnergyRecipe shapedrecipe = new ShapedEnergyRecipe(
-                Objects.requireNonNullElse(this.group, ""),
-                RecipeBuilder.determineBookCategory(this.category),
-                shapedrecipepattern,
-                this.resultStack,
-                this.showNotification
-        );
-        recipeOutput.accept(location, shapedrecipe, advancement$builder.build(location.withPrefix("recipes/" + this.category.getFolderName() + "/")));
+        ResourceKey<Recipe<?>> recipeKey = ResourceKey.create(Registries.RECIPE, location);
+        this.save(recipeOutput, recipeKey);
     }
 
-    private ShapedRecipePattern ensureValid(Identifier pLoaction) {
-        if (this.criteria.isEmpty()) {
-            throw new IllegalStateException("No way of obtaining recipe " + pLoaction);
-        } else {
-            return ShapedRecipePattern.of(this.key, this.rows);
-        }
+    @Override
+    public void save(RecipeOutput recipeOutput, ResourceKey<Recipe<?>> recipeKey) {
+        ShapedRecipePattern shapedRecipePattern = ShapedRecipePattern.of(this.key, this.rows);
+        ShapedEnergyRecipe shapedRecipe = new ShapedEnergyRecipe(
+            RecipeBuilder.createCraftingCommonInfo(this.showNotification),
+            RecipeBuilder.createCraftingBookInfo(this.category, this.group),
+            shapedRecipePattern,
+            this.resultStack
+        );
+        recipeOutput.accept(
+            recipeKey,
+            shapedRecipe,
+            this.advancementBuilder.build(recipeOutput, recipeKey, this.category)
+        );
     }
 }
-

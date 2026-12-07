@@ -32,25 +32,15 @@ public record ModeChangeRequestPacketServerBound(int mode) implements CustomPack
         this(packetBuffer.readInt());
     }
 
-    // So far does not appear to be needed
-//    public static void sendToClient(ServerPlayer entity, int mode) {
-//        NuminaPackets.sendToPlayer(new ModeChangeRequestPacketClientBound(mode), entity);
-//    }
-
     public static void handle(ModeChangeRequestPacketServerBound data, @Nonnull IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
-                    Player player  = ctx.player();;
-                    boolean handled = ItemUtils.setModeAndSwapIfNeeded(player, data.mode);
-                    // Hold off on this for now, causes server hangs... and really shouldn't need it if data sync works correctly
-//                if (player instanceof ServerPlayer) {
-//                    sendToClient((ServerPlayer) player, data.mode);
-//                }
-                })
-                .exceptionally(e -> {
-                    // Handle exception
-                    ctx.disconnect(Component.translatable(NuminaConstants.MOD_ID + ".networking.failed", e.getMessage()));
-                    return null;
-                });
+                Player player = ctx.player();
+                ItemUtils.setModeAndSwapIfNeeded(player, data.mode);
+            })
+            .exceptionally(e -> {
+                ctx.disconnect(Component.translatable(NuminaConstants.MOD_ID + ".networking.failed", e.getMessage()));
+                return null;
+            });
     }
 }
 

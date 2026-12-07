@@ -2,15 +2,12 @@ package lehjr.numina.common.network.serverbound;
 
 import lehjr.numina.common.capabilities.render.modelspec.IModelSpec;
 import lehjr.numina.common.constants.NuminaConstants;
-import lehjr.numina.common.network.NuminaPackets;
-import lehjr.numina.common.network.clientbound.ColorInfoPacketClientBound;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ItemUtils;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -39,20 +36,16 @@ public record ColorInfoPacketServerBound(EquipmentSlot slotType, int[] tagData) 
         packetBuffer.writeVarIntArray(tagData);
     }
 
-    public static void sendToClient(ServerPlayer entity, EquipmentSlot slotType, int[] tagData) {
-        NuminaPackets.sendToPlayer(new ColorInfoPacketClientBound(slotType, tagData), entity);
-    }
-
     public static void handle(ColorInfoPacketServerBound data, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
-            Player player  = ctx.player();
-            IModelSpec spec = ItemUtils.getItemFromEntitySlot(player, data.slotType).getCapability(NuminaCapabilities.RENDER);
-            if(spec != null) {
+            Player player = ctx.player();
+            ItemStack itemStack = ItemUtils.getItemFromEntitySlot(player, data.slotType);
+            IModelSpec spec = NuminaCapabilities.getRenderCapability(itemStack);
+            if (spec != null) {
                 ItemStack newStack = spec.setColorArray(data.tagData);
                 player.setItemSlot(data.slotType, newStack);
             }
-//                player.containerMenu.broadcastChanges();
-                sendToClient((ServerPlayer) player, data.slotType, data.tagData); // this seems faster than letting changes propagate through player.containerMenu mechanics
         });
     }
+
 }

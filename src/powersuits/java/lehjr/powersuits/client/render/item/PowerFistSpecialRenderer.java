@@ -2,6 +2,7 @@ package lehjr.powersuits.client.render.item;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
+import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.render.modelspec.IModelSpec;
 import lehjr.numina.common.constants.NuminaConstants;
@@ -54,7 +55,8 @@ public class PowerFistSpecialRenderer implements SpecialModelRenderer<PowerFistS
     @Nullable
     @Override
     public RenderData extractArgument(ItemStack itemStack) {
-        IModelSpec specNBTCap = itemStack.getCapability(NuminaCapabilities.RENDER);
+        IModelSpec specNBTCap = NuminaCapabilities.getRenderCapability(itemStack);
+
         if (specNBTCap == null) {
             return null;
         }
@@ -78,7 +80,7 @@ public class PowerFistSpecialRenderer implements SpecialModelRenderer<PowerFistS
             }
         }
 
-        CompoundTag renderTag = specNBTCap.getRenderTag();
+        CompoundTag renderTag = specNBTCap != null ? specNBTCap.getRenderTag() : null;
         int[] colors = new int[]{WHITE};
         List<CompoundTag> parts = List.of();
         if (renderTag != null && !renderTag.isEmpty()) {
