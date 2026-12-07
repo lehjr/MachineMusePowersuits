@@ -10,6 +10,7 @@ import lehjr.numina.client.gui.geometry.IRect;
 import lehjr.numina.client.gui.geometry.Rect;
 import lehjr.numina.common.capabilities.render.modelspec.IModelSpec;
 import lehjr.numina.common.constants.NuminaConstants;
+import lehjr.numina.common.constants.NuminaIcons;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.serverbound.ColorInfoPacketServerBound;
@@ -32,11 +33,6 @@ import java.util.List;
 import java.util.Optional;
 
 public class ColorPickerFrame extends ScrollableFrame {
-    private static final Identifier COLOR_CLICKER_SPRITE = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "gui/colorclicker");
-    private static final Identifier ARMOR_SELECT_SPRITE = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "gui/armordisplayselect");
-    private static final Identifier MINUS_SIGN_SPRITE = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "gui/minussign");
-    private static final Identifier PLUS_SIGN_SPRITE = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "gui/plussign");
-
     public ModularItemSelectionFrame itemSelector;
     protected List<IRect> rects = new ArrayList<>();
     static final List<String> slidersIds = new ArrayList<>(Arrays.asList("red", "green", "blue", "alpha"));
@@ -313,12 +309,12 @@ public class ColorPickerFrame extends ScrollableFrame {
             int baseX = (int) this.left() + 8;
             int rowY = (int) this.top() + 8;
             for (int i = 0; i != colors.size(); i++) {
-                gfx.blitSprite(RenderPipelines.GUI_TEXTURED, COLOR_CLICKER_SPRITE, baseX + i * 8, rowY, 8, 8, colors.get(i));
+                gfx.blitSprite(RenderPipelines.GUI_TEXTURED, NuminaIcons.colorclicker, baseX + i * 8, rowY, 8, 8, colors.get(i));
             }
-            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, COLOR_CLICKER_SPRITE, baseX + colors.size() * 8, rowY, 8, 8, Color.WHITE.getARGBInt());
-            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, ARMOR_SELECT_SPRITE, baseX + selectedColor * 8, rowY, 8, 8, Color.WHITE.getARGBInt());
-            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, MINUS_SIGN_SPRITE, baseX + selectedColor * 8, (int) this.top(), 8, 8, Color.RED.getARGBInt());
-            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, PLUS_SIGN_SPRITE, baseX + colors.size() * 8, rowY, 8, 8, Color.GREEN.getARGBInt());
+            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, NuminaIcons.colorclicker, baseX + colors.size() * 8, rowY, 8, 8, Color.WHITE.getARGBInt());
+            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, NuminaIcons.armordisplayselect, baseX + selectedColor * 8, rowY, 8, 8, Color.WHITE.getARGBInt());
+            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, NuminaIcons.minusSign, baseX + selectedColor * 8, (int) this.top(), 8, 8, Color.RED.getARGBInt());
+            gfx.blitSprite(RenderPipelines.GUI_TEXTURED, NuminaIcons.plusSign, baseX + colors.size() * 8, rowY, 8, 8, Color.GREEN.getARGBInt());
         }
     }
     void sendColorPacket(int[] array) {

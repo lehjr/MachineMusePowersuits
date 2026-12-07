@@ -5,6 +5,7 @@ import com.mojang.math.Transformation;
 import lehjr.numina.client.model.helper.ModelTransformCalibration;
 import lehjr.numina.client.model.item.armor.ArmorModelInstance;
 import lehjr.numina.client.model.item.armor.HighPolyArmor;
+import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.render.modelspec.IModelSpec;
 import lehjr.numina.common.capabilities.render.modelspec.JavaPartSpec;
@@ -61,6 +62,7 @@ public class NuminaArmorLayer<S extends HumanoidRenderState, M extends HumanoidM
         ItemStack itemstack,
         int packedLight
     ) {
+
         if (itemstack.isEmpty()) {
             return;
         }
@@ -85,11 +87,12 @@ public class NuminaArmorLayer<S extends HumanoidRenderState, M extends HumanoidM
         if (colors.length == 0) {
             colors = new int[]{Color.WHITE.getARGBInt()};
         }
-
+        // FIXME: rendering stops here. Find out where the render tag breaks... model spec not loading?
         for (Map.Entry<String, Tag> entry : renderTag.entrySet()) {
             if (!(entry.getValue() instanceof CompoundTag tag)) {
                 continue;
             }
+
             PartSpecBase partSpec = NuminaModelSpecRegistry.getInstance().getPart(tag);
             if (partSpec == null) {
                 continue;

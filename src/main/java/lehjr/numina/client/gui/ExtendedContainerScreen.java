@@ -1,11 +1,13 @@
 package lehjr.numina.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import lehjr.numina.client.gui.frame.IGuiFrame;
 import lehjr.numina.client.gui.geometry.IRect;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.common.container.slot.IHideableSlot;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -104,9 +106,13 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
      */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (renderables.stream().filter(IGuiFrame.class::isInstance).map(IGuiFrame.class::cast)
-            .anyMatch(frame -> frame.mouseClicked(event.x(), event.y(), event.button()))) {
-            return true;
+        int button = normalizeMouseButton(event.button());
+        for (Renderable renderable : renderables) {
+            if (renderable instanceof IGuiFrame frame) {
+                if (frame.mouseClicked(event.x(), event.y(), button)) {
+                    return true;
+                }
+            }
         }
         return super.mouseClicked(event, doubleClick);
     }
@@ -123,11 +129,24 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
      */
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (renderables.stream().filter(IGuiFrame.class::isInstance).map(IGuiFrame.class::cast)
-            .anyMatch(frame -> frame.mouseReleased(event.x(), event.y(), event.button()))) {
-            return true;
+        int button = normalizeMouseButton(event.button());
+        for (Renderable renderable : renderables) {
+            if (renderable instanceof IGuiFrame frame) {
+                if (frame.mouseReleased(event.x(), event.y(), button)) {
+                    return true;
+                }
+            }
         }
         return super.mouseReleased(event);
+    }
+
+    private static int normalizeMouseButton(int sdlButton) {
+        return switch (sdlButton) {
+            case InputConstants.MOUSE_BUTTON_LEFT -> 0;   // 1 -> 0
+            case InputConstants.MOUSE_BUTTON_RIGHT -> 1;  // 3 -> 1
+            case InputConstants.MOUSE_BUTTON_MIDDLE -> 2; // 2 -> 2
+            default -> sdlButton - 1;
+        };
     }
 
     @Override
@@ -151,10 +170,10 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
     @Nullable
     public List<Component> getToolTip(int mouseX, int mouseY) {
         return renderables.stream()
-                .filter(IGuiFrame.class::isInstance)
-                .map(IGuiFrame.class::cast)
-                .map(frame -> frame.getToolTip(mouseX, mouseY))
-                .filter(Objects::nonNull).findFirst().orElse(null);
+            .filter(IGuiFrame.class::isInstance)
+            .map(IGuiFrame.class::cast)
+            .map(frame -> frame.getToolTip(mouseX, mouseY))
+            .filter(Objects::nonNull).findFirst().orElse(null);
     }
 
     public MusePoint2D center() {
@@ -215,7 +234,7 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
 
     @Override
     public IRect setWidth(double value) {
-//        this.imageWidth = (int) value;
+        //        this.imageWidth = (int) value;
         return this;
     }
 
@@ -226,7 +245,7 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
 
     @Override
     public IRect setHeight(double value) {
-//        this.imageHeight = (int) value;
+        //        this.imageHeight = (int) value;
         return this;
     }
 

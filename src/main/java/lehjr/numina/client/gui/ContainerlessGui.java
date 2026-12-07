@@ -1,5 +1,6 @@
 package lehjr.numina.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import lehjr.numina.client.gui.frame.IGuiFrame;
 import lehjr.numina.client.gui.geometry.IRect;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
@@ -133,9 +134,10 @@ public class ContainerlessGui extends Screen implements IRect {
      */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        int button = normalizeMouseButton(event.button());
         for (Renderable renderable : renderables) {
             if (renderable instanceof IGuiFrame frame) {
-                if (frame.mouseClicked(event.x(), event.y(), event.button())) {
+                if (frame.mouseClicked(event.x(), event.y(), button)) {
                     return true;
                 }
             }
@@ -151,14 +153,24 @@ public class ContainerlessGui extends Screen implements IRect {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
+        int button = normalizeMouseButton(event.button());
         for (Renderable renderable : renderables) {
             if (renderable instanceof IGuiFrame frame) {
-                if (frame.mouseReleased(event.x(), event.y(), event.button())) {
+                if (frame.mouseReleased(event.x(), event.y(), button)) {
                     return true;
                 }
             }
         }
         return super.mouseReleased(event);
+    }
+
+    private static int normalizeMouseButton(int sdlButton) {
+        return switch (sdlButton) {
+            case InputConstants.MOUSE_BUTTON_LEFT -> 0;   // 1 -> 0
+            case InputConstants.MOUSE_BUTTON_RIGHT -> 1;  // 3 -> 1
+            case InputConstants.MOUSE_BUTTON_MIDDLE -> 2; // 2 -> 2
+            default -> sdlButton - 1;
+        };
     }
 
 

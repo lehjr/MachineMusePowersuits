@@ -27,10 +27,27 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import lehjr.numina.client.model.helper.ModelSpecLoader;
+import lehjr.numina.client.model.obj.OBJBakedCompositeModel;
+import lehjr.numina.common.constants.NuminaConstants;
+import net.minecraft.resources.Identifier;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+@EventBusSubscriber(modid = NuminaConstants.MOD_ID, value = Dist.CLIENT)
 public class ModelBakeEventHandler {
     private static final Set<Identifier> LOCATIONS = new HashSet<>();
     private static final Map<Identifier, StandaloneModelKey<OBJBakedCompositeModel>> KEYS = new HashMap<>();
 
+    @SubscribeEvent
     public static void onRegisterStandalone(ModelEvent.RegisterStandalone event) {
         LOCATIONS.clear();
         KEYS.clear();

@@ -6,6 +6,8 @@ import lehjr.numina.common.utils.AdditionalInfo;
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -18,6 +20,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.equipment.EquipmentAsset;
+import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.equipment.Equippable;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
@@ -31,11 +35,17 @@ import java.util.function.Consumer;
 public class PowerArmorItem extends Item {
     protected final EquipmentSlot slot;
 
+    public static final ResourceKey<EquipmentAsset> POWER_ARMOR_ASSET = ResourceKey.create(
+        EquipmentAssets.ROOT_ID,
+        Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, "power_armor")
+    );
+
     public PowerArmorItem(EquipmentSlot slot, Item.Properties properties) {
         super(properties
             .stacksTo(1)
             .component(DataComponents.EQUIPPABLE, Equippable.builder(slot)
                 .setEquipSound(SoundEvents.ARMOR_EQUIP_IRON)
+                .setAsset(POWER_ARMOR_ASSET)
                 .build()));
         this.slot = slot;
     }

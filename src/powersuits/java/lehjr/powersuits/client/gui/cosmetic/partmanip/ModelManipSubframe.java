@@ -12,6 +12,7 @@ import lehjr.numina.common.capabilities.render.modelspec.PartSpecBase;
 import lehjr.numina.common.capabilities.render.modelspec.SpecBase;
 import lehjr.numina.common.capabilities.render.modelspec.SpecBinding;
 import lehjr.numina.common.constants.NuminaConstants;
+import lehjr.numina.common.constants.NuminaIcons;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.serverbound.CosmeticInfoPacketServerBound;
@@ -38,10 +39,6 @@ import java.util.List;
  * Ported to Java by lehjr on 11/2/16.
  */
 public class ModelManipSubframe extends AbstractGuiFrame {
-    private static final Identifier TRANSPARENT_ARMOR_SPRITE = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "gui/transparentarmor");
-    private static final Identifier NORMAL_ARMOR_SPRITE = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "gui/normalarmor");
-    private static final Identifier GLOW_ARMOR_SPRITE = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "gui/glowarmor");
-
     ClickableIndicatorArrow openCloseButton;
 
     public SpecBase model;
@@ -239,7 +236,7 @@ public class ModelManipSubframe extends AbstractGuiFrame {
             this.colorButtons = new ArrayList<>();
 
             /** Transparent (turns rendering off for part) */
-            transparent = new RadioButton(TRANSPARENT_ARMOR_SPRITE, 8, 8, 0, 0);
+            transparent = new RadioButton(NuminaIcons.transparentArmor, 8, 8, 0, 0);
             transparent.setOnPressed(pressed -> {
                 tagdata = new CompoundTag();
                 itemSelector.selectedType().ifPresent(slotType -> {
@@ -248,7 +245,7 @@ public class ModelManipSubframe extends AbstractGuiFrame {
             });
             buttons.add(transparent);
             /** Normal (enables rendering of part with normal lighting) */
-            normal = new RadioButton(NORMAL_ARMOR_SPRITE, 8, 8, 0, 0);
+            normal = new RadioButton(NuminaIcons.normalArmor, 8, 8, 0, 0);
             normal.setOnPressed(pressed -> {
                 tagdata = getOrMakeSpecTag(partSpec);
                 partSpec.setGlow(tagdata, false);
@@ -259,7 +256,7 @@ public class ModelManipSubframe extends AbstractGuiFrame {
             normal.setRightOf(transparent);
             buttons.add(normal);
             /** Glow (enables rendering of part with full brightness ) */
-            glow = new RadioButton(GLOW_ARMOR_SPRITE, 8, 8, 0, 0);
+            glow = new RadioButton(NuminaIcons.glowArmor, 8, 8, 0, 0);
             glow.setOnPressed(pressed -> {
                 tagname = NuminaModelSpecRegistry.getInstance().makeName(partSpec);
                 tagdata = getOrMakeSpecTag(partSpec);
@@ -369,6 +366,7 @@ public class ModelManipSubframe extends AbstractGuiFrame {
                 }
             }
         }
+
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             int i, j;
