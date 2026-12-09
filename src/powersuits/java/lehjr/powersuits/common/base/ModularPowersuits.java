@@ -38,13 +38,8 @@ public class ModularPowersuits {
 
         modEventBus.addListener(MPSPackets::register);
         modEventBus.addListener(MPSCapabilities::registerCapabilities);
-        modEventBus.addListener(this::commonSetup);
 
         // Register all the configuration files
         MPSConfigurations.setup(modContainer);
-    }
-
-    private void commonSetup(final FMLCommonSetupEvent event) {
-        event.enqueueWork(MPSCapabilities::discoverToggleableModules);
     }
 }

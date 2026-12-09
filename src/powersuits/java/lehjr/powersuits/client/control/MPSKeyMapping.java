@@ -10,12 +10,15 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.settings.KeyModifier;
 
 public class MPSKeyMapping extends KeyMapping {
     public final Identifier registryName;
     public boolean showOnHud = true;
-    public boolean toggleVal = false; // fixme: get value on load?
+    public boolean toggleVal = false;
 
     public MPSKeyMapping(Identifier registryName, String name, int key, KeyMapping.Category category, boolean showOnHud) {
         super(name, key, category);
@@ -24,33 +27,65 @@ public class MPSKeyMapping extends KeyMapping {
         initToggleVal();
     }
 
-    /**
-     * Do not use this
-     */
     @Override
-    public void setKey(InputConstants.Key key) {
-        super.setKey(key);
-        KeyMappingReaderWriter.INSTANCE.writeOutKeybindSetings();
+    public void setKeyModifierAndCode(KeyModifier keyModifier, InputConstants.Key key) {
+        super.setKeyModifierAndCode(keyModifier, key);
+        KeyMapping.resetMapping();
+        if (Minecraft.getInstance().gui != null && Minecraft.getInstance().gui.screen() != null) {
+            KeyMappingReaderWriter.INSTANCE.writeOutKeybindSetings();
+            if (Minecraft.getInstance().options != null) {
+                Minecraft.getInstance().options.save();
+            }
+        }
         MPSOverlay.makeKBDisplayList();
     }
 
-    /**
-     * Use this one to set the key from inside MPS
-     * @param key
-     */
-    public void setKeyInternal(InputConstants.Key key) {
+    @Override
+    public void setKey(InputConstants.Key key) {
         super.setKey(key);
+        KeyMapping.resetMapping();
+        if (Minecraft.getInstance().gui != null && Minecraft.getInstance().gui.screen() != null) {
+            KeyMappingReaderWriter.INSTANCE.writeOutKeybindSetings();
+            if (Minecraft.getInstance().options != null) {
+                Minecraft.getInstance().options.save();
+            }
+        }
+        MPSOverlay.makeKBDisplayList();
     }
 
-    void initToggleVal() {
-        if (Minecraft.getInstance().player != null) {
-            Player player = Minecraft.getInstance().player;
-            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-                IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(player.getInventory().getItem(i));
-                if (iModularItem != null && iModularItem.isModuleOnline(registryName)) {
-                    toggleVal = true;
-                    break;
-                }
+    public void setKeyModifierAndCodeInternal(KeyModifier keyModifier, InputConstants.Key key) {
+        super.setKeyModifierAndCode(keyModifier, key);
+        KeyMapping.resetMapping();
+        if (Minecraft.getInstance().options != null) {
+            Minecraft.getInstance().options.save();
+        }
+    }
+
+    public void setKeyInternal(InputConstants.Key key) {
+        setKeyModifierAndCodeInternal(KeyModifier.NONE, key);
+    }
+
+    public void initToggleVal() {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
+
+        toggleVal = false;
+
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            IModularItem cap = NuminaCapabilities.getModularItemOrModeChangingCapability(player.getItemBySlot(slot));
+            if (cap != null && cap.isModuleOnline(registryName)) {
+                toggleVal = true;
+                return;
+            }
+        }
+
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            IModularItem cap = NuminaCapabilities.getModularItemOrModeChangingCapability(player.getInventory().getItem(i));
+            if (cap != null && cap.isModuleOnline(registryName)) {
+                toggleVal = true;
+                return;
             }
         }
     }
@@ -62,16 +97,26 @@ public class MPSKeyMapping extends KeyMapping {
         }
 
         toggleVal = online;
-
         NuminaPackets.sendToServer(new ToggleRequestPacketServerBound(registryName, toggleVal));
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            IModularItem modularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(player.getInventory().getItem(i));
-            if (modularItem != null) {
-                modularItem.toggleModule(registryName, toggleVal);
+
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack stack = player.getItemBySlot(slot);
+            IModularItem modularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(stack);
+            if (modularItem != null && modularItem.toggleModule(registryName, toggleVal)) {
+                player.setItemSlot(slot, modularItem.getModularItemStack());
             }
         }
 
-        // reload after changing to verify changes
+        int selectedSlot = player.getInventory().getSelectedSlot();
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (i == selectedSlot) continue;
+            ItemStack stack = player.getInventory().getItem(i);
+            IModularItem modularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(stack);
+            if (modularItem != null && modularItem.toggleModule(registryName, toggleVal)) {
+                player.getInventory().setItem(i, modularItem.getModularItemStack());
+            }
+        }
+
         initToggleVal();
     }
 

@@ -36,11 +36,8 @@ public class JavaPartSpec extends PartSpecBase {
     }
 
     public Component getDisaplayName() {
-        if (binding.getSlot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
-            return Component.translatable(new StringBuilder(getNamePrefix())
-                    .append(this.partName)
-                    .append(".partName")
-                    .toString());
+        if (binding.slot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
+            return Component.translatable(getNamePrefix() + this.partName + ".partName");
         }
         return super.getDisaplayName();
     }

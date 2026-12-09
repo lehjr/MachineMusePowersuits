@@ -32,6 +32,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.math.Transformation;
 import lehjr.numina.client.event.ModelBakeEventHandler;
+import lehjr.numina.common.base.Numina;
 import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.render.modelspec.JavaModelSpec;
 import lehjr.numina.common.capabilities.render.modelspec.JavaPartSpec;
@@ -85,7 +86,11 @@ public enum ModelSpecLoader {
     static final String BODY = "body";
     static final String LEGS = "legs";
     static final String TEXTURE = "texture";
-
+    static final String ITEM_SLOT = "itemSlot";
+    static final String TRANSLATION = "translation";
+    static final String ROTATION = "rotation";
+    static final String SCALE = "scale";
+    static final String TARGET = "target";
 
     ResourceManager getManager() {
         return Minecraft.getInstance().getResourceManager();
@@ -93,6 +98,8 @@ public enum ModelSpecLoader {
 
     // call from .... maybe in model bake event?
     public void parse() {
+        NuminaLogger.logDebug("Parsing ModelSpec");
+
         ResourceManager manager = getManager();
         try {
             Map<Identifier, Resource> modelSpecFiles = manager.listResources("modelspec", (Identifier) -> Identifier.getPath().endsWith(".json"));
@@ -124,7 +131,7 @@ public enum ModelSpecLoader {
 
         switch (specType) {
         case HANDHELD_OBJ_MODEL -> {
-            //                NuminaLogger.logDebug("model spec loader spec type: HANDHELD_OBJ_MODEL " + json);
+                            NuminaLogger.logDebug("model spec loader spec type: HANDHELD_OBJ_MODEL " + json);
             if (json.has(MODELS) && json.get(MODELS).isJsonArray()) {
                 json.getAsJsonArray(MODELS).iterator().forEachRemaining(jsonElement -> {
                     parseObjModelSpec(jsonElement.getAsJsonObject(), SpecType.HANDHELD_OBJ_MODEL, specName, isDefault, false);
@@ -303,14 +310,14 @@ public enum ModelSpecLoader {
             EquipmentSlot slot = EquipmentSlot.LEGS;
             for (MorphTarget target : MorphTarget.getMorphTargetsFromEquipmentSlot(slot)) {
                 String partName = INSTANCE.makeArmorTexturePartSpecName(slot, target);
-                javaModelSpec.put(new JavaPartSpec(javaModelSpec, new SpecBinding(target, slot, "all"), color, partName,  textureLocation), partName);
+                javaModelSpec.put(new JavaPartSpec(javaModelSpec, new SpecBinding(target, slot), color, partName,  textureLocation), partName);
             }
         } else {
             for (EquipmentSlot slot : EquipmentSlot.values()) {
                 if (slot.equals(EquipmentSlot.LEGS) || slot.getType() != EquipmentSlot.Type.HUMANOID_ARMOR) continue;
                 for (MorphTarget target : MorphTarget.getMorphTargetsFromEquipmentSlot(slot)) {
                     String partName = INSTANCE.makeArmorTexturePartSpecName(slot, target);
-                    javaModelSpec.put(new JavaPartSpec(javaModelSpec, new SpecBinding(target, slot, "all"), color, partName,  textureLocation), partName);
+                    javaModelSpec.put(new JavaPartSpec(javaModelSpec, new SpecBinding(target, slot), color, partName,  textureLocation), partName);
                 }
             }
         }
@@ -358,9 +365,9 @@ public enum ModelSpecLoader {
     static final Vector3f ONE = new Vector3f(1, 1, 1);
 
     public static Transformation getTransform(JsonObject transformationJson) {
-        Vector3f translation = parseVector(transformationJson.get("translation"), ZERO);
-        Vector3f rotation = parseVector(transformationJson.get("rotation"), ZERO);
-        Vector3f scale = parseVector(transformationJson.get("scale"), ONE);
+        Vector3f translation = parseVector(transformationJson.get(TRANSLATION), ZERO);
+        Vector3f rotation = parseVector(transformationJson.get(ROTATION), ZERO);
+        Vector3f scale = parseVector(transformationJson.get(SCALE), ONE);
         return new Transformation(
             translation,
             new Quaternionf().rotationXYZ(
@@ -378,15 +385,14 @@ public enum ModelSpecLoader {
      */
     public static SpecBinding getBinding(JsonObject bindingJson) {
         //        NuminaLogger.logDebug("bindingJson: " + bindingJson);
-        return new SpecBinding(bindingJson.has("target") ? MorphTarget.getMorph(bindingJson.get("target").getAsString()) : null,
-            bindingJson.has("itemSlot") ? EquipmentSlot.byName(bindingJson.get("itemSlot").getAsString().toLowerCase()) : null,
-            bindingJson.has("itemState") ? bindingJson.get("itemState").getAsString() : "all");
+        return new SpecBinding(bindingJson.has(TARGET) ? MorphTarget.getMorph(bindingJson.get(TARGET).getAsString()) : null,
+            bindingJson.has(ITEM_SLOT) ? EquipmentSlot.byName(bindingJson.get(ITEM_SLOT).getAsString().toLowerCase()) : null);
     }
 
     static ItemTransform getItemTransform(JsonObject transformationJson) {
-        Vector3f translation = parseVector(transformationJson.get("translation"), ZERO);
-        Vector3f rotation = parseVector(transformationJson.get("rotation"), ZERO);
-        Vector3f scale = parseVector(transformationJson.get("scale"), ONE);
+        Vector3f translation = parseVector(transformationJson.get(TRANSLATION), ZERO);
+        Vector3f rotation = parseVector(transformationJson.get(ROTATION), ZERO);
+        Vector3f scale = parseVector(transformationJson.get(SCALE), ONE);
         return new ItemTransform(rotation, translation, scale);
     }
 

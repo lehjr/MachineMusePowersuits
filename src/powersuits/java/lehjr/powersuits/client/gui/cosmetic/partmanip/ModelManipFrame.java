@@ -5,6 +5,8 @@ import lehjr.numina.client.gui.clickable.slider.VanillaFrameScrollBar;
 import lehjr.numina.client.gui.frame.ModularItemSelectionFrame;
 import lehjr.numina.client.gui.frame.ScrollableFrame;
 import lehjr.numina.client.gui.geometry.Rect;
+import lehjr.numina.common.base.Numina;
+import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.render.modelspec.IModelSpec;
 import lehjr.numina.common.capabilities.render.modelspec.NuminaModelSpecRegistry;
 import lehjr.numina.common.capabilities.render.modelspec.SpecBase;
@@ -129,6 +131,7 @@ public class ModelManipFrame extends ScrollableFrame {
                 return specBase.getPartsAsStream().anyMatch(partSpecBase -> partSpecBase.isForHand(arm, getMinecraft().player));
             }
         }
+        //        NuminaLogger.logDebug("returning false ");
         return false;
     }
 
@@ -138,7 +141,7 @@ public class ModelManipFrame extends ScrollableFrame {
     boolean doesSpecHaveSlotType(SpecBase specBase, EquipmentSlot slot) {
         AtomicBoolean hasType = new AtomicBoolean(false);
         specBase.getPartSpecs().forEach(spec -> {
-            if (spec.getBinding().getSlot().equals(slot)) {
+            if (spec.getBinding().slot().equals(slot)) {
                 hasType.set(true);
             }
         });

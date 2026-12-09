@@ -1,5 +1,6 @@
 package lehjr.powersuits.common.capabilities.armor;
 
+import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.render.modelspec.IArmorModelSpecNBT;
 import lehjr.numina.common.capabilities.render.modelspec.JavaModelSpec;
 import lehjr.numina.common.capabilities.render.modelspec.JavaPartSpec;
@@ -76,7 +77,7 @@ public class PowerArmorRenderWrapper extends ModelSpecStorage implements IArmorM
                     // Armor Skin
                     if (spec.getSpecType().equals(SpecType.ARMOR_SKIN) && spec.get(slot.getName()) != null) {
                         for (PartSpecBase partSpec : spec.getPartSpecs()) {
-                            if (partSpec.getBinding().getSlot() == slot) {
+                            if (partSpec.getBinding().slot() == slot) {
                                 prefArray.add(partSpec.multiSet(new CompoundTag(),
                                     getNewColorIndex(colors, spec.getColors(), partSpec.getDefaultColorIndex()),
                                     partSpec.getGlow()));
@@ -87,7 +88,7 @@ public class PowerArmorRenderWrapper extends ModelSpecStorage implements IArmorM
                     // Armor models
                     else if (spec.getSpecType().equals(SpecType.ARMOR_OBJ_MODEL)) {
                         for (PartSpecBase partSpec : spec.getPartSpecs()) {
-                            if (partSpec.getBinding().getSlot() == slot) {
+                            if (partSpec.getBinding().slot() == slot) {
                                 prefArray.add(partSpec.multiSet(new CompoundTag(),
                                     getNewColorIndex(colors, spec.getColors(), partSpec.getDefaultColorIndex()),
                                     partSpec.getGlow()));

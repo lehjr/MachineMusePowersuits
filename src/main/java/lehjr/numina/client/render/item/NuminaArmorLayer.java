@@ -16,8 +16,11 @@ import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
@@ -42,8 +45,11 @@ public class NuminaArmorLayer<S extends HumanoidRenderState, M extends HumanoidM
     private final ModelTransformCalibration calibration = ModelTransformCalibration.CALIBRATION;
     private final Identifier powersuitsTransparentArmor = Identifier.fromNamespaceAndPath("powersuits", "transparent_armor");
 
-    public NuminaArmorLayer(RenderLayerParent<S, M> entityRenderer) {
+    private final ArmorModelSet<HumanoidModel<S>> armorModels;
+
+    public NuminaArmorLayer(RenderLayerParent<S, M> entityRenderer, EntityModelSet modelSet) {
         super(entityRenderer);
+        this.armorModels = ArmorModelSet.bake(ModelLayers.PLAYER_ARMOR, modelSet, HumanoidModel::new);
     }
 
     @Override
@@ -104,10 +110,25 @@ public class NuminaArmorLayer<S extends HumanoidRenderState, M extends HumanoidM
             boolean glow = partSpec.getGlow(tag);
             int light = glow ? LightCoordsUtil.FULL_BRIGHT : packedLight;
 
+//            if (partSpec instanceof JavaPartSpec javaPartSpec) {
+//                Identifier location = javaPartSpec.getTextureLocation();
+//                M parentModel = this.getParentModel();
+//                ModelPart part = partSpec.getBinding().target().apply(parentModel);
+//                if (part != null) {
+//                    poseStack.pushPose();
+//                    part.translateAndRotate(poseStack);
+//                    nodeCollector.submitCustomGeometry(
+//                        poseStack,
+//                        RenderTypes.entityTranslucent(location),
+//                        (pose, consumer) -> part.compile(pose, consumer, light, OverlayTexture.NO_OVERLAY, color.getARGBInt())
+//                    );
+//                    poseStack.popPose();
+//                }
             if (partSpec instanceof JavaPartSpec javaPartSpec) {
                 Identifier location = javaPartSpec.getTextureLocation();
-                M parentModel = this.getParentModel();
-                ModelPart part = partSpec.getBinding().getTarget().apply(parentModel);
+                HumanoidModel<S> armorModel = this.armorModels.get(slot);
+                armorModel.setupAnim(state);
+                ModelPart part = partSpec.getBinding().target().apply(armorModel);
                 if (part != null) {
                     poseStack.pushPose();
                     part.translateAndRotate(poseStack);
@@ -129,7 +150,7 @@ public class NuminaArmorLayer<S extends HumanoidRenderState, M extends HumanoidM
                 highPolyArmor.copyPropertiesFrom(getParentModel());
                 nodeCollector.submitCustomGeometry(
                     poseStack,
-                    RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS),
+                    RenderTypes.entityTranslucent(TextureAtlas.LOCATION_ITEMS),
                     (pose, consumer) -> {
                         PoseStack innerPose = new PoseStack();
                         innerPose.last().pose().set(pose.pose());

@@ -44,8 +44,10 @@ public record TweakRequestDoublePacketServerBound(EquipmentSlot slotType, Identi
             if (message.moduleRegName != null && message.tweakName != null) {
                 ItemStack stack = ItemUtils.getItemFromEntitySlot(player, message.slotType);
                 IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(stack);
-                if (iModularItem != null) {
-                    iModularItem.setModuleDouble(message.moduleRegName, message.tweakName, message.tweakValue);
+                if (iModularItem != null && iModularItem.setModuleDouble(message.moduleRegName, message.tweakName, message.tweakValue)) {
+                    player.setItemSlot(message.slotType, iModularItem.getModularItemStack());
+                    player.getInventory().setChanged();
+                    player.inventoryMenu.broadcastChanges();
                 }
             }
         });

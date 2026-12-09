@@ -121,9 +121,9 @@ public interface IModularItem extends ResourceHandler<ItemResource> {
 
     ItemStack getOnlineModuleOrEmpty(Identifier moduleName);
 
-    void toggleModule(boolean online, int moduleIndex);
+    boolean toggleModule(boolean online, int moduleIndex);
 
-    void toggleModule(Identifier moduleName, boolean online);
+    boolean toggleModule(Identifier moduleName, boolean online);
 
     void setModuleBoolean(Identifier moduleName, String key, boolean value);
 
@@ -137,7 +137,7 @@ public interface IModularItem extends ResourceHandler<ItemResource> {
 
     void setModuleFloat(Identifier moduleName, String key, float value);
 
-    void setModuleBlockState(Identifier moduleName, BlockState state);
+    boolean setModuleBlockState(Identifier moduleName, BlockState state);
 
     void setModuleString(Identifier moduleName, String key, String value);
 
@@ -164,7 +164,7 @@ public interface IModularItem extends ResourceHandler<ItemResource> {
      */
     double getMovementResistance();
 
-    void tick(Player player, Level level, ItemStack host);
+    boolean tick(Player player, Level level, ItemStack host);
 
     @Nullable
     default IPowerModule getModuleCapability(ItemStack module) {

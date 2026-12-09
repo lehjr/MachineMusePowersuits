@@ -71,8 +71,8 @@ public class ItemUtils {
         @Nullable
         IOtherModItemsAsModules foreignModuleCap = NuminaCapabilities.getOtherModItemsAsModules(itemStack);
         IModeChangingItem mcmi = NuminaCapabilities.getModeChangingModularItemOrStored(itemStack, provider);
-        // held item is item from another mod
 
+        // held item is item from another mod
         if (foreignModuleCap != null) {
             host = foreignModuleCap.retrieveHostStack(NuminaCapabilities.getProvider(level));
             mcmi = NuminaCapabilities.getModeChangingModularItemOrStored(host, provider);
@@ -90,12 +90,13 @@ public class ItemUtils {
                     updated = true;
                 }
             }
+        // held item is modular item
         } else if (mcmi != null) {
             mcmi.setActiveMode(mode);
             newModule = mcmi.getActiveModule();
             IOtherModItemsAsModules foreignModuleCap1 = NuminaCapabilities.getOtherModItemsAsModules(newModule);
             if (foreignModuleCap1 != null) {
-                foreignModuleCap1.storeHostStack(NuminaCapabilities.getProvider(level), itemStack.copy());
+                foreignModuleCap1.storeHostStack(NuminaCapabilities.getProvider(level), mcmi.getModularItemStack().copy());
                 stackToSet = newModule;
             } else {
                 stackToSet = mcmi.getModularItemStack();

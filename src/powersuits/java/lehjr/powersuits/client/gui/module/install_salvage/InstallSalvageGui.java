@@ -155,7 +155,6 @@ public class InstallSalvageGui extends ExtendedContainerScreen<InstallSalvageMen
 
     @Override
     public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
-        this.extractTransparentBackground(gfx);
         super.extractBackground(gfx, mouseX, mouseY, partialTick);
         int i = this.leftPos;
         int j = this.topPos;

@@ -60,7 +60,7 @@ public class EntityRenderFrame extends AbstractGuiFrame implements IGuiFrame {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (containsPoint(mouseX, mouseY)) {
+        if (dragging != -1) {
             dragging = -1;
             return true;
         }
@@ -70,7 +70,7 @@ public class EntityRenderFrame extends AbstractGuiFrame implements IGuiFrame {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double dWheel) {
         if (containsPoint(mouseX, mouseY) && allowZoom) {
-            zoom += dWheel * 2;
+            zoom = MathUtils.clampFloat(zoom + (float) (dWheel * 2), 10.0F, 80.0F);
             return true;
         }
         return false;
@@ -91,22 +91,22 @@ public class EntityRenderFrame extends AbstractGuiFrame implements IGuiFrame {
             double dx = mousex - anchorx;
             double dy = mousey - anchory;
             switch (dragging) {
-                case 0: {
-                    rotx = MathUtils.clampDouble(rotx + dy, -90, 90);
-                    roty = roty - dx;
-                    anchorx = mousex;
-                    anchory = mousey;
-                    break;
-                }
-                case 1: {
-                    offsetx = offsetx + dx;
-                    offsety = offsety + dy;
-                    anchorx = mousex;
-                    anchory = mousey;
-                    break;
-                }
-                default:
-                    break;
+            case 0: {
+                rotx = MathUtils.clampDouble(rotx + dy * 0.03, -2.5, 2.5);
+                roty = MathUtils.clampDouble(roty - dx * 0.03, -2.5, 2.5);
+                anchorx = mousex;
+                anchory = mousey;
+                break;
+            }
+            case 1: {
+                offsetx = offsetx + dx;
+                offsety = offsety + dy;
+                anchorx = mousex;
+                anchory = mousey;
+                break;
+            }
+            default:
+                break;
             }
         }
     }
@@ -122,7 +122,18 @@ public class EntityRenderFrame extends AbstractGuiFrame implements IGuiFrame {
     }
 
     public void renderEntityInInventory(GuiGraphicsExtractor gfx, double posX, double posY, float scale, LivingEntity entity) {
-        InventoryScreen.renderEntityInInventoryFollowsAngle(gfx, (int)posX, (int)posY, (int)(posX + width()), (int)(posY + height()), (int)scale, 0.0625F, (int)rotx, (int)roty, entity);
+        InventoryScreen.renderEntityInInventoryFollowsAngle(
+            gfx,
+            (int) posX,
+            (int) posY,
+            (int) (posX + width()),
+            (int) (posY + height()),
+            (int) scale,
+            0.0625F,
+            (float) roty,
+            (float) rotx,
+            entity
+        );
     }
 
     @Override

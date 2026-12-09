@@ -1,0 +1,7 @@
+{
+    "sources": [
+        { "type": "minecraft:single", "resource": "powersuits:item/armor/diffuse" },
+        { "type": "minecraft:single", "resource": "powersuits:item/armor/armor2diffuse" },
+        { "type": "minecraft:single", "resource": "powersuits:item/armor/jetpack" }
+    ]
+}

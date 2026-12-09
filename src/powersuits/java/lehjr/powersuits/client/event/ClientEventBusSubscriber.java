@@ -64,18 +64,18 @@ public class ClientEventBusSubscriber {
         NeoForge.EVENT_BUS.addListener(ClientEventBusSubscriber::onFOVUpdate);
         NeoForge.EVENT_BUS.addListener(ClientEventBusSubscriber::renderBlockHighlight);
         NeoForge.EVENT_BUS.register(new KeymappingKeyHandler());
+        event.enqueueWork(() -> KeyMappingReaderWriter.INSTANCE.readInKeybinds());
     }
 
     @SubscribeEvent
     public static void registerKeyBinding(RegisterKeyMappingsEvent event) {
-        // Register the keybindings we already know about
+        event.registerCategory(KeymappingKeyHandler.MPS_CATEGORY);
         Arrays.stream(KeymappingKeyHandler.keybindArray).forEach(event::register);
 
-        // read existing keybindings
+        KeymappingKeyHandler.checkCapabilitiesForMoreModules();
         KeyMappingReaderWriter.INSTANCE.readInKeybinds();
 
-        // this only works if the keybinds are already loaded
-        KeymappingKeyHandler.keyMappings.values().forEach(event::register); // register keybinds
+        KeymappingKeyHandler.keyMappings.values().forEach(event::register);
     }
 
     @SubscribeEvent

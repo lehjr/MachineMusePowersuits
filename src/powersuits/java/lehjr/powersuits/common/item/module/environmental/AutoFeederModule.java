@@ -1,12 +1,9 @@
 package lehjr.powersuits.common.item.module.environmental;
 
-import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
-import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
-import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.TagUtils;
 import lehjr.powersuits.common.config.module.EnvironmentalModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
@@ -29,8 +26,10 @@ public class AutoFeederModule extends AbstractPowerModule {
             super(module, ModuleCategory.ENVIRONMENTAL, ModuleTarget.HEADONLY);
             addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.autoFeederModuleEnergyConsumptionBase);
             addBaseProperty(MPSConstants.AUTO_FEEDER_EFFICIENCY, EnvironmentalModuleConfig.autoFeederModuleEatingEfficiencyBase);
-            addTradeoffProperty(MPSConstants.EFFICIENCY, MPSConstants.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.magnetModuleEnergyConsumptionRadiusMultiplier, "FE");
-            addTradeoffProperty(MPSConstants.EFFICIENCY, MPSConstants.AUTO_FEEDER_EFFICIENCY, EnvironmentalModuleConfig.autoFeederModuleEfficiencyEatingEfficiencyMultiplier);
+            addTradeoffProperty(MPSConstants.EFFICIENCY, MPSConstants.ENERGY_CONSUMPTION,
+                EnvironmentalModuleConfig.magnetModuleEnergyConsumptionRadiusMultiplier, "FE");
+            addTradeoffProperty(MPSConstants.EFFICIENCY, MPSConstants.AUTO_FEEDER_EFFICIENCY,
+                EnvironmentalModuleConfig.autoFeederModuleEfficiencyEatingEfficiencyMultiplier);
         }
 
         @Override
@@ -48,6 +47,8 @@ public class AutoFeederModule extends AbstractPowerModule {
             return EnvironmentalModuleConfig.autoFeederModuleIsAllowed;
         }
 
+
+        // TODO: backort this to earlier versions
         @Override
         public boolean onPlayerTickActive(Player player, Level level, ItemStack modularItemStack, int moduleIndex) {
             if (level.isClientSide()) {
@@ -56,6 +57,8 @@ public class AutoFeederModule extends AbstractPowerModule {
 
             float foodLevel = getFoodLevel(getModule());
             float saturationLevel = getSaturationLevel(getModule());
+            boolean dirty = false;
+
             Inventory inv = player.getInventory();
             double eatingEnergyConsumption = applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
             double efficiency = applyPropertyModifiers(MPSConstants.AUTO_FEEDER_EFFICIENCY);
@@ -64,7 +67,6 @@ public class AutoFeederModule extends AbstractPowerModule {
             int foodNeeded = 20 - foodStats.getFoodLevel();
             float saturationNeeded = 20 - foodStats.getSaturationLevel();
 
-            // this consumes all food in the player's inventory and stores the stats in a buffer
             if (EnvironmentalModuleConfig.autoFeederModuleUseOldAutoFeeder) {
                 for (int i = 0; i < inv.getContainerSize(); i++) {
                     ItemStack stack = inv.getItem(i);
@@ -75,98 +77,78 @@ public class AutoFeederModule extends AbstractPowerModule {
                             saturationLevel += (float) (Math.min(foodProperties.nutrition() * foodProperties.saturation() * 2.0D, 20D) * efficiency * 0.01);
                         }
                         player.getInventory().setItem(i, ItemStack.EMPTY);
+                        dirty = true;
                     }
                 }
-                setFoodLevel(modularItemStack, foodLevel, level);
-                setSaturationLevel(modularItemStack, saturationLevel, level);
             } else {
                 for (int i = 0; i < inv.getContainerSize(); i++) {
-                    if (foodNeeded < foodLevel)
+                    if (foodNeeded <= foodLevel) {
                         break;
+                    }
                     ItemStack stack = inv.getItem(i);
                     FoodProperties foodProperties = stack.get(DataComponents.FOOD);
                     if (foodProperties != null) {
-                        while (true) {
-                            if (foodNeeded > foodLevel) {
-                                foodLevel += (float) (foodProperties.nutrition() * efficiency) * 0.01F;
-                                saturationLevel += (float) (Math.min(foodProperties.nutrition() * foodProperties.saturation() * 2.0D, 20D) * efficiency * 0.01);
-                                stack.setCount(stack.getCount() - 1);
-                                if (stack.getCount() == 0) {
-                                    player.getInventory().setItem(i, ItemStack.EMPTY);
-                                    break;
-                                } else {
-                                    player.getInventory().setItem(i, stack);
-                                }
-                            } else {
-                                break;
-                            }
+                        while (foodNeeded > foodLevel && !stack.isEmpty()) {
+                            foodLevel += (float) (foodProperties.nutrition() * efficiency) * 0.01F;
+                            saturationLevel += (float) (Math.min(foodProperties.nutrition() * foodProperties.saturation() * 2.0D, 20D) * efficiency * 0.01);
+                            stack.shrink(1);
+                            player.getInventory().setItem(i, stack.isEmpty() ? ItemStack.EMPTY : stack);
+                            dirty = true;
                         }
                     }
                 }
-                setFoodLevel(modularItemStack, foodLevel, level);
-                setSaturationLevel(modularItemStack, saturationLevel, level);
             }
 
-            // only consume saturation if food is consumed. This keeps the food buffer from overloading with food while the
-            //   saturation buffer drains completely.
-            if (foodNeeded > 0 && getFoodLevel(modularItemStack) >= 1) {
+            if (foodNeeded > 0 && foodLevel >= 1) {
                 int foodUsed = 0;
-                // if buffer has enough to fill player stat
-                if (getFoodLevel(modularItemStack) >= foodNeeded && foodNeeded * eatingEnergyConsumption * 0.5 < ElectricItemUtils.getPlayerEnergy(player)) {
+                double playerEnergy = ElectricItemUtils.getPlayerEnergy(player);
+                if (foodLevel >= foodNeeded && foodNeeded * eatingEnergyConsumption * 0.5 < playerEnergy) {
                     foodUsed = foodNeeded;
-                    // if buffer has some but not enough to fill the player stat
-                } else if ((foodNeeded - getFoodLevel(modularItemStack)) > 0 && getFoodLevel(modularItemStack) * eatingEnergyConsumption * 0.5 < ElectricItemUtils.getPlayerEnergy(player)) {
-                    foodUsed = (int) getFoodLevel(modularItemStack);
-                    // last resort where using just 1 unit from buffer
-                } else if (eatingEnergyConsumption * 0.5 < ElectricItemUtils.getPlayerEnergy(player) && getFoodLevel(modularItemStack) >= 1) {
+                } else if ((foodNeeded - foodLevel) > 0 && foodLevel * eatingEnergyConsumption * 0.5 < playerEnergy) {
+                    foodUsed = (int) foodLevel;
+                } else if (eatingEnergyConsumption * 0.5 < playerEnergy && foodLevel >= 1) {
                     foodUsed = 1;
                 }
+
                 if (foodUsed > 0) {
                     foodStats.setFoodLevel(Math.min(20, foodStats.getFoodLevel() + foodUsed));
-                    setFoodLevel(modularItemStack, getFoodLevel(modularItemStack) - foodUsed, level);
+                    foodLevel -= foodUsed;
                     ElectricItemUtils.drainPlayerEnergy(player, (int) (eatingEnergyConsumption * 0.5 * foodUsed), false);
+                    dirty = true;
 
                     if (saturationNeeded >= 1.0D) {
                         int saturationUsed = 0;
-                        // if buffer has enough to fill player stat
-                        if (getSaturationLevel(modularItemStack) >= saturationNeeded && saturationNeeded * eatingEnergyConsumption * 0.5 < ElectricItemUtils.getPlayerEnergy(player)) {
+                        playerEnergy = ElectricItemUtils.getPlayerEnergy(player);
+                        if (saturationLevel >= saturationNeeded && saturationNeeded * eatingEnergyConsumption * 0.5 < playerEnergy) {
                             saturationUsed = (int) saturationNeeded;
-                            // if buffer has some but not enough to fill the player stat
-                        } else if ((saturationNeeded - getSaturationLevel(modularItemStack)) > 0 && getSaturationLevel(modularItemStack) * eatingEnergyConsumption * 0.5 < ElectricItemUtils.getPlayerEnergy(player)) {
-                            saturationUsed = (int) getSaturationLevel(modularItemStack);
-                            // last resort where using just 1 unit from buffer
-                        } else if (eatingEnergyConsumption * 0.5 < ElectricItemUtils.getPlayerEnergy(player) && getSaturationLevel(modularItemStack) >= 1) {
+                        } else if ((saturationNeeded - saturationLevel) > 0 && saturationLevel * eatingEnergyConsumption * 0.5 < playerEnergy) {
+                            saturationUsed = (int) saturationLevel;
+                        } else if (eatingEnergyConsumption * 0.5 < playerEnergy && saturationLevel >= 1) {
                             saturationUsed = 1;
                         }
 
                         if (saturationUsed > 0) {
                             foodStats.setSaturation(Math.min(foodStats.getFoodLevel(), foodStats.getSaturationLevel() + saturationUsed));
-                            setSaturationLevel(modularItemStack, getSaturationLevel(modularItemStack) - saturationUsed, level);
+                            saturationLevel -= saturationUsed;
                             ElectricItemUtils.drainPlayerEnergy(player, (int) (eatingEnergyConsumption * 0.5 * saturationUsed), false);
                         }
                     }
                 }
             }
-            return false;
+
+            if (dirty) {
+                setFoodLevel(foodLevel);
+                setSaturationLevel(saturationLevel);
+            }
+            return dirty;
         }
 
-        // these setters should be called server side only -------------------------------------------------------------
-        public void setFoodLevel(ItemStack stack, float food, Level level) {
-            if (!level.isClientSide()) {
-                IModularItem modularItem = NuminaCapabilities.getModularItem(stack);
-                if (modularItem != null) {
-                    modularItem.setModuleFloat(ItemUtils.getRegistryName(getModule()), MPSConstants.TAG_FOOD, food);
-                }
-            }
+        public void setFoodLevel(float food) {
+            this.module = TagUtils.setModuleFloat(getModule(), MPSConstants.TAG_FOOD, food);
         }
 
-        public void setSaturationLevel(ItemStack stack, float saturation, Level level) {
-            if (!level.isClientSide()) {
-                IModularItem modularItem = NuminaCapabilities.getModularItem(stack);
-                if (modularItem != null) {
-                    modularItem.setModuleFloat(ItemUtils.getRegistryName(getModule()), MPSConstants.TAG_SATURATION, saturation);
-                }
-            }
+        public void setSaturationLevel(float saturation) {
+            this.module = TagUtils.setModuleFloat(getModule(), MPSConstants.TAG_SATURATION, saturation);
         }
     }
 

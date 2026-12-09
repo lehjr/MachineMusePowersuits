@@ -44,6 +44,8 @@ public record ColorInfoPacketServerBound(EquipmentSlot slotType, int[] tagData) 
             if (spec != null) {
                 ItemStack newStack = spec.setColorArray(data.tagData);
                 player.setItemSlot(data.slotType, newStack);
+                player.getInventory().setChanged();
+                player.inventoryMenu.broadcastChanges();
             }
         });
     }

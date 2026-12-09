@@ -253,21 +253,26 @@ public class ModularItem extends ItemAccessItemHandler implements IModularItem {
     }
 
     @Override
-    public void toggleModule(boolean online, int moduleIndex) {
+    public boolean toggleModule(boolean online, int moduleIndex) {
         if (isSlotValid(moduleIndex)) {
             ItemStack module = getStackInSlot(moduleIndex);
             IPowerModule pm = getModuleCapability(module);
             if (pm instanceof IToggleableModule tm) {
-                ItemStack newModule = tm.toggleModule(online);
-                updateModuleInSlot(moduleIndex, newModule);
+                boolean wasOnline = tm.isModuleOnline();
+                if(wasOnline != online) {
+                    ItemStack newModule = tm.toggleModule(online);
+                    updateModuleInSlot(moduleIndex, newModule);
+                    return true;
+                }
             }
         }
+        return false;
     }
 
     @Override
-    public void toggleModule(Identifier moduleName, boolean online) {
+    public boolean toggleModule(Identifier moduleName, boolean online) {
         int slot = findInstalledModule(moduleName);
-        toggleModule(online, slot);
+        return toggleModule(online, slot);
     }
 
     @Override
@@ -337,7 +342,7 @@ public class ModularItem extends ItemAccessItemHandler implements IModularItem {
     }
 
     @Override
-    public void setModuleBlockState(Identifier moduleName, BlockState state) {
+    public boolean setModuleBlockState(Identifier moduleName, BlockState state) {
         int i = findInstalledModule(moduleName);
         if (isSlotValid(i)) {
             ItemStack module = getStackInSlot(i);
@@ -345,8 +350,10 @@ public class ModularItem extends ItemAccessItemHandler implements IModularItem {
             if (pm != null) {
                 ItemStack newModule = TagUtils.setModuleBlockState(module, state);
                 updateModuleInSlot(i, newModule);
+                return true;
             }
         }
+        return false;
     }
 
     @Override
@@ -434,7 +441,8 @@ public class ModularItem extends ItemAccessItemHandler implements IModularItem {
     }
 
     @Override
-    public void tick(Player player, Level level, ItemStack host) {
+    public boolean tick(Player player, Level level, ItemStack host) {
+        boolean updated = false;
         int slots = size();
         for (int i = 0; i != slots; i++) {
             IPowerModule pm = getModuleCapability(getStackInSlot(i));
@@ -442,10 +450,12 @@ public class ModularItem extends ItemAccessItemHandler implements IModularItem {
                 if (ticker.isAllowed() && ticker.isModuleOnline()) {
                     if (ticker.onPlayerTickActive(player, level, this.getModularItemStack(), i)) {
                         updateModuleInSlot(i, ticker.getModule());
+                        updated = true;
                     }
                 } else {
                     if (ticker.onPlayerTickInactive(player, level, this.getModularItemStack(), i)) {
                         updateModuleInSlot(i, ticker.getModule());
+                        updated = true;
                     }
                 }
             }
@@ -453,6 +463,7 @@ public class ModularItem extends ItemAccessItemHandler implements IModularItem {
                 thruster.stopSound(player, level);
             }
         }
+        return updated;
     }
 
     // call server side only

@@ -56,7 +56,7 @@ public abstract class PartSpecBase {
     }
 
     public boolean hasArmorEquipmentSlot(EquipmentSlot slot) {
-        return this.getBinding().getSlot().equals(slot) && slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR;
+        return this.getBinding().slot().equals(slot) && slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR;
     }
 
     public boolean getGlow() {
@@ -73,10 +73,10 @@ public abstract class PartSpecBase {
     }
 
     public boolean isForHand(HumanoidArm arm, LivingEntity entity) {
-        if (binding.getSlot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
+        if (binding.slot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
             return false;
         }
-        return binding.getTarget().getHandFromEquipmentSlot(entity).equals(arm);
+        return binding.target().getHandFromEquipmentSlot(entity).equals(arm);
     }
 
     public SpecBinding getBinding() {

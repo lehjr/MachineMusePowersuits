@@ -16,10 +16,10 @@ public final class NuminaLogger {
     public static final Logger logger = LogUtils.getLogger();//LogManager.getLogger("MachineMuse");
 
     public static void logDebug(String string) {
-        boolean debugging = true;
+        boolean debugging = false;
         try {
             if(NuminaClientConfig.enableDebugging()) {
-                debugging = false;
+                debugging = true;
             }
         } catch (Exception ignored) {
         }

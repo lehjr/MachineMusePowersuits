@@ -12,6 +12,7 @@ import lehjr.numina.common.registration.NuminaEntities;
 import lehjr.numina.common.registration.NuminaMenus;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.ArmorStandRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityTypes;
@@ -54,9 +55,8 @@ public class NuminaClientEventBusSubscriber {
     @SubscribeEvent
     public static void addLayers(EntityRenderersEvent.AddLayers event) {
         // 1. Armor Stands
-        addLayerToArmorStandRenderer(event.getRenderer(EntityTypes.ARMOR_STAND));
-        addLayerToArmorStandRenderer(event.getRenderer(NuminaEntities.ARMOR_STAND__ENTITY_TYPE.get()));
-
+        addLayerToArmorStandRenderer(event.getRenderer(EntityTypes.ARMOR_STAND), event.getContext());
+        addLayerToArmorStandRenderer(event.getRenderer(NuminaEntities.ARMOR_STAND__ENTITY_TYPE.get()), event.getContext());
 
         // 2. Player skins (WIDE / SLIM)
         for (PlayerModelType skin : event.getSkins()) {
@@ -67,9 +67,9 @@ public class NuminaClientEventBusSubscriber {
         }
     }
 
-    static void addLayerToArmorStandRenderer(ArmorStandRenderer armorStandRenderer) {
+    static void addLayerToArmorStandRenderer(ArmorStandRenderer armorStandRenderer, EntityRendererProvider.Context context) {
         if (armorStandRenderer != null) {
-            armorStandRenderer.addLayer(new NuminaArmorLayer<>(armorStandRenderer));
+            armorStandRenderer.addLayer(new NuminaArmorLayer<>(armorStandRenderer, context.getModelSet()));
         }
     }
 

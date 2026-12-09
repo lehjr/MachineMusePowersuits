@@ -66,19 +66,18 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
         renderables.remove(frame);
     }
 
+    public void renderBg(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        this.extractTransparentBackground(gfx);
+    }
+
     @Override
     public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        renderBg(gfx, mouseX, mouseY, partialTick);
         update(mouseX, mouseY);
-        renderFrames(gfx, mouseX, mouseY, partialTick);
     }
 
     public void update(double x, double y) {
         renderables.stream().filter(IGuiFrame.class::isInstance).map(IGuiFrame.class::cast).forEach(frame -> frame.update(x, y));
-    }
-
-    public void renderFrames(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTicks) {
-        renderables.stream().filter(IGuiFrame.class::isInstance).map(IGuiFrame.class::cast)
-            .forEach(frame->frame.extractRenderState(gfx, mouseX, mouseY, partialTicks));
     }
 
     @Override

@@ -26,7 +26,7 @@ public class ModelLayerHelper {
         List<RenderLayer<S, M>> layersToAdd = new ArrayList<>();
         for (RenderLayer<S, M> layerRenderer : renderer.layers) {
             if (layerRenderer != null && layerRenderer.getClass() == HumanoidArmorLayer.class) {
-                layersToAdd.add((RenderLayer<S, M>) new NuminaArmorLayer<>((RenderLayerParent) renderer));
+                layersToAdd.add((RenderLayer<S, M>) new NuminaArmorLayer<>((RenderLayerParent) renderer, context.getModelSet()));
                 break;
             }
         }

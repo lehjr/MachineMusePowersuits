@@ -20,6 +20,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.client.settings.KeyModifier;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -32,14 +33,17 @@ public class KBDisplay extends DrawableRect {
     Map<MPSKeyMapping, Boolean> keybindsToRender = new HashMap<>();
 
     final InputConstants.Key finalId;
+    final KeyModifier keyModifier;
+
     public KBDisplay(MPSKeyMapping kb, double left, double top, double right) {
         super(left, top, right, top + 16, true, Color.DARK_GREEN.withAlpha(0.2F), Color.GREEN.withAlpha(0.2F));
         this.finalId = kb.getKey();
+        this.keyModifier = kb.getKeyModifier();
         addKeyBind(kb);
     }
 
     public Component getLabel() {
-        return finalId.getDisplayName();
+        return keyModifier.getCombinedName(finalId, finalId::getDisplayName);
     }
 
     public void addKeyBind(MPSKeyMapping kb) {

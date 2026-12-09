@@ -106,7 +106,7 @@ public class ModelManipSubframe extends AbstractGuiFrame {
                 } else {
                     model.getPartSpecs().forEach(partSpecBase -> {
                         SpecBinding binding = partSpecBase.getBinding();
-                        if (binding.getTarget().handMatches(player, slot)) {
+                        if (binding.target().handMatches(player, slot)) {
                             String tagName = NuminaModelSpecRegistry.getInstance().makeName(partSpecBase);
                             partFrames.add(createNewFrame(partSpecBase, renderTag.getCompound(tagName).orElse(new CompoundTag())));
                         }

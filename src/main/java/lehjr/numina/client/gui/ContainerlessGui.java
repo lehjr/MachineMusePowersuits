@@ -76,7 +76,7 @@ public class ContainerlessGui extends Screen implements IRect {
     }
 
     public void renderBg(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
-
+            this.extractTransparentBackground(gfx);
     }
 
     @Override
@@ -84,13 +84,6 @@ public class ContainerlessGui extends Screen implements IRect {
         super.extractBackground(gfx, mouseX, mouseY, partialTick);
         renderBg(gfx, mouseX, mouseY, partialTick);
     }
-
-
-//    public void renderFrames(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTicks) {
-//        for (IGuiFrame frame : frames) {
-//            frame.render(gfx, mouseX, mouseY, partialTicks);
-//        }
-//    }
 
     public void renderLabels(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
         renderFrameLabels(gfx, mouseX, mouseY);

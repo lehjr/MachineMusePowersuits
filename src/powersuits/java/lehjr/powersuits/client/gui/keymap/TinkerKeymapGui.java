@@ -10,6 +10,7 @@ import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -30,7 +31,7 @@ public class TinkerKeymapGui extends ContainerlessGui {
         this.player = player;
         this.imageWidth = 352;
         this.imageHeight = 217;
-        KeymappingKeyHandler.checkCapabitiesForMoreModules();
+//        KeymappingKeyHandler.checkCapabitiesForMoreModules();
     }
 
     /**
@@ -58,17 +59,40 @@ public class TinkerKeymapGui extends ContainerlessGui {
     }
 
     @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (kbFrame.keybindingToRemap != null) {
+            var modifiers = KeyModifier.getActiveModifiers();
+            KeyModifier activeModifier = modifiers.isEmpty() ? KeyModifier.NONE : modifiers.getFirst();
+            kbFrame.keybindingToRemap.setKeyModifierAndCode(activeModifier, InputConstants.Type.MOUSE.getOrCreate(event.button()));
+            kbFrame.keybindingToRemap = null;
+            net.minecraft.client.KeyMapping.resetMapping();
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        return super.mouseReleased(event);
+    }
+
+    private static KeyModifier getModifierFromEvent(KeyEvent event) {
+        if (event.hasControlDown()) return KeyModifier.CONTROL;
+        if (event.hasShiftDown()) return KeyModifier.SHIFT;
+        if (event.hasAltDown()) return KeyModifier.ALT;
+        return KeyModifier.NONE;
+    }
+
+    @Override
     public boolean keyPressed(KeyEvent event) {
         if (kbFrame.keybindingToRemap != null) {
             if (event.isEscape()) {
                 kbFrame.keybindingToRemap.setKeyModifierAndCode(KeyModifier.NONE, InputConstants.UNKNOWN);
             } else {
                 InputConstants.Key key = InputConstants.getKey(event);
-                var modifiers = KeyModifier.getActiveModifiers();
-                KeyModifier activeModifier = modifiers.isEmpty() ? KeyModifier.NONE : modifiers.getFirst();
-                kbFrame.keybindingToRemap.setKeyModifierAndCode(activeModifier, key);
+                KeyModifier modifier = getModifierFromEvent(event);
+                kbFrame.keybindingToRemap.setKeyModifierAndCode(modifier, key);
             }
-
             if (!KeyModifier.isKeyCodeModifier(kbFrame.keybindingToRemap.getKey())) {
                 kbFrame.keybindingToRemap = null;
             }
@@ -76,15 +100,6 @@ public class TinkerKeymapGui extends ContainerlessGui {
             return true;
         } else {
             return super.keyPressed(event);
-        }
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-        if (!minecraft.isWindowActive()) {
-            KeyMappingReaderWriter.INSTANCE.writeOutKeybindSetings();
-            Minecraft.getInstance().options.save();
         }
     }
 }

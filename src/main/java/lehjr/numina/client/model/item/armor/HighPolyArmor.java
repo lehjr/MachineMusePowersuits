@@ -51,7 +51,7 @@ public class HighPolyArmor<S extends HumanoidRenderState> extends HumanoidModel<
 
 
     public void renderToBuffer(ObjPartSpec partSpec, CompoundTag tag, PoseStack poseStack, VertexConsumer pBuffer, int packedLight, int packedOverlay, Color color) {
-        RenderOBJPart part = mpToRp.get(partSpec.getBinding().getTarget().apply(this));
+        RenderOBJPart part = mpToRp.get(partSpec.getBinding().target().apply(this));
         if (part != null ) {
             poseStack.pushPose();
             part.render(partSpec, tag, poseStack, pBuffer, packedLight, packedOverlay, color, partSpec.getGlow());

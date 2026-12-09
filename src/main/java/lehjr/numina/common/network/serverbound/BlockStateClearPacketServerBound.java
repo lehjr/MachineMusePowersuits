@@ -11,6 +11,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -23,7 +24,9 @@ import javax.annotation.Nonnull;
 public class BlockStateClearPacketServerBound implements CustomPacketPayload {
     public BlockStateClearPacketServerBound() {
     }
-    public static final Type<BlockStateClearPacketServerBound> ID = new Type<>(Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "block_state_clear_to_sever"));
+
+    public static final Type<BlockStateClearPacketServerBound> ID = new Type<>(
+        Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "block_state_clear_to_sever"));
 
     @Override
     @Nonnull
@@ -31,8 +34,8 @@ public class BlockStateClearPacketServerBound implements CustomPacketPayload {
         return ID;
     }
 
-    public static final StreamCodec<FriendlyByteBuf, BlockStateClearPacketServerBound> STREAM_CODEC =
-            StreamCodec.ofMember(BlockStateClearPacketServerBound::write, BlockStateClearPacketServerBound::new);
+    public static final StreamCodec<FriendlyByteBuf, BlockStateClearPacketServerBound> STREAM_CODEC = StreamCodec.ofMember(
+        BlockStateClearPacketServerBound::write, BlockStateClearPacketServerBound::new);
 
     public BlockStateClearPacketServerBound(FriendlyByteBuf packetBuffer) {
         this();
@@ -47,8 +50,10 @@ public class BlockStateClearPacketServerBound implements CustomPacketPayload {
             if (player instanceof ServerPlayer) {
                 try {
                     IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(player.getMainHandItem());
-                    if(mci != null) {
-                        mci.setModuleBlockState(ItemUtils.getRegistryName(mci.getActiveModule()), Blocks.AIR.defaultBlockState());
+                    if (mci != null && mci.setModuleBlockState(ItemUtils.getRegistryName(mci.getActiveModule()), Blocks.AIR.defaultBlockState())) {
+                        player.setItemSlot(EquipmentSlot.MAINHAND, mci.getModularItemStack());
+                        player.getInventory().setChanged();
+                        player.inventoryMenu.broadcastChanges();
                     }
                 } catch (Exception e) {
                     NuminaLogger.logException("failed to clear blockstate: ", e);

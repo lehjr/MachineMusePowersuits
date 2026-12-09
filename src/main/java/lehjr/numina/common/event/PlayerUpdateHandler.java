@@ -41,8 +41,10 @@ public class PlayerUpdateHandler {
             IModularItem iModularItemCap = NuminaCapabilities.getModularItemOrModeChangingCapability(modularItem);
             if(iModularItemCap != null) {
                 modularItems.add(modularItem);
-                if(slot.isArmor() || iModularItemCap instanceof IModeChangingItem) {
-                    iModularItemCap.tick(player, level, modularItem);
+                if (slot.isArmor() || iModularItemCap instanceof IModeChangingItem) {
+                    if (iModularItemCap.tick(player, level, modularItem) && !level.isClientSide()) {
+                        player.setItemSlot(slot, iModularItemCap.getModularItemStack());
+                    }
                 }
             }
         }

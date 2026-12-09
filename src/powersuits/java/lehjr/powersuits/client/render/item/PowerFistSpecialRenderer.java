@@ -29,7 +29,6 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 public class PowerFistSpecialRenderer implements SpecialModelRenderer<PowerFistSpecialRenderer.RenderData> {
-    public static final Identifier POWER_FIST_ICON = Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, "textures/item/handitem.png");
     private static final int WHITE = Color.WHITE.getARGBInt();
 
     private final PowerFistModel2 powerFistModelRight;
@@ -80,7 +79,7 @@ public class PowerFistSpecialRenderer implements SpecialModelRenderer<PowerFistS
             }
         }
 
-        CompoundTag renderTag = specNBTCap != null ? specNBTCap.getRenderTag() : null;
+        CompoundTag renderTag = specNBTCap.getRenderTagOrDefault();
         int[] colors = new int[]{WHITE};
         List<CompoundTag> parts = List.of();
         if (renderTag != null && !renderTag.isEmpty()) {

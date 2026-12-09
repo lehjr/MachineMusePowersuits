@@ -7,32 +7,18 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
-
 import org.jspecify.annotations.Nullable;
+
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/**
- * Author: MachineMuse (Claire Semple)
- * Created: 7:44 AM, 4/28/13
- * <p>
- * Ported to Java by lehjr on 11/8/16.
- * <p>
- * Note: make sure to have null checks in place.
- */
-public class NuminaModelSpecRegistry extends NuminaRegistry<SpecBase> {
-    private static volatile NuminaModelSpecRegistry INSTANCE;
+public final class NuminaModelSpecRegistry extends NuminaRegistry<SpecBase> {
+    private static final NuminaModelSpecRegistry INSTANCE = new NuminaModelSpecRegistry();
 
     private NuminaModelSpecRegistry() {
     }
 
     public static NuminaModelSpecRegistry getInstance() {
-        if (INSTANCE == null) {
-            synchronized (NuminaModelSpecRegistry.class) {
-                if (INSTANCE == null) {
-                    INSTANCE = new NuminaModelSpecRegistry();
-                }
-            }
-        }
         return INSTANCE;
     }
 
@@ -45,56 +31,57 @@ public class NuminaModelSpecRegistry extends NuminaRegistry<SpecBase> {
     }
 
     public NonNullList<SpecBase> getSpecsForArmorEquipmentSlot(EquipmentSlot slot) {
-        NonNullList<SpecBase> ret = NonNullList.create();
-        if (slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
-            this.elemsAsStream().filter(specBase -> specBase.hasArmorEquipmentSlot(slot)).forEach(specBase -> ret.add(specBase));
+        if (!slot.isArmor()) {
+            return NonNullList.create();
         }
-        return ret;
+        return this.elemsAsStream()
+            .filter(specBase -> specBase.hasArmorEquipmentSlot(slot))
+            .collect(Collectors.toCollection(NonNullList::create));
     }
 
     public NonNullList<SpecBase> getSpecsForHand(HumanoidArm arm, LivingEntity entity) {
-        NonNullList<SpecBase> ret = NonNullList.create();
-            this.elemsAsStream().filter(specBase -> specBase.elemsAsStream().filter(partSpecBase -> partSpecBase.isForHand(arm, entity)).findFirst().isPresent())
-                    .forEach(specBase -> ret.add(specBase));
-        return ret;
-
+        return this.elemsAsStream()
+            .filter(specBase -> specBase.elemsAsStream().anyMatch(part -> part.isForHand(arm, entity)))
+            .collect(Collectors.toCollection(NonNullList::create));
     }
 
     public Iterable<String> getNames() {
         return this.names();
     }
 
+    @Nullable
     public SpecBase getModel(CompoundTag nbt) {
-        return get(nbt.getStringOr(NuminaConstants.MODEL, ""));
+        String modelName = nbt.getStringOr(NuminaConstants.MODEL, "");
+        return modelName.isEmpty() ? null : get(modelName);
     }
 
-    public PartSpecBase getPart(CompoundTag nbt, SpecBase model) {
+    @Nullable
+    public PartSpecBase getPart(CompoundTag nbt, @Nullable SpecBase model) {
         if (model == null) return null;
-        return model.get(nbt.getStringOr(NuminaConstants.PART, ""));
+        String partName = nbt.getStringOr(NuminaConstants.PART, "");
+        return partName.isEmpty() ? null : model.get(partName);
     }
 
+    @Nullable
     public PartSpecBase getPart(CompoundTag nbt) {
         return getPart(nbt, getModel(nbt));
     }
 
     public boolean addPart(PartSpecBase part) {
-        try {
-            String baseName = part.spec.getOwnName();
-
-//            NuminaLogger.logDebug("adding part < " + part.partName +" > for model < " + baseName +" >" );
-
-            SpecBase base = get(baseName);
-            base.put(part, part.partName);
-            return true;
-        } catch (Exception e) {
+        if (part == null || part.spec == null) {
             return false;
         }
+        SpecBase base = get(part.spec.getOwnName());
+        if (base == null) {
+            return false;
+        }
+        base.put(part, part.partName);
+        return true;
     }
 
     @Nullable
     public CompoundTag getSpecTag(CompoundTag renderTag, PartSpecBase spec) {
-        String name = makeName(spec);
-        return renderTag.getCompound(name).orElse(null);
+        return renderTag.getCompound(makeName(spec)).orElse(null);
     }
 
     public String makeName(PartSpecBase spec) {

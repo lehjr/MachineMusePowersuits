@@ -113,8 +113,15 @@ public class KeymapFrame extends ScrollableFrame {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (this.isEnabled()) {
-            return scrollBar.mouseReleased(mouseX, mouseY, button);
+        if (this.isEnabled() && this.isVisible()) {
+            if (scrollBar.mouseReleased(mouseX, mouseY, button)) {
+                return true;
+            }
+            for (KeyBindSubFrame subframe : keyBindSubFrames) {
+                if (subframe.mouseReleased(mouseX, mouseY + getCurrentScrollPixels(), button)) {
+                    return true;
+                }
+            }
         }
         return super.mouseReleased(mouseX, mouseY, button);
     }
@@ -145,7 +152,7 @@ public class KeymapFrame extends ScrollableFrame {
             this.checkbox = new Checkbox(
                 left() + 25,
                 top(),
-                150,
+                165,
                 Component.translatable(module.getItem().getDescriptionId()),
                 kb.showOnHud
             );
@@ -156,7 +163,7 @@ public class KeymapFrame extends ScrollableFrame {
                 MPSOverlay.makeKBDisplayList();
             });
 
-            this.button = new VanillaButton(right() - 97, top() + 1, 95, kb.getKey().getDisplayName(), true);
+            this.button = new VanillaButton(right() - 127, top() + 1, 125, kb.getTranslatedKeyMessage(), true);
             this.button.setOnPressed(onPressed -> keybindingToRemap = kb);
         }
 
@@ -166,9 +173,9 @@ public class KeymapFrame extends ScrollableFrame {
             IconUtils.drawModuleAt(gfx, left() + 2, top() + 3, module, true);
             checkbox.extractRenderState(gfx, mouseX, mouseY, partialTick);
             if (keybindingToRemap != null && keybindingToRemap == kb) {
-                button.setLabel((Component.literal("> ")).append(kb.getKey().getDisplayName().copy().withStyle(ChatFormatting.YELLOW)).append(" <").withStyle(ChatFormatting.YELLOW));
+                button.setLabel((Component.literal("> ")).append(kb.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.YELLOW)).append(" <").withStyle(ChatFormatting.YELLOW));
             } else {
-                button.setLabel(kb.getKey().getDisplayName().copy().withStyle(ChatFormatting.WHITE));
+                button.setLabel(kb.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.WHITE));
             }
             button.extractRenderState(gfx, mouseX, mouseY, partialTick);
         }

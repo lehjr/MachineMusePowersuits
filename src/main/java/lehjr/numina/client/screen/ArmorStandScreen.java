@@ -25,6 +25,7 @@ public class ArmorStandScreen extends ExtendedContainerScreen<ArmorStandMenu> {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(gfx, mouseX, mouseY, partialTick);
         int i = this.leftPos;
         int j = this.topPos;
 

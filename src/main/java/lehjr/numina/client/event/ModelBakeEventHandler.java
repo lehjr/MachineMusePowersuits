@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import lehjr.numina.client.model.helper.ModelSpecLoader;
 import lehjr.numina.client.model.obj.OBJBakedCompositeModel;
 import lehjr.numina.client.model.obj.OBJBakedPart;
+import lehjr.numina.common.constants.NuminaConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
 import net.minecraft.client.resources.model.ModelBaker;
@@ -14,6 +15,9 @@ import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.client.resources.model.sprite.TextureSlots;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextMap;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.NeoForgeModelProperties;
 import net.neoforged.neoforge.client.model.obj.ObjGeometry;
@@ -21,21 +25,7 @@ import net.neoforged.neoforge.client.model.obj.ObjLoader;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import net.neoforged.neoforge.client.model.standalone.UnbakedStandaloneModel;
 import org.jspecify.annotations.Nullable;
-
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-
-import lehjr.numina.client.model.helper.ModelSpecLoader;
-import lehjr.numina.client.model.obj.OBJBakedCompositeModel;
-import lehjr.numina.common.constants.NuminaConstants;
-import net.minecraft.resources.Identifier;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import net.minecraft.client.resources.model.sprite.Material;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -80,8 +70,70 @@ public class ModelBakeEventHandler {
 
         @Override
         public OBJBakedCompositeModel bake(ModelBaker baker, ModelDebugName debugName) {
+            Identifier objLocation = location;
+            boolean flipV = true;
+            TextureSlots.Data.Builder slotBuilder = new TextureSlots.Data.Builder();
+
+            if (!location.getPath().endsWith(".obj")) {
+                Identifier jsonId = Identifier.fromNamespaceAndPath(
+                    location.getNamespace(),
+                    "models/" + location.getPath() + ".json"
+                );
+                try {
+                    var resOpt = Minecraft.getInstance().getResourceManager().getResource(jsonId);
+                    if (resOpt.isPresent()) {
+                        try (var reader = resOpt.get().openAsReader()) {
+                            var json = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
+                            if (json.has("model")) {
+                                objLocation = Identifier.parse(json.get("model").getAsString());
+                            }
+                            if (json.has("flip_v")) {
+                                flipV = json.get("flip_v").getAsBoolean();
+                            }
+                            if (json.has("textures") && json.get("textures").isJsonObject()) {
+                                for (var entry : json.getAsJsonObject("textures").entrySet()) {
+                                    String val = entry.getValue().getAsString();
+                                    if (val.startsWith("#")) {
+                                        slotBuilder.addReference(entry.getKey(), val.substring(1));
+                                    } else {
+                                        slotBuilder.addTexture(entry.getKey(), new Material(Identifier.parse(val), false));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } catch (Exception e) {
+                    throw new RuntimeException("Failed to read OBJ wrapper JSON: " + jsonId, e);
+                }
+            }
+
+            Identifier mtlLocation = Identifier.fromNamespaceAndPath(
+                objLocation.getNamespace(),
+                objLocation.getPath().replaceAll("\\.obj$", ".mtl")
+            );
+            Minecraft.getInstance().getResourceManager().getResource(mtlLocation).ifPresent(mtlRes -> {
+                try (var reader = mtlRes.openAsReader()) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        line = line.trim();
+                        if (line.startsWith("map_Kd ")) {
+                            String tex = line.substring(7).trim();
+                            String cleanTex = tex.startsWith("#") ? tex.substring(1) : tex;
+                            if (cleanTex.contains(":")) {
+                                slotBuilder.addTexture(cleanTex, new Material(Identifier.parse(cleanTex), false));
+                            }
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
+            });
+
+            TextureSlots slots = new TextureSlots.Resolver()
+                .addLast(slotBuilder.build())
+                .resolve(debugName);
+
             ObjGeometry geometry = ObjLoader.INSTANCE.loadGeometry(
-                new ObjGeometry.Settings(location, true, true, true, false, null)
+                new ObjGeometry.Settings(objLocation, true, flipV, true, false, null)
             );
             ImmutableMap.Builder<String, OBJBakedPart> bakedParts = ImmutableMap.builder();
 
@@ -95,12 +147,13 @@ public class ModelBakeEventHandler {
                     .set(NeoForgeModelProperties.PART_VISIBILITY, visibility)
                     .build();
 
-                QuadCollection quads = geometry.bake(TextureSlots.EMPTY, baker, BlockModelRotation.IDENTITY, debugName, properties);
+                QuadCollection quads = geometry.bake(slots, baker, BlockModelRotation.IDENTITY, debugName, properties);
                 bakedParts.put(partName, new OBJBakedPart(quads.getAll()));
             }
 
-            var missingSprite = baker.materials().resolveSlot(TextureSlots.EMPTY, "particle", debugName).sprite();
+            var missingSprite = baker.materials().resolveSlot(slots, "particle", debugName).sprite();
             return new OBJBakedCompositeModel(missingSprite, bakedParts.build(), ItemTransforms.NO_TRANSFORMS);
         }
+
     }
 }

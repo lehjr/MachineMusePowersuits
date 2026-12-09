@@ -31,6 +31,7 @@ public class ChargingBaseScreen extends AbstractContainerScreen<ChargingBaseMenu
 
     @Override
     public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(gfx, mouseX, mouseY, partialTick);
         int i = this.leftPos;
         int j = this.topPos;
         gfx.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, 256, 256, 0, 0, i, j, this.imageWidth, this.imageHeight);

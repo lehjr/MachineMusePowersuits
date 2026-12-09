@@ -11,6 +11,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
@@ -48,7 +49,10 @@ public record CosmeticInfoPacketServerBound(EquipmentSlot slotType, String tagNa
             Player player = ctx.player();
             IModelSpec iModelSpec = NuminaCapabilities.getRenderCapability(ItemUtils.getItemFromEntitySlot(player, data.slotType));
             if(iModelSpec != null) {
-                iModelSpec.setRenderTag(data.tagData, data.tagName);
+                ItemStack newStack = iModelSpec.setRenderTag(data.tagData, data.tagName);
+                player.setItemSlot(data.slotType, newStack);
+                player.getInventory().setChanged();
+                player.inventoryMenu.broadcastChanges();
             }
         });
     }
