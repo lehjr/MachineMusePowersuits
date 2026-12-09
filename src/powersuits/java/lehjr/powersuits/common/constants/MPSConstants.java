@@ -69,7 +69,7 @@ public class MPSConstants {
     public static final String EFFICIENCY = "efficiency";
 
     // Energy Gemeration ----------------------------------------------------------------------------------------------
-    public static final String ENERGY_GENERATION = "energyPerBlock";
+    public static final String ENERGY_GENERATION_PER_BLOCK = "energyPerBlock";
     public static final String ENERGY_GENERATED = "energyGenerated";
 
     public static final String THERMOELECTRIC_ENERGY_GENERATION = "thermoelectricEnergyGeneration";
@@ -343,10 +343,10 @@ public class MPSConstants {
 
     // Energy Generation ----------------------------------------------------------------------------------------------
     // Combustion
-    public static final Identifier COMBUSTION_GENERATOR_MODULE_1 = getRegName("generator_combustion1");
-    public static final Identifier COMBUSTION_GENERATOR_MODULE_2 = getRegName("generator_combustion2");
-    public static final Identifier COMBUSTION_GENERATOR_MODULE_3 = getRegName("generator_combustion3");
-    public static final Identifier COMBUSTION_GENERATOR_MODULE_4 = getRegName("generator_combustion4");
+    public static final Identifier COMBUSTION_GENERATOR_MODULE = getRegName("generator_combustion");
+//    public static final Identifier COMBUSTION_GENERATOR_MODULE_2 = getRegName("generator_combustion2");
+//    public static final Identifier COMBUSTION_GENERATOR_MODULE_3 = getRegName("generator_combustion3");
+//    public static final Identifier COMBUSTION_GENERATOR_MODULE_4 = getRegName("generator_combustion4");
 
     // Thermal
     public static final Identifier THERMAL_GENERATOR_MODULE_1 = getRegName("generator_thermal1");

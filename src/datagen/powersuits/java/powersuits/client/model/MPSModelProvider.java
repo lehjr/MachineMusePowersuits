@@ -230,6 +230,7 @@ public class MPSModelProvider extends ModelProvider {
         // Cosmetic
         this.basicItem(itemModels, MPSItems.TRANSPARENT_ARMOR_MODULE.get(), "item/module/cosmetic/transparent_armor");
         // Energy Generation
+        this.basicItem(itemModels, MPSItems.COMBUSTION_GENERATOR_MODULE.get(), "item/module/energy/generation/generator.coal");
         this.basicItem(itemModels, MPSItems.THERMAL_GENERATOR_MODULE_1.get(), "item/module/energy/generation/thermalgenerator1");
         this.basicItem(itemModels, MPSItems.THERMAL_GENERATOR_MODULE_2.get(), "item/module/energy/generation/thermalgenerator2");
         this.basicItem(itemModels, MPSItems.THERMAL_GENERATOR_MODULE_3.get(), "item/module/energy/generation/thermalgenerator3");

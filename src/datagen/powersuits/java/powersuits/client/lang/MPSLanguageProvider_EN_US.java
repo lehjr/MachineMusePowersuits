@@ -75,10 +75,8 @@ public class MPSLanguageProvider_EN_US extends AbstractLangageProviderMPS {
 
         // Energy Generation ===========================================================================
         // Coal Generator ------------------------------------------------------------------------------
-        // TODO:
-//        add(MPSItems.COAL_GENERATOR_MODULE.get(), "Coal Generator");
-//
-//        addItemDescriptions(MPSItems.COAL_GENERATOR_MODULE.get(), "Generate power with solid fuels");
+        add(MPSItems.COMBUSTION_GENERATOR_MODULE.get(), "Coal Generator");
+        addItemDescriptions(MPSItems.COMBUSTION_GENERATOR_MODULE.get(), "Generate power with solid fuels");
 
         // Solar Generator -----------------------------------------------------------------------------
         add(MPSItems.SOLAR_GENERATOR_MODULE_1.get(), "Solar Generator 1");
@@ -453,14 +451,8 @@ public class MPSLanguageProvider_EN_US extends AbstractLangageProviderMPS {
         // Harvest Speed -------------------------------------------------------------------------------
         addTradeoff(MPSConstants.AQUA_HARVEST_SPEED, "Harvest Speed");
 
-
-
-
-
         // pts -----------------------------------------------------------------------------------------
         addTradeoff(MPSConstants.ARMOR_POINTS, "pts");
-
-
 
         // Range ---------------------------------------------------------------------------------------
 //        addTradeoff(MPSConstants.BLINK_DRIVE_RANGE, "Range");
@@ -504,8 +496,8 @@ public class MPSLanguageProvider_EN_US extends AbstractLangageProviderMPS {
 //        // Energy Generated ----------------------------------------------------------------------------
 //        addTradeoff(MPSConstants.ENERGY_GENERATED, "Energy Generated");
 //
-//        // Energy Per Block Per Second -----------------------------------------------------------------
-//        addTradeoff(MPSConstants.ENERGY_GENERATION, "Energy Per Block Per Second");
+        // Energy Per Block Per Second -----------------------------------------------------------------
+        addTradeoff(MPSConstants.ENERGY_GENERATION_PER_BLOCK, "Energy Per Block");
 
         // FOV multiplier ------------------------------------------------------------------------------
         addTradeoff(MPSConstants.FIELD_OF_VIEW, "FOV multiplier");

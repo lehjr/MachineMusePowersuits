@@ -23,6 +23,7 @@ import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.armor.ArmorPlatingModule;
 import lehjr.powersuits.common.item.module.armor.EnergyShieldModule;
 import lehjr.powersuits.common.item.module.cosmetic.TransparentArmorModule;
+import lehjr.powersuits.common.item.module.energygeneration.combustion.CoalGeneratorModule;
 import lehjr.powersuits.common.item.module.energygeneration.heat.ThermalGeneratorModule;
 import lehjr.powersuits.common.item.module.energygeneration.solar.SolarGeneratorModule;
 import lehjr.powersuits.common.item.module.environmental.ActiveCamouflageModule;
@@ -246,6 +247,8 @@ public class MPSCapabilities {
 
 
         // Energy Generation ------------------------------------------------------------------------------------------
+        // Combustion
+        registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx)-> new CoalGeneratorModule.CoalGeneratorTickingCapability(stack), MPSItems.COMBUSTION_GENERATOR_MODULE.get());
 
         // Thermal
         //FIXME!!!

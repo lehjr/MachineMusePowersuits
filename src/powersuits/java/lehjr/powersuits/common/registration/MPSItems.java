@@ -7,6 +7,7 @@ import lehjr.powersuits.common.item.electric.tool.PowerFist;
 import lehjr.powersuits.common.item.module.armor.ArmorPlatingModule;
 import lehjr.powersuits.common.item.module.armor.EnergyShieldModule;
 import lehjr.powersuits.common.item.module.cosmetic.TransparentArmorModule;
+import lehjr.powersuits.common.item.module.energygeneration.combustion.CoalGeneratorModule;
 import lehjr.powersuits.common.item.module.energygeneration.heat.ThermalGeneratorModule;
 import lehjr.powersuits.common.item.module.energygeneration.solar.SolarGeneratorModule;
 import lehjr.powersuits.common.item.module.environmental.ActiveCamouflageModule;
@@ -151,7 +152,10 @@ public class MPSItems {
 
     // Energy Generation --------------------------------------------------------------------------
 
-    // Heat Generators
+    // Combustion
+    public static DeferredItem<CoalGeneratorModule> COMBUSTION_GENERATOR_MODULE = MPS_ITEMS.registerItem(MPSConstants.COMBUSTION_GENERATOR_MODULE.getPath(), CoalGeneratorModule::new);
+
+    // Thermal Generators
     public static DeferredItem<ThermalGeneratorModule> THERMAL_GENERATOR_MODULE_1 = MPS_ITEMS.registerItem(MPSConstants.THERMAL_GENERATOR_MODULE_1.getPath(), ThermalGeneratorModule::new);
     public static DeferredItem<ThermalGeneratorModule> THERMAL_GENERATOR_MODULE_2 = MPS_ITEMS.registerItem(MPSConstants.THERMAL_GENERATOR_MODULE_2.getPath(), ThermalGeneratorModule::new);
     public static DeferredItem<ThermalGeneratorModule> THERMAL_GENERATOR_MODULE_3 = MPS_ITEMS.registerItem(MPSConstants.THERMAL_GENERATOR_MODULE_3.getPath(), ThermalGeneratorModule::new);
@@ -293,155 +297,162 @@ public class MPSItems {
     // Creative Mode Tab --------------------------------------------------------------------------
     public static final DeferredRegister<CreativeModeTab> MPS_CREATIVE_MODE_TAB = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MPSConstants.MOD_ID);
 
+
     public static final Supplier<CreativeModeTab> MPS_TAB = MPS_CREATIVE_MODE_TAB.register("creative.mode.tab",
         ()-> CreativeModeTab.builder().icon(()->new ItemStack(POWER_ARMOR_HELMET_1.get()))
             .title(Component.translatable(MPSConstants.CREATIVE_TAB_TRANSLATION_KEY))
-            .displayItems((parameters, output) -> {
-//                output.accept(DEBUG_ITEM.get());
-                // Block Items ============================================================
-                output.accept(TINKER_TABLE_ITEM.get());
-                output.accept(LUX_CAPACITOR_ITEM.get());
-
-                // Power Fist =============================================================
-                output.accept(POWER_FIST_1.get());
-                output.accept(POWER_FIST_2.get());
-                output.accept(POWER_FIST_3.get());
-                output.accept(POWER_FIST_4.get());
-
-                // Armor ==================================================================
-                output.accept(POWER_ARMOR_HELMET_1.get());
-                output.accept(POWER_ARMOR_CHESTPLATE_1.get());
-                output.accept(POWER_ARMOR_LEGGINGS_1.get());
-                output.accept(POWER_ARMOR_BOOTS_1.get());
-
-                output.accept(POWER_ARMOR_HELMET_2.get());
-                output.accept(POWER_ARMOR_CHESTPLATE_2.get());
-                output.accept(POWER_ARMOR_LEGGINGS_2.get());
-                output.accept(POWER_ARMOR_BOOTS_2.get());
-
-                output.accept(POWER_ARMOR_HELMET_3.get());
-                output.accept(POWER_ARMOR_CHESTPLATE_3.get());
-                output.accept(POWER_ARMOR_LEGGINGS_3.get());
-                output.accept(POWER_ARMOR_HELMET_4.get());
-
-                output.accept(POWER_ARMOR_CHESTPLATE_4.get());
-                output.accept(POWER_ARMOR_LEGGINGS_4.get());
-                output.accept(POWER_ARMOR_BOOTS_3.get());
-                output.accept(POWER_ARMOR_BOOTS_4.get());
-
-                // Modules ================================================================
-                // Armor ----------------------------------------------
-                output.accept(IRON_PLATING_MODULE.get());
-                output.accept(DIAMOND_PLATING_MODULE.get());
-                output.accept(NETHERITE_PLATING_MODULE.get());
-                output.accept(ENERGY_SHIELD_MODULE.get());
-
-                //Cosmetic --------------------------------------------
-                output.accept(TRANSPARENT_ARMOR_MODULE.get());
-
-                // Debug ----------------------------------------------
-//                output.accept(DEBUG_MODULE.get());
-
-                // Energy Generation ----------------------------------
-                // Energy Generation --------------------------------------------------------------------------
-                // Thermal
-                output.accept(THERMAL_GENERATOR_MODULE_1.get());
-                output.accept(THERMAL_GENERATOR_MODULE_2.get());
-                output.accept(THERMAL_GENERATOR_MODULE_3.get());
-                output.accept(THERMAL_GENERATOR_MODULE_4.get());
-
-                // Solar
-                output.accept(SOLAR_GENERATOR_MODULE_1.get());
-                output.accept(SOLAR_GENERATOR_MODULE_2.get());
-                output.accept(SOLAR_GENERATOR_MODULE_3.get());
-                output.accept(SOLAR_GENERATOR_MODULE_4.get());
-
-
-
-
-                // Environmental --------------------------------------
-                output.accept(ACTIVE_CAMOUFLAGE_MODULE.get());
-                output.accept(AUTO_FEEDER_MODULE.get());
-
-                output.accept(COOLANT_TANK_MODULE_1.get());
-                output.accept(COOLANT_TANK_MODULE_2.get());
-                output.accept(COOLANT_TANK_MODULE_3.get());
-                output.accept(COOLANT_TANK_MODULE_4.get());
-
-                output.accept(MAGNET_MODULE.get());
-                output.accept(MOB_REPULSOR_MODULE.get());
-                output.accept(PIGLIN_PACIFICATION_MODULE.get());
-                output.accept(WATER_ELECTROLYZER_MODULE.get());
-
-                // Mining Enchantment ---------------------------------
-                output.accept(AQUA_AFFINITY_MODULE.get());
-                output.accept(FORTUNE_MODULE.get());
-                output.accept(SILK_TOUCH_MODULE.get());
-
-                // Mining Enhancement ---------------------------------
-                output.accept(TUNNEL_BORE_MODULE.get());
-                output.accept(VEIN_MINER_MODULE.get());
-                output.accept(SELECTIVE_MINER_MODULE.get());
-
-                // Movement -------------------------------------------
-                output.accept(BLINK_DRIVE_MODULE.get());
-                output.accept(CLIMB_ASSIST_MODULE.get());
-                output.accept(DIMENSIONAL_RIFT_MODULE.get());
-                output.accept(FLIGHT_CONTROL_MODULE.get());
-                output.accept(GLIDER_MODULE.get());
-                output.accept(JET_BOOTS_MODULE.get());
-                output.accept(JETPACK_MODULE.get());
-                output.accept(JUMP_ASSIST_MODULE.get());
-                output.accept(PARACHUTE_MODULE.get());
-                output.accept(SHOCK_ABSORBER_MODULE.get());
-                output.accept(SPRINT_ASSIST_MODULE.get());
-                output.accept(SWIM_ASSIST_MODULE.get());
-
-
-                // Tools ----------------------------------------------
-                // Axe
-                output.accept(STONE_AXE_MODULE.get());
-                output.accept(IRON_AXE_MODULE.get());
-                output.accept(DIAMOND_AXE_MODULE.get());
-                output.accept(NETHERITE_AXE_MODULE.get());
-
-                // Shovel
-                output.accept(STONE_SHOVEL_MODULE.get());
-                output.accept(IRON_SHOVEL_MODULE.get());
-                output.accept(DIAMOND_SHOVEL_MODULE.get());
-                output.accept(NETHERITE_SHOVEL_MODULE.get());
-
-                // Farming --------------------------------------------
-                output.accept(STONE_ROTOTILLER_MODULE.get());
-                output.accept(IRON_ROTOTILLER_MODULE.get());
-                output.accept(DIAMOND_ROTOTILLER_MODULE.get());
-                output.accept(NETHERITE_ROTOTILLER_MODULE.get());
-
-                // shears
-                output.accept(SHEARS_MODULE.get());
-
-                // PickAxe --------------------------------------------
-                output.accept(STONE_PICKAXE_MODULE.get());
-                output.accept(IRON_PICKAXE_MODULE.get());
-                output.accept(DIAMOND_PICKAXE_MODULE.get());
-                output.accept(NETHERITE_PICKAXE_MODULE.get());
-
-                // Misc -----------------------------------------------
-                output.accept(FLINT_AND_STEEL_MODULE.get());
-                output.accept(LEAF_BLOWER_MODULE.get());
-                output.accept(LUX_CAPACITOR_MODULE.get());
-
-                // Vision ---------------------------------------------
-                output.accept(BINOCULARS_MODULE.get());
-                output.accept(NIGHTVISION_MODULE.get());
-
-                // Weapon ---------------------------------------------
-                output.accept(BLADE_LAUNCHER_MODULE.get());
-                output.accept(LIGHTNING_SUMMONER_MODULE.get());
-                output.accept(MELEE_ASSIST_MODULE.get());
-                output.accept(PLASMA_CANNON_MODULE.get());
-                output.accept(RAILGUN_MODULE.get());
-                //                        output.accept(SONIC_WEAPON_MODULE.get());
-            })
+            .displayItems((parameters, output) -> MPS_ITEMS.getEntries().forEach(item -> output.accept(item.get())))
             .build());
+//
+//    public static final Supplier<CreativeModeTab> MPS_TAB = MPS_CREATIVE_MODE_TAB.register("creative.mode.tab",
+//        ()-> CreativeModeTab.builder().icon(()->new ItemStack(POWER_ARMOR_HELMET_1.get()))
+//            .title(Component.translatable(MPSConstants.CREATIVE_TAB_TRANSLATION_KEY))
+//            .displayItems((parameters, output) -> {
+////                output.accept(DEBUG_ITEM.get());
+//                // Block Items ============================================================
+//                output.accept(TINKER_TABLE_ITEM.get());
+//                output.accept(LUX_CAPACITOR_ITEM.get());
+//
+//                // Power Fist =============================================================
+//                output.accept(POWER_FIST_1.get());
+//                output.accept(POWER_FIST_2.get());
+//                output.accept(POWER_FIST_3.get());
+//                output.accept(POWER_FIST_4.get());
+//
+//                // Armor ==================================================================
+//                output.accept(POWER_ARMOR_HELMET_1.get());
+//                output.accept(POWER_ARMOR_CHESTPLATE_1.get());
+//                output.accept(POWER_ARMOR_LEGGINGS_1.get());
+//                output.accept(POWER_ARMOR_BOOTS_1.get());
+//
+//                output.accept(POWER_ARMOR_HELMET_2.get());
+//                output.accept(POWER_ARMOR_CHESTPLATE_2.get());
+//                output.accept(POWER_ARMOR_LEGGINGS_2.get());
+//                output.accept(POWER_ARMOR_BOOTS_2.get());
+//
+//                output.accept(POWER_ARMOR_HELMET_3.get());
+//                output.accept(POWER_ARMOR_CHESTPLATE_3.get());
+//                output.accept(POWER_ARMOR_LEGGINGS_3.get());
+//                output.accept(POWER_ARMOR_HELMET_4.get());
+//
+//                output.accept(POWER_ARMOR_CHESTPLATE_4.get());
+//                output.accept(POWER_ARMOR_LEGGINGS_4.get());
+//                output.accept(POWER_ARMOR_BOOTS_3.get());
+//                output.accept(POWER_ARMOR_BOOTS_4.get());
+//
+//                // Modules ================================================================
+//                // Armor ----------------------------------------------
+//                output.accept(IRON_PLATING_MODULE.get());
+//                output.accept(DIAMOND_PLATING_MODULE.get());
+//                output.accept(NETHERITE_PLATING_MODULE.get());
+//                output.accept(ENERGY_SHIELD_MODULE.get());
+//
+//                //Cosmetic --------------------------------------------
+//                output.accept(TRANSPARENT_ARMOR_MODULE.get());
+//
+//                // Debug ----------------------------------------------
+////                output.accept(DEBUG_MODULE.get());
+//
+//                // Energy Generation ----------------------------------
+//                // Energy Generation --------------------------------------------------------------------------
+//                // Thermal
+//                output.accept(THERMAL_GENERATOR_MODULE_1.get());
+//                output.accept(THERMAL_GENERATOR_MODULE_2.get());
+//                output.accept(THERMAL_GENERATOR_MODULE_3.get());
+//                output.accept(THERMAL_GENERATOR_MODULE_4.get());
+//
+//                // Solar
+//                output.accept(SOLAR_GENERATOR_MODULE_1.get());
+//                output.accept(SOLAR_GENERATOR_MODULE_2.get());
+//                output.accept(SOLAR_GENERATOR_MODULE_3.get());
+//                output.accept(SOLAR_GENERATOR_MODULE_4.get());
+//
+//
+//
+//
+//                // Environmental --------------------------------------
+//                output.accept(ACTIVE_CAMOUFLAGE_MODULE.get());
+//                output.accept(AUTO_FEEDER_MODULE.get());
+//
+//                output.accept(COOLANT_TANK_MODULE_1.get());
+//                output.accept(COOLANT_TANK_MODULE_2.get());
+//                output.accept(COOLANT_TANK_MODULE_3.get());
+//                output.accept(COOLANT_TANK_MODULE_4.get());
+//
+//                output.accept(MAGNET_MODULE.get());
+//                output.accept(MOB_REPULSOR_MODULE.get());
+//                output.accept(PIGLIN_PACIFICATION_MODULE.get());
+//                output.accept(WATER_ELECTROLYZER_MODULE.get());
+//
+//                // Mining Enchantment ---------------------------------
+//                output.accept(AQUA_AFFINITY_MODULE.get());
+//                output.accept(FORTUNE_MODULE.get());
+//                output.accept(SILK_TOUCH_MODULE.get());
+//
+//                // Mining Enhancement ---------------------------------
+//                output.accept(TUNNEL_BORE_MODULE.get());
+//                output.accept(VEIN_MINER_MODULE.get());
+//                output.accept(SELECTIVE_MINER_MODULE.get());
+//
+//                // Movement -------------------------------------------
+//                output.accept(BLINK_DRIVE_MODULE.get());
+//                output.accept(CLIMB_ASSIST_MODULE.get());
+//                output.accept(DIMENSIONAL_RIFT_MODULE.get());
+//                output.accept(FLIGHT_CONTROL_MODULE.get());
+//                output.accept(GLIDER_MODULE.get());
+//                output.accept(JET_BOOTS_MODULE.get());
+//                output.accept(JETPACK_MODULE.get());
+//                output.accept(JUMP_ASSIST_MODULE.get());
+//                output.accept(PARACHUTE_MODULE.get());
+//                output.accept(SHOCK_ABSORBER_MODULE.get());
+//                output.accept(SPRINT_ASSIST_MODULE.get());
+//                output.accept(SWIM_ASSIST_MODULE.get());
+//
+//
+//                // Tools ----------------------------------------------
+//                // Axe
+//                output.accept(STONE_AXE_MODULE.get());
+//                output.accept(IRON_AXE_MODULE.get());
+//                output.accept(DIAMOND_AXE_MODULE.get());
+//                output.accept(NETHERITE_AXE_MODULE.get());
+//
+//                // Shovel
+//                output.accept(STONE_SHOVEL_MODULE.get());
+//                output.accept(IRON_SHOVEL_MODULE.get());
+//                output.accept(DIAMOND_SHOVEL_MODULE.get());
+//                output.accept(NETHERITE_SHOVEL_MODULE.get());
+//
+//                // Farming --------------------------------------------
+//                output.accept(STONE_ROTOTILLER_MODULE.get());
+//                output.accept(IRON_ROTOTILLER_MODULE.get());
+//                output.accept(DIAMOND_ROTOTILLER_MODULE.get());
+//                output.accept(NETHERITE_ROTOTILLER_MODULE.get());
+//
+//                // shears
+//                output.accept(SHEARS_MODULE.get());
+//
+//                // PickAxe --------------------------------------------
+//                output.accept(STONE_PICKAXE_MODULE.get());
+//                output.accept(IRON_PICKAXE_MODULE.get());
+//                output.accept(DIAMOND_PICKAXE_MODULE.get());
+//                output.accept(NETHERITE_PICKAXE_MODULE.get());
+//
+//                // Misc -----------------------------------------------
+//                output.accept(FLINT_AND_STEEL_MODULE.get());
+//                output.accept(LEAF_BLOWER_MODULE.get());
+//                output.accept(LUX_CAPACITOR_MODULE.get());
+//
+//                // Vision ---------------------------------------------
+//                output.accept(BINOCULARS_MODULE.get());
+//                output.accept(NIGHTVISION_MODULE.get());
+//
+//                // Weapon ---------------------------------------------
+//                output.accept(BLADE_LAUNCHER_MODULE.get());
+//                output.accept(LIGHTNING_SUMMONER_MODULE.get());
+//                output.accept(MELEE_ASSIST_MODULE.get());
+//                output.accept(PLASMA_CANNON_MODULE.get());
+//                output.accept(RAILGUN_MODULE.get());
+//                //                        output.accept(SONIC_WEAPON_MODULE.get());
+//            })
+//            .build());
 }

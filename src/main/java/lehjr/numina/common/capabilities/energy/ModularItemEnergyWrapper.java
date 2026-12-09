@@ -1,6 +1,8 @@
 package lehjr.numina.common.capabilities.energy;
 
 import com.mojang.datafixers.util.Pair;
+import lehjr.numina.common.base.NuminaLogger;
+import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.registration.NuminaCapabilities;
@@ -90,7 +92,6 @@ public class ModularItemEnergyWrapper implements EnergyHandler {
         return amount;
     }
 
-
     @Override
     public long getCapacityAsLong() {
         long capacity = 0L;
@@ -117,7 +118,7 @@ public class ModularItemEnergyWrapper implements EnergyHandler {
     public IModularItem getModularItemCap() {
         ItemStack current = hostAccess.getResource().toStack();
         ItemStack target = current.isEmpty() ? itemStack : current;
-        return NuminaCapabilities.getModularItem(target, hostAccess);
+        return NuminaCapabilities.getModularItemOrModeChangingCapability(target, hostAccess);
     }
 
     @Nullable

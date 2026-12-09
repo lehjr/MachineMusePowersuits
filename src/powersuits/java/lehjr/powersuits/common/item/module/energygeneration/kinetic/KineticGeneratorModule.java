@@ -21,8 +21,8 @@ public class KineticGeneratorModule extends AbstractPowerModule {
 
         public KineticGeneratorTickingCapability(ItemStack module) {
             super(module, ModuleCategory.ENERGY_GENERATION, ModuleTarget.LEGSONLY);
-                            addBaseProperty(MPSConstants.ENERGY_GENERATION, 2000);
-                            addTradeoffProperty(MPSConstants.ENERGY_GENERATED, MPSConstants.ENERGY_GENERATION, 6000, "FE");
+                            addBaseProperty(MPSConstants.ENERGY_GENERATION_PER_BLOCK, 2000);
+                            addTradeoffProperty(MPSConstants.ENERGY_GENERATED, MPSConstants.ENERGY_GENERATION_PER_BLOCK, 6000, "FE");
                             addBaseProperty(NuminaConstants.MOVEMENT_RESISTANCE, 0.01F);
                             addTradeoffProperty(MPSConstants.ENERGY_GENERATED, NuminaConstants.MOVEMENT_RESISTANCE, 0.49F, "%");
         }
@@ -57,7 +57,7 @@ public class KineticGeneratorModule extends AbstractPowerModule {
                     // player not jumping, flying, or riding
                     player.onGround()) {
                     double distance = Math.hypot(player.getX() - player.xo, player.getZ() - player.zo);
-                    ElectricItemUtils.givePlayerEnergy(player, (int) (distance * 20 * applyPropertyModifiers(MPSConstants.ENERGY_GENERATION)), false);
+                    ElectricItemUtils.givePlayerEnergy(player, (int) (distance * 20 * applyPropertyModifiers(MPSConstants.ENERGY_GENERATION_PER_BLOCK)), false);
                 }
             }
             return false;

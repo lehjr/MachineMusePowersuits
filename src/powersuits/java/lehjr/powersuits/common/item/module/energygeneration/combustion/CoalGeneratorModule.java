@@ -1,84 +1,144 @@
-//package lehjr.powersuits.item.module.energy.generation;
-//
-//import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
-//import lehjr.numina.module.EnumModuleCategory;
-//import lehjr.numina.module.EnumModuleTarget;
-//import lehjr.numina.module.IPlayerTickModule;
-//import lehjr.numina.module.IToggleableModule;
-//import lehjr.powersuits.common.item.module.AbstractPowerModule;
-//import lehjr.powersuits.item.module.AbstractPowerModule;
-//import net.minecraft.world.entity.player.Player;
-//import net.minecraft.world.item.ItemStack;
-//
-///**
-// * Created by Eximius88 on 1/16/14.
-// *
-// *
-// *
-// * // TODO: everything
-// *
-// * things to figure out:
-// * ---------------------
-//  - use all burnable fuel or just coal
-//  - draw from player inventory or set up some other type of slot?
-//  - charge player energy through electric item utils...
-//
-// *
-// *
-// *
-// */
-//public class CoalGeneratorModule extends AbstractPowerModule {
-//
-//    public CoalGeneratorModule() {
-//
-//    }
-//
-//
-//    public CoalGeneratorModule(String pos) {
-//        super(pos, EnumModuleTarget.TORSOONLY, EnumModuleCategory.CATEGORY_ENERGY_GENERATION);
-////        ModuleManager.INSTANCE.addInstallCost(getDataName(), new ItemStack(Blocks.FURNACE));
-////        ModuleManager.INSTANCE.addInstallCost(getDataName(), ItemUtils.copyAndResize(Iteminecraftomponent.controlCircuit, 1));
-////
-////        addBaseProperty(MPSModuleConstants.MAX_COAL_STORAGE, 128);
-////        addBaseProperty(MPSModuleConstants.HEAT_GENERATION, 2.5);
-////        addBaseProperty(MPSModuleConstants.ENERGY_PER_COAL, 300);
-//    }
-//
-//    @Override
-//    public boolean onPlayerTickActive(Player player, ItemStack item) {
-//
-//        // TODO: add charging code, change to more generic combustion types... maybe add GUI
-//
-////        SimpleContainer inv = player.inventory;
-////        int coalNeeded = (int) ModuleManager.INSTANCE.getOrSetModularPropertyDouble(item, MPSModuleConstants.MAX_COAL_STORAGE) - CoalGenHelper.getCoalLevel(item);
-////        if (coalNeeded > 0) {
-////            for (int i = 0; i < inv.getSizeInventory(); i++) {
-////                ItemStack stack = inv.getStackInSlot(i);
-////                if (!stack.isEmpty() && stack.getItem() == Items.COAL) {
-////                    int loopTimes = coalNeeded < stack.getCount() ? coalNeeded : stack.getCount();
-////                    for (int i2 = 0; i2 < loopTimes; i2++) {
-////                        CoalGenHelper.setCoalLevel(item, CoalGenHelper.getCoalLevel(item) + 1);
-////                        player.inventory.decrStackSize(i, 1);
-////                        if (stack.getCount() == 0) {
-////                            player.inventory.setInventorySlotContents(i, ItemStack.EMPTY);
-////                        }
-////                    }
-////
-////
-////                    if (ModuleManager.INSTANCE.getOrSetModularPropertyDouble(item, MPSModuleConstants.MAX_COAL_STORAGE) - CoalGenHelper.getCoalLevel(item) < 1) {
-////                        i = inv.getSizeInventory() + 1;
-////                    }
-////                }
-////            }
-////        }
-//    }
-////
-////    @Override
-////    public boolean onPlayerTickInactive(Player player, ItemStack item) {
-////    }
-////
-////    @Override
-////    public ModuleCategory getCategory() {
-////        return ModuleCategory.ENERGY_GENERATION;
-////    }
-//}
+package lehjr.powersuits.common.item.module.energygeneration.combustion;
+
+import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
+import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
+import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
+import lehjr.numina.common.utils.ElectricItemUtils;
+import lehjr.numina.common.utils.HeatUtils;
+import lehjr.numina.common.utils.TagUtils;
+import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.item.module.AbstractPowerModule;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import org.jspecify.annotations.NonNull;
+
+import java.util.Optional;
+
+public class CoalGeneratorModule extends AbstractPowerModule {
+    public static final String TAG_BURN_TIME = "burnTime";
+    public static final String TAG_MAX_BURN_TIME = "maxBurnTime";
+
+    public CoalGeneratorModule(Properties properties) {
+        super(properties);
+    }
+
+    public static class CoalGeneratorTickingCapability extends PlayerTickModule {
+        public CoalGeneratorTickingCapability(ItemStack module) {
+            super(module, ModuleCategory.ENERGY_GENERATION, ModuleTarget.TORSOONLY);
+            addBaseProperty(MPSConstants.ENERGY_GENERATION_PER_BLOCK, 400, "FE/s");
+            addTradeoffProperty(MPSConstants.ENERGY_GENERATED, MPSConstants.ENERGY_GENERATION_PER_BLOCK, 1600, "FE/s");
+            addBaseProperty(MPSConstants.HEAT_GENERATION, 1.0);
+            addTradeoffProperty(MPSConstants.ENERGY_GENERATED, MPSConstants.HEAT_GENERATION, 4.0);
+        }
+
+        @Override
+        public boolean onPlayerTickActive(@NonNull Player player, Level level, @NonNull ItemStack item, int moduleIndex) {
+            if (level.isClientSide() || (level.getGameTime() % 20) != 0) {
+                return false;
+            }
+
+            double maxEnergy = ElectricItemUtils.getMaxPlayerEnergy(player);
+            double currEnergy = ElectricItemUtils.getPlayerEnergy(player);
+            if (currEnergy >= maxEnergy) {
+                return false;
+            }
+
+            int burnTime = TagUtils.getModuleInt(getModule(), TAG_BURN_TIME);
+            int maxBurnTime = TagUtils.getModuleInt(getModule(), TAG_MAX_BURN_TIME);
+            boolean dirty = false;
+
+            // Pull a new piece of fuel from inventory if not currently burning
+            if (burnTime <= 0) {
+                Inventory inv = player.getInventory();
+                for (int i = 0; i < inv.getContainerSize(); i++) {
+                    ItemStack stack = inv.getItem(i);
+                    if (!stack.isEmpty() && isValidFuel(stack, level)) {
+                        int fuelTicks = getFuelBurnTicks(stack, level);
+                        if (fuelTicks > 0) {
+                            burnTime = fuelTicks;
+                            maxBurnTime = fuelTicks;
+                            ItemStackTemplate remainderTemplate = stack.getCraftingRemainder();
+                            ItemStack remainder = remainderTemplate != null ? remainderTemplate.create() : ItemStack.EMPTY;
+                            stack.shrink(1);
+                            if (stack.isEmpty()) {
+                                inv.setItem(i, remainder);
+                            } else {
+                                inv.setItem(i, stack);
+                                if (!remainder.isEmpty()) {
+                                    if (!inv.add(remainder)) {
+                                        level.addFreshEntity(new ItemEntity(level, player.getX(), player.getY(), player.getZ(), remainder));
+                                    }
+                                }
+                            }
+                            dirty = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (burnTime > 0) {
+                // Higher output tradeoff consumes fuel ticks proportionally faster
+                double outputMultiplier = applyPropertyModifiers(MPSConstants.ENERGY_GENERATION_PER_BLOCK) / 400.0;
+                int ticksConsumed = Math.max(20, (int) Math.round(20.0 * outputMultiplier));
+                int actualTicks = Math.min(burnTime, ticksConsumed);
+                double fraction = actualTicks / (double) ticksConsumed;
+
+                double energyToGive = applyPropertyModifiers(MPSConstants.ENERGY_GENERATION_PER_BLOCK) * fraction;
+                double heatToAdd = applyPropertyModifiers(MPSConstants.HEAT_GENERATION) * fraction;
+
+                ElectricItemUtils.givePlayerEnergy(player, energyToGive, false);
+                HeatUtils.heatPlayer(player, heatToAdd);
+
+                burnTime = Math.max(0, burnTime - actualTicks);
+                dirty = true;
+            }
+
+            if (dirty) {
+                this.module = TagUtils.setModuleInt(getModule(), TAG_BURN_TIME, burnTime);
+                this.module = TagUtils.setModuleInt(getModule(), TAG_MAX_BURN_TIME, burnTime > 0 ? maxBurnTime : 0);
+            }
+
+            return dirty;
+        }
+
+        private static boolean isValidFuel(ItemStack stack, Level level) {
+            return getFuelBurnTicks(stack, level) > 0;
+        }
+
+        @Override
+        public int getTier() {
+            return 1;
+        }
+
+        @Override
+        public String getModuleGroup() {
+            return "combustion generators";
+        }
+
+        @Override
+        public boolean isAllowed() {
+            return true;
+        }
+
+        private static int getFuelBurnTicks(ItemStack stack, Level level) {
+            CookingFuel fuel = stack.get(DataComponents.COOKING_FUEL);
+            if (fuel == null || !(level instanceof ServerLevel serverLevel)) {
+                return 0;
+            }
+            LootParams params = new LootParams.Builder(serverLevel).create(LootContextParamSets.EMPTY);
+            LootContext context = new LootContext.Builder(params).create(Optional.empty());
+            return fuel.burnTime().get(context, 0);
+        }
+    }
+}
