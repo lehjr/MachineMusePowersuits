@@ -1,5 +1,6 @@
 package lehjr.powersuits.common.item.module.weapon;
 
+import lehjr.numina.common.capabilities.module.chargable.IChargeableModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.rightclick.RightClickModule;
@@ -26,7 +27,7 @@ public class PlasmaCannonModule extends AbstractPowerModule {
         super(properties);
     }
 
-    public static class RightClickie extends RightClickModule {
+    public static class RightClickie extends RightClickModule implements IChargeableModule {
         public RightClickie(ItemStack module) {
             super(module, ModuleCategory.WEAPON, ModuleTarget.TOOLONLY);
             addBaseProperty(ModuleProperties.ENERGY_PER_TICK, WeaponModuleConfig.plasmaCannonEnergyPerTickBase, "FE");
@@ -35,6 +36,15 @@ public class PlasmaCannonModule extends AbstractPowerModule {
             addTradeoffProperty(ModuleProperties.AMPERAGE, ModuleProperties.PLASMA_CANNON_DAMAGE_AT_FULL_CHARGE, WeaponModuleConfig.plasmaCannonDamageAtFullChargeAmperageMultiplier, "pt");
             addTradeoffProperty(ModuleProperties.VOLTAGE, ModuleProperties.ENERGY_PER_TICK, WeaponModuleConfig.plasmaCannonEnergyPerTickVoltageMultiplier, "FE");
             addTradeoffProperty(ModuleProperties.VOLTAGE, ModuleProperties.PLASMA_CANNON_EXPLOSIVENESS, WeaponModuleConfig.plasmaCannonExplosivenessVoltageMultiplier, ModuleProperties.CREEPER);
+        }
+
+        @Override
+        public float getChargePercent(ItemStack host, LivingEntity user) {
+            if (!user.isUsingItem() || !ItemStack.matches(host, user.getUseItem())) {
+                return 0.0F;
+            }
+            int actualCount = host.getUseDuration(user) - user.getUseItemRemainingTicks();
+            return Math.min(actualCount, 50.0F) * 0.02F;
         }
 
         @Override

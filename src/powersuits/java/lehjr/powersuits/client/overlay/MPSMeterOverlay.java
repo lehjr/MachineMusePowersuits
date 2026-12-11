@@ -4,7 +4,10 @@ import lehjr.numina.client.gui.meter.EnergyMeter;
 import lehjr.numina.client.gui.meter.HeatMeter;
 import lehjr.numina.client.gui.meter.PlasmaChargeMeter;
 import lehjr.numina.client.gui.meter.WaterMeter;
+import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
+import lehjr.numina.common.capabilities.module.chargable.IChargeableModule;
+import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.HeatUtils;
@@ -91,22 +94,21 @@ public class MPSMeterOverlay {
         float currentPlasma = 0;
         float maxPlasma = 0;
         if (player.isUsingItem()) {
-            IModeChangingItem modeChanging = NuminaCapabilities.getModeChangingModularItem(player.getItemInHand(player.getUsedItemHand()));
+            ItemStack heldItem = player.getMainHandItem();
+            IModeChangingItem modeChanging = NuminaCapabilities.getModeChangingModularItem(heldItem);
             if (modeChanging != null) {
                 ItemStack module = modeChanging.getActiveModule();
-                int actualCount = 0;
-
                 int maxDuration = modeChanging.getModularItemStack().getUseDuration(player);
                 if (!module.isEmpty()) {
-                    // Plasma Cannon
-                    if (Objects.equals(ItemUtils.getRegistryName(module), MPSRegistryNames.PLASMA_CANNON_MODULE)) {
-                        actualCount = (maxDuration - player.getUseItemRemainingTicks());
-                        currentPlasma = currentPlasma + (Math.min(actualCount, 50)) * 2;
-                        maxPlasma = maxPlasma + 100F;
+                    IPowerModule pm = NuminaCapabilities.getPowerModuleCapability(module);
+                    if(pm instanceof IChargeableModule chargeableModule) {
+                        currentPlasma = chargeableModule.getChargePercent(heldItem, player) * 100;
+                        NuminaLogger.logDebug("currentPlasma: " + currentPlasma);
+                        maxPlasma = 100;
 
                         // Ore Scanner or whatever
                     } else {
-                        actualCount = (maxDuration - player.getUseItemRemainingTicks());
+                        int actualCount = (maxDuration - player.getUseItemRemainingTicks());
                         currentPlasma = currentPlasma + (Math.min(actualCount, 40)) * 2.5F;
                         maxPlasma = maxPlasma + 100F;
                     }

@@ -1,6 +1,7 @@
 package lehjr.powersuits.common.item.module.weapon;
 
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
+import lehjr.numina.common.capabilities.module.chargable.IChargeableModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.rightclick.IRightClickModule;
@@ -50,7 +51,7 @@ public class SonicWeaponModule extends AbstractPowerModule {
         return MAX_CHARGE_TICKS;
     }
 
-    public static class RightClickie extends PlayerTickModule implements IRightClickModule {
+    public static class RightClickie extends PlayerTickModule implements IRightClickModule, IChargeableModule {
         public RightClickie(ItemStack module) {
             super(module, ModuleCategory.WEAPON, ModuleTarget.TOOLONLY);
             addBaseProperty(ModuleProperties.ENERGY_PER_TICK, WeaponModuleConfig.sonicWeaponEnergyPerTickBase, "FE");
@@ -59,6 +60,12 @@ public class SonicWeaponModule extends AbstractPowerModule {
             addTradeoffProperty(ModuleProperties.AMPERAGE, ModuleProperties.ENERGY_PER_TICK, WeaponModuleConfig.sonicWeaponEnergyPerTickAmperageMultiplier, "FE");
             addTradeoffProperty(ModuleProperties.AMPERAGE, ModuleProperties.TOTAL_IMPULSE, WeaponModuleConfig.sonicWeaponTotalImpulseAmperageMultiplier, "Ns");
             addTradeoffProperty(ModuleProperties.AMPERAGE, ModuleProperties.HEAT_EMISSION, WeaponModuleConfig.sonicWeaponHeatEmissionAmperageMultiplier, "");
+        }
+
+        @Override
+        public float getChargePercent(ItemStack host, LivingEntity user) {
+            int chargeTicks = TagUtils.getModuleInt(getModule(), TAG_CHARGE_TICKS);
+            return chargeTicks > 0 ? Math.min(chargeTicks, (float) MAX_CHARGE_TICKS) / MAX_CHARGE_TICKS : 0.0F;
         }
 
         @Override

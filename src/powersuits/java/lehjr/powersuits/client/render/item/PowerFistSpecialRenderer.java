@@ -2,31 +2,27 @@ package lehjr.powersuits.client.render.item;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
-import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
+import lehjr.numina.common.capabilities.module.chargable.IChargeableModule;
+import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.render.modelspec.IModelSpec;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.tags.NBTTagAccessor;
-import lehjr.numina.common.utils.ItemUtils;
 import lehjr.powersuits.client.model.item.PowerFistModel2;
-import lehjr.powersuits.common.constants.MPSConstants;
-import lehjr.powersuits.common.constants.MPSRegistryNames;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Consumer;
 
 public class PowerFistSpecialRenderer implements SpecialModelRenderer<PowerFistSpecialRenderer.RenderData> {
@@ -35,47 +31,28 @@ public class PowerFistSpecialRenderer implements SpecialModelRenderer<PowerFistS
     private final PowerFistModel2 powerFistModelRight;
     private final PowerFistModel2 powerFistModelLeft;
 
-    @Nullable
-    private static FiringData firingData = null;
-
     public PowerFistSpecialRenderer() {
         this.powerFistModelRight = new PowerFistModel2(true);
         this.powerFistModelLeft = new PowerFistModel2(false);
     }
 
     @Nullable
-    public static FiringData getFiringData() {
-        return firingData;
-    }
-
-    public static void setFiringData(@Nullable FiringData data) {
-        firingData = data;
-    }
-
-    @Nullable
     @Override
     public RenderData extractArgument(ItemStack itemStack) {
         IModelSpec specNBTCap = NuminaCapabilities.getRenderCapability(itemStack);
-
         if (specNBTCap == null) {
             return null;
         }
 
-        float firingPercent = 0F;
-        if (firingData != null && ItemStack.matches(itemStack, firingData.itemInHand()) && firingData.player().isUsingItem()) {
-            LocalPlayer player = firingData.player();
-            IModeChangingItem modeChanging = NuminaCapabilities.getModeChangingModularItem(firingData.itemInHand());
-            if (modeChanging != null) {
-                ItemStack module = modeChanging.getActiveModule();
-                int maxDuration = modeChanging.getModularItemStack().getUseDuration(player);
-                if (!module.isEmpty()) {
-                    int actualCount = maxDuration - player.getUseItemRemainingTicks();
-                    float currentPlasma = Objects.equals(ItemUtils.getRegistryName(module), MPSRegistryNames.PLASMA_CANNON_MODULE)
-                        ? Math.min(actualCount, 50F) * 2F
-                        : Math.min(actualCount, 40F) * 2.5F;
-                    if (currentPlasma > 0) {
-                        firingPercent = currentPlasma * 0.01F;
-                    }
+        float firingPercent = 0.0F;
+        IModeChangingItem modeChanging = NuminaCapabilities.getModeChangingModularItem(itemStack);
+        if (modeChanging != null) {
+            ItemStack activeModule = modeChanging.getActiveModule();
+            IPowerModule pm = NuminaCapabilities.getPowerModuleCapability(activeModule);
+            if(pm instanceof IChargeableModule chargeableModule) {
+                Player holder = findHoldingPlayer(itemStack);
+                if (holder != null) {
+                    firingPercent = chargeableModule.getChargePercent(itemStack, holder);
                 }
             }
         }
@@ -92,6 +69,22 @@ public class PowerFistSpecialRenderer implements SpecialModelRenderer<PowerFistS
         }
 
         return new RenderData(firingPercent, colors, parts);
+    }
+
+    @Nullable
+    private static Player findHoldingPlayer(ItemStack stack) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && (ItemStack.matches(stack, mc.player.getMainHandItem()) || ItemStack.matches(stack, mc.player.getOffhandItem()))) {
+            return mc.player;
+        }
+        if (mc.level != null) {
+            for (Player player : mc.level.players()) {
+                if (ItemStack.matches(stack, player.getMainHandItem()) || ItemStack.matches(stack, player.getOffhandItem())) {
+                    return player;
+                }
+            }
+        }
+        return null;
     }
 
     @Override
@@ -132,14 +125,6 @@ public class PowerFistSpecialRenderer implements SpecialModelRenderer<PowerFistS
     }
 
     public record RenderData(float firingPercent, int[] colors, List<CompoundTag> parts) {
-    }
-
-    public record FiringData(LocalPlayer player, HumanoidArm arm, ItemStack itemInHand) {
-        public FiringData {
-            Objects.requireNonNull(arm);
-            Objects.requireNonNull(itemInHand);
-            Objects.requireNonNull(player);
-        }
     }
 
     public record Unbaked() implements SpecialModelRenderer.Unbaked<PowerFistSpecialRenderer.RenderData> {

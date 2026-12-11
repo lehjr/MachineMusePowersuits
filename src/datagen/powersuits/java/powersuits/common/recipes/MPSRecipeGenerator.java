@@ -256,6 +256,29 @@ public class MPSRecipeGenerator extends RecipeProvider {
             .unlockedBy(getHasName(NuminaItems.FIELD_EMITTER.get()), has(NuminaItems.FIELD_EMITTER.get()))
             .save(this.output);
         // Energy Generation --------------------------------------------------------------------------
+        // Combustion / Coal
+        this.shaped(RecipeCategory.MISC, MPSItems.COMBUSTION_GENERATOR_MODULE.get())
+            .pattern("IWI")
+            .pattern("WFW")
+            .pattern("ICI")
+            .define('I', Tags.Items.INGOTS_COPPER)
+            .define('W', NuminaItems.WIRING_COPPER.get())
+            .define('F', Items.FURNACE)
+            .define('C', NuminaItems.CONTROL_CIRCUIT_1.get())
+            .unlockedBy(getHasName(NuminaItems.CONTROL_CIRCUIT_1.get()), has(NuminaItems.CONTROL_CIRCUIT_1.get()))
+            .save(this.output);
+
+        // Kinetic
+        this.shaped(RecipeCategory.MISC, MPSItems.KINETIC_GENERATOR_MODULE.get())
+            .pattern("WSW")
+            .pattern("OCO")
+            .pattern("WSW")
+            .define('W', NuminaItems.WIRING_COPPER.get())
+            .define('S', NuminaItems.SERVO.get())
+            .define('O', NuminaItems.SOLENOID.get())
+            .define('C', NuminaItems.CONTROL_CIRCUIT_2.get())
+            .unlockedBy(getHasName(NuminaItems.CONTROL_CIRCUIT_2.get()), has(NuminaItems.CONTROL_CIRCUIT_2.get()))
+            .save(this.output);
         // Thermal
         this.shaped(RecipeCategory.MISC, MPSItems.THERMAL_GENERATOR_MODULE_1.get())
             .pattern("IOI")
@@ -858,6 +881,18 @@ public class MPSRecipeGenerator extends RecipeProvider {
             .define('M', NuminaItems.CONTROL_CIRCUIT_4.get())
             .define('O', Tags.Items.INGOTS_GOLD)
             .unlockedBy(getHasName(NuminaItems.FIELD_EMITTER.get()), has(NuminaItems.FIELD_EMITTER.get()))
+            .save(this.output);
+
+        this.shaped(RecipeCategory.COMBAT, MPSItems.SONIC_WEAPON_MODULE.get())
+            .pattern("WFW")
+            .pattern("PEP")
+            .pattern("WCW")
+            .define('W', NuminaItems.WIRING_GOLD.get())
+            .define('F', NuminaItems.FIELD_EMITTER.get())
+            .define('P', Items.PRISMARINE_CRYSTALS)
+            .define('E', Items.ECHO_SHARD)
+            .define('C', NuminaItems.CONTROL_CIRCUIT_3.get())
+            .unlockedBy(getHasName(NuminaItems.CONTROL_CIRCUIT_3.get()), has(NuminaItems.CONTROL_CIRCUIT_3.get()))
             .save(this.output);
     }
 }
