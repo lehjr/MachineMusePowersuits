@@ -3,6 +3,7 @@ package lehjr.powersuits.common.item.module.movement;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.powersuits.common.config.module.MovementModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
@@ -27,22 +28,22 @@ public class SprintAssistModule extends AbstractPowerModule {
         public Ticker(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MOVEMENT, ModuleTarget.LEGSONLY);
             // Sprinting ------------------------------------------------------------------------------------------------------------------
-            addBaseProperty(MPSConstants.SPRINT_ENERGY_CONSUMPTION,MovementModuleConfig.sprintAssistModuleSprintEnergyConsumptionBase, "RF");
-            addTradeoffProperty(MPSConstants.SPRINT_ASSIST, MPSConstants.SPRINT_ENERGY_CONSUMPTION, MovementModuleConfig.sprintAssistModuleSprintEnergyConsumptionAssistMultiplier);
-            addBaseProperty(MPSConstants.SPRINT_SPEED_MULTIPLIER, MovementModuleConfig.sprintAssistModuleSprintSpeedBase, "%");
-            addTradeoffProperty(MPSConstants.SPRINT_ASSIST, MPSConstants.SPRINT_SPEED_MULTIPLIER, MovementModuleConfig.sprintAssistModuleSprintSpeedAssistMultiplier);
+            addBaseProperty(ModuleProperties.SPRINT_ENERGY_CONSUMPTION,MovementModuleConfig.sprintAssistModuleSprintEnergyConsumptionBase, "RF");
+            addTradeoffProperty(ModuleProperties.SPRINT_ASSIST, ModuleProperties.SPRINT_ENERGY_CONSUMPTION, MovementModuleConfig.sprintAssistModuleSprintEnergyConsumptionAssistMultiplier);
+            addBaseProperty(ModuleProperties.SPRINT_SPEED_MULTIPLIER, MovementModuleConfig.sprintAssistModuleSprintSpeedBase, "%");
+            addTradeoffProperty(ModuleProperties.SPRINT_ASSIST, ModuleProperties.SPRINT_SPEED_MULTIPLIER, MovementModuleConfig.sprintAssistModuleSprintSpeedAssistMultiplier);
 
             // Sprint Food Compensation -------------------------------------------------------------------------------
-            addBaseProperty(MPSConstants.EXHAUSTION_COMPENSATION, MovementModuleConfig.sprintAssistModuleExhaustionCompensationBase, "%");
-            addTradeoffProperty(MPSConstants.COMPENSATION, MPSConstants.SPRINT_ENERGY_CONSUMPTION, MovementModuleConfig.sprintAssistExhaustionCompensationEnergyConsumptionMultiplier);
-            addTradeoffProperty(MPSConstants.COMPENSATION, MPSConstants.EXHAUSTION_COMPENSATION, MovementModuleConfig.sprintAssistExhaustionCompensationCompensationMultiplier);
+            addBaseProperty(ModuleProperties.EXHAUSTION_COMPENSATION, MovementModuleConfig.sprintAssistModuleExhaustionCompensationBase, "%");
+            addTradeoffProperty(ModuleProperties.COMPENSATION, ModuleProperties.SPRINT_ENERGY_CONSUMPTION, MovementModuleConfig.sprintAssistExhaustionCompensationEnergyConsumptionMultiplier);
+            addTradeoffProperty(ModuleProperties.COMPENSATION, ModuleProperties.EXHAUSTION_COMPENSATION, MovementModuleConfig.sprintAssistExhaustionCompensationCompensationMultiplier);
 
 
             // Walking --------------------------------------------------------------------------------------------------------------------
-            addBaseProperty(MPSConstants.WALKING_ENERGY_CONSUMPTION, MovementModuleConfig.sprintAssistModuleWalkingEnergyBase, "RF");
-            addTradeoffProperty(MPSConstants.WALKING_ASSISTANCE, MPSConstants.WALKING_ENERGY_CONSUMPTION, MovementModuleConfig.sprintAssistModuleWalkingEnergyWalkingAssistanceMultiplier);
-            addBaseProperty(MPSConstants.WALKING_SPEED_MULTIPLIER, MovementModuleConfig.sprintAssistModuleWalkingSpeedMultiplierBase, "%");
-            addTradeoffProperty(MPSConstants.WALKING_ASSISTANCE, MPSConstants.WALKING_SPEED_MULTIPLIER, MovementModuleConfig.sprintAssistModuleWalkingSpeedMultiplierWalkingAssistMultiplier);
+            addBaseProperty(ModuleProperties.WALKING_ENERGY_CONSUMPTION, MovementModuleConfig.sprintAssistModuleWalkingEnergyBase, "RF");
+            addTradeoffProperty(ModuleProperties.WALKING_ASSISTANCE, ModuleProperties.WALKING_ENERGY_CONSUMPTION, MovementModuleConfig.sprintAssistModuleWalkingEnergyWalkingAssistanceMultiplier);
+            addBaseProperty(ModuleProperties.WALKING_SPEED_MULTIPLIER, MovementModuleConfig.sprintAssistModuleWalkingSpeedMultiplierBase, "%");
+            addTradeoffProperty(ModuleProperties.WALKING_ASSISTANCE, ModuleProperties.WALKING_SPEED_MULTIPLIER, MovementModuleConfig.sprintAssistModuleWalkingSpeedMultiplierWalkingAssistMultiplier);
         }
 
         @Override
@@ -82,18 +83,18 @@ public class SprintAssistModule extends AbstractPowerModule {
                 if (horzMovement > 0.001) { // stop doing drain calculations or when player hasn't moved
                     if (player.isSprinting()) {
                         double exhaustion = Math.round(horzMovement * 100.0F) * 0.01;
-                        double sprintCost = applyPropertyModifiers(MPSConstants.SPRINT_ENERGY_CONSUMPTION);
+                        double sprintCost = applyPropertyModifiers(ModuleProperties.SPRINT_ENERGY_CONSUMPTION);
                         if (sprintCost < totalEnergy) {
-                            double exhaustionComp = applyPropertyModifiers(MPSConstants.EXHAUSTION_COMPENSATION);
-                            double sprintMultiplier = applyPropertyModifiers(MPSConstants.SPRINT_SPEED_MULTIPLIER) * 0.13;
+                            double exhaustionComp = applyPropertyModifiers(ModuleProperties.EXHAUSTION_COMPENSATION);
+                            double sprintMultiplier = applyPropertyModifiers(ModuleProperties.SPRINT_SPEED_MULTIPLIER) * 0.13;
                             setPlayerSpeed(sprintMultiplier, (int)(sprintCost * horzMovement) * 20);
                             player.getFoodData().addExhaustion((float) (-0.01 * exhaustion * exhaustionComp));
                             player.getAbilities().setFlyingSpeed(player.getSpeed() * 0.2f);
                         }
                     } else {
-                        double walkCost = applyPropertyModifiers(MPSConstants.WALKING_ENERGY_CONSUMPTION);
+                        double walkCost = applyPropertyModifiers(ModuleProperties.WALKING_ENERGY_CONSUMPTION);
                         if (walkCost < totalEnergy) {
-                            double walkMultiplier = applyPropertyModifiers(MPSConstants.WALKING_SPEED_MULTIPLIER) * 0.1; // value * normalWalkingSpeed
+                            double walkMultiplier = applyPropertyModifiers(ModuleProperties.WALKING_SPEED_MULTIPLIER) * 0.1; // value * normalWalkingSpeed
                             setPlayerSpeed(walkMultiplier, (int) (walkCost * horzMovement));
                             player.getAbilities().setFlyingSpeed(player.getSpeed() * 0.2f);
                         }

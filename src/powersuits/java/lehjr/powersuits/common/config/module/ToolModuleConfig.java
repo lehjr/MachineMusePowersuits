@@ -1,5 +1,6 @@
 package lehjr.powersuits.common.config.module;
 
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.neoforged.fml.event.config.ModConfigEvent;
@@ -10,26 +11,27 @@ public class ToolModuleConfig {
     // Flint and Steel -------------------------------------------------------
     private static final ModConfigSpec.Builder FLINT_AND_STEEL_MODULE__SETTINGS_BUILDER =  new ModConfigSpec.Builder().push("Tool_Modules").push("Miscellaneous").push("Flint_And_Steel_Module");
     private static final ModConfigSpec.BooleanValue FLINT_AND_STEEL__IS_ALLOWED = FLINT_AND_STEEL_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ModConfigSpec.DoubleValue FLINT_AND_STEEL_MODULE__ENERGY_CONSUMPTION_BASE = FLINT_AND_STEEL_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 10000, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue FLINT_AND_STEEL_MODULE__ENERGY_CONSUMPTION_BASE = FLINT_AND_STEEL_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 10000, 0, 100000.0D);
 
     // Leaf Blower
     private static final ModConfigSpec.Builder LEAF_BLOWER_MODULE__SETTINGS_BUILDER = FLINT_AND_STEEL_MODULE__SETTINGS_BUILDER.pop().push("Leaf_Blower_Module");
     private static final ModConfigSpec.BooleanValue LEAF_BLOWER_MODULE__IS_ALLOWED = LEAF_BLOWER_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ModConfigSpec.IntValue LEAF_BLOWER_MODULE__RADIUS_MAX = LEAF_BLOWER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.RADIUS_MAX, 10, 3, 50);
-    private static final ModConfigSpec.DoubleValue LEAF_BLOWER_MODULE__ENERGY_CONSUMPTION_BASE = LEAF_BLOWER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 500, 0, 10000000.0D);
-    private static final ModConfigSpec.DoubleValue LEAF_BLOWER_MODULE__ENERGY_CONSUMPTION_RADIUS_MULTIPLIER = LEAF_BLOWER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION + MPSConstants.RADIUS_MULTIPLIER  , 9500, 0, 10000000.0D);
+    private static final ModConfigSpec.IntValue LEAF_BLOWER_MODULE__RADIUS_MAX = LEAF_BLOWER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.RADIUS_MAX, 10, 3, 50);
+    private static final ModConfigSpec.DoubleValue LEAF_BLOWER_MODULE__ENERGY_CONSUMPTION_BASE = LEAF_BLOWER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 500, 0, 10000000.0D);
+    private static final ModConfigSpec.DoubleValue LEAF_BLOWER_MODULE__ENERGY_CONSUMPTION_RADIUS_MULTIPLIER = LEAF_BLOWER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION + ModuleProperties.RADIUS_MULTIPLIER  , 9500, 0, 10000000.0D);
 
 
     // Lux Capacitor
     private static final ModConfigSpec.Builder LUX_CAPACITOR_MODULE__SETTINGS_BUILDER = LEAF_BLOWER_MODULE__SETTINGS_BUILDER.pop().push("Lux_Capacitor_Module");
     private static final ModConfigSpec.BooleanValue LUX_CAPACITOR_MODULE__IS_ALLOWED = LUX_CAPACITOR_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ModConfigSpec.DoubleValue LUX_CAPACITOR_MODULE__ENERGY_CONSUMPTION_BASE = LUX_CAPACITOR_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 1000, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue LUX_CAPACITOR_MODULE__ENERGY_CONSUMPTION_BASE = LUX_CAPACITOR_MODULE__SETTINGS_BUILDER.defineInRange(
+        ModuleProperties.ENERGY_CONSUMPTION_BASE, 1000, 0, 100000.0D);
 
     // Shears
     private static final ModConfigSpec.Builder SHEARS_MODULE__SETTINGS_BUILDER = LUX_CAPACITOR_MODULE__SETTINGS_BUILDER.pop().push("Shears_Module");
     private static final ModConfigSpec.BooleanValue SHEARS_MODULE__IS_ALLOWED = SHEARS_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ModConfigSpec.DoubleValue SHEARS_MODULE__ENERGY_CONSUMPTION_BASE = SHEARS_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 1000, 0, 100000.0D);
-    private static final ModConfigSpec.DoubleValue SHEARS_MODULE__HARVEST_SPEED_BASE = SHEARS_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.HARVEST_SPEED_BASE, 4, 0, 100.0D);
+    private static final ModConfigSpec.DoubleValue SHEARS_MODULE__ENERGY_CONSUMPTION_BASE = SHEARS_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 1000, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue SHEARS_MODULE__HARVEST_SPEED_BASE = SHEARS_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.HARVEST_SPEED_BASE, 4, 0, 100.0D);
 
     // Crafting Table
     private static final ModConfigSpec.Builder CRAFTING_TABLE_AS_A_MODULE__SETTINGS_BUILDER = SHEARS_MODULE__SETTINGS_BUILDER.pop().push("Crafting_Table_As_Module");

@@ -1,5 +1,6 @@
 package powersuits.client.lang;
 
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.registration.MPSBlocks;
@@ -13,7 +14,7 @@ public class MPSLanguageProvider_EN_US extends AbstractLangageProviderMPS {
 
     @Override
     public void addItemGroup() {
-        add("itemGroup." + MPSConstants.MOD_ID, "Modular Powersuits");
+        add(MPSConstants.CREATIVE_TAB_TRANSLATION_KEY, "Modular Powersuits");
     }
 
     @Override
@@ -85,22 +86,15 @@ public class MPSLanguageProvider_EN_US extends AbstractLangageProviderMPS {
         add(MPSItems.SOLAR_GENERATOR_MODULE_2.get(), "Solar Generator 2");
         addItemDescriptions(MPSItems.SOLAR_GENERATOR_MODULE_2.get(), "Let the sun power your adventures.");
 
-        add(MPSItems.SOLAR_GENERATOR_MODULE_3.get(), "Solar Generator 4");
+        add(MPSItems.SOLAR_GENERATOR_MODULE_3.get(), "Solar Generator 3");
         addItemDescriptions(MPSItems.SOLAR_GENERATOR_MODULE_3.get(), "Let the sun power your adventures.");
 
         add(MPSItems.SOLAR_GENERATOR_MODULE_4.get(), "Solar Generator 4");
         addItemDescriptions(MPSItems.SOLAR_GENERATOR_MODULE_4.get(), "Let the sun power your adventures.");
 
-
-        // High Efficiency Solar Generator -------------------------------------------------------------
-//        add(MPSItems.ADVANCED_SOLAR_GENERATOR_MODULE.get(), "High Efficiency Solar Generator");
-//
-//        addItemDescriptions(MPSItems.ADVANCED_SOLAR_GENERATOR_MODULE.get(), "A solar generator with 3 times the power generation of the standard solar generator.");
-
         // Kinetic Generator ---------------------------------------------------------------------------
-//        add(MPSItems.KINETIC_GENERATOR_MODULE.get(), "Kinetic Generator");
-//
-//        addItemDescriptions(MPSItems.KINETIC_GENERATOR_MODULE.get(), "Generate power with your movement.");
+        add(MPSItems.KINETIC_GENERATOR_MODULE.get(), "Kinetic Generator");
+        addItemDescriptions(MPSItems.KINETIC_GENERATOR_MODULE.get(), "Generate power with your movement.");
 
         // Thermal Generator ---------------------------------------------------------------------------
         add(MPSItems.THERMAL_GENERATOR_MODULE_1.get(), "Thermal Generator 1");
@@ -201,7 +195,6 @@ public class MPSLanguageProvider_EN_US extends AbstractLangageProviderMPS {
 
         // Jetpack -------------------------------------------------------------------------------------
         add(MPSItems.JETPACK_MODULE.get(), "Jetpack");
-
         addItemDescriptions(MPSItems.JETPACK_MODULE.get(), "A jetpack should allow you to jump indefinitely, or at least until you run out of power.");
 
         // Jump Assist ---------------------------------------------------------------------------------
@@ -347,6 +340,10 @@ public class MPSLanguageProvider_EN_US extends AbstractLangageProviderMPS {
         // Railgun -------------------------------------------------------------------------------------
         add(MPSItems.RAILGUN_MODULE.get(), "Railgun");
         addItemDescriptions(MPSItems.RAILGUN_MODULE.get(), "An assembly which accelerates a projectile to supersonic speeds using magnetic force. Heavy recoil.");
+
+        // Sonic Weapon --------------------------------------------------------------------------------
+        add(MPSItems.SONIC_WEAPON_MODULE.get(), "Sonic Weapon");
+        addItemDescriptions(MPSItems.SONIC_WEAPON_MODULE.get(), "The power of a Temple Guardian in your hand.");
     }
 
     @Override
@@ -379,7 +376,7 @@ public class MPSLanguageProvider_EN_US extends AbstractLangageProviderMPS {
         add(MPSConstants.GUI_INSTALL, "Install");
 
         // Install description -------------------------------------------------------------------------
-        add(MPSConstants.GUI_INSTALL_DESC, "Installs the mopdule in the selected item");
+        add(MPSConstants.GUI_INSTALL_DESC, "Installs the module in the selected item");
 
         // Installed Modules ---------------------------------------------------------------------------
         add("gui." + MPSConstants.MOD_ID + ".installed.modules", "Installed Modules");
@@ -410,277 +407,32 @@ public class MPSLanguageProvider_EN_US extends AbstractLangageProviderMPS {
     }
 
     @Override
-    public void addModuleTradeoffs() {
-        // Activation Percent --------------------------------------------------------------------------
-        addTradeoff(MPSConstants.ACTIVATION_PERCENT, "Activation Percent");
-
-        // Alpha ---------------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.ALPHA, "Alpha");
-
-        // Amperage ------------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.AMPERAGE, "Amperage");
-
-        // Armor (Energy) ------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.ARMOR_VALUE_ENERGY, "Armor (Energy)");
-
-        // Armor Energy Per Damage ---------------------------------------------------------------------
-        addTradeoff(MPSConstants.ARMOR_ENERGY_CONSUMPTION, "Energy Per Damage");
-
-        // Armor (Physical) ----------------------------------------------------------------------------
-        addTradeoff(MPSConstants.ARMOR_VALUE_PHYSICAL, "Armor (Physical)");
-
-        // Armor Toughness -----------------------------------------------------------------------------
-        addTradeoff(MPSConstants.ARMOR_TOUGHNESS, "Toughness");
-
-        // Auto-Feeder Efficiency ----------------------------------------------------------------------
-        addTradeoff(MPSConstants.AUTO_FEEDER_EFFICIENCY, "Auto-Feeder Efficiency");
-
-        // Block Limit ---------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.SELECTIVE_MINER_LIMIT, "Block Limit");
-
-        // Cooling Bonus -------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.COOLING_BONUS, "Cooling Bonus");
-
-        // Heat Activation Percent ---------------------------------------------------------------------
-        addTradeoff(MPSConstants.HEAT_ACTIVATION_PERCENT, "Heat Activation %");
-
-
-//        // Mining Diameter -----------------------------------------------------------------------------
-        addTradeoff(MPSConstants.MINING_DIAMETER, "Mining Diameter");
-
-        // Harvest Speed -------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.AQUA_HARVEST_SPEED, "Harvest Speed");
-
-        // pts -----------------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.ARMOR_POINTS, "pts");
-
-        // Range ---------------------------------------------------------------------------------------
-//        addTradeoff(MPSConstants.BLINK_DRIVE_RANGE, "Range");
-
-        // Blue ----------------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.BLUE, "Blue");
-
-        // Lux Capacitor Blue Hue ----------------------------------------------------------------------
-        addTradeoff(MPSConstants.BLUE_HUE, "Lux Capacitor Blue Hue");
-
-        // Carry-through -------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.CARRY_THROUGH, "Carry-through");
-
-        // Compensation --------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.COMPENSATION, "Compensation");
-
-//        // Cooling Bonus -------------------------------------------------------------------------------
-//        addTradeoff(MPSConstants.COOLING_BONUS, "Cooling Bonus");
-//
-//        // Daytime Energy Generation -------------------------------------------------------------------
-//        addTradeoff(MPSConstants.ENERGY_GENERATION_DAY, "Daytime Energy Generation");
-//
-//        // Daytime Heat Generation ---------------------------------------------------------------------
-//        addTradeoff(MPSConstants.HEAT_GENERATION_DAY, "Daytime Heat Generation");
-
-        // Diameter ------------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.DIAMETER, "Diameter");
-
-        // Distance Reduction --------------------------------------------------------------------------
-        addTradeoff(MPSConstants.DISTANCE_REDUCTION, "Distance Reduction");
-
-        // Efficiency ----------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.EFFICIENCY, "Efficiency");
-
-        // Enchantment Level ---------------------------------------------------------------------------
-        addTradeoff(MPSConstants.ENCHANTMENT_LEVEL, "Enchantment Level");
-
-        // Energy Consumption --------------------------------------------------------------------------
-        addTradeoff(MPSConstants.ENERGY_CONSUMPTION, "Energy Consumption");
-//
-//        // Energy Generated ----------------------------------------------------------------------------
-//        addTradeoff(MPSConstants.ENERGY_GENERATED, "Energy Generated");
-//
-        // Energy Per Block Per Second -----------------------------------------------------------------
-        addTradeoff(MPSConstants.ENERGY_GENERATION_PER_BLOCK, "Energy Per Block");
-
-        // FOV multiplier ------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.FIELD_OF_VIEW, "FOV multiplier");
-
-        // Field of View -------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.FOV, "Field of View");
-
-        // Field Strength ------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.MODULE_FIELD_STRENGTH, "Field Strength");
-
-        // Tank Size -----------------------------------------------------------------------------------
-//        addTradeoff(MPSConstants.FLUID_TANK_SIZE, "Tank Size");
-
-        // Fortune Energy Consumption ------------------------------------------------------------------
-        addTradeoff(MPSConstants.FORTUNE_ENERGY_CONSUMPTION, "Fortune Energy Consumption");
-
-        // Fortune Level -------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.FORTUNE_ENCHANTMENT_LEVEL, "Fortune Level");
-
-        // Green ---------------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.GREEN, "Green");
-
-        // Lux Capacitor Green Hue ---------------------------------------------------------------------
-        addTradeoff(MPSConstants.GREEN_HUE, "Lux Capacitor Green Hue");
-
-        // Max Heat ------------------------------------------------------------------------------------
-        addTradeoff(NuminaConstants.MAXIMUM_HEAT, "Max Heat");
-
-        // Heat Activation Percent ---------------------------------------------------------------------
-//        addTradeoff(MPSConstants.HEAT_ACTIVATION_PERCENT, "Heat Activation Percent");
-
-        // Heat Emission -------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.HEAT_EMISSION, "Heat Emission");
-
-        // Heat Generation -----------------------------------------------------------------------------
-        addTradeoff(MPSConstants.HEAT_GENERATION, "Heat Generation");
-
-//        // Heat Generation -----------------------------------------------------------------------------
-//        addTradeoff(heatGeneration", "Heat Generation");
-
-        // Impact --------------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.IMPACT, "Impact");
-
-        // Jump Boost ----------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.JUMP_BOOST, "Jump Boost");
-
-        // Jetboots Thrust -----------------------------------------------------------------------------
-        addTradeoff(MPSConstants.JETBOOTS_THRUST, "Jetboots Thrust");
-
-        // Jetpack Thrust ------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.JETPACK_THRUST, "Jetpack Thrust");
-
-        // Knockback Resistance ------------------------------------------------------------------------
-        addTradeoff(MPSConstants.KNOCKBACK_RESISTANCE, "Knockback Resistance");
-
-//        // Maximum Heat --------------------------------------------------------------------------------
-//        addTradeoff(maxHeat", "Maximum Heat");
-
-        // Melee Damage --------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.PUNCH_DAMAGE, "Melee Damage");
-
-        // Melee Knockback -----------------------------------------------------------------------------
-        addTradeoff(MPSConstants.PUNCH_KNOCKBACK, "Melee Knockback");
-
-        // Movement Resistance -------------------------------------------------------------------------
-//        addTradeoff(MPSConstants.MOVEMENT_RESISTANCE, "Movement Resistance");
-
-        // Multiplier ----------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.MULTIPLIER, "Multiplier");
-
-//        // Nighttime Energy Generation -----------------------------------------------------------------
-//        addTradeoff(MPSConstants.ENERGY_GENERATION_NIGHT, "Nighttime Energy Generation");
-//
-//        // Nighttime Heat Generation -------------------------------------------------------------------
-//        addTradeoff(MPSConstants.HEAT_GENERATION_NIGHT, "Nighttime Heat Generation");
-
-        // Lux Capacitor Opacity -----------------------------------------------------------------------
-        addTradeoff(MPSConstants.OPACITY, "Lux Capacitor Opacity");
-
-        // Overclock -----------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.OVERCLOCK, "Overclock");
-
-        // Plasma Damage At Full Charge ----------------------------------------------------------------
-        addTradeoff(MPSConstants.PLASMA_CANNON_DAMAGE_AT_FULL_CHARGE, "Plasma Damage At Full Charge");
-
-        // Plasma Energy Per Tick ----------------------------------------------------------------------
-//        addTradeoff(MPSConstants.PLASMA_CANNON_ENERGY_PER_TICK, "Plasma Energy Per Tick");
-
-        // Plasma Explosiveness ------------------------------------------------------------------------
-        addTradeoff(MPSConstants.PLASMA_CANNON_EXPLOSIVENESS, "Plasma Explosiveness");
-
-        // Power ---------------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.POWER, "Power");
-        addTradeoff(MPSConstants.HARVEST_ENERGY_CONSUMPTION, "Harvest Energy");
-        addTradeoff(MPSConstants.ON_USE_ENERGY_CONSUMPTION, "Use Energy");
-
-        // Radius --------------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.RADIUS, "Radius");
-
-//        // Railgun Energy Cost -------------------------------------------------------------------------
-//        addTradeoff(MPSConstants.RAILGUN_ENERGY_COST, "Railgun Energy Cost");
-//
-//        // Railgun Heat Emission -----------------------------------------------------------------------
-//        addTradeoff(MPSConstants.RAILGUN_HEAT_EMISSION, "Railgun Heat Emission");
-//
-//        // Railgun Total Impulse -----------------------------------------------------------------------
-//        addTradeoff(MPSConstants.RAILGUN_TOTAL_IMPULSE, "Railgun Total Impulse");
-
-        // Range ---------------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.RANGE, "Range");
-
-        // Red -----------------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.RED, "Red");
-
-        // Lux Capacitor Red Hue -----------------------------------------------------------------------
-        addTradeoff(MPSConstants.RED_HUE, "Lux Capacitor Red Hue");
-
-        // Silk Touch Energy Consumption ---------------------------------------------------------------
-        addTradeoff(MPSConstants.SILK_TOUCH_ENERGY_CONSUMPTION, "Silk Touch Energy Consumption");
-
-        // Spinning Blade Damage -----------------------------------------------------------------------
-        addTradeoff(MPSConstants.BLADE_DAMAGE, "Spinning Blade Damage");
-
-        // Sprint Assist -------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.SPRINT_ASSIST, "Sprint Assist");
-
-        // Sprint Energy Consumption -------------------------------------------------------------------
-        addTradeoff(MPSConstants.SPRINT_ENERGY_CONSUMPTION, "Sprint Energy Usage");
-
-        // Sprint Exhaustion Compensation --------------------------------------------------------------
-        addTradeoff(MPSConstants.EXHAUSTION_COMPENSATION, "Exhaustion Compensation");
-
-        // Sprint Speed Multiplier ---------------------------------------------------------------------
-        addTradeoff(MPSConstants.SPRINT_SPEED_MULTIPLIER, "Sprint Speed Multiplier");
-
-        // Steam Energy Generation ---------------------------------------------------------------------
-        addTradeoff(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, "Steam Generation");
-
-        // Steam Water Consumption ---------------------------------------------------------------------
-        addTradeoff(MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, "Water Consumption");
-
-        // Thermoelectric Energy Generation ------------------------------------------------------------
-        addTradeoff(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION, "Thermoelectric Generation");
-
-//        // Energy Generation ---------------------------------------------------------------------------
-//        addTradeoff(thermalEnergyGen", "Energy Generation");
-
-        // Thrust --------------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.THRUST, "Thrust");
-
-        // Underwater Movement Boost -------------------------------------------------------------------
-        addTradeoff(MPSConstants.SWIM_BOOST_AMOUNT, "Swim Boost");
-
-        // Verticality ---------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.VERTICALITY, "Verticality");
-
-        // Voltage -------------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.VOLTAGE, "Voltage");
-
-        // Walking Assist ------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.WALKING_ASSISTANCE, "Walking Assist");
-
-        // Walking Energy Consumption ------------------------------------------------------------------
-        addTradeoff(MPSConstants.WALKING_ENERGY_CONSUMPTION, "Walking Energy Usage");
-
-        // Walking Speed Multiplier --------------------------------------------------------------------
-        addTradeoff(MPSConstants.WALKING_SPEED_MULTIPLIER, "Walking Speed Multiplier");
-
-        // Y-look ratio --------------------------------------------------------------------------------
-        addTradeoff(MPSConstants.FLIGHT_VERTICALITY, "Y-look ratio");
-    }
-
-    @Override
     public void addKeybinds() {
+        // Category
+        add("key.categories.powersuits.general", "Modular Powersuits General");
+
+        // Go Down -------------------------------------------------------------------------------------
+        addKeybinding("goDownKey", "go down");
         // Cycle Tool Backward (MPS) -------------------------------------------------------------------
-        add("keybinding." + MPSConstants.MOD_ID + ".cycleToolBackward", "Cycle Tool Backward (MPS)");
+        addKeybinding("cycleToolBackward", "Cycle Tool Backward (MPS)");
 
         // Cycle Tool Forward (MPS) --------------------------------------------------------------------
-        add("keybinding." + MPSConstants.MOD_ID + ".cycleToolForward", "Cycle Tool Forward (MPS)");
+        addKeybinding("cycleToolForward", "Cycle Tool Forward (MPS)");
 
         // Toggle Module -------------------------------------------------------------------------------
-        add("keybinding." + MPSConstants.MOD_ID + ".toggleModule", "Toggle %s");
+        addKeybinding("toggleModule", "Toggle %s");
+
+        // GUI Keybinding
+        addKeybinding("openKeybindGUI",  "Open Key Bind GUI");
+        addKeybinding("openCosmeticGUI",  "Open Cosmetic GUI");
+        addKeybinding("openModuleTweakGUI", "Open Module Tweak GUI");
+        addKeybinding("openInstallSalvageGUI", "Open Install Salvage GUI");
     }
+
+    void addKeybinding(String name, String description ) {
+        add("keybinding." + MPSConstants.MOD_ID +  "." + name, description);
+    }
+
 
     @Override
     public void addModels() {

@@ -31,8 +31,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.math.Transformation;
-import lehjr.numina.client.event.ModelBakeEventHandler;
-import lehjr.numina.common.base.Numina;
+import lehjr.numina.client.event.NuminaModelBakeEventHandler;
 import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.render.modelspec.JavaModelSpec;
 import lehjr.numina.common.capabilities.render.modelspec.JavaPartSpec;
@@ -67,31 +66,6 @@ import java.util.Map;
  */
 public enum ModelSpecLoader {
     INSTANCE;
-    static final String MODEL_SPEC = "modelSpec";
-    static final String SPEC_NAME = "specName";
-    static final String TYPE = "type";
-    static final String DEFAULT = "default";
-    static final String GLOW = "glow";
-    static final String BINDING = "binding";
-    static final String BINDINGS = "bindings";
-    static final String PARTS = "parts";
-    static final String PART = "part";
-    static final String MODELS = "models";
-    static final String MODEL = "model";
-    static final String COLOR = "color";
-    static final String DISPLAY = "display";
-    static final String TRANSFORMATION_MATRIX = "transformationMatrix";
-    static final String FILE = "file";
-    static final String NAME = "name";
-    static final String BODY = "body";
-    static final String LEGS = "legs";
-    static final String TEXTURE = "texture";
-    static final String ITEM_SLOT = "itemSlot";
-    static final String TRANSLATION = "translation";
-    static final String ROTATION = "rotation";
-    static final String SCALE = "scale";
-    static final String TARGET = "target";
-
     ResourceManager getManager() {
         return Minecraft.getInstance().getResourceManager();
     }
@@ -106,8 +80,8 @@ public enum ModelSpecLoader {
             for (Map.Entry<Identifier, Resource> entry : modelSpecFiles.entrySet()) {
                 BufferedReader reader = entry.getValue().openAsReader();
                 Object object = JsonParser.parseReader(reader);
-                if (object instanceof JsonObject && ((JsonObject) object).has(MODEL_SPEC)) {
-                    parseFile(((JsonObject) object).getAsJsonObject(MODEL_SPEC));
+                if (object instanceof JsonObject && ((JsonObject) object).has(NuminaConstants.MODEL_SPEC)) {
+                    parseFile(((JsonObject) object).getAsJsonObject(NuminaConstants.MODEL_SPEC));
                 } else {
                     NuminaLogger.logError(entry.getKey().toString() + " not a valid ModelSpec file");
                 }
@@ -120,10 +94,10 @@ public enum ModelSpecLoader {
     }
 
     void parseFile(JsonObject json) {
-        String specName = json.getAsJsonPrimitive(SPEC_NAME).getAsString();
-        String specTypeString = json.getAsJsonPrimitive(TYPE).getAsString();
+        String specName = json.getAsJsonPrimitive(NuminaConstants.SPEC_NAME).getAsString();
+        String specTypeString = json.getAsJsonPrimitive(NuminaConstants.TYPE).getAsString();
         SpecType specType = SpecType.getTypeFromName(specTypeString);
-        boolean isDefault = json.has(DEFAULT) && json.get(DEFAULT).getAsBoolean();
+        boolean isDefault = json.has(NuminaConstants.DEFAULT) && json.get(NuminaConstants.DEFAULT).getAsBoolean();
         if (specType == null) {
             NuminaLogger.logDebug("model spec loader spec type: NULL " + json);
             return;
@@ -132,12 +106,12 @@ public enum ModelSpecLoader {
         switch (specType) {
         case HANDHELD_OBJ_MODEL -> {
                             NuminaLogger.logDebug("model spec loader spec type: HANDHELD_OBJ_MODEL " + json);
-            if (json.has(MODELS) && json.get(MODELS).isJsonArray()) {
-                json.getAsJsonArray(MODELS).iterator().forEachRemaining(jsonElement -> {
+            if (json.has(NuminaConstants.MODELS) && json.get(NuminaConstants.MODELS).isJsonArray()) {
+                json.getAsJsonArray(NuminaConstants.MODELS).iterator().forEachRemaining(jsonElement -> {
                     parseObjModelSpec(jsonElement.getAsJsonObject(), SpecType.HANDHELD_OBJ_MODEL, specName, isDefault, false);
                 });
-            } else if (json.has(MODEL)) {
-                parseObjModelSpec(json.get(MODEL).getAsJsonObject(), SpecType.HANDHELD_OBJ_MODEL, specName, isDefault, true);
+            } else if (json.has(NuminaConstants.MODEL)) {
+                parseObjModelSpec(json.get(NuminaConstants.MODEL).getAsJsonObject(), SpecType.HANDHELD_OBJ_MODEL, specName, isDefault, true);
             }
         }
         case ARMOR_SKIN -> {
@@ -147,14 +121,14 @@ public enum ModelSpecLoader {
         }
         case ARMOR_OBJ_MODEL -> {
             //                NuminaLogger.logDebug("model spec loader spec type: ARMOR_OBJ_MODEL " + json);
-            if (json.has(MODELS) && json.get(MODELS).isJsonArray()) {
-                json.getAsJsonArray(MODELS).iterator().forEachRemaining(jsonElement -> {
+            if (json.has(NuminaConstants.MODELS) && json.get(NuminaConstants.MODELS).isJsonArray()) {
+                json.getAsJsonArray(NuminaConstants.MODELS).iterator().forEachRemaining(jsonElement -> {
                     // multiple models, a "model spec" for each
                     parseObjModelSpec(jsonElement.getAsJsonObject(), SpecType.ARMOR_OBJ_MODEL, specName, isDefault, false);
                 });
-            } else if (json.has(MODEL)) {
+            } else if (json.has(NuminaConstants.MODEL)) {
                 // a single model, possibly spread out among different body parts
-                parseObjModelSpec(json.get(MODEL).getAsJsonObject(), SpecType.ARMOR_OBJ_MODEL, specName, isDefault, true);
+                parseObjModelSpec(json.get(NuminaConstants.MODEL).getAsJsonObject(), SpecType.ARMOR_OBJ_MODEL, specName, isDefault, true);
             }
         }
         case HANDHELD_JAVA_MODEL -> {
@@ -173,10 +147,10 @@ public enum ModelSpecLoader {
      */
     void parseObjModelSpec(JsonObject modelJson, SpecType specType, String specName, boolean isDefault, boolean isSingle) {
         // Load model location
-        Identifier modelLocation = Identifier.parse(modelJson.get(FILE).getAsString());
+        Identifier modelLocation = Identifier.parse(modelJson.get(NuminaConstants.FILE).getAsString());
 //        ModelIdentifier modelIdentifier = new ModelIdentifier(modelLocation, "standalone");
 
-        ModelBakeEventHandler.addLocation(modelLocation);
+        NuminaModelBakeEventHandler.addLocation(modelLocation);
         if (!isSingle) {
             specName = specName(modelLocation);
         }
@@ -189,12 +163,12 @@ public enum ModelSpecLoader {
         ItemTransforms itemTransforms = ItemTransforms.NO_TRANSFORMS;
 
         // check for item camera transforms
-        if (modelJson.has(DISPLAY) && modelJson.get(DISPLAY) instanceof JsonObject) {
-            itemTransforms = parseItemTransforms(modelJson.getAsJsonObject(DISPLAY));
+        if (modelJson.has(NuminaConstants.DISPLAY) && modelJson.get(NuminaConstants.DISPLAY) instanceof JsonObject) {
+            itemTransforms = parseItemTransforms(modelJson.getAsJsonObject(NuminaConstants.DISPLAY));
         } else {
             // Get the transform for the model and add to the registry
-            if (modelJson.has(TRANSFORMATION_MATRIX)) {
-                modelTransform = getTransform(modelJson.getAsJsonObject(TRANSFORMATION_MATRIX));
+            if (modelJson.has(NuminaConstants.TRANSFORMATION_MATRIX)) {
+                modelTransform = getTransform(modelJson.getAsJsonObject(NuminaConstants.TRANSFORMATION_MATRIX));
             }
         }
 
@@ -202,32 +176,32 @@ public enum ModelSpecLoader {
         modelspec.setModelTransform(modelTransform);
         getReg().put(modelspec.getName(), modelspec);
 
-        if (modelJson.has(BINDINGS) && modelJson.get(BINDINGS) instanceof JsonArray) {
-            modelJson.getAsJsonArray(BINDINGS).iterator().forEachRemaining(jsonElement -> {
+        if (modelJson.has(NuminaConstants.BINDINGS) && modelJson.get(NuminaConstants.BINDINGS) instanceof JsonArray) {
+            modelJson.getAsJsonArray(NuminaConstants.BINDINGS).iterator().forEachRemaining(jsonElement -> {
                 parseObjModelBinding(specName, jsonElement.getAsJsonObject());
             });
 
-        } else if (modelJson.has(BINDING) && modelJson.get(BINDING) instanceof JsonObject) {
-            parseObjModelBinding(specName, modelJson.get(BINDING).getAsJsonObject());
+        } else if (modelJson.has(NuminaConstants.BINDING) && modelJson.get(NuminaConstants.BINDING) instanceof JsonObject) {
+            parseObjModelBinding(specName, modelJson.get(NuminaConstants.BINDING).getAsJsonObject());
         }
     }
 
     static void parseObjModelBinding(String specName, JsonObject bindingJson) {
         SpecBinding binding = getBinding(bindingJson);
-        if (bindingJson.has(PARTS) && bindingJson.get(PARTS).isJsonArray()) {
-            bindingJson.getAsJsonArray(PARTS).iterator().forEachRemaining(jsonElement -> {
+        if (bindingJson.has(NuminaConstants.PARTS) && bindingJson.get(NuminaConstants.PARTS).isJsonArray()) {
+            bindingJson.getAsJsonArray(NuminaConstants.PARTS).iterator().forEachRemaining(jsonElement -> {
                 parseObjModelPart(specName, jsonElement.getAsJsonObject(), binding);
             });
-        } else if (bindingJson.has(PART)) {
-            parseObjModelPart(specName, bindingJson.get(PART).getAsJsonObject(), binding);
+        } else if (bindingJson.has(NuminaConstants.PART)) {
+            parseObjModelPart(specName, bindingJson.get(NuminaConstants.PART).getAsJsonObject(), binding);
         }
     }
 
     static void parseObjModelPart(String specName, JsonObject partJson, SpecBinding binding) {
         ObjModelSpec objModelSpec = (ObjModelSpec) getReg().get(specName);
-        String name = partJson.get(NAME).getAsString();
-        boolean glow = partJson.has(GLOW) && partJson.get(GLOW).getAsBoolean();
-        Color color = partJson.has(COLOR) ? parseColor(partJson.get(COLOR).getAsString()) : Color.WHITE;
+        String name = partJson.get(NuminaConstants.NAME).getAsString();
+        boolean glow = partJson.has(NuminaConstants.GLOW) && partJson.get(NuminaConstants.GLOW).getAsBoolean();
+        Color color = partJson.has(NuminaConstants.COLOR) ? parseColor(partJson.get(NuminaConstants.COLOR).getAsString()) : Color.WHITE;
         getReg().addPart(new ObjPartSpec(
             objModelSpec,
             binding,
@@ -237,47 +211,47 @@ public enum ModelSpecLoader {
 
     static void parseHandHeldJavaModel(JavaModelSpec javaModel, JsonObject json) {
         JavaModelSpec existingspec = (JavaModelSpec) getReg().put(javaModel.getName(), javaModel);
-        if (json.has(MODELS) && json.get(MODELS).isJsonArray()) {
-            json.getAsJsonArray(MODELS).iterator().forEachRemaining(jsonElement -> {
+        if (json.has(NuminaConstants.MODELS) && json.get(NuminaConstants.MODELS).isJsonArray()) {
+            json.getAsJsonArray(NuminaConstants.MODELS).iterator().forEachRemaining(jsonElement -> {
                 JsonObject modelObject = jsonElement.getAsJsonObject();
                 parseJavaModelPartsAndBindings(existingspec, modelObject);
             });
             // single model for both hands
-        } else if (json.getAsJsonObject().has(MODEL)) {
-            JsonObject modelObject = json.get(MODEL).getAsJsonObject();
+        } else if (json.getAsJsonObject().has(NuminaConstants.MODEL)) {
+            JsonObject modelObject = json.get(NuminaConstants.MODEL).getAsJsonObject();
             parseJavaModelPartsAndBindings(existingspec, modelObject);
         }
     }
 
     static void parseJavaModelPartsAndBindings(JavaModelSpec javaModel, JsonObject modelObject){
         // parts with different bindings
-        if (modelObject.getAsJsonObject().has(BINDINGS) && modelObject.get(BINDINGS).isJsonArray()) {
-            modelObject.get(BINDINGS).getAsJsonArray().iterator().forEachRemaining(bindingElement ->
+        if (modelObject.getAsJsonObject().has(NuminaConstants.BINDINGS) && modelObject.get(NuminaConstants.BINDINGS).isJsonArray()) {
+            modelObject.get(NuminaConstants.BINDINGS).getAsJsonArray().iterator().forEachRemaining(bindingElement ->
                 parseJavaModelBinding(javaModel, bindingElement.getAsJsonObject()));
         } else {
             // single binding in the model
-            if (modelObject.has(BINDING)) {
-                parseJavaModelBinding(javaModel, modelObject.get(BINDING).getAsJsonObject());
+            if (modelObject.has(NuminaConstants.BINDING)) {
+                parseJavaModelBinding(javaModel, modelObject.get(NuminaConstants.BINDING).getAsJsonObject());
             }
         }
     }
 
     static void parseJavaModelBinding(JavaModelSpec javaModel, JsonObject bindingJson) {
         SpecBinding binding = getBinding(bindingJson);
-        if (bindingJson.has(PARTS) && bindingJson.get(PARTS).isJsonArray()) {
-            bindingJson.getAsJsonArray(PARTS).iterator().forEachRemaining(jsonElement -> {
+        if (bindingJson.has(NuminaConstants.PARTS) && bindingJson.get(NuminaConstants.PARTS).isJsonArray()) {
+            bindingJson.getAsJsonArray(NuminaConstants.PARTS).iterator().forEachRemaining(jsonElement -> {
                 parseJavaModelPart(javaModel, jsonElement.getAsJsonObject(), binding);
             });
-        } else if (bindingJson.has(PART)) {
-            parseJavaModelPart(javaModel, bindingJson.get(PART).getAsJsonObject(), binding);
+        } else if (bindingJson.has(NuminaConstants.PART)) {
+            parseJavaModelPart(javaModel, bindingJson.get(NuminaConstants.PART).getAsJsonObject(), binding);
         }
     }
 
     static final Identifier ignored = Identifier.fromNamespaceAndPath(NuminaConstants.MOD_ID, "ignored");
     static void parseJavaModelPart(JavaModelSpec javaModel, JsonObject partJson, SpecBinding binding) {
-        String name = partJson.get(NAME).getAsString();
-        boolean glow = partJson.has(GLOW) && partJson.get(GLOW).getAsBoolean();
-        Color color = partJson.has(COLOR) ? parseColor(partJson.get(COLOR).getAsString()) : Color.WHITE;
+        String name = partJson.get(NuminaConstants.NAME).getAsString();
+        boolean glow = partJson.has(NuminaConstants.GLOW) && partJson.get(NuminaConstants.GLOW).getAsBoolean();
+        Color color = partJson.has(NuminaConstants.COLOR) ? parseColor(partJson.get(NuminaConstants.COLOR).getAsString()) : Color.WHITE;
         javaModel.put(new JavaPartSpec(javaModel, binding, color, name,  ignored, glow), name);
     }
 
@@ -289,13 +263,13 @@ public enum ModelSpecLoader {
     public static void parseArmorJavaModelSpec(JsonObject json, JavaModelSpec javaModelSpec) {
         // ModelBase textures are not registered or stored like baked models are.
         JavaModelSpec existingspec = (JavaModelSpec) getReg().put(javaModelSpec.getName(), javaModelSpec);
-        JsonObject bodyJson = json.get(BODY).getAsJsonObject();
-        JsonObject legsJson = json.get(LEGS).getAsJsonObject();
-        Color bodyColor = bodyJson.has(COLOR) ? parseColor(bodyJson.get(COLOR).getAsString()) : Color.WHITE;
-        Color legsColor = legsJson.has(COLOR) ? parseColor(legsJson.get(COLOR).getAsString()) : Color.WHITE;
+        JsonObject bodyJson = json.get(NuminaConstants.BODY).getAsJsonObject();
+        JsonObject legsJson = json.get(NuminaConstants.LEGS).getAsJsonObject();
+        Color bodyColor = bodyJson.has(NuminaConstants.COLOR) ? parseColor(bodyJson.get(NuminaConstants.COLOR).getAsString()) : Color.WHITE;
+        Color legsColor = legsJson.has(NuminaConstants.COLOR) ? parseColor(legsJson.get(NuminaConstants.COLOR).getAsString()) : Color.WHITE;
 
-        Identifier bodyTexture = Identifier.parse(bodyJson.get(TEXTURE).getAsString());
-        Identifier legsTexture = Identifier.parse(legsJson.get(TEXTURE).getAsString());
+        Identifier bodyTexture = Identifier.parse(bodyJson.get(NuminaConstants.TEXTURE).getAsString());
+        Identifier legsTexture = Identifier.parse(legsJson.get(NuminaConstants.TEXTURE).getAsString());
 
         putJavaModelPartSpecs(false, existingspec, bodyTexture, bodyColor);
         putJavaModelPartSpecs(true, existingspec, legsTexture, legsColor);
@@ -365,9 +339,9 @@ public enum ModelSpecLoader {
     static final Vector3f ONE = new Vector3f(1, 1, 1);
 
     public static Transformation getTransform(JsonObject transformationJson) {
-        Vector3f translation = parseVector(transformationJson.get(TRANSLATION), ZERO);
-        Vector3f rotation = parseVector(transformationJson.get(ROTATION), ZERO);
-        Vector3f scale = parseVector(transformationJson.get(SCALE), ONE);
+        Vector3f translation = parseVector(transformationJson.get(NuminaConstants.TRANSLATION), ZERO);
+        Vector3f rotation = parseVector(transformationJson.get(NuminaConstants.ROTATION), ZERO);
+        Vector3f scale = parseVector(transformationJson.get(NuminaConstants.SCALE), ONE);
         return new Transformation(
             translation,
             new Quaternionf().rotationXYZ(
@@ -385,14 +359,14 @@ public enum ModelSpecLoader {
      */
     public static SpecBinding getBinding(JsonObject bindingJson) {
         //        NuminaLogger.logDebug("bindingJson: " + bindingJson);
-        return new SpecBinding(bindingJson.has(TARGET) ? MorphTarget.getMorph(bindingJson.get(TARGET).getAsString()) : null,
-            bindingJson.has(ITEM_SLOT) ? EquipmentSlot.byName(bindingJson.get(ITEM_SLOT).getAsString().toLowerCase()) : null);
+        return new SpecBinding(bindingJson.has(NuminaConstants.TARGET) ? MorphTarget.getMorph(bindingJson.get(NuminaConstants.TARGET).getAsString()) : null,
+            bindingJson.has(NuminaConstants.ITEM_SLOT) ? EquipmentSlot.byName(bindingJson.get(NuminaConstants.ITEM_SLOT).getAsString().toLowerCase()) : null);
     }
 
     static ItemTransform getItemTransform(JsonObject transformationJson) {
-        Vector3f translation = parseVector(transformationJson.get(TRANSLATION), ZERO);
-        Vector3f rotation = parseVector(transformationJson.get(ROTATION), ZERO);
-        Vector3f scale = parseVector(transformationJson.get(SCALE), ONE);
+        Vector3f translation = parseVector(transformationJson.get(NuminaConstants.TRANSLATION), ZERO);
+        Vector3f rotation = parseVector(transformationJson.get(NuminaConstants.ROTATION), ZERO);
+        Vector3f scale = parseVector(transformationJson.get(NuminaConstants.SCALE), ONE);
         return new ItemTransform(rotation, translation, scale);
     }
 

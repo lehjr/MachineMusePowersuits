@@ -3,6 +3,7 @@ package lehjr.powersuits.common.item.module.weapon;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.rightclick.RightClickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.HeatUtils;
 import lehjr.powersuits.common.config.module.WeaponModuleConfig;
@@ -35,8 +36,8 @@ public class LightningModule extends AbstractPowerModule {
 
         public RightClickie(ItemStack module) {
             super(module, ModuleCategory.WEAPON, ModuleTarget.TOOLONLY);
-            addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, WeaponModuleConfig.lightningSummonerEnergyConsumption, "FE");
-            addBaseProperty(MPSConstants.HEAT_EMISSION, WeaponModuleConfig.lightningSummonerHeatEmission, "");
+            addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, WeaponModuleConfig.lightningSummonerEnergyConsumption, "FE");
+            addBaseProperty(ModuleProperties.HEAT_EMISSION, WeaponModuleConfig.lightningSummonerHeatEmission, "");
         }
 
         @Override
@@ -52,7 +53,7 @@ public class LightningModule extends AbstractPowerModule {
                             BlockPos targetPos = BlockPos.containing(raytraceResult.getLocation());
                             if (level.canSeeSky(targetPos)) {
                                 ElectricItemUtils.drainPlayerEnergy(playerIn, energyConsumption, false);
-                                HeatUtils.heatPlayer(playerIn, applyPropertyModifiers(MPSConstants.HEAT_EMISSION));
+                                HeatUtils.heatPlayer(playerIn, applyPropertyModifiers(ModuleProperties.HEAT_EMISSION));
                                 LightningBolt sparkie = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
 
                                 if (sparkie != null) {
@@ -81,7 +82,7 @@ public class LightningModule extends AbstractPowerModule {
 
         @Override
         public double getEnergyUsage() {
-            return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+            return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
         }
 
         @Override

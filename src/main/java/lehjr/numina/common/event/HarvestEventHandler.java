@@ -5,6 +5,7 @@ import lehjr.numina.common.capabilities.module.blockbreaking.IBlockBreakingModul
 import lehjr.numina.common.capabilities.module.enhancement.IMiningEnhancementModule;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.render.highlight.IHighlight;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
@@ -180,7 +181,7 @@ public class HarvestEventHandler {
                     );
 
                     if(!blockPositionsMap.isEmpty()) {
-                        double overclock = me.applyPropertyModifiers(NuminaConstants.HARVEST_SPEED);
+                        double overclock = me.applyPropertyModifiers(ModuleProperties.HARVEST_SPEED);
                         Map<IBlockBreakingModule, List<BlockPos>> speedMap = new HashMap<>();
                         List<Double> correctedSpeeds = new ArrayList<>();
 
@@ -189,7 +190,7 @@ public class HarvestEventHandler {
                             int harvestLevel = entry.getValue();
                             if (blockPostionData.bbm() != null) {
                                 if (blockPostionData.canHarvest()) {
-                                    double harvestSpeed = blockPostionData.bbm().applyPropertyModifiers(NuminaConstants.HARVEST_SPEED);
+                                    double harvestSpeed = blockPostionData.bbm().applyPropertyModifiers(ModuleProperties.HARVEST_SPEED);
                                     if (harvestLevel == 2) {
                                         harvestSpeed = harvestLevel * overclock;
                                     }
@@ -210,7 +211,7 @@ public class HarvestEventHandler {
 //                        NuminaLogger.logDebug("mining enhancement speed adjustment: " + moduleCap.applyPropertyModifiers(NuminaConstants.HARVEST_SPEED));
                         //                        event.setNewSpeed((float) finalSpeed);
                         // Fixme testing
-                        event.setNewSpeed((float) (finalSpeed * moduleCap.applyPropertyModifiers(NuminaConstants.HARVEST_SPEED)));
+                        event.setNewSpeed((float) (finalSpeed * moduleCap.applyPropertyModifiers(ModuleProperties.HARVEST_SPEED)));
                         return;
                     }
                 }

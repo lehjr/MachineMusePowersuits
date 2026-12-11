@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.QuadInstance;
 import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.math.Color;
-import lehjr.powersuits.client.event.ModelBakeEventHandler;
+import lehjr.powersuits.client.event.MPSModelBakeEventHandler;
 import lehjr.powersuits.common.entity.PlasmaBallEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -17,15 +17,22 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
-import net.neoforged.neoforge.common.util.Lazy;
+
+import javax.annotation.Nullable;
 
 public class PlasmaBoltEntityRenderer extends EntityRenderer<PlasmaBallEntity, PlasmaBoltEntityRenderer.PlasmaBoltRenderState> {
     static final Color color1 = new Color(0.3F, 0.3F, 1F, 0.3F);
     static final Color color2 = new Color(0.4F, 0.4F, 1F, 0.5F);
     static final Color color3 = new Color(0.8F, 0.8F, 1F, 0.7F);
     static final Color color4 = new Color(1F, 1F, 1F, 0.9F);
-    public static final Lazy<QuadCollection> modelSphere = Lazy.of(() -> ModelBakeEventHandler.INSTANCE.getBakedModel(ModelBakeEventHandler.plasmaBall));
+    private static @Nullable QuadCollection modelSphere;
 
+    private static @Nullable QuadCollection getSphereModel() {
+        if (modelSphere == null) {
+            modelSphere = MPSModelBakeEventHandler.getBakedModel(MPSModelBakeEventHandler.plasmaBall);
+        }
+        return modelSphere;
+    }
     public PlasmaBoltEntityRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
@@ -99,12 +106,11 @@ public class PlasmaBoltEntityRenderer extends EntityRenderer<PlasmaBallEntity, P
     }
 
     public static void renderSphere(SubmitNodeCollector submitNodeCollector, RenderType rt, PoseStack matrixStackIn, int packedLightIn, int overlay, Color color) {
-        QuadCollection sphere = modelSphere.get();
+        QuadCollection sphere = getSphereModel();
         if (sphere == null) {
-            NuminaLogger.logError("PlasmaBoltRenderer Render Sphere quads not yet implemented");
+            NuminaLogger.logError("PlasmaBoltRenderer Render Sphere quads not yet loaded");
             return;
         }
-
         submitNodeCollector.submitCustomGeometry(matrixStackIn, rt, (pose, vertexConsumer) -> {
             QuadInstance instance = new QuadInstance();
             instance.setColor(color.getARGBInt());

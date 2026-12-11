@@ -26,7 +26,7 @@ public abstract class EnchantmentModule extends PlayerTickModule implements IEnc
     }
 
     @Override
-    public boolean onPlayerTickActive(Player player, Level level, @Nonnull ItemStack item, int moduleIndex) {
+    public boolean onPlayerTickActive(Player player, Level level, @Nonnull ItemStack host, int moduleIndex) {
         if (level.isClientSide()) {
             return false;
         }
@@ -35,7 +35,7 @@ public abstract class EnchantmentModule extends PlayerTickModule implements IEnc
         double energyUsage = getEnergyUsage();
 
         if (playerEnergy > energyUsage) {
-            addEnchantment(item, level);
+            addEnchantment(host, level);
             ElectricItemUtils.drainPlayerEnergy(player, energyUsage, false);
             setAdded(true);
             setRemoved(false);
@@ -59,13 +59,13 @@ public abstract class EnchantmentModule extends PlayerTickModule implements IEnc
 
     @Override
     public void setAdded(boolean added) {
-        TagUtils.setModuleBoolean(getModule(), "added", added);
+        this.module = TagUtils.setModuleBoolean(getModule(), "added", added);
         this.added = added;
     }
 
     @Override
     public void setRemoved(boolean removed) {
-        TagUtils.setModuleBoolean(getModule(), "removed", removed);
+        this.module = TagUtils.setModuleBoolean(getModule(), "removed", removed);
         this.removed = removed;
     }
 

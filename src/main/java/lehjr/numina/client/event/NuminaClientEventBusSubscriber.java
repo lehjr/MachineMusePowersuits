@@ -8,6 +8,7 @@ import lehjr.numina.client.render.item.NuminaArmorStandItemRenderer;
 import lehjr.numina.client.screen.ArmorStandScreen;
 import lehjr.numina.client.screen.ChargingBaseScreen;
 import lehjr.numina.common.constants.NuminaConstants;
+import lehjr.numina.common.constants.NuminaRegistryNames;
 import lehjr.numina.common.registration.NuminaEntities;
 import lehjr.numina.common.registration.NuminaMenus;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -49,7 +50,7 @@ public class NuminaClientEventBusSubscriber {
 
     @SubscribeEvent
     public static void registerOverlay(RegisterGuiLayersEvent event) {
-        event.registerAboveAll(NuminaConstants.MODE_CHANGING_ICON_RENDERER, ModeChangingIconOverlay.MODE_CHANGING_ICON_OVERLAY);
+        event.registerAboveAll(NuminaRegistryNames.MODE_CHANGING_ICON_RENDERER, ModeChangingIconOverlay.MODE_CHANGING_ICON_OVERLAY);
     }
 
     @SubscribeEvent

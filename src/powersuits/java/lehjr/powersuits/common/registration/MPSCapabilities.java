@@ -66,6 +66,7 @@ import lehjr.powersuits.common.item.module.weapon.LightningModule;
 import lehjr.powersuits.common.item.module.weapon.MeleeAssistModule;
 import lehjr.powersuits.common.item.module.weapon.PlasmaCannonModule;
 import lehjr.powersuits.common.item.module.weapon.RailgunModule;
+import lehjr.powersuits.common.item.module.weapon.SonicWeaponModule;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -380,7 +381,8 @@ public class MPSCapabilities {
         registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new LightningModule.RightClickie(stack), MPSItems.LIGHTNING_SUMMONER_MODULE.get());
         registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new MeleeAssistModule.PMCap(stack), MPSItems.MELEE_ASSIST_MODULE.get());
         registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new PlasmaCannonModule.RightClickie(stack), MPSItems.PLASMA_CANNON_MODULE.get());
-        registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new RailgunModule.Ticker(stack), MPSItems.RAILGUN_MODULE.get());
+        registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new RailgunModule.RightClickie(stack), MPSItems.RAILGUN_MODULE.get());
+        registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new SonicWeaponModule.RightClickie(stack), MPSItems.SONIC_WEAPON_MODULE.get());
 
         // External Mod Items ---------------------------------------------------------------------
         final Identifier COPPER_WAND = Identifier.fromNamespaceAndPath("wands", "copper_wand");

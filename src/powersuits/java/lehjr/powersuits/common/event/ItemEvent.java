@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Pair;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ItemUtils;
@@ -71,10 +72,10 @@ public class ItemEvent {
                     IPowerModule pm = iModularItem.getModuleCapability(module);
                     if (pm != null && pm.isAllowed() && pm.isModuleOnline()) {
                         // physical armor and hybrid energy/physical armor
-                        armorVal += pm.applyPropertyModifiers(MPSConstants.ARMOR_VALUE_PHYSICAL);
-                        armorVal += pm.applyPropertyModifiers(MPSConstants.ARMOR_VALUE_ENERGY);
-                        knockbackResistance += pm.applyPropertyModifiers(MPSConstants.KNOCKBACK_RESISTANCE);
-                        toughnessVal += pm.applyPropertyModifiers(MPSConstants.ARMOR_TOUGHNESS);
+                        armorVal += pm.applyPropertyModifiers(ModuleProperties.ARMOR_VALUE_PHYSICAL);
+                        armorVal += pm.applyPropertyModifiers(ModuleProperties.ARMOR_VALUE_ENERGY);
+                        knockbackResistance += pm.applyPropertyModifiers(ModuleProperties.KNOCKBACK_RESISTANCE);
+                        toughnessVal += pm.applyPropertyModifiers(ModuleProperties.ARMOR_TOUGHNESS);
                     }
                 }
             }
@@ -87,11 +88,11 @@ public class ItemEvent {
                     ItemStack module = iModularItem.getStackInSlot(i);
                     IPowerModule iPowerModule = iModularItem.getModuleCapability(module);
                     if (iPowerModule != null && iPowerModule.isModuleOnline()) {
-                        movementResistance += iPowerModule.applyPropertyModifiers(NuminaConstants.MOVEMENT_RESISTANCE);
+                        movementResistance += iPowerModule.applyPropertyModifiers(ModuleProperties.MOVEMENT_RESISTANCE);
                         ItemAttributeModifiers moduleModifiers = iPowerModule.getModule()
                             .getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
 
-                        speed += iModularItem.getModuleDouble(i, MPSConstants.MOVEMENT_SPEED);
+                        speed += iModularItem.getModuleDouble(i, ModuleProperties.MOVEMENT_SPEED);
 
                         for (ItemAttributeModifiers.Entry entry : moduleModifiers.modifiers()) {
                             if (entry.attribute().is(Attributes.STEP_HEIGHT)) {

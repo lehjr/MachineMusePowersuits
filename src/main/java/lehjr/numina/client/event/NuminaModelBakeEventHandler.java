@@ -33,7 +33,7 @@ import java.util.Map;
 import java.util.Set;
 
 @EventBusSubscriber(modid = NuminaConstants.MOD_ID, value = Dist.CLIENT)
-public class ModelBakeEventHandler {
+public class NuminaModelBakeEventHandler {
     private static final Set<Identifier> LOCATIONS = new HashSet<>();
     private static final Map<Identifier, StandaloneModelKey<OBJBakedCompositeModel>> KEYS = new HashMap<>();
 

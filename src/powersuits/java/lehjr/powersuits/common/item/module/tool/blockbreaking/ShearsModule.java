@@ -5,6 +5,7 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.rightclick.RightClickModule;
 import lehjr.numina.common.capabilities.module.toggleable.IToggleableModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.powersuits.common.config.module.ToolModuleConfig;
@@ -44,8 +45,8 @@ public class ShearsModule extends AbstractPowerModule {
     public static class BlockBreaker extends RightClickModule implements IBlockBreakingModule, IToggleableModule {
         public BlockBreaker(ItemStack module) {
             super(module, ModuleCategory.TOOL, ModuleTarget.TOOLONLY);
-            addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, ToolModuleConfig.shearsModuleEnergyConsumptionBase, "FE");
-            addBaseProperty(NuminaConstants.HARVEST_SPEED, ToolModuleConfig.shearsModuleEnergyHarvestSpeedBase, "x");
+            addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, ToolModuleConfig.shearsModuleEnergyConsumptionBase, "FE");
+            addBaseProperty(ModuleProperties.HARVEST_SPEED, ToolModuleConfig.shearsModuleEnergyHarvestSpeedBase, "x");
         }
 
         @Override
@@ -84,12 +85,12 @@ public class ShearsModule extends AbstractPowerModule {
 
         @Override
         public double getEnergyUsage() {
-            return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+            return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
         }
 
         @Override
         public void handleBreakSpeed(PlayerEvent.BreakSpeed event) {
-            event.setNewSpeed((float) (event.getNewSpeed() * applyPropertyModifiers(NuminaConstants.HARVEST_SPEED)));
+            event.setNewSpeed((float) (event.getNewSpeed() * applyPropertyModifiers(ModuleProperties.HARVEST_SPEED)));
         }
 
         @Override
@@ -100,7 +101,7 @@ public class ShearsModule extends AbstractPowerModule {
             }
 
             double playerEnergy = ElectricItemUtils.getPlayerEnergy(player);
-            double energyUsage = applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+            double energyUsage = applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
 
             if (energyUsage > playerEnergy) {
                 return super.useOn(context);

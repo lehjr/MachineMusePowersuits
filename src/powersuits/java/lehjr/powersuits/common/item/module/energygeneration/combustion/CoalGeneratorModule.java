@@ -3,9 +3,11 @@ package lehjr.powersuits.common.item.module.energygeneration.combustion;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.HeatUtils;
 import lehjr.numina.common.utils.TagUtils;
+import lehjr.powersuits.common.config.module.EnergyGenerationModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.component.DataComponents;
@@ -35,10 +37,10 @@ public class CoalGeneratorModule extends AbstractPowerModule {
     public static class CoalGeneratorTickingCapability extends PlayerTickModule {
         public CoalGeneratorTickingCapability(ItemStack module) {
             super(module, ModuleCategory.ENERGY_GENERATION, ModuleTarget.TORSOONLY);
-            addBaseProperty(MPSConstants.ENERGY_GENERATION_PER_BLOCK, 400, "FE/s");
-            addTradeoffProperty(MPSConstants.ENERGY_GENERATED, MPSConstants.ENERGY_GENERATION_PER_BLOCK, 1600, "FE/s");
-            addBaseProperty(MPSConstants.HEAT_GENERATION, 1.0);
-            addTradeoffProperty(MPSConstants.ENERGY_GENERATED, MPSConstants.HEAT_GENERATION, 4.0);
+            addBaseProperty(ModuleProperties.ENERGY_GENERATION_PER_BLOCK, EnergyGenerationModuleConfig.combustionGeneratorEnergyGenerationBase, "FE/s");
+            addTradeoffProperty(ModuleProperties.ENERGY_GENERATED, ModuleProperties.ENERGY_GENERATION_PER_BLOCK, EnergyGenerationModuleConfig.combustionGeneratorEnergyGenerationMultiplier, "FE/s");
+            addBaseProperty(ModuleProperties.HEAT_GENERATION, EnergyGenerationModuleConfig.combustionGeneratorHeatGenerationBase);
+            addTradeoffProperty(ModuleProperties.ENERGY_GENERATED, ModuleProperties.HEAT_GENERATION, EnergyGenerationModuleConfig.combustionGeneratorHeatGenerationMultiplier);
         }
 
         @Override
@@ -89,13 +91,13 @@ public class CoalGeneratorModule extends AbstractPowerModule {
 
             if (burnTime > 0) {
                 // Higher output tradeoff consumes fuel ticks proportionally faster
-                double outputMultiplier = applyPropertyModifiers(MPSConstants.ENERGY_GENERATION_PER_BLOCK) / 400.0;
+                double outputMultiplier = applyPropertyModifiers(ModuleProperties.ENERGY_GENERATION_PER_BLOCK) / 400.0;
                 int ticksConsumed = Math.max(20, (int) Math.round(20.0 * outputMultiplier));
                 int actualTicks = Math.min(burnTime, ticksConsumed);
                 double fraction = actualTicks / (double) ticksConsumed;
 
-                double energyToGive = applyPropertyModifiers(MPSConstants.ENERGY_GENERATION_PER_BLOCK) * fraction;
-                double heatToAdd = applyPropertyModifiers(MPSConstants.HEAT_GENERATION) * fraction;
+                double energyToGive = applyPropertyModifiers(ModuleProperties.ENERGY_GENERATION_PER_BLOCK) * fraction;
+                double heatToAdd = applyPropertyModifiers(ModuleProperties.HEAT_GENERATION) * fraction;
 
                 ElectricItemUtils.givePlayerEnergy(player, energyToGive, false);
                 HeatUtils.heatPlayer(player, heatToAdd);
@@ -128,7 +130,7 @@ public class CoalGeneratorModule extends AbstractPowerModule {
 
         @Override
         public boolean isAllowed() {
-            return true;
+            return EnergyGenerationModuleConfig.combustionGeneratorIsAllowed;
         }
 
         private static int getFuelBurnTicks(ItemStack stack, Level level) {

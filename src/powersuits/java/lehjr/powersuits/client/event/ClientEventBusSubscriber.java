@@ -7,6 +7,7 @@ import lehjr.numina.common.capabilities.module.blockbreaking.IBlockBreakingModul
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.player.keystates.IPlayerKeyStates;
 import lehjr.numina.common.capabilities.render.highlight.IHighlight;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.serverbound.PlayerUpdatePacketServerBound;
 import lehjr.numina.common.registration.NuminaCapabilities;
@@ -16,6 +17,7 @@ import lehjr.powersuits.client.control.KeyMappingReaderWriter;
 import lehjr.powersuits.client.control.KeymappingKeyHandler;
 import lehjr.powersuits.client.gui.module.install_salvage.InstallSalvageGui;
 import lehjr.powersuits.client.overlay.MPSOverlay;
+import lehjr.powersuits.client.render.SonicBeamRenderer;
 import lehjr.powersuits.client.render.block.TinkerTableBER;
 import lehjr.powersuits.client.render.entity.LuxCapacitorEntityRenderer;
 import lehjr.powersuits.client.render.entity.PlasmaBoltEntityRenderer;
@@ -23,6 +25,7 @@ import lehjr.powersuits.client.render.entity.SpinningBladeEntityRenderer;
 import lehjr.powersuits.client.render.item.PowerFistSpecialRenderer;
 import lehjr.powersuits.client.render.item.TinkerTableSpecialRenderer;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import lehjr.powersuits.common.registration.MPSBlockEntities;
 import lehjr.powersuits.common.registration.MPSEntities;
 import lehjr.powersuits.common.registration.MPSMenuTypes;
@@ -52,7 +55,6 @@ import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 import java.util.Arrays;
 import java.util.Map;
@@ -65,6 +67,7 @@ public class ClientEventBusSubscriber {
         NeoForge.EVENT_BUS.addListener(ClientEventBusSubscriber::renderBlockHighlight);
         NeoForge.EVENT_BUS.register(new KeymappingKeyHandler());
         event.enqueueWork(() -> KeyMappingReaderWriter.INSTANCE.readInKeybinds());
+        NeoForge.EVENT_BUS.addListener(SonicBeamRenderer::onSubmitCustomGeometry);
     }
 
     @SubscribeEvent
@@ -125,11 +128,11 @@ public class ClientEventBusSubscriber {
         ItemStack helmet = ItemUtils.getItemFromEntitySlot(e.getPlayer(), EquipmentSlot.HEAD);
         IModularItem cap = NuminaCapabilities.getModularItem(helmet);
         if(cap != null) {
-            ItemStack binoculars = cap.getOnlineModuleOrEmpty(MPSConstants.BINOCULARS_MODULE);
+            ItemStack binoculars = cap.getOnlineModuleOrEmpty(MPSRegistryNames.BINOCULARS_MODULE);
             if (!binoculars.isEmpty()) {
                 IPowerModule pm = cap.getModuleCapability(binoculars);
                 if (pm != null) {
-                    e.setNewFovModifier((float) (e.getFovModifier() / pm.applyPropertyModifiers(MPSConstants.FOV)));
+                    e.setNewFovModifier((float) (e.getFovModifier() / pm.applyPropertyModifiers(ModuleProperties.FOV)));
                 }
             }
         }

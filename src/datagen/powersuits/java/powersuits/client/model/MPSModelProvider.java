@@ -231,6 +231,7 @@ public class MPSModelProvider extends ModelProvider {
         this.basicItem(itemModels, MPSItems.TRANSPARENT_ARMOR_MODULE.get(), "item/module/cosmetic/transparent_armor");
         // Energy Generation
         this.basicItem(itemModels, MPSItems.COMBUSTION_GENERATOR_MODULE.get(), "item/module/energy/generation/generator.coal");
+        this.basicItem(itemModels, MPSItems.KINETIC_GENERATOR_MODULE.get(), "item/module/energy/generation/generator.kinetic");
         this.basicItem(itemModels, MPSItems.THERMAL_GENERATOR_MODULE_1.get(), "item/module/energy/generation/thermalgenerator1");
         this.basicItem(itemModels, MPSItems.THERMAL_GENERATOR_MODULE_2.get(), "item/module/energy/generation/thermalgenerator2");
         this.basicItem(itemModels, MPSItems.THERMAL_GENERATOR_MODULE_3.get(), "item/module/energy/generation/thermalgenerator3");
@@ -313,6 +314,7 @@ public class MPSModelProvider extends ModelProvider {
         this.basicItem(itemModels, MPSItems.MELEE_ASSIST_MODULE.get(), "item/module/weapon/melee_assist");
         this.basicItem(itemModels, MPSItems.PLASMA_CANNON_MODULE.get(), "item/module/weapon/plasma_cannon");
         this.basicItem(itemModels, MPSItems.RAILGUN_MODULE.get(), "item/module/weapon/railgun");
+        this.basicItem(itemModels, MPSItems.SONIC_WEAPON_MODULE.get(), "item/module/weapon/sonicweapn");
     }
     // ============================================================================================
     // Helpers

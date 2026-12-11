@@ -4,11 +4,13 @@ import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.TagUtils;
 import lehjr.powersuits.common.config.module.VisionModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -32,7 +34,7 @@ public class NightVisionModule extends AbstractPowerModule {
 
         public Ticker(@Nonnull ItemStack module) {
             super(module, ModuleCategory.VISION, ModuleTarget.HEADONLY);
-            addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, VisionModuleConfig.nightVisionEnergyConsumption, "FE");
+            addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, VisionModuleConfig.nightVisionEnergyConsumption, "FE");
             // setting to and loading these just allow values to be persistent when capability reloads
             added = TagUtils.getModuleBoolean(module, ADDED);
             removed = TagUtils.getModuleBoolean(module, REMOVED);
@@ -58,7 +60,7 @@ public class NightVisionModule extends AbstractPowerModule {
             if (level.isClientSide()) {
                 return false;
             }
-            double powerDrain = applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+            double powerDrain = applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
             double totalEnergy = ElectricItemUtils.getPlayerEnergy(player);
             MobEffectInstance nightVisionEffect = player.getEffect(MobEffects.NIGHT_VISION);
 
@@ -70,8 +72,8 @@ public class NightVisionModule extends AbstractPowerModule {
                         this.removed = false;
                         IModularItem modularItem = NuminaCapabilities.getModularItem(item);
                         if (modularItem != null) {
-                            modularItem.setModuleBoolean(MPSConstants.NIGHT_VISION_MODULE, ADDED, true);
-                            modularItem.setModuleBoolean(MPSConstants.NIGHT_VISION_MODULE, REMOVED, false);
+                            modularItem.setModuleBoolean(MPSRegistryNames.NIGHT_VISION_MODULE, ADDED, true);
+                            modularItem.setModuleBoolean(MPSRegistryNames.NIGHT_VISION_MODULE, REMOVED, false);
                         }
                         ElectricItemUtils.drainPlayerEnergy(player, powerDrain, false);
                     }
@@ -93,8 +95,8 @@ public class NightVisionModule extends AbstractPowerModule {
                 this.removed = true;
                 IModularItem modularItem = NuminaCapabilities.getModularItem(item);
                 if (modularItem != null) {
-                    modularItem.setModuleBoolean(MPSConstants.NIGHT_VISION_MODULE, ADDED, false);
-                    modularItem.setModuleBoolean(MPSConstants.NIGHT_VISION_MODULE, REMOVED, true);
+                    modularItem.setModuleBoolean(MPSRegistryNames.NIGHT_VISION_MODULE, ADDED, false);
+                    modularItem.setModuleBoolean(MPSRegistryNames.NIGHT_VISION_MODULE, REMOVED, true);
                 }
             }
             return false;

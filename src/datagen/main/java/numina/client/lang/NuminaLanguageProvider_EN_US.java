@@ -1,6 +1,7 @@
 package numina.client.lang;
 
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaBlocks;
 import lehjr.numina.common.registration.NuminaEntities;
@@ -74,7 +75,217 @@ public class NuminaLanguageProvider_EN_US extends AbstractLanguageProviderNumina
         add(NuminaConstants.MAX_TRAMSFER, "Maximum Transfer per Tick");
 
         // Harvest Speed -------------------------------------------------------------------------------
-        addTradeoff(NuminaConstants.HARVEST_SPEED, "Harvest Speed");
+        addTradeoff(ModuleProperties.HARVEST_SPEED, "Harvest Speed");
+
+        // Activation Percent --------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.ACTIVATION_PERCENT, "Activation Percent");
+
+        // Alpha ---------------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.ALPHA, "Alpha");
+
+        // Amperage ------------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.AMPERAGE, "Amperage");
+
+        // Armor (Energy) ------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.ARMOR_VALUE_ENERGY, "Armor (Energy)");
+
+        // Armor Energy Per Damage ---------------------------------------------------------------------
+        addTradeoff(ModuleProperties.ARMOR_ENERGY_CONSUMPTION, "Energy Per Damage");
+
+        // Armor (Physical) ----------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.ARMOR_VALUE_PHYSICAL, "Armor (Physical)");
+
+        // Armor Toughness -----------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.ARMOR_TOUGHNESS, "Toughness");
+
+        // Auto-Feeder Efficiency ----------------------------------------------------------------------
+        addTradeoff(ModuleProperties.AUTO_FEEDER_EFFICIENCY, "Auto-Feeder Efficiency");
+
+        // Block Limit ---------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.SELECTIVE_MINER_LIMIT, "Block Limit");
+
+        // Cooling Bonus -------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.COOLING_BONUS, "Cooling Bonus");
+
+        // Heat Activation Percent ---------------------------------------------------------------------
+        addTradeoff(ModuleProperties.HEAT_ACTIVATION_PERCENT, "Heat Activation %");
+
+
+        // Mining Diameter -----------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.MINING_DIAMETER, "Mining Diameter");
+
+        // Harvest Speed -------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.AQUA_HARVEST_SPEED, "Harvest Speed");
+
+        // pts -----------------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.ARMOR_POINTS, "pts");
+
+        // Blue ----------------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.BLUE, "Blue");
+
+        // Lux Capacitor Blue Hue ----------------------------------------------------------------------
+        addTradeoff(ModuleProperties.BLUE_HUE, "Lux Capacitor Blue Hue");
+
+        // Carry-through -------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.CARRY_THROUGH, "Carry-through");
+
+        // Compensation --------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.COMPENSATION, "Compensation");
+
+        // Diameter ------------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.DIAMETER, "Diameter");
+
+        // Distance Reduction --------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.DISTANCE_REDUCTION, "Distance Reduction");
+
+        // Efficiency ----------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.EFFICIENCY, "Efficiency");
+
+        // Enchantment Level ---------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.ENCHANTMENT_LEVEL, "Enchantment Level");
+
+        // Energy Consumption --------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.ENERGY_CONSUMPTION, "Energy Consumption");
+
+        // Energy Per Block Per Second -----------------------------------------------------------------
+        addTradeoff(ModuleProperties.ENERGY_GENERATION_PER_BLOCK, "Energy Per Block");
+
+        // Energy Per Tick
+        addTradeoff(ModuleProperties.ENERGY_PER_TICK, "Energy Per Tick");
+
+        // FOV multiplier ------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.FIELD_OF_VIEW, "FOV multiplier");
+
+        // Field of View -------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.FOV, "Field of View");
+
+        // Field Strength ------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.MODULE_FIELD_STRENGTH, "Field Strength");
+
+        // Fortune Energy Consumption ------------------------------------------------------------------
+        addTradeoff(ModuleProperties.FORTUNE_ENERGY_CONSUMPTION, "Fortune Energy Consumption");
+
+        // Fortune Level -------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.FORTUNE_ENCHANTMENT_LEVEL, "Fortune Level");
+
+        // Green ---------------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.GREEN, "Green");
+
+        // Lux Capacitor Green Hue ---------------------------------------------------------------------
+        addTradeoff(ModuleProperties.GREEN_HUE, "Lux Capacitor Green Hue");
+
+        // Max Heat ------------------------------------------------------------------------------------
+        addTradeoff(NuminaConstants.MAXIMUM_HEAT, "Max Heat");
+
+        // Heat Emission -------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.HEAT_EMISSION, "Heat Emission");
+
+        // Heat Generation -----------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.HEAT_GENERATION, "Heat Generation");
+
+        // Impact --------------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.IMPACT, "Impact");
+
+        // Jump Boost ----------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.JUMP_BOOST, "Jump Boost");
+
+        // Jetboots Thrust -----------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.JETBOOTS_THRUST, "Jetboots Thrust");
+
+        // Jetpack Thrust ------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.JETPACK_THRUST, "Jetpack Thrust");
+
+        // Knockback Resistance ------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.KNOCKBACK_RESISTANCE, "Knockback Resistance");
+
+        // Melee Damage --------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.PUNCH_DAMAGE, "Melee Damage");
+
+        // Melee Knockback -----------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.PUNCH_KNOCKBACK, "Melee Knockback");
+
+        // Multiplier ----------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.MULTIPLIER, "Multiplier");
+
+        // Lux Capacitor Opacity -----------------------------------------------------------------------
+        addTradeoff(ModuleProperties.OPACITY, "Lux Capacitor Opacity");
+
+        // Overclock -----------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.OVERCLOCK, "Overclock");
+
+        // Plasma Damage At Full Charge ----------------------------------------------------------------
+        addTradeoff(ModuleProperties.PLASMA_CANNON_DAMAGE_AT_FULL_CHARGE, "Plasma Damage At Full Charge");
+
+        // Plasma Explosiveness ------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.PLASMA_CANNON_EXPLOSIVENESS, "Plasma Explosiveness");
+
+        // Power ---------------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.POWER, "Power");
+        addTradeoff(ModuleProperties.HARVEST_ENERGY_CONSUMPTION, "Harvest Energy");
+        addTradeoff(ModuleProperties.ON_USE_ENERGY_CONSUMPTION, "Use Energy");
+
+        // Radius --------------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.RADIUS, "Radius");
+
+        // Range ---------------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.RANGE, "Range");
+
+        // Red -----------------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.RED, "Red");
+
+        // Lux Capacitor Red Hue -----------------------------------------------------------------------
+        addTradeoff(ModuleProperties.RED_HUE, "Lux Capacitor Red Hue");
+
+        // Silk Touch Energy Consumption ---------------------------------------------------------------
+        addTradeoff(ModuleProperties.SILK_TOUCH_ENERGY_CONSUMPTION, "Silk Touch Energy Consumption");
+
+        // Spinning Blade Damage -----------------------------------------------------------------------
+        addTradeoff(ModuleProperties.BLADE_DAMAGE, "Spinning Blade Damage");
+
+        // Sprint Assist -------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.SPRINT_ASSIST, "Sprint Assist");
+
+        // Sprint Energy Consumption -------------------------------------------------------------------
+        addTradeoff(ModuleProperties.SPRINT_ENERGY_CONSUMPTION, "Sprint Energy Usage");
+
+        // Sprint Exhaustion Compensation --------------------------------------------------------------
+        addTradeoff(ModuleProperties.EXHAUSTION_COMPENSATION, "Exhaustion Compensation");
+
+        // Sprint Speed Multiplier ---------------------------------------------------------------------
+        addTradeoff(ModuleProperties.SPRINT_SPEED_MULTIPLIER, "Sprint Speed Multiplier");
+
+        // Steam Energy Generation ---------------------------------------------------------------------
+        addTradeoff(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION, "Steam Generation");
+
+        // Steam Water Consumption ---------------------------------------------------------------------
+        addTradeoff(ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION, "Water Consumption");
+
+        // Thermoelectric Energy Generation ------------------------------------------------------------
+        addTradeoff(ModuleProperties.THERMOELECTRIC_ENERGY_GENERATION, "Thermoelectric Generation");
+
+        // Thrust --------------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.THRUST, "Thrust");
+
+        // Underwater Movement Boost -------------------------------------------------------------------
+        addTradeoff(ModuleProperties.SWIM_BOOST_AMOUNT, "Swim Boost");
+
+        // Verticality ---------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.VERTICALITY, "Verticality");
+
+        // Voltage -------------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.VOLTAGE, "Voltage");
+
+        // Walking Assist ------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.WALKING_ASSISTANCE, "Walking Assist");
+
+        // Walking Energy Consumption ------------------------------------------------------------------
+        addTradeoff(ModuleProperties.WALKING_ENERGY_CONSUMPTION, "Walking Energy Usage");
+
+        // Walking Speed Multiplier --------------------------------------------------------------------
+        addTradeoff(ModuleProperties.WALKING_SPEED_MULTIPLIER, "Walking Speed Multiplier");
+
+        // Y-look ratio --------------------------------------------------------------------------------
+        addTradeoff(ModuleProperties.FLIGHT_VERTICALITY, "Y-look ratio");
     }
 
     @Override
@@ -223,8 +434,11 @@ public class NuminaLanguageProvider_EN_US extends AbstractLanguageProviderNumina
         addItemDescriptions(NuminaItems.SOLENOID.get(), "Wires wound around a ferromagnetic core produces a basic electromagnet.");
 
         // Wiring --------------------------------------------------------------------------------------
-        add(NuminaItems.WIRING_COPPER.get(), "Wiring");
+        add(NuminaItems.WIRING_COPPER.get(), "Copper Wiring");
         addItemDescriptions(NuminaItems.WIRING_COPPER.get(), "A special type of wiring with high voltaic capacity and precision, necessary for the sensitive electronics in power armor.");
+
+        add(NuminaItems.WIRING_GOLD.get(), "Gold Wiring");
+        addItemDescriptions(NuminaItems.WIRING_GOLD.get(), "A very special type of wiring with high voltaic capacity and precision, necessary for the sensitive electronics in power armor.");
     }
 
     public void addItemUpgrades() {
@@ -292,5 +506,14 @@ public class NuminaLanguageProvider_EN_US extends AbstractLanguageProviderNumina
 
         // Mining Enchantment --------------------------------------------------------------------------
         add(ModuleCategory.MINING_ENCHANTMENT.getTranslationKey(), "Mining Enchantment");
+    }
+
+    @Override
+    public void addConfig() {
+        add(NuminaConstants.CONFIG_USE_FOV_FIX, "Use FOV Fix");
+        add(NuminaConstants.CONFIG_USE_FOV_NORMALIZE, "Normalize FOV");
+        add(NuminaConstants.CONFIG_FOV_FIX_DEAULT_STATE, "FOV Fix Default State");
+        add(NuminaConstants.CONFIG_USE_SOUNDS, "Use Sounds");
+        add(NuminaConstants.CONFIG_DEBUGGING_INFO, "Enable Debugging Info");
     }
 }

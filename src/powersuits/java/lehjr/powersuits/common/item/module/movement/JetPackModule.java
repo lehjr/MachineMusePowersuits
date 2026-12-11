@@ -6,9 +6,9 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.thruster.IThruster;
 import lehjr.numina.common.capabilities.module.toggleable.ToggleableModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.powersuits.client.sound.MPSSoundDictionary;
 import lehjr.powersuits.common.config.module.MovementModuleConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -25,10 +25,10 @@ public class JetPackModule extends AbstractPowerModule {
     public static class Toggler extends ToggleableModule implements IThruster {
         public Toggler(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MOVEMENT, ModuleTarget.TORSOONLY);
-            addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, MovementModuleConfig.jetPackModuleEnergyConsumptionBase, "RF/t");
-            addBaseProperty(MPSConstants.JETPACK_THRUST, MovementModuleConfig.jetPackThrustBase, "N");
-            addTradeoffProperty(MPSConstants.THRUST, MPSConstants.ENERGY_CONSUMPTION, MovementModuleConfig.jetPackEnergyConsumptionThrustMultiplier, "FE");
-            addTradeoffProperty(MPSConstants.THRUST, MPSConstants.JETPACK_THRUST, MovementModuleConfig.jetPackThrustMultiplier);
+            addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.jetPackModuleEnergyConsumptionBase, "RF/t");
+            addBaseProperty(ModuleProperties.JETPACK_THRUST, MovementModuleConfig.jetPackThrustBase, "N");
+            addTradeoffProperty(ModuleProperties.THRUST, ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.jetPackEnergyConsumptionThrustMultiplier, "FE");
+            addTradeoffProperty(ModuleProperties.THRUST, ModuleProperties.JETPACK_THRUST, MovementModuleConfig.jetPackThrustMultiplier);
         }
 
         @Override
@@ -48,12 +48,12 @@ public class JetPackModule extends AbstractPowerModule {
 
         @Override
         public double getEnergyUsage() {
-            return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+            return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
         }
 
         @Override
         public double getDesiredThrust() {
-            return applyPropertyModifiers(MPSConstants.JETPACK_THRUST);
+            return applyPropertyModifiers(ModuleProperties.JETPACK_THRUST);
         }
 
         @Override

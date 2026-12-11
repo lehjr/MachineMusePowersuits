@@ -15,7 +15,14 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
+import numina.client.lang.NuminaLanguageProvider_DE_DE;
 import numina.client.lang.NuminaLanguageProvider_EN_US;
+import numina.client.lang.NuminaLanguageProvider_FR_FR;
+import numina.client.lang.NuminaLanguageProvider_HE_IL;
+import numina.client.lang.NuminaLanguageProvider_PT_BR;
+import numina.client.lang.NuminaLanguageProvider_PT_PT;
+import numina.client.lang.NuminaLanguageProvider_RU_RU;
+import numina.client.lang.NuminaLanguageProvider_ZH_CN;
 import numina.client.model.NuminaModelProvider;
 import numina.common.loot.NuminaBlockLoot;
 import numina.common.loot.NuminaBlockTagProvider;
@@ -31,6 +38,13 @@ public class NuminaDataGenerator {
     public static void gatherClientData(GatherDataEvent.Client event) {
         NuminaLogger.logError("Hello from Numina Client Data generator");
         event.createProvider(NuminaLanguageProvider_EN_US::new);
+        event.createProvider(NuminaLanguageProvider_DE_DE::new);
+        event.createProvider(NuminaLanguageProvider_FR_FR::new);
+        event.createProvider(NuminaLanguageProvider_HE_IL::new);
+        event.createProvider(NuminaLanguageProvider_PT_BR::new);
+        event.createProvider(NuminaLanguageProvider_PT_PT::new);
+        event.createProvider(NuminaLanguageProvider_RU_RU::new);
+        event.createProvider(NuminaLanguageProvider_ZH_CN::new);
         event.createProvider(NuminaModelProvider::new);
     }
 

@@ -1,5 +1,6 @@
 package lehjr.powersuits.common.config.module;
 
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.neoforged.fml.event.config.ModConfigEvent;
@@ -9,53 +10,57 @@ public class WeaponModuleConfig {
     // Blade Launcher
     private static final ModConfigSpec.Builder BLADE_LAUNCHER_MODULE__SETTINGS_BUILDER = new ModConfigSpec.Builder().push("Weapon_Modules").push("Blade_Launcher");
     private static final ModConfigSpec.BooleanValue BLADE_LAUNCHER_MODULE__IS_ALLOWED = BLADE_LAUNCHER_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ModConfigSpec.DoubleValue BLADE_LAUNCHER_MODULE__ENERGY_CONSUMPTION_BASE = BLADE_LAUNCHER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 5000, 0, 100000.0D);
-    private static final ModConfigSpec.DoubleValue BLADE_LAUNCHER_MODULE__SPINNING_BLADE_DAMAGE = BLADE_LAUNCHER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.BLADE_DAMAGE, 6, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue BLADE_LAUNCHER_MODULE__ENERGY_CONSUMPTION_BASE = BLADE_LAUNCHER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 5000, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue BLADE_LAUNCHER_MODULE__SPINNING_BLADE_DAMAGE = BLADE_LAUNCHER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.BLADE_DAMAGE, 6, 0, 100000.0D);
 
     // Lightning Summoner
     private static final ModConfigSpec.Builder LIGHTNING_SUMMONER_MODULE__SETTINGS_BUILDER = BLADE_LAUNCHER_MODULE__SETTINGS_BUILDER.pop().push("Lightning_Summoner_Launcher");
     private static final ModConfigSpec.BooleanValue LIGHTNING_SUMMONER_MODULE__IS_ALLOWED = LIGHTNING_SUMMONER_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ModConfigSpec.DoubleValue LIGHTNING_SUMMONER__ENERGY_CONSUMPTION_BASE = LIGHTNING_SUMMONER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 4900000.0, 0, 10000000.0D);
-    private static final ModConfigSpec.DoubleValue LIGHTNING_SUMMONER__HEAT_EMISSION = LIGHTNING_SUMMONER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.HEAT_EMISSION, 100, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue LIGHTNING_SUMMONER__ENERGY_CONSUMPTION_BASE = LIGHTNING_SUMMONER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 4900000.0, 0, 10000000.0D);
+    private static final ModConfigSpec.DoubleValue LIGHTNING_SUMMONER__HEAT_EMISSION = LIGHTNING_SUMMONER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.HEAT_EMISSION, 100, 0, 100000.0D);
 
     // Melee Assist
     private static final ModConfigSpec.Builder MELEE_ASSIST_MODULE__SETTINGS_BUILDER = LIGHTNING_SUMMONER_MODULE__SETTINGS_BUILDER.pop().push("Melee_Assist");
     private static final ModConfigSpec.BooleanValue MELEE_ASSIST_MODULE__IS_ALLOWED = MELEE_ASSIST_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ModConfigSpec.DoubleValue MELEE_ASSIST__ENERGY_CONSUMPTION_BASE = MELEE_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 10.0, 0, 100000.0D);
-    private static final ModConfigSpec.DoubleValue MELEE_ASSIST__ENERGY_CONSUMPTION_IMPACT_MULTIPLIER = MELEE_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_IMPACT_MULTIPLIER, 1000, 0, 100000.0D);
-    private static final ModConfigSpec.DoubleValue MELEE_ASSIST__ENERGY_CONSUMPTION_CARRY_THROUGH_MULTIPLIER = MELEE_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_CARRY_THROUGH_MULTIPLIER, 200, 0, 100000.0D);
-    private static final ModConfigSpec.DoubleValue MELEE_ASSIST__PUNCH_DAMAGE_BASE = MELEE_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.PUNCH_DAMAGE_BASE, 2, 0, 100000.0D);
-    private static final ModConfigSpec.DoubleValue MELEE_ASSIST__PUNCH_DAMAGE_IMPACT_MULTIPLIER = MELEE_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.PUNCH_DAMAGE_IMPACT_MULTIPLIER, 2, 0, 100000.0D);
-    private static final ModConfigSpec.DoubleValue MELEE_ASSIST__PUNCH_KNOCKBACK_CARRY_THROUGH_MULTIPLIER = MELEE_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.PUNCH_KNOCKBACK_CARRY_THROUGH_MULTIPLIER, 1, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue MELEE_ASSIST__ENERGY_CONSUMPTION_BASE = MELEE_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 10.0, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue MELEE_ASSIST__ENERGY_CONSUMPTION_IMPACT_MULTIPLIER = MELEE_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_IMPACT_MULTIPLIER, 1000, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue MELEE_ASSIST__ENERGY_CONSUMPTION_CARRY_THROUGH_MULTIPLIER = MELEE_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_CARRY_THROUGH_MULTIPLIER, 200, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue MELEE_ASSIST__PUNCH_DAMAGE_BASE = MELEE_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.PUNCH_DAMAGE_BASE, 2, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue MELEE_ASSIST__PUNCH_DAMAGE_IMPACT_MULTIPLIER = MELEE_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.PUNCH_DAMAGE_IMPACT_MULTIPLIER, 2, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue MELEE_ASSIST__PUNCH_KNOCKBACK_CARRY_THROUGH_MULTIPLIER = MELEE_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.PUNCH_KNOCKBACK_CARRY_THROUGH_MULTIPLIER, 1, 0, 100000.0D);
 
     // Plasma Cannon
     private static final ModConfigSpec.Builder PLASMA_CANNON_MODULE__SETTINGS_BUILDER = MELEE_ASSIST_MODULE__SETTINGS_BUILDER.pop().push("Plasma_Cannon");
     private static final ModConfigSpec.BooleanValue PLASMA_CANNON_MODULE__IS_ALLOWED = PLASMA_CANNON_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ModConfigSpec.DoubleValue PLASMA_CANNON__ENERGY_PER_TICK_BASE = PLASMA_CANNON_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_PER_TICK_BASE, 100, 0, 100000.0D);
-    private static final ModConfigSpec.DoubleValue PLASMA_CANNON__ENERGY_PER_TICK_VOLTAGE_MULTIPLIER = PLASMA_CANNON_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_PER_TICK_VOLTAGE_MULTIPLIER, 500, 0, 100000.0D);
-    private static final ModConfigSpec.DoubleValue PLASMA_CANNON__ENERGY_PER_TICK_AMPERAGE_MULTIPLIER = PLASMA_CANNON_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_PER_TICK_AMPERAGE_MULTIPLIER, 1500, 0, 100000.0D);
-    private static final ModConfigSpec.DoubleValue PLASMA_CANNON__DAMAGE_AT_FULL_CHARGE_BASE = PLASMA_CANNON_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.PLASMA_CANNON_DAMAGE_AT_FULL_CHARGE_BASE, 2, 0, 100000.0D);
-    private static final ModConfigSpec.DoubleValue PLASMA_CANNON__DAMAGE_AT_FULL_CHARGE_AMPERAGE_MULTIPLIER = PLASMA_CANNON_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.PLASMA_CANNON_DAMAGE_AT_FULL_CHARGE_AMPERAGE_MULTIPLIER, 38, 0, 100000.0D);
-    private static final ModConfigSpec.DoubleValue PLASMA_CANNON__EXPLOSIVENESS_VOLTAGE_MULTIPLIER = PLASMA_CANNON_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.PLASMA_CANNON_EXPLOSIVENESS_VOLTAGE_MULTIPLIER, 0.5, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue PLASMA_CANNON__ENERGY_PER_TICK_BASE = PLASMA_CANNON_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_PER_TICK_BASE, 100, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue PLASMA_CANNON__ENERGY_PER_TICK_VOLTAGE_MULTIPLIER = PLASMA_CANNON_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_PER_TICK_VOLTAGE_MULTIPLIER, 500, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue PLASMA_CANNON__ENERGY_PER_TICK_AMPERAGE_MULTIPLIER = PLASMA_CANNON_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_PER_TICK_AMPERAGE_MULTIPLIER, 1500, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue PLASMA_CANNON__DAMAGE_AT_FULL_CHARGE_BASE = PLASMA_CANNON_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.PLASMA_CANNON_DAMAGE_AT_FULL_CHARGE_BASE, 2, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue PLASMA_CANNON__DAMAGE_AT_FULL_CHARGE_AMPERAGE_MULTIPLIER = PLASMA_CANNON_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.PLASMA_CANNON_DAMAGE_AT_FULL_CHARGE_AMPERAGE_MULTIPLIER, 38, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue PLASMA_CANNON__EXPLOSIVENESS_VOLTAGE_MULTIPLIER = PLASMA_CANNON_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.PLASMA_CANNON_EXPLOSIVENESS_VOLTAGE_MULTIPLIER, 0.5, 0, 100000.0D);
 
     // RailGun
     private static final ModConfigSpec.Builder RAILGUN_MODULE__SETTINGS_BUILDER = PLASMA_CANNON_MODULE__SETTINGS_BUILDER.pop().push("Railgun");
     private static final ModConfigSpec.BooleanValue RAILGUN_MODULE__IS_ALLOWED = RAILGUN_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ModConfigSpec.DoubleValue RAILGUN_MODULE__TOTAL_IMPULSE_BASE= RAILGUN_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.TOTAL_IMPULSE_BASE, 500, 0, 100000.0D);
-    private static final ModConfigSpec.DoubleValue RAILGUN_MODULE__ENERGY_CONSUMPTION_BASE= RAILGUN_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 500, 0, 100000.0D);
-    private static final ModConfigSpec.DoubleValue RAILGUN_MODULE__HEAT_EMISSION_BASE= RAILGUN_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.HEAT_EMMISSION_BASE, 2, 0, 100000.0D);
-    private static final ModConfigSpec.DoubleValue RAILGUN_MODULE__TOTAL_IMPULSE_VOLTAGE_MULTIPLIER = RAILGUN_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.TOTAL_IMPULSE_VOLTAGE_MULTIPLIER, 2500, 0, 100000.0D);
-    private static final ModConfigSpec.DoubleValue RAILGUN_MODULE__ENERGY_CONSUMPTION_VOLTAGE_MULTIPLIER = RAILGUN_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_VOLTAGE_MULTIPLIER, 2500, 0, 100000.0D);
-    private static final ModConfigSpec.DoubleValue RAILGUN_MODULE__HEAT_EMISSION_VOLTAGE_MULTIPLIER = RAILGUN_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.HEAT_EMMISSION_VOLTAGE_MULTIPLIER, 10, 0, 100000.0D);
-
+    private static final ModConfigSpec.DoubleValue RAILGUN_MODULE__TOTAL_IMPULSE_BASE= RAILGUN_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.TOTAL_IMPULSE_BASE, 500, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue RAILGUN_MODULE__ENERGY_CONSUMPTION_BASE= RAILGUN_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 500, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue RAILGUN_MODULE__HEAT_EMISSION_BASE= RAILGUN_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.HEAT_EMISSION_BASE, 2, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue RAILGUN_MODULE__TOTAL_IMPULSE_VOLTAGE_MULTIPLIER = RAILGUN_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.TOTAL_IMPULSE_VOLTAGE_MULTIPLIER, 2500, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue RAILGUN_MODULE__ENERGY_CONSUMPTION_VOLTAGE_MULTIPLIER = RAILGUN_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_VOLTAGE_MULTIPLIER, 2500, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue RAILGUN_MODULE__HEAT_EMISSION_VOLTAGE_MULTIPLIER = RAILGUN_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.HEAT_EMISSION_VOLTAGE_MULTIPLIER, 10, 0, 100000.0D);
 
     // Sonic Weapon
-//    private static final ModConfigSpec.Builder SONIC_WEAPON_MODULE__SETTINGS_BUILDER = RAILGUN_MODULE__SETTINGS_BUILDER.pop().push("Sonic_Weapon").comment("TODO");
-    // TODO
+    private static final ModConfigSpec.Builder SONIC_WEAPON_MODULE__SETTINGS_BUILDER = RAILGUN_MODULE__SETTINGS_BUILDER.pop().push("SonicWeapon");
+    private static final ModConfigSpec.BooleanValue SONIC_WEAPON__IS_ALLOWED = SONIC_WEAPON_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
+    private static final ModConfigSpec.DoubleValue SONIC_WEAPON__ENERGY_PER_TICK_BASE = SONIC_WEAPON_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_PER_TICK_BASE, 250.0, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue SONIC_WEAPON__ENERGY_PER_TICK_AMPERAGE_MULTIPLIER = SONIC_WEAPON_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_PER_TICK_AMPERAGE_MULTIPLIER, 750.0, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue SONIC_WEAPON__TOTAL_IMPULSE_BASE = SONIC_WEAPON_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.TOTAL_IMPULSE_BASE, 1600.0, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue SONIC_WEAPON__TOTAL_IMPULSE_AMPERAGE_MULTIPLIER = SONIC_WEAPON_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.TOTAL_IMPULSE + ModuleProperties.AMPERAGE + ModuleProperties.MULTIPLIER, 2400.0, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue SONIC_WEAPON__HEAT_EMISSION_BASE = SONIC_WEAPON_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.HEAT_EMISSION_BASE, 1.5, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue SONIC_WEAPON__HEAT_EMISSION_AMPERAGE_MULTIPLIER = SONIC_WEAPON_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.HEAT_EMISSION + ModuleProperties.AMPERAGE + ModuleProperties.MULTIPLIER, 3.5, 0, 100000.0D);
 
+    public static final ModConfigSpec MPS_WEAPON_MODULE_SPEC = SONIC_WEAPON_MODULE__SETTINGS_BUILDER.build();
 
-//    public static final ModConfigSpec MPS_WEAPON_MODULE_SPEC = SONIC_WEAPON_MODULE__SETTINGS_BUILDER.build();
-    public static final ModConfigSpec MPS_WEAPON_MODULE_SPEC = RAILGUN_MODULE__SETTINGS_BUILDER.build();
 
     // Blade Launcher
     public static boolean bladeLauncherIsAllowed;
@@ -93,6 +98,15 @@ public class WeaponModuleConfig {
     public static double railgunTotalImpulseVoltageMultiplier;
     public static double railgunHeatEmissionBase;
     public static double railgunHeatEmissionVoltageMultiplier;
+
+    // Sonic Weapon
+    public static boolean sonicWeaponIsAllowed;
+    public static double sonicWeaponEnergyPerTickBase;
+    public static double sonicWeaponEnergyPerTickAmperageMultiplier;
+    public static double sonicWeaponTotalImpulseBase;
+    public static double sonicWeaponTotalImpulseAmperageMultiplier;
+    public static double sonicWeaponHeatEmissionBase;
+    public static double sonicWeaponHeatEmissionAmperageMultiplier;
 
     public static void onLoad(final ModConfigEvent event) {
         if (event.getConfig().getSpec() == MPS_WEAPON_MODULE_SPEC) {
@@ -132,6 +146,15 @@ public class WeaponModuleConfig {
             railgunTotalImpulseVoltageMultiplier = RAILGUN_MODULE__TOTAL_IMPULSE_VOLTAGE_MULTIPLIER.get();
             railgunHeatEmissionBase = RAILGUN_MODULE__HEAT_EMISSION_BASE.get();
             railgunHeatEmissionVoltageMultiplier = RAILGUN_MODULE__HEAT_EMISSION_VOLTAGE_MULTIPLIER.get();
+
+            // Sonic Weapon
+            sonicWeaponIsAllowed = SONIC_WEAPON__IS_ALLOWED.get();
+            sonicWeaponEnergyPerTickBase = SONIC_WEAPON__ENERGY_PER_TICK_BASE.get();
+            sonicWeaponEnergyPerTickAmperageMultiplier = SONIC_WEAPON__ENERGY_PER_TICK_AMPERAGE_MULTIPLIER.get();
+            sonicWeaponTotalImpulseBase = SONIC_WEAPON__TOTAL_IMPULSE_BASE.get();
+            sonicWeaponTotalImpulseAmperageMultiplier = SONIC_WEAPON__TOTAL_IMPULSE_AMPERAGE_MULTIPLIER.get();
+            sonicWeaponHeatEmissionBase = SONIC_WEAPON__HEAT_EMISSION_BASE.get();
+            sonicWeaponHeatEmissionAmperageMultiplier = SONIC_WEAPON__HEAT_EMISSION_AMPERAGE_MULTIPLIER.get();
         }
     }
 }

@@ -12,6 +12,7 @@ import lehjr.numina.common.tags.NBTTagAccessor;
 import lehjr.numina.common.utils.ItemUtils;
 import lehjr.powersuits.client.model.item.PowerFistModel2;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -69,7 +70,7 @@ public class PowerFistSpecialRenderer implements SpecialModelRenderer<PowerFistS
                 int maxDuration = modeChanging.getModularItemStack().getUseDuration(player);
                 if (!module.isEmpty()) {
                     int actualCount = maxDuration - player.getUseItemRemainingTicks();
-                    float currentPlasma = Objects.equals(ItemUtils.getRegistryName(module), MPSConstants.PLASMA_CANNON_MODULE)
+                    float currentPlasma = Objects.equals(ItemUtils.getRegistryName(module), MPSRegistryNames.PLASMA_CANNON_MODULE)
                         ? Math.min(actualCount, 50F) * 2F
                         : Math.min(actualCount, 40F) * 2.5F;
                     if (currentPlasma > 0) {

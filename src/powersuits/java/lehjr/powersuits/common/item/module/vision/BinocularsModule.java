@@ -3,6 +3,7 @@ package lehjr.powersuits.common.item.module.vision;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.toggleable.ToggleableModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.powersuits.common.config.module.VisionModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
@@ -23,8 +24,8 @@ public class BinocularsModule extends AbstractPowerModule {
 
         public BinocularCap(ItemStack module) {
             super(module, ModuleCategory.VISION, ModuleTarget.HEADONLY);
-            addBaseProperty(MPSConstants.FOV, VisionModuleConfig.binocularsModuleFOVBase);
-            addTradeoffProperty(MPSConstants.FIELD_OF_VIEW, MPSConstants.FOV, VisionModuleConfig.binocularsModuleFOVFieldOfViewMultiplier, "%");
+            addBaseProperty(ModuleProperties.FOV, VisionModuleConfig.binocularsModuleFOVBase);
+            addTradeoffProperty(ModuleProperties.FIELD_OF_VIEW, ModuleProperties.FOV, VisionModuleConfig.binocularsModuleFOVFieldOfViewMultiplier, "%");
         }
 
         @Override

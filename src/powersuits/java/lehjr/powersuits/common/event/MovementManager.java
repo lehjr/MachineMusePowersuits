@@ -7,6 +7,7 @@ import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.thruster.IThruster;
 import lehjr.numina.common.capabilities.player.keystates.IPlayerKeyStates;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.ItemUtils;
@@ -16,6 +17,7 @@ import lehjr.numina.common.utils.TagUtils;
 import lehjr.powersuits.client.sound.MPSSoundDictionary;
 import lehjr.powersuits.common.config.MPSCommonConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
@@ -222,7 +224,7 @@ public enum MovementManager {
         IPowerModule flightControlCap = null;
         if (helmetCap != null) {
             //only need this if online
-            flightControlCap = helmetCap.getModuleCapabilityOnlineOrNull(MPSConstants.FLIGHT_CONTROL_MODULE);
+            flightControlCap = helmetCap.getModuleCapabilityOnlineOrNull(MPSRegistryNames.FLIGHT_CONTROL_MODULE);
         }
 
         // chest
@@ -234,11 +236,11 @@ public enum MovementManager {
 
         if (chestCap != null) {
             // no sound to cancel for parachute
-            parachuteCap = chestCap.getModuleCapabilityOnlineOrNull(MPSConstants.PARACHUTE_MODULE);
+            parachuteCap = chestCap.getModuleCapabilityOnlineOrNull(MPSRegistryNames.PARACHUTE_MODULE);
 
             // need these even if offline to cancel sound
-            gliderCap = chestCap.getModuleCapability(MPSConstants.GLIDER_MODULE);
-            jetpackCap = chestCap.getModuleCapability(MPSConstants.JETPACK_MODULE);
+            gliderCap = chestCap.getModuleCapability(MPSRegistryNames.GLIDER_MODULE);
+            jetpackCap = chestCap.getModuleCapability(MPSRegistryNames.JETPACK_MODULE);
         }
 
         // legs
@@ -247,7 +249,7 @@ public enum MovementManager {
         IPowerModule swimboostCap = null;
         if (legsCap != null) {
             // need this even if offline to cancel sound
-            swimboostCap = legsCap.getModuleCapability(MPSConstants.SWIM_BOOST_MODULE);
+            swimboostCap = legsCap.getModuleCapability(MPSRegistryNames.SWIM_BOOST_MODULE);
         }
 
         // feet
@@ -256,7 +258,7 @@ public enum MovementManager {
         IPowerModule jetBootsCap = null;
         if(feetCap != null) {
             // need this even if offline to cancel sound
-            jetBootsCap = feetCap.getModuleCapabilityOnlineOrNull(MPSConstants.JETBOOTS_MODULE);
+            jetBootsCap = feetCap.getModuleCapabilityOnlineOrNull(MPSRegistryNames.JETBOOTS_MODULE);
         }
 
         List<IPowerModule> inactiveModules = new ArrayList<>(Arrays.asList(jetpackCap, jetBootsCap, gliderCap, swimboostCap));
@@ -426,7 +428,7 @@ public enum MovementManager {
             // check for flight control module to set vertical flight adjustments
             double flightVerticality = 0D;
             if (flightControlCap != null) {
-                flightVerticality = flightControlCap.applyPropertyModifiers(MPSConstants.FLIGHT_VERTICALITY);
+                flightVerticality = flightControlCap.applyPropertyModifiers(ModuleProperties.FLIGHT_VERTICALITY);
             }
 
             // similar to what is seen on client side
@@ -558,10 +560,10 @@ public enum MovementManager {
             ItemStack leggings = ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.LEGS);
             IModularItem iModularItem =  NuminaCapabilities.getModularItem(leggings);
             if (iModularItem != null) {
-                IPowerModule jumper = iModularItem.getOnlineModuleOrEmpty(MPSConstants.JUMP_ASSIST_MODULE).getCapability(NuminaCapabilities.Module.POWER_MODULE);
+                IPowerModule jumper = iModularItem.getOnlineModuleOrEmpty(MPSRegistryNames.JUMP_ASSIST_MODULE).getCapability(NuminaCapabilities.Module.POWER_MODULE);
                 if (jumper != null) {
-                    double jumpAssist = jumper.applyPropertyModifiers(MPSConstants.JUMP_BOOST) * 2;
-                    double drain = jumper.applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+                    double jumpAssist = jumper.applyPropertyModifiers(ModuleProperties.JUMP_BOOST) * 2;
+                    double drain = jumper.applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
                     double avail = ElectricItemUtils.getPlayerEnergy(player);
                     if ((level.isClientSide()) && NuminaClientConfig.useSounds) {
                         Musique.playerSound(player, MPSSoundDictionary.SOUND_EVENT_JUMP_ASSIST.get(), SoundSource.PLAYERS, (float) (jumpAssist / 8.0), (float) 1, false);
@@ -570,7 +572,7 @@ public enum MovementManager {
                     if (drain < avail) {
                         ElectricItemUtils.drainPlayerEnergy(player, (int) drain, false);
                         setPlayerJumpTicks(player, jumpAssist);
-                        double jumpCompensationRatio = jumper.applyPropertyModifiers(MPSConstants.EXHAUSTION_COMPENSATION);
+                        double jumpCompensationRatio = jumper.applyPropertyModifiers(ModuleProperties.EXHAUSTION_COMPENSATION);
                         if (player.isSprinting()) {
                             player.getFoodData().addExhaustion((float) (-0.2F * jumpCompensationRatio));
                         } else {
@@ -589,10 +591,10 @@ public enum MovementManager {
             ItemStack boots =  ItemUtils.getItemFromEntitySlot(player, EquipmentSlot.FEET);
             IModularItem iModularItem =  NuminaCapabilities.getModularItem(boots);
             if (iModularItem != null) {
-                ItemStack shockAbsorbers = iModularItem.getOnlineModuleOrEmpty(MPSConstants.SHOCK_ABSORBER_MODULE);
+                ItemStack shockAbsorbers = iModularItem.getOnlineModuleOrEmpty(MPSRegistryNames.SHOCK_ABSORBER_MODULE);
                 IPowerModule sa = shockAbsorbers.getCapability(NuminaCapabilities.Module.POWER_MODULE);
                 if (sa != null) {
-                    double distanceAbsorb = Math.abs(event.getDistance() * sa.applyPropertyModifiers(MPSConstants.DISTANCE_REDUCTION));
+                    double distanceAbsorb = Math.abs(event.getDistance() * sa.applyPropertyModifiers(ModuleProperties.DISTANCE_REDUCTION));
                     if (level.isClientSide() && NuminaClientConfig.useSounds) {
                         Musique.playerSound(player, SoundDictionary.SOUND_EVENT_GUI_INSTALL.get(), SoundSource.PLAYERS, (float) (distanceAbsorb), (float) 1, false);
                     }

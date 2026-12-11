@@ -1,5 +1,6 @@
 package lehjr.powersuits.common.config.module;
 
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.neoforged.fml.event.config.ModConfigEvent;
@@ -11,34 +12,35 @@ public class ArmorModuleConfig {
     // Iron
     private static final ModConfigSpec.Builder IRON_ARMOR_MODULE__SETTINGS_BUILDER = new ModConfigSpec.Builder().push("Armor_Modules").push("Iron_Armor_Plating");
     private static final ModConfigSpec.BooleanValue IRON_PLATING_MODULE__IS_ALLOWED = IRON_ARMOR_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ModConfigSpec.DoubleValue IRON_PLATING_MODULE__ARMOR_PHYSICAL = IRON_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ARMOR_VALUE_PHYSICAL, 4.0, 0, 40.0D);
-    private static final ModConfigSpec.DoubleValue IRON_PLATING_MODULE__KNOCKBACK_RESISTANCE = IRON_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.KNOCKBACK_RESISTANCE, 0.25, 0, 4.0D);
+    private static final ModConfigSpec.DoubleValue IRON_PLATING_MODULE__ARMOR_PHYSICAL = IRON_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ARMOR_VALUE_PHYSICAL, 4.0, 0, 40.0D);
+    private static final ModConfigSpec.DoubleValue IRON_PLATING_MODULE__KNOCKBACK_RESISTANCE = IRON_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.KNOCKBACK_RESISTANCE, 0.25, 0, 4.0D);
     private static final ModConfigSpec.DoubleValue IRON_PLATING_MODULE__MAX_HEAT = IRON_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT, 300.0, 0, 1000.0D);
-    private static final ModConfigSpec.DoubleValue IRON_PLATING_MODULE__ARMOR_TOUGHNESS = IRON_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ARMOR_TOUGHNESS, 1.0, 0, 100.0D);
+    private static final ModConfigSpec.DoubleValue IRON_PLATING_MODULE__ARMOR_TOUGHNESS = IRON_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ARMOR_TOUGHNESS, 1.0, 0, 100.0D);
 
     // Diamond
     private static final ModConfigSpec.Builder DIAMOND_ARMOR_MODULE__SETTINGS_BUILDER = IRON_ARMOR_MODULE__SETTINGS_BUILDER.pop().push("Diamond_Armor_Plating");
     private static final ModConfigSpec.BooleanValue DIAMOND_PLATING_MODULE__IS_ALLOWED = DIAMOND_ARMOR_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ModConfigSpec.DoubleValue DIAMOND_PLATING_MODULE__ARMOR_PHYSICAL = DIAMOND_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ARMOR_VALUE_PHYSICAL, 5.0, 0, 40.0D);
-    private static final ModConfigSpec.DoubleValue DIAMOND_PLATING_MODULE__KNOCKBACK_RESISTANCE = DIAMOND_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.KNOCKBACK_RESISTANCE, 0.40, 0, 4.0D);
+    private static final ModConfigSpec.DoubleValue DIAMOND_PLATING_MODULE__ARMOR_PHYSICAL = DIAMOND_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ARMOR_VALUE_PHYSICAL, 5.0, 0, 40.0D);
+    private static final ModConfigSpec.DoubleValue DIAMOND_PLATING_MODULE__KNOCKBACK_RESISTANCE = DIAMOND_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.KNOCKBACK_RESISTANCE, 0.40, 0, 4.0D);
     private static final ModConfigSpec.DoubleValue DIAMOND_PLATING_MODULE__MAX_HEAT = DIAMOND_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT, 400.0, 0, 1000.0D);
-    private static final ModConfigSpec.DoubleValue DIAMOND_PLATING_MODULE__ARMOR_TOUGHNESS = DIAMOND_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ARMOR_TOUGHNESS, 2.5, 0, 100.0D);
+    private static final ModConfigSpec.DoubleValue DIAMOND_PLATING_MODULE__ARMOR_TOUGHNESS = DIAMOND_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ARMOR_TOUGHNESS, 2.5, 0, 100.0D);
 
     // Netherite
     private static final ModConfigSpec.Builder NETHERITE_ARMOR_MODULE__SETTINGS_BUILDER = DIAMOND_ARMOR_MODULE__SETTINGS_BUILDER.pop().push("Netherite_Armor_Plating");
     private static final ModConfigSpec.BooleanValue NETHERITE_PLATING_MODULE__IS_ALLOWED = NETHERITE_ARMOR_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ModConfigSpec.DoubleValue NETHERITE_PLATING_MODULE__ARMOR_PHYSICAL = NETHERITE_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ARMOR_VALUE_PHYSICAL, 7.5, 0, 40.0D);
-    private static final ModConfigSpec.DoubleValue NETHERITE_PLATING_MODULE__KNOCKBACK_RESISTANCE = NETHERITE_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.KNOCKBACK_RESISTANCE, 1.5, 0, 8.0D);
+    private static final ModConfigSpec.DoubleValue NETHERITE_PLATING_MODULE__ARMOR_PHYSICAL = NETHERITE_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ARMOR_VALUE_PHYSICAL, 7.5, 0, 40.0D);
+    private static final ModConfigSpec.DoubleValue NETHERITE_PLATING_MODULE__KNOCKBACK_RESISTANCE = NETHERITE_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.KNOCKBACK_RESISTANCE, 1.5, 0, 8.0D);
     private static final ModConfigSpec.DoubleValue NETHERITE_PLATING_MODULE__MAX_HEAT = NETHERITE_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT, 750, 0, 1000.0D);
-    private static final ModConfigSpec.DoubleValue NETHERITE_PLATING_MODULE__ARMOR_TOUGHNESS = NETHERITE_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ARMOR_TOUGHNESS, 3.5, 0, 100.0D);
+    private static final ModConfigSpec.DoubleValue NETHERITE_PLATING_MODULE__ARMOR_TOUGHNESS = NETHERITE_ARMOR_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ARMOR_TOUGHNESS, 3.5, 0, 100.0D);
 
     // Energy Shield
     private static final ModConfigSpec.Builder ENERGY_SHIELD_MODULE__SETTINGS_BUILDER = NETHERITE_ARMOR_MODULE__SETTINGS_BUILDER.pop().push("Energy_Shield_Armor_Plating");
     private static final ModConfigSpec.BooleanValue ENERGY_SHIELD_MODULE__IS_ALLOWED = ENERGY_SHIELD_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ModConfigSpec.DoubleValue ENERGY_SHIELD__FIELD_STRENGTH_MULTIPLIER = ENERGY_SHIELD_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.MODULE_FIELD_STRENGTH + "Multiplier", 6.0, 0, 1000);
-    private static final ModConfigSpec.DoubleValue ENERGY_SHIELD__ENERGY_PER_DAMAGE = ENERGY_SHIELD_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ARMOR_ENERGY_CONSUMPTION + "Multiplier", 5000, 0, Double.MAX_VALUE);
+    private static final ModConfigSpec.DoubleValue ENERGY_SHIELD__FIELD_STRENGTH_MULTIPLIER = ENERGY_SHIELD_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.MODULE_FIELD_STRENGTH + "Multiplier", 6.0, 0, 1000);
+    private static final ModConfigSpec.DoubleValue ENERGY_SHIELD__ENERGY_PER_DAMAGE = ENERGY_SHIELD_MODULE__SETTINGS_BUILDER.defineInRange(
+        ModuleProperties.ARMOR_ENERGY_CONSUMPTION + "Multiplier", 5000, 0, Double.MAX_VALUE);
     private static final ModConfigSpec.DoubleValue ENERGY_SHIELD_MODULE__MAX_HEAT = ENERGY_SHIELD_MODULE__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT +"Multiplier", 900, 0, 1000.0D);
-    private static final ModConfigSpec.DoubleValue ENERGY_SHIELD_MODULE__ARMOR_TOUGHNESS = ENERGY_SHIELD_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ARMOR_TOUGHNESS +"Multiplier", 4.5, 0, 100.0D);
+    private static final ModConfigSpec.DoubleValue ENERGY_SHIELD_MODULE__ARMOR_TOUGHNESS = ENERGY_SHIELD_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ARMOR_TOUGHNESS +"Multiplier", 4.5, 0, 100.0D);
     private static final ModConfigSpec.DoubleValue ENERGY_SHIELD_MODULE__KNOCKBACK_RESISTANCE = ENERGY_SHIELD_MODULE__SETTINGS_BUILDER.defineInRange(NuminaConstants.MAXIMUM_HEAT +"Multiplier", 900, 0, 1000.0D);
 
     public static final ModConfigSpec ARMOR_MODULE_CONFIG_SPEC = ENERGY_SHIELD_MODULE__SETTINGS_BUILDER.build();

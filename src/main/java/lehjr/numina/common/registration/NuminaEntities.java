@@ -1,6 +1,7 @@
 package lehjr.numina.common.registration;
 
 import lehjr.numina.common.constants.NuminaConstants;
+import lehjr.numina.common.constants.NuminaRegistryNames;
 import lehjr.numina.common.entity.NuminaArmorStand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -13,7 +14,7 @@ public class NuminaEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<NuminaArmorStand>> ARMOR_STAND__ENTITY_TYPE =
         ENTITY_TYPES.registerEntityType(
-            NuminaConstants.ARMOR_STAND__ENTITY_TYPE_REGNAME,
+            NuminaRegistryNames.ARMOR_STAND__ENTITY_TYPE_REGNAME.getPath(),
             NuminaArmorStand::new,
             MobCategory.CREATURE,
             builder -> builder.sized(0.5F, 1.975F)

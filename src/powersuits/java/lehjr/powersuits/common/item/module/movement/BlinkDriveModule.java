@@ -3,6 +3,7 @@ package lehjr.powersuits.common.item.module.movement;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.rightclick.RightClickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.PlayerUtils;
 import lehjr.powersuits.common.config.module.MovementModuleConfig;
@@ -26,15 +27,15 @@ public class BlinkDriveModule extends AbstractPowerModule {
     public static class RightClickie extends RightClickModule {
         public RightClickie(ItemStack module) {
             super(module, ModuleCategory.MOVEMENT, ModuleTarget.TOOLONLY);
-            addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, MovementModuleConfig.blinkDriveModuleRangeBase, "FE");
-            addBaseProperty(MPSConstants.RANGE, MovementModuleConfig.blinkDriveModuleRangeBase, "m");
-            addTradeoffProperty(MPSConstants.RANGE, MPSConstants.ENERGY_CONSUMPTION, MovementModuleConfig.blinkDriveModuleEnergyConsumptionRangeMultiplier);
-            addTradeoffProperty(MPSConstants.RANGE, MPSConstants.RANGE, MovementModuleConfig.blinkDriveModuleRangeMultiplier);
+            addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.blinkDriveModuleRangeBase, "FE");
+            addBaseProperty(ModuleProperties.RANGE, MovementModuleConfig.blinkDriveModuleRangeBase, "m");
+            addTradeoffProperty(ModuleProperties.RANGE, ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.blinkDriveModuleEnergyConsumptionRangeMultiplier);
+            addTradeoffProperty(ModuleProperties.RANGE, ModuleProperties.RANGE, MovementModuleConfig.blinkDriveModuleRangeMultiplier);
         }
 
         @Override
         public InteractionResult use(ItemStack itemStackIn, Level worldIn, Player playerIn, InteractionHand hand) {
-            int range = (int) applyPropertyModifiers(MPSConstants.RANGE);
+            int range = (int) applyPropertyModifiers(ModuleProperties.RANGE);
             double energyConsumption = getEnergyUsage();
             HitResult hitRayTrace = rayTrace(worldIn, playerIn, ClipContext.Fluid.SOURCE_ONLY, range);
             if (hitRayTrace != null && hitRayTrace.getType() == HitResult.Type.BLOCK) {
@@ -76,7 +77,7 @@ public class BlinkDriveModule extends AbstractPowerModule {
 
         @Override
         public double getEnergyUsage() {
-            return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+            return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
         }
     }
 }

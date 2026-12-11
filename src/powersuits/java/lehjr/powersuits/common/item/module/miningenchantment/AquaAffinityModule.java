@@ -3,6 +3,7 @@ package lehjr.powersuits.common.item.module.miningenchantment;
 import lehjr.numina.common.capabilities.module.enchantment.EnchantmentModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.powersuits.common.config.module.MiningEnchantmentModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
@@ -24,12 +25,12 @@ public class AquaAffinityModule extends AbstractPowerModule {
     public static class TickingEnchantment extends EnchantmentModule {
         public TickingEnchantment(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MINING_ENCHANTMENT, ModuleTarget.TOOLONLY);
-            addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, MiningEnchantmentModuleConfig.aquaAffinityModuleEnergyConsumptionBase, "FE");
+            addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, MiningEnchantmentModuleConfig.aquaAffinityModuleEnergyConsumptionBase, "FE");
         }
 
         @Override
         public double getEnergyUsage() {
-            return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+            return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
         }
 
         @Override

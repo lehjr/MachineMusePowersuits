@@ -3,6 +3,7 @@ package lehjr.powersuits.client.render.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import lehjr.powersuits.common.entity.SpinningBladeEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -19,7 +20,6 @@ import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
 
 public class SpinningBladeEntityRenderer extends EntityRenderer<SpinningBladeEntity, SpinningBladeEntityRenderer.SpinningBladeRenderState> {
-    public static final Identifier textureLocation = Identifier.parse(MPSConstants.TEXTURE_PREFIX + "item/module/weapon/spinningblade.png");
     private final ItemModelResolver itemModelResolver;
 
     public SpinningBladeEntityRenderer(EntityRendererProvider.Context context) {
@@ -42,7 +42,7 @@ public class SpinningBladeEntityRenderer extends EntityRenderer<SpinningBladeEnt
         int time = (int) (System.currentTimeMillis() % 360L);
         renderState.spinDegrees = time * -0.5F;
 
-        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(MPSConstants.BLADE_LAUNCHER_MODULE));
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(MPSRegistryNames.BLADE_LAUNCHER_MODULE));
         this.itemModelResolver.updateForNonLiving(renderState.item, stack, ItemDisplayContext.NONE, entity);
     }
 

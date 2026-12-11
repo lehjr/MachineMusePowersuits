@@ -3,6 +3,7 @@ package lehjr.powersuits.common.item.module.energygeneration.kinetic;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.powersuits.common.constants.MPSConstants;
@@ -21,10 +22,10 @@ public class KineticGeneratorModule extends AbstractPowerModule {
 
         public KineticGeneratorTickingCapability(ItemStack module) {
             super(module, ModuleCategory.ENERGY_GENERATION, ModuleTarget.LEGSONLY);
-                            addBaseProperty(MPSConstants.ENERGY_GENERATION_PER_BLOCK, 2000);
-                            addTradeoffProperty(MPSConstants.ENERGY_GENERATED, MPSConstants.ENERGY_GENERATION_PER_BLOCK, 6000, "FE");
-                            addBaseProperty(NuminaConstants.MOVEMENT_RESISTANCE, 0.01F);
-                            addTradeoffProperty(MPSConstants.ENERGY_GENERATED, NuminaConstants.MOVEMENT_RESISTANCE, 0.49F, "%");
+                            addBaseProperty(ModuleProperties.ENERGY_GENERATION_PER_BLOCK, 2000);
+                            addTradeoffProperty(ModuleProperties.ENERGY_GENERATED, ModuleProperties.ENERGY_GENERATION_PER_BLOCK, 6000, "FE");
+                            addBaseProperty(ModuleProperties.MOVEMENT_RESISTANCE, 0.01F);
+                            addTradeoffProperty(ModuleProperties.ENERGY_GENERATED, ModuleProperties.MOVEMENT_RESISTANCE, 0.49F, "%");
         }
 
         @Override
@@ -57,7 +58,7 @@ public class KineticGeneratorModule extends AbstractPowerModule {
                     // player not jumping, flying, or riding
                     player.onGround()) {
                     double distance = Math.hypot(player.getX() - player.xo, player.getZ() - player.zo);
-                    ElectricItemUtils.givePlayerEnergy(player, (int) (distance * 20 * applyPropertyModifiers(MPSConstants.ENERGY_GENERATION_PER_BLOCK)), false);
+                    ElectricItemUtils.givePlayerEnergy(player, (int) (distance * 20 * applyPropertyModifiers(ModuleProperties.ENERGY_GENERATION_PER_BLOCK)), false);
                 }
             }
             return false;

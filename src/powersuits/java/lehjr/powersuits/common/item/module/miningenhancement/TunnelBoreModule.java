@@ -8,6 +8,7 @@ import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.render.highlight.IHighlight;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
@@ -38,11 +39,11 @@ public class TunnelBoreModule extends AbstractPowerModule {
     public static class Enhancement extends MiningEnhancement implements IHighlight {
         public Enhancement(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MINING_ENHANCEMENT, ModuleTarget.TOOLONLY);
-            addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, MiningEnhancementModuleConfig.tunnelBoreModuleEnergyConsumptionBase, "FE/Block");
-            addBaseProperty(NuminaConstants.HARVEST_SPEED, MiningEnhancementModuleConfig.tunnelBoreModuleHarvestSpeedBase, "x");
-            addTradeoffProperty(MPSConstants.OVERCLOCK, MPSConstants.ENERGY_CONSUMPTION, MiningEnhancementModuleConfig.tunnelBoreModuleEnergyConsumptionOverclockMultiplier);
-            addTradeoffProperty(MPSConstants.OVERCLOCK, NuminaConstants.HARVEST_SPEED, MiningEnhancementModuleConfig.tunnelBoreModuleHarvestSpeedOverclockMultiplier);
-            addIntTradeoffProperty(MPSConstants.DIAMETER, MPSConstants.MINING_DIAMETER, MiningEnhancementModuleConfig.tunnelBoreModuleMaxDiameter, "m", 2, 1);
+            addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, MiningEnhancementModuleConfig.tunnelBoreModuleEnergyConsumptionBase, "FE/Block");
+            addBaseProperty(ModuleProperties.HARVEST_SPEED, MiningEnhancementModuleConfig.tunnelBoreModuleHarvestSpeedBase, "x");
+            addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.ENERGY_CONSUMPTION, MiningEnhancementModuleConfig.tunnelBoreModuleEnergyConsumptionOverclockMultiplier);
+            addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.HARVEST_SPEED, MiningEnhancementModuleConfig.tunnelBoreModuleHarvestSpeedOverclockMultiplier);
+            addIntTradeoffProperty(ModuleProperties.DIAMETER, ModuleProperties.MINING_DIAMETER, MiningEnhancementModuleConfig.tunnelBoreModuleMaxDiameter, "m", 2, 1);
         }
 
         @Override
@@ -79,7 +80,7 @@ public class TunnelBoreModule extends AbstractPowerModule {
                 return false; // fixme : check?
             }
 
-            int radius = (int) (applyPropertyModifiers(MPSConstants.MINING_DIAMETER) - 1) / 2;
+            int radius = (int) (applyPropertyModifiers(ModuleProperties.MINING_DIAMETER) - 1) / 2;
             if (radius == 0) {
                 return false;
             }
@@ -133,7 +134,7 @@ public class TunnelBoreModule extends AbstractPowerModule {
 
         @Override
         public double getEnergyUsage() {
-            return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+            return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
         }
 
         @Override
@@ -142,7 +143,7 @@ public class TunnelBoreModule extends AbstractPowerModule {
             BlockPos pos = result.getBlockPos();
             Direction side = result.getDirection();
             Stream<BlockPos> posList;
-            int radius = (int) (applyPropertyModifiers(MPSConstants.MINING_DIAMETER) - 1) / 2; // Block position +/- half diameter
+            int radius = (int) (applyPropertyModifiers(ModuleProperties.MINING_DIAMETER) - 1) / 2; // Block position +/- half diameter
             AtomicDouble energyRemaining = new AtomicDouble(playerEnergy);
 
             posList = switch (side) {

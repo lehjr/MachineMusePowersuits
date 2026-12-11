@@ -1,7 +1,7 @@
 package lehjr.numina.common.capabilities.render.modelspec;
 
 import com.mojang.math.Transformation;
-import lehjr.numina.client.event.ModelBakeEventHandler;
+import lehjr.numina.client.event.NuminaModelBakeEventHandler;
 import lehjr.numina.client.model.obj.OBJBakedCompositeModel;
 import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.client.resources.model.cuboid.ItemTransforms;
@@ -62,7 +62,7 @@ public class ObjModelSpec extends SpecBase {
 
     @Nonnull
     public Optional<OBJBakedCompositeModel> getModel() {
-        OBJBakedCompositeModel model = ModelBakeEventHandler.getBakedItemModel(location);
+        OBJBakedCompositeModel model = NuminaModelBakeEventHandler.getBakedItemModel(location);
         return Optional.ofNullable(model);
     }
 

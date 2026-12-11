@@ -3,6 +3,7 @@ package lehjr.powersuits.client.model.block;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.TagUtils;
@@ -54,10 +55,10 @@ public class LuxCapacitorItemModel implements ItemModel {
         Color color;
         IPowerModule pm = stack.getCapability(NuminaCapabilities.Module.POWER_MODULE);
         if (pm != null) {
-            float red = (float) pm.applyPropertyModifiers(MPSConstants.RED_HUE);
-            float green = (float) pm.applyPropertyModifiers(MPSConstants.GREEN_HUE);
-            float blue = (float) pm.applyPropertyModifiers(MPSConstants.BLUE_HUE);
-            float alpha = (float) pm.applyPropertyModifiers(MPSConstants.OPACITY);
+            float red = (float) pm.applyPropertyModifiers(ModuleProperties.RED_HUE);
+            float green = (float) pm.applyPropertyModifiers(ModuleProperties.GREEN_HUE);
+            float blue = (float) pm.applyPropertyModifiers(ModuleProperties.BLUE_HUE);
+            float alpha = (float) pm.applyPropertyModifiers(ModuleProperties.OPACITY);
             color = new Color(red, green, blue, alpha);
         } else {
             color = TagUtils.getColorOrDefault(stack, LuxCapacitorBlock.defaultColor);

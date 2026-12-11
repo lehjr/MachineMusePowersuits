@@ -16,7 +16,6 @@ public abstract class AbstractLangageProviderMPS extends AbstractLanguageProvide
         addBlocks();
         addGui();
         addKeybinds();
-        addModuleTradeoffs();
         addModels();
     }
 

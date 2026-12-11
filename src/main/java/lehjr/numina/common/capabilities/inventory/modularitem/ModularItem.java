@@ -6,6 +6,7 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.thruster.IThruster;
 import lehjr.numina.common.capabilities.module.tickable.IPlayerTickModule;
 import lehjr.numina.common.capabilities.module.toggleable.IToggleableModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.utils.TagUtils;
 import net.minecraft.core.Holder;
@@ -492,7 +493,7 @@ public class ModularItem extends ItemAccessItemHandler implements IModularItem {
         for (int i = 0; i != slots; i++) {
             IPowerModule pm = getModuleCapability(getStackInSlot(i));
             if (pm != null && pm.isAllowed() && pm.isModuleOnline()) {
-                movementResistance += pm.applyPropertyModifiers(NuminaConstants.MOVEMENT_RESISTANCE);
+                movementResistance += pm.applyPropertyModifiers(ModuleProperties.MOVEMENT_RESISTANCE);
             }
         }
         return movementResistance;

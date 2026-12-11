@@ -2,6 +2,7 @@ package lehjr.numina.common.utils;
 
 import lehjr.numina.common.capabilities.heat.IHeatStorage;
 import lehjr.numina.common.constants.NuminaConstants;
+import lehjr.numina.common.constants.NuminaRegistryNames;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -177,7 +178,7 @@ public class HeatUtils {
             heatCapMap.containsKey(EquipmentSlot.FEET);
     }
 
-    public static double heatItem(@Nonnull ItemStack stack, double value) {
+    public static double heatItem(ItemStack stack, double value) {
         IHeatStorage iHeatStorage = stack.getCapability(NuminaCapabilities.HEAT);
         if(iHeatStorage != null) {
             return iHeatStorage.receiveHeat(value, false);
@@ -185,7 +186,7 @@ public class HeatUtils {
         return 0;
     }
 
-    public static double coolItem(@Nonnull ItemStack stack, double value) {
+    public static double coolItem(ItemStack stack, double value) {
         IHeatStorage iHeatStorage = stack.getCapability(NuminaCapabilities.HEAT);
         if(iHeatStorage != null) {
             return iHeatStorage.extractHeat(value, false);
@@ -193,7 +194,7 @@ public class HeatUtils {
         return 0;
     }
 
-    public static final ResourceKey<DamageType> OVERHEAT_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, NuminaConstants.OVERHEAT_DAMAGE_REGANAME);
+    public static final ResourceKey<DamageType> OVERHEAT_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, NuminaRegistryNames.OVERHEAT_DAMAGE_REGANAME);
 
     public static DamageSource overheat(LivingEntity target) {
         return new DamageSource(target.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(OVERHEAT_DAMAGE));

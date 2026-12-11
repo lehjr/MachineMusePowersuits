@@ -1,6 +1,7 @@
 package lehjr.numina.common.config;
 
 import lehjr.numina.common.constants.NuminaConstants;
+import lehjr.numina.common.constants.NuminaRegistryNames;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
@@ -28,25 +29,25 @@ public class NuminaCommonConfig {
      */
 
     // Basic
-    private static final ModConfigSpec.Builder BATTERIES_BUILDER1 = CHARGING_BASE_BUILDER.pop().push("Batteries").push(NuminaConstants.MODULE_BATTERY_1__REGNAME);
+    private static final ModConfigSpec.Builder BATTERIES_BUILDER1 = CHARGING_BASE_BUILDER.pop().push("Batteries").push(NuminaRegistryNames.MODULE_BATTERY_1__REGNAME.getPath());
     private static final ModConfigSpec.IntValue BATTERY_1__MAX_ENERGY = BATTERIES_BUILDER1.defineInRange(NuminaConstants.CONFIG_MAX_ENERGY, 1000000, 0, Integer.MAX_VALUE);
     private static final ModConfigSpec.IntValue BATTERY_1__MAX_TRANSFER = BATTERIES_BUILDER1.defineInRange(NuminaConstants.CONFIG_MAX_TRANSFER, 1250000, 0, Integer.MAX_VALUE);
     private static final ModConfigSpec.BooleanValue BATTERY_1__IS_ALLOWED = BATTERIES_BUILDER1.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
 
     // Advanced
-    private static final ModConfigSpec.Builder BATTERIES_BUILDER2 = BATTERIES_BUILDER1.pop().push(NuminaConstants.MODULE_BATTERY_2__REGNAME);
+    private static final ModConfigSpec.Builder BATTERIES_BUILDER2 = BATTERIES_BUILDER1.pop().push(NuminaRegistryNames.MODULE_BATTERY_2__REGNAME.getPath());
     private static final ModConfigSpec.IntValue BATTERY_2__MAX_ENERGY = BATTERIES_BUILDER2.defineInRange(NuminaConstants.CONFIG_MAX_ENERGY, 10000000, 0, Integer.MAX_VALUE);
     private static final ModConfigSpec.IntValue BATTERY_2__MAX_TRANSFER = BATTERIES_BUILDER2.defineInRange(NuminaConstants.CONFIG_MAX_TRANSFER, 1250000, 0, Integer.MAX_VALUE);
     private static final ModConfigSpec.BooleanValue BATTERY_2__IS_ALLOWED = BATTERIES_BUILDER2.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
 
     // Elite
-    private static final ModConfigSpec.Builder BATTERIES_BUILDER3 = BATTERIES_BUILDER2.pop().push(NuminaConstants.MODULE_BATTERY_3__REGNAME);
+    private static final ModConfigSpec.Builder BATTERIES_BUILDER3 = BATTERIES_BUILDER2.pop().push(NuminaRegistryNames.MODULE_BATTERY_3__REGNAME.getPath());
     private static final ModConfigSpec.IntValue BATTERY_ELITE__MAX_ENERGY = BATTERIES_BUILDER3.defineInRange(NuminaConstants.CONFIG_MAX_ENERGY, 100000000, 0, Integer.MAX_VALUE);
     private static final ModConfigSpec.IntValue BATTERY_ELITE__MAX_TRANSFER = BATTERIES_BUILDER3.defineInRange(NuminaConstants.CONFIG_MAX_TRANSFER, 1250000, 0, Integer.MAX_VALUE);
     private static final ModConfigSpec.BooleanValue BATTERY_ELITE__IS_ALLOWED = BATTERIES_BUILDER3.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
 
     // Ultimate
-    private static final ModConfigSpec.Builder BATTERIES_BUILDER4 = BATTERIES_BUILDER3.pop().push(NuminaConstants.MODULE_BATTERY_4__REGNAME);
+    private static final ModConfigSpec.Builder BATTERIES_BUILDER4 = BATTERIES_BUILDER3.pop().push(NuminaRegistryNames.MODULE_BATTERY_4__REGNAME.getPath());
     private static final ModConfigSpec.IntValue BATTERY_4__MAX_ENERGY = BATTERIES_BUILDER4.defineInRange(NuminaConstants.CONFIG_MAX_ENERGY, 1000000000, 0, Integer.MAX_VALUE);
     private static final ModConfigSpec.IntValue BATTERY_4__MAX_TRANSFER = BATTERIES_BUILDER4.defineInRange(NuminaConstants.CONFIG_MAX_TRANSFER, 1250000, 0, Integer.MAX_VALUE);
     private static final ModConfigSpec.BooleanValue BATTERY_4__IS_ALLOWED = BATTERIES_BUILDER4.define(NuminaConstants.CONFIG_IS_ALLOWED, true);

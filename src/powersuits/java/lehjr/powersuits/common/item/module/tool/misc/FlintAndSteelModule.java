@@ -3,6 +3,7 @@ package lehjr.powersuits.common.item.module.tool.misc;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.rightclick.RightClickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.powersuits.common.config.module.ToolModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
@@ -39,7 +40,7 @@ public class FlintAndSteelModule extends AbstractPowerModule {
     public static class RightClickie extends RightClickModule {
         public RightClickie(@Nonnull ItemStack module) {
             super(module, ModuleCategory.TOOL, ModuleTarget.TOOLONLY);
-                addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, ToolModuleConfig.flintAndSteelEnergyConsumption, "FE");
+                addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, ToolModuleConfig.flintAndSteelEnergyConsumption, "FE");
         }
 
         @Override
@@ -109,7 +110,7 @@ public class FlintAndSteelModule extends AbstractPowerModule {
 
         @Override
         public double getEnergyUsage() {
-            return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+            return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
         }
     }
 }

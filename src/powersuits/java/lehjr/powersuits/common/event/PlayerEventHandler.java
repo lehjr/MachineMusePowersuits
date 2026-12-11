@@ -4,10 +4,10 @@ import com.mojang.datafixers.util.Pair;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.ItemUtils;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.electric.armor.PowerArmorItem;
 import lehjr.powersuits.common.network.MPSPackets;
 import lehjr.powersuits.common.network.packets.clientbound.ToggleableModuleListClientBound;
@@ -74,7 +74,7 @@ public class PlayerEventHandler {
                             ItemStack moduleStack = iModularItem.getResource(x).toStack(iModularItem.getAmountAsInt(x));
                             IPowerModule pm = iModularItem.getModuleCapability(moduleStack);
                             if (pm != null) {
-                                enerConsum += (int) pm.applyPropertyModifiers(MPSConstants.ARMOR_ENERGY_CONSUMPTION);
+                                enerConsum += (int) pm.applyPropertyModifiers(ModuleProperties.ARMOR_ENERGY_CONSUMPTION);
                             }
                         }
                     }

@@ -3,10 +3,12 @@ package lehjr.powersuits.common.item.electric.tool;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.rightclick.IRightClickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.ItemUtils;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -130,16 +132,16 @@ public class PowerFist extends AbstractElectricTool {
         if (attacker instanceof Player player && target.level() instanceof ServerLevel serverLevel) {
             IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(itemStack);
             if (mci != null) {
-                int index = mci.findInstalledModule(MPSConstants.MELEE_ASSIST_MODULE);
+                int index = mci.findInstalledModule(MPSRegistryNames.MELEE_ASSIST_MODULE);
                 if (mci.isSlotValid(index)) {
                     ItemStack meleeStack = mci.getResource(index).toStack(mci.getAmountAsInt(index));
                     IPowerModule pm = mci.getModuleCapability(meleeStack);
                     if (pm != null) {
-                        double drain = pm.applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+                        double drain = pm.applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
                         if (ElectricItemUtils.getPlayerEnergy(player) > drain) {
                             ElectricItemUtils.drainPlayerEnergy(player, (int) drain, false);
-                            double damage = pm.applyPropertyModifiers(MPSConstants.PUNCH_DAMAGE);
-                            double knockback = pm.applyPropertyModifiers(MPSConstants.PUNCH_KNOCKBACK);
+                            double damage = pm.applyPropertyModifiers(ModuleProperties.PUNCH_DAMAGE);
+                            double knockback = pm.applyPropertyModifiers(ModuleProperties.PUNCH_KNOCKBACK);
                             DamageSource damageSource = attacker.damageSources().playerAttack(player);
                             if (target.hurtServer(serverLevel, damageSource, (float) (int) damage)) {
                                 Vec3 lookVec = player.getLookAngle();

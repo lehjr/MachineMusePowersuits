@@ -2,8 +2,10 @@ package lehjr.powersuits.common.entity;
 
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import lehjr.powersuits.common.registration.MPSEntities;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
@@ -49,11 +51,11 @@ public class SpinningBladeEntity extends ThrowableProjectile {
 
             damage = 0;
             if (mci != null) {
-                int index = mci.findInstalledModule(MPSConstants.BLADE_LAUNCHER_MODULE);
+                int index = mci.findInstalledModule(MPSRegistryNames.BLADE_LAUNCHER_MODULE);
                 if (index >= 0) {
                     IPowerModule pm = mci.getModuleCapability(mci.getStackInSlot(index));
                     if (pm != null) {
-                        damage = pm.applyPropertyModifiers(MPSConstants.BLADE_DAMAGE);
+                        damage = pm.applyPropertyModifiers(ModuleProperties.BLADE_DAMAGE);
                     }
                 }
             }

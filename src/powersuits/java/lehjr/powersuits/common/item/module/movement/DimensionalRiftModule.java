@@ -3,6 +3,7 @@ package lehjr.powersuits.common.item.module.movement;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.rightclick.RightClickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.HeatUtils;
 import lehjr.powersuits.common.config.module.MovementModuleConfig;
@@ -37,8 +38,8 @@ public class DimensionalRiftModule extends AbstractPowerModule {
     public static class RightClickie extends RightClickModule {
         public RightClickie(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MOVEMENT, ModuleTarget.TOOLONLY);
-            addBaseProperty(MPSConstants.HEAT_GENERATION, MovementModuleConfig.dimensionalRiftModuleHeatGenerationBase);
-            addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, MovementModuleConfig.dimensionalRiftModuleEnergyConsumptionBase);
+            addBaseProperty(ModuleProperties.HEAT_GENERATION, MovementModuleConfig.dimensionalRiftModuleHeatGenerationBase);
+            addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.dimensionalRiftModuleEnergyConsumptionBase);
         }
 
         @Override
@@ -73,7 +74,7 @@ public class DimensionalRiftModule extends AbstractPowerModule {
 
                 if (targetLevel != null && playerIn.canTeleport(worldIn, targetLevel)) {
                     BlockPos coords = playerIn.blockPosition();
-                    double energyConsumption = (int) applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+                    double energyConsumption = (int) applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
                     double playerEnergy = ElectricItemUtils.getPlayerEnergy(playerIn);
                     if (playerEnergy >= energyConsumption) {
                         Optional<BlockPos> targetPos = findSafeLocation(coords, targetLevel, playerIn);
@@ -89,7 +90,7 @@ public class DimensionalRiftModule extends AbstractPowerModule {
 
                             playerIn.teleport(transition);
                             ElectricItemUtils.drainPlayerEnergy(playerIn, getEnergyUsage(), false);
-                            HeatUtils.heatPlayer(playerIn, applyPropertyModifiers(MPSConstants.HEAT_GENERATION));
+                            HeatUtils.heatPlayer(playerIn, applyPropertyModifiers(ModuleProperties.HEAT_GENERATION));
                             return InteractionResult.SUCCESS;
                         }
                     }
@@ -101,7 +102,7 @@ public class DimensionalRiftModule extends AbstractPowerModule {
 
         @Override
         public double getEnergyUsage() {
-            return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+            return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
         }
     }
 

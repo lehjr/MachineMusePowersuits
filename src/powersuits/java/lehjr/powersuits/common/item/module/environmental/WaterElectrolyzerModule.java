@@ -4,6 +4,7 @@ import lehjr.numina.client.config.NuminaClientConfig;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.powersuits.client.sound.MPSSoundDictionary;
 import lehjr.powersuits.common.config.module.EnvironmentalModuleConfig;
@@ -23,7 +24,7 @@ public class WaterElectrolyzerModule extends AbstractPowerModule {
 
         public Ticker(ItemStack module) {
             super(module, ModuleCategory.ENVIRONMENTAL, ModuleTarget.HEADONLY);
-            addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.waterElectrolyzerEnergyConsumptionBase, "FE");
+            addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.waterElectrolyzerEnergyConsumptionBase, "FE");
         }
 
         @Override
@@ -44,7 +45,7 @@ public class WaterElectrolyzerModule extends AbstractPowerModule {
         @Override
         public boolean onPlayerTickActive(Player player, Level level, ItemStack item, int moduleIndex) {
             double energy = ElectricItemUtils.getPlayerEnergy(player);
-            double energyConsumption = Math.round(applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION));
+            double energyConsumption = Math.round(applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION));
             if (energy > energyConsumption && player.getAirSupply() < 10) {
                 if ((level.isClientSide()) && NuminaClientConfig.useSounds) {
                     player.playSound(MPSSoundDictionary.SOUND_EVENT_ELECTROLYZER.get(), 1.0f, 1.0f);

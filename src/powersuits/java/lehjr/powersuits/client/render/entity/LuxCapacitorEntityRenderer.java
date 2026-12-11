@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.utils.TagUtils;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import lehjr.powersuits.common.entity.LuxCapacitorEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -28,7 +29,7 @@ public class LuxCapacitorEntityRenderer extends EntityRenderer<LuxCapacitorEntit
     }
 
     private static ItemStack getStack(Color color) {
-        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(MPSConstants.LUX_CAPACITOR));
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(MPSRegistryNames.LUX_CAPACITOR));
         return TagUtils.setColor(stack, color);
     }
 

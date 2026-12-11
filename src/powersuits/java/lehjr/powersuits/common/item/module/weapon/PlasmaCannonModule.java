@@ -3,6 +3,7 @@ package lehjr.powersuits.common.item.module.weapon;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.rightclick.RightClickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.HeatUtils;
 import lehjr.numina.common.utils.MathUtils;
@@ -28,12 +29,12 @@ public class PlasmaCannonModule extends AbstractPowerModule {
     public static class RightClickie extends RightClickModule {
         public RightClickie(ItemStack module) {
             super(module, ModuleCategory.WEAPON, ModuleTarget.TOOLONLY);
-            addBaseProperty(MPSConstants.ENERGY_PER_TICK, WeaponModuleConfig.plasmaCannonEnergyPerTickBase, "FE");
-            addBaseProperty(MPSConstants.PLASMA_CANNON_DAMAGE_AT_FULL_CHARGE, WeaponModuleConfig.plasmaCannonDamageAtFullChargeBase, "pt");
-            addTradeoffProperty(MPSConstants.AMPERAGE, MPSConstants.ENERGY_PER_TICK, WeaponModuleConfig.plasmaCannonEnergyPerTickAmperageMultiplier, "FE");
-            addTradeoffProperty(MPSConstants.AMPERAGE, MPSConstants.PLASMA_CANNON_DAMAGE_AT_FULL_CHARGE, WeaponModuleConfig.plasmaCannonDamageAtFullChargeAmperageMultiplier, "pt");
-            addTradeoffProperty(MPSConstants.VOLTAGE, MPSConstants.ENERGY_PER_TICK, WeaponModuleConfig.plasmaCannonEnergyPerTickVoltageMultiplier, "FE");
-            addTradeoffProperty(MPSConstants.VOLTAGE, MPSConstants.PLASMA_CANNON_EXPLOSIVENESS, WeaponModuleConfig.plasmaCannonExplosivenessVoltageMultiplier, MPSConstants.CREEPER);
+            addBaseProperty(ModuleProperties.ENERGY_PER_TICK, WeaponModuleConfig.plasmaCannonEnergyPerTickBase, "FE");
+            addBaseProperty(ModuleProperties.PLASMA_CANNON_DAMAGE_AT_FULL_CHARGE, WeaponModuleConfig.plasmaCannonDamageAtFullChargeBase, "pt");
+            addTradeoffProperty(ModuleProperties.AMPERAGE, ModuleProperties.ENERGY_PER_TICK, WeaponModuleConfig.plasmaCannonEnergyPerTickAmperageMultiplier, "FE");
+            addTradeoffProperty(ModuleProperties.AMPERAGE, ModuleProperties.PLASMA_CANNON_DAMAGE_AT_FULL_CHARGE, WeaponModuleConfig.plasmaCannonDamageAtFullChargeAmperageMultiplier, "pt");
+            addTradeoffProperty(ModuleProperties.VOLTAGE, ModuleProperties.ENERGY_PER_TICK, WeaponModuleConfig.plasmaCannonEnergyPerTickVoltageMultiplier, "FE");
+            addTradeoffProperty(ModuleProperties.VOLTAGE, ModuleProperties.PLASMA_CANNON_EXPLOSIVENESS, WeaponModuleConfig.plasmaCannonExplosivenessVoltageMultiplier, ModuleProperties.CREEPER);
         }
 
         @Override
@@ -53,8 +54,8 @@ public class PlasmaCannonModule extends AbstractPowerModule {
                 double chargePercent = chargeTicks * 0.02; // chargeticks/50
                 double energyConsumption = getEnergyUsage() * chargePercent;
                 if (ElectricItemUtils.getPlayerEnergy(player) > energyConsumption) {
-                    float explosiveness = (float) (applyPropertyModifiers(MPSConstants.PLASMA_CANNON_EXPLOSIVENESS) * chargePercent);
-                    float damagingness = (float) (applyPropertyModifiers(MPSConstants.PLASMA_CANNON_DAMAGE_AT_FULL_CHARGE) * chargePercent);
+                    float explosiveness = (float) (applyPropertyModifiers(ModuleProperties.PLASMA_CANNON_EXPLOSIVENESS) * chargePercent);
+                    float damagingness = (float) (applyPropertyModifiers(ModuleProperties.PLASMA_CANNON_DAMAGE_AT_FULL_CHARGE) * chargePercent);
                     levelIn.getServer().execute(() -> {
                         PlasmaBallEntity plasmaBolt = new PlasmaBallEntity(levelIn, player, explosiveness, damagingness, (float) chargePercent);
                         if (levelIn.addFreshEntity(plasmaBolt)) {
@@ -88,7 +89,7 @@ public class PlasmaCannonModule extends AbstractPowerModule {
 
         @Override
         public double getEnergyUsage() {
-            return applyPropertyModifiers(MPSConstants.ENERGY_PER_TICK);
+            return applyPropertyModifiers(ModuleProperties.ENERGY_PER_TICK);
         }
     }
 }

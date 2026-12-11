@@ -45,7 +45,7 @@ public class NuminaCapabilities {
     }
 
     public static final ItemCapability<IModelSpec, @Nullable Void> RENDER =
-        ItemCapability.createVoid(create("render"), IModelSpec.class);
+        ItemCapability.createVoid(create(NuminaConstants.RENDER_TAG), IModelSpec.class);
 
     public static final EntityCapability<IPlayerKeyStates,  @Nullable Void> PLAYER_KEYSTATES =
         EntityCapability.createVoid(create("keystates"), IPlayerKeyStates.class);
@@ -188,9 +188,6 @@ public class NuminaCapabilities {
         }
         return itemStack.getCapability(RENDER);
     }
-
-
-
 
     @Nullable
     public static <T> T getItemCapability(ItemStack stack, ItemCapability<T, ItemAccess> capability) {

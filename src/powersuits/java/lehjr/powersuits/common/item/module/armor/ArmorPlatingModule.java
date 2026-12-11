@@ -3,6 +3,7 @@ package lehjr.powersuits.common.item.module.armor;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.powermodule.PowerModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.powersuits.common.config.module.ArmorModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
@@ -22,22 +23,22 @@ public class ArmorPlatingModule extends AbstractPowerModule {
             this.tier = tier;
             switch (tier) {
                 case 1 -> {
-                    addBaseProperty(MPSConstants.ARMOR_VALUE_PHYSICAL, ArmorModuleConfig.ironPlatingArmorPhysical, NuminaConstants.MODULE_TRADEOFF_PREFIX + MPSConstants.ARMOR_POINTS);
+                    addBaseProperty(ModuleProperties.ARMOR_VALUE_PHYSICAL, ArmorModuleConfig.ironPlatingArmorPhysical, NuminaConstants.MODULE_TRADEOFF_PREFIX + ModuleProperties.ARMOR_POINTS);
                     addBaseProperty(NuminaConstants.MAXIMUM_HEAT, ArmorModuleConfig.ironPlatingMaxHeat);
-                    addBaseProperty(MPSConstants.KNOCKBACK_RESISTANCE, ArmorModuleConfig.ironPlatingKnockBackResistance);
-                    addBaseProperty(MPSConstants.ARMOR_TOUGHNESS, ArmorModuleConfig.ironPlatingArmorToughness);
+                    addBaseProperty(ModuleProperties.KNOCKBACK_RESISTANCE, ArmorModuleConfig.ironPlatingKnockBackResistance);
+                    addBaseProperty(ModuleProperties.ARMOR_TOUGHNESS, ArmorModuleConfig.ironPlatingArmorToughness);
                 }
                 case 2-> {
-                    addBaseProperty(MPSConstants.ARMOR_VALUE_PHYSICAL,  ArmorModuleConfig.diamondPlatingArmorPhysical, NuminaConstants.MODULE_TRADEOFF_PREFIX + MPSConstants.ARMOR_POINTS);
+                    addBaseProperty(ModuleProperties.ARMOR_VALUE_PHYSICAL,  ArmorModuleConfig.diamondPlatingArmorPhysical, NuminaConstants.MODULE_TRADEOFF_PREFIX + ModuleProperties.ARMOR_POINTS);
                     addBaseProperty(NuminaConstants.MAXIMUM_HEAT,  ArmorModuleConfig.diamondPlatingMaxHeat);
-                    addBaseProperty(MPSConstants.KNOCKBACK_RESISTANCE,  ArmorModuleConfig.diamondPlatingKnockBackResistance);
-                    addBaseProperty(MPSConstants.ARMOR_TOUGHNESS,  ArmorModuleConfig.diamondPlatingArmorToughness);
+                    addBaseProperty(ModuleProperties.KNOCKBACK_RESISTANCE,  ArmorModuleConfig.diamondPlatingKnockBackResistance);
+                    addBaseProperty(ModuleProperties.ARMOR_TOUGHNESS,  ArmorModuleConfig.diamondPlatingArmorToughness);
                 }
                 case 3 -> {
-                    addBaseProperty(MPSConstants.ARMOR_VALUE_PHYSICAL, ArmorModuleConfig.netheritePlatingArmorPhysical, NuminaConstants.MODULE_TRADEOFF_PREFIX + MPSConstants.ARMOR_POINTS);
+                    addBaseProperty(ModuleProperties.ARMOR_VALUE_PHYSICAL, ArmorModuleConfig.netheritePlatingArmorPhysical, NuminaConstants.MODULE_TRADEOFF_PREFIX + ModuleProperties.ARMOR_POINTS);
                     addBaseProperty(NuminaConstants.MAXIMUM_HEAT, ArmorModuleConfig.netheritePlatingMaxHeat);
-                    addBaseProperty(MPSConstants.KNOCKBACK_RESISTANCE, ArmorModuleConfig.netheritePlatingKnockBackResistance);
-                    addBaseProperty(MPSConstants.ARMOR_TOUGHNESS, ArmorModuleConfig.netheritePlatingArmorToughness);
+                    addBaseProperty(ModuleProperties.KNOCKBACK_RESISTANCE, ArmorModuleConfig.netheritePlatingKnockBackResistance);
+                    addBaseProperty(ModuleProperties.ARMOR_TOUGHNESS, ArmorModuleConfig.netheritePlatingArmorToughness);
                 }
             }
         }

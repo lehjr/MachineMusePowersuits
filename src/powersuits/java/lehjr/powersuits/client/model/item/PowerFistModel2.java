@@ -7,6 +7,7 @@ import lehjr.numina.common.capabilities.render.modelspec.IJavaModelNBTParser;
 import lehjr.numina.common.capabilities.render.modelspec.MorphTarget;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -244,7 +245,7 @@ public class PowerFistModel2 extends Model<Unit> implements IJavaModelNBTParser 
         if (player.isUsingItem() && player.getUseItem() != ItemStack.EMPTY) {
             IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(player.getUseItem());
             if(mci != null) {
-                if (mci.hasActiveModule(MPSConstants.PLASMA_CANNON_MODULE)) {
+                if (mci.hasActiveModule(MPSRegistryNames.PLASMA_CANNON_MODULE)) {
                     setPose(1.5f, -1, 1.5f, -1, 1.5f, -1);
                     this.boltSize = Math.min(player.getUseItemRemainingTicks(), 50);
                 }

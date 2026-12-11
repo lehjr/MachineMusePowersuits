@@ -4,6 +4,7 @@ import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.AdditionalInfo;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -63,7 +64,7 @@ public class PowerArmorItem extends Item {
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
         if (slot == EquipmentSlot.CHEST) {
             IModularItem iModularItem = NuminaCapabilities.getModularItem(stack);
-            boolean canGlide = iModularItem != null && iModularItem.isModuleOnline(MPSConstants.GLIDER_MODULE);
+            boolean canGlide = iModularItem != null && iModularItem.isModuleOnline(MPSRegistryNames.GLIDER_MODULE);
             if (canGlide != stack.has(DataComponents.GLIDER)) {
                 if (canGlide) {
                     stack.set(DataComponents.GLIDER, Unit.INSTANCE);
@@ -88,7 +89,7 @@ public class PowerArmorItem extends Item {
     public boolean makesPiglinsNeutral(ItemStack stack, LivingEntity wearer) {
         IModularItem iModularItem =  NuminaCapabilities.getModularItem(stack);
         if (iModularItem != null) {
-            return iModularItem.isModuleOnline(MPSConstants.PIGLIN_PACIFICATION_MODULE);
+            return iModularItem.isModuleOnline(MPSRegistryNames.PIGLIN_PACIFICATION_MODULE);
         }
         return false;
     }

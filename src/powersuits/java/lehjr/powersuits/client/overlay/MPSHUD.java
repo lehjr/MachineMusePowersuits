@@ -10,6 +10,7 @@ import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.StringUtils;
 import lehjr.powersuits.client.config.MPSClientConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import lehjr.powersuits.common.item.module.environmental.AutoFeederModule;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -40,7 +41,7 @@ public class MPSHUD {
                 if (pm != null) {
                     if (pm.isModuleOnline()) {
                         // AutoFeeder
-                        if (ItemUtils.getRegistryName(module).equals(MPSConstants.AUTO_FEEDER_MODULE)) {
+                        if (ItemUtils.getRegistryName(module).equals(MPSRegistryNames.AUTO_FEEDER_MODULE)) {
                             // FIXME!!!
                             int foodLevel =  (int) AutoFeederModule.getFoodLevel(module);
 

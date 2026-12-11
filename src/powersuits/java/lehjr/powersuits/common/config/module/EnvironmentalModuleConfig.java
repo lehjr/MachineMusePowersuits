@@ -1,5 +1,6 @@
 package lehjr.powersuits.common.config.module;
 
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.neoforged.fml.event.config.ModConfigEvent;
@@ -11,29 +12,29 @@ public class EnvironmentalModuleConfig {
     // Active Camouflage
     private static final ModConfigSpec.Builder ACTIVE_CAMOUFLAGE_MODULE_BUILDER = ENVIRONMENTAL_MODULE_BUILDER.push("Active_Camouflage");
     private static final ModConfigSpec.BooleanValue ACTIVE_CAMOUFLAGE_MODULE__IS_ALLOWED = ACTIVE_CAMOUFLAGE_MODULE_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ModConfigSpec.IntValue ACTIVE_CAMOUFLAGE_MODULE__ENERGY_CONSUMPTION_BASE = ACTIVE_CAMOUFLAGE_MODULE_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 5, 0, 100);
+    private static final ModConfigSpec.IntValue ACTIVE_CAMOUFLAGE_MODULE__ENERGY_CONSUMPTION_BASE = ACTIVE_CAMOUFLAGE_MODULE_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 5, 0, 100);
 
     // Auto Feeder
     private static final ModConfigSpec.Builder AUTO_FEEDER_MODULE_BUILDER = ACTIVE_CAMOUFLAGE_MODULE_BUILDER.pop().push("Auto_Feeder");
     private static final ModConfigSpec.BooleanValue AUTO_FEEDER_MODULE__IS_ALLOWED = AUTO_FEEDER_MODULE_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
     private static final ModConfigSpec.BooleanValue AUTO_FEEDER_MODULE__USE_OLD_AUTO_FEEDER = AUTO_FEEDER_MODULE_BUILDER.define(MPSConstants.USE_OLD_AUTO_FEEDER, false);
-    private static final ModConfigSpec.DoubleValue AUTO_FEEDER_MODULE__ENERGY_CONSUMPTION_BASE = AUTO_FEEDER_MODULE_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 100, 0, 1000000D);
-    private static final ModConfigSpec.DoubleValue AUTO_FEEDER_MODULE__EATING_EFFICIENCY_BASE = AUTO_FEEDER_MODULE_BUILDER.defineInRange(MPSConstants.AUTO_FEEDER_EFFICIENCY + MPSConstants.BASE, 50, 0, 1000000D);
-    private static final ModConfigSpec.DoubleValue AUTO_FEEDER_MODULE__EFFICIENCY_ENERGY__CONSUMPTION_MULTIPLIER = AUTO_FEEDER_MODULE_BUILDER.defineInRange(MPSConstants.EFFICIENCY + MPSConstants.ENERGY_CONSUMPTION + MPSConstants.MULTIPLIER, 1000, 0, 1000000D);
-    private static final ModConfigSpec.DoubleValue AUTO_FEEDER_MODULE__EFFICIENCY_EATING_EFFICIENCY_MULTIPLIER = AUTO_FEEDER_MODULE_BUILDER.defineInRange(MPSConstants.EFFICIENCY + MPSConstants.AUTO_FEEDER_EFFICIENCY + MPSConstants.MULTIPLIER, 50, 0, 1000000D);
+    private static final ModConfigSpec.DoubleValue AUTO_FEEDER_MODULE__ENERGY_CONSUMPTION_BASE = AUTO_FEEDER_MODULE_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 100, 0, 1000000D);
+    private static final ModConfigSpec.DoubleValue AUTO_FEEDER_MODULE__EATING_EFFICIENCY_BASE = AUTO_FEEDER_MODULE_BUILDER.defineInRange(ModuleProperties.AUTO_FEEDER_EFFICIENCY + ModuleProperties.BASE, 50, 0, 1000000D);
+    private static final ModConfigSpec.DoubleValue AUTO_FEEDER_MODULE__EFFICIENCY_ENERGY__CONSUMPTION_MULTIPLIER = AUTO_FEEDER_MODULE_BUILDER.defineInRange(ModuleProperties.EFFICIENCY + ModuleProperties.ENERGY_CONSUMPTION + ModuleProperties.MULTIPLIER, 1000, 0, 1000000D);
+    private static final ModConfigSpec.DoubleValue AUTO_FEEDER_MODULE__EFFICIENCY_EATING_EFFICIENCY_MULTIPLIER = AUTO_FEEDER_MODULE_BUILDER.defineInRange(ModuleProperties.EFFICIENCY + ModuleProperties.AUTO_FEEDER_EFFICIENCY + ModuleProperties.MULTIPLIER, 50, 0, 1000000D);
 
     // Magnet
     private static final ModConfigSpec.Builder MAGNET_MODULE_BUILDER = AUTO_FEEDER_MODULE_BUILDER.pop().push("Magnet");
     private static final ModConfigSpec.BooleanValue MAGNET_MODULE__IS_ALLOWED = MAGNET_MODULE_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ModConfigSpec.IntValue MAGNET_MODULE__RADIUS_BASE = MAGNET_MODULE_BUILDER.defineInRange(MPSConstants.RADIUS, 1, 0, 100);
-    private static final ModConfigSpec.IntValue MAGNET_MODULE__RADIUS_MULTIPLIER = MAGNET_MODULE_BUILDER.defineInRange(MPSConstants.RADIUS_MULTIPLIER, 9, 0, 100);
-    private static final ModConfigSpec.IntValue MAGNET_MODULE__ENERGY_CONSUMPTION_BASE = MAGNET_MODULE_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 5, 0, 100);
-    private static final ModConfigSpec.IntValue MAGNET_MODULE__ENERGY_CONSUMPTION_RADIUS_MULTIPLIER = MAGNET_MODULE_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_RADIUS_MULTIPLIER, 2000, 0, 100000);
+    private static final ModConfigSpec.IntValue MAGNET_MODULE__RADIUS_BASE = MAGNET_MODULE_BUILDER.defineInRange(ModuleProperties.RADIUS, 1, 0, 100);
+    private static final ModConfigSpec.IntValue MAGNET_MODULE__RADIUS_MULTIPLIER = MAGNET_MODULE_BUILDER.defineInRange(ModuleProperties.RADIUS_MULTIPLIER, 9, 0, 100);
+    private static final ModConfigSpec.IntValue MAGNET_MODULE__ENERGY_CONSUMPTION_BASE = MAGNET_MODULE_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 5, 0, 100);
+    private static final ModConfigSpec.IntValue MAGNET_MODULE__ENERGY_CONSUMPTION_RADIUS_MULTIPLIER = MAGNET_MODULE_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_RADIUS_MULTIPLIER, 2000, 0, 100000);
 
     // Mob Repulsor
     private static final ModConfigSpec.Builder MOB_REPULSOR_MODULE_BUILDER = MAGNET_MODULE_BUILDER.pop().push("Mob_Repulsor");
     private static final ModConfigSpec.BooleanValue MOB_REPULSOR_MODULE__IS_ALLOWED = MOB_REPULSOR_MODULE_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ModConfigSpec.DoubleValue MOB_REPULSOR_MODULE__ENERGY_CONSUMPTION_BASE = MOB_REPULSOR_MODULE_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 2500, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue MOB_REPULSOR_MODULE__ENERGY_CONSUMPTION_BASE = MOB_REPULSOR_MODULE_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 2500, 0, 100000.0D);
 
     // Piglin Pacifigication
     private static final ModConfigSpec.Builder PIGLIN_PACIFICATIOIN_MODULE_BUILDER = MOB_REPULSOR_MODULE_BUILDER.pop().push("Piglin_Pacification");
@@ -42,7 +43,8 @@ public class EnvironmentalModuleConfig {
     // Water Electrolyzer
     private static final ModConfigSpec.Builder WATER_ELECTROLYZER_MODULE_BUILDER = PIGLIN_PACIFICATIOIN_MODULE_BUILDER.pop().push("Water_Electrolyzer");
     private static final ModConfigSpec.BooleanValue WATER_ELECTROLYZER_MODULE__IS_ALLOWED = WATER_ELECTROLYZER_MODULE_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ModConfigSpec.DoubleValue WATER_ELECTROLYZER_MODULE__ENERGY_CONSUMPTION_BASE = WATER_ELECTROLYZER_MODULE_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 1000, 0, 100000.0D);
+    private static final ModConfigSpec.DoubleValue WATER_ELECTROLYZER_MODULE__ENERGY_CONSUMPTION_BASE = WATER_ELECTROLYZER_MODULE_BUILDER.defineInRange(
+        ModuleProperties.ENERGY_CONSUMPTION_BASE, 1000, 0, 100000.0D);
 
     public static final ModConfigSpec ENVIRONMENTAL_MODULE_SPEC = WATER_ELECTROLYZER_MODULE_BUILDER.build();
 
