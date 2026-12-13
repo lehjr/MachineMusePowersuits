@@ -36,6 +36,7 @@ public class NuminaItems {
             props.stacksTo(1)
                 .component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
                 .component(NuminaCodecs.ENERGY, 0)
+                .useBlockDescriptionPrefix()
         ) {
             @Override
             public void appendHoverText(
