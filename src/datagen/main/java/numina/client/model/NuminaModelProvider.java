@@ -113,7 +113,7 @@ public class NuminaModelProvider extends ModelProvider {
             addTransform(display, "firstperson_righthand", 0, 0, 352, 11.5F, 11.5F, 0, 0.42F, 0.4F, 0.4F);
             addTransform(display, "fixed", 0, 180, 0, -6.25F, 17.75F, -6.5F, 0.75F, 0.75F, 0.75F);
             addTransform(display, "ground", 0, 0, 0, 0, 18.75F, 0, 0.62F, 0.62F, 0.62F);
-            addTransform(display, "gui", 0, 0, 316, 22.5F, 12, 0, 1.0F, 1.0F, 1.0F);
+            addTransform(display, "gui", 0, 0, 316, 9.25F, 3.75F, 0, 0.45F, 0.45F, 0.45F);
             addTransform(display, "thirdperson_lefthand", 70, 0, 0, -50.5F, 1, 18.25F, 0.62F, 0.62F, 0.62F);
             addTransform(display, "thirdperson_righthand", 70, 0, 0, 4.25F, 1, 18.25F, 0.62F, 0.62F, 0.62F);
             json.add("display", display);

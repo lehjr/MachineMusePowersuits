@@ -46,6 +46,7 @@ public class NuminaDataGenerator {
         event.createProvider(NuminaLanguageProvider_RU_RU::new);
         event.createProvider(NuminaLanguageProvider_ZH_CN::new);
         event.createProvider(NuminaModelProvider::new);
+        event.createProvider(NuminaBlockTagProvider::new);
     }
 
     @SubscribeEvent
