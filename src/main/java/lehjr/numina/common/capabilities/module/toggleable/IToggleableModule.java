@@ -1,6 +1,7 @@
 package lehjr.numina.common.capabilities.module.toggleable;
 
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
+import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.TagUtils;
 import net.minecraft.world.item.ItemStack;
 

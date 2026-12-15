@@ -9,6 +9,7 @@ import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.powersuits.common.config.module.HoeModuleConfig;
+import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -147,11 +148,6 @@ public class HoeModule extends AbstractPowerModule {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "hoe";
-        }
-
-        @Override
         public boolean isAllowed() {
             return switch (tier) {
                 case 1 -> HoeModuleConfig.stoneRototillerModuleIsAllowed;
@@ -171,6 +167,11 @@ public class HoeModule extends AbstractPowerModule {
                 case 4 -> new ItemStack(Items.NETHERITE_HOE);
                 default -> new ItemStack(Items.STICK);
             };
+        }
+
+        @Override
+        public String getModuleGroup() {
+            return MPSConstants.MOD_ID + ":rototiller";
         }
     }
 }

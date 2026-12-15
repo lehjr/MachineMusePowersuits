@@ -1,6 +1,7 @@
 package lehjr.numina.common.capabilities.module.powermodule;
 
 import lehjr.numina.common.utils.ElectricItemUtils;
+import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.TagUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
@@ -17,7 +18,9 @@ public interface IPowerModule {
 
     ModuleTarget getTarget();
 
-    String getModuleGroup();
+    default String getModuleGroup() {
+        return ItemUtils.getRegistryName(getModule()).toString();
+    }
 
     default boolean isGroup(String group) {
         return group.equalsIgnoreCase(getModuleGroup());

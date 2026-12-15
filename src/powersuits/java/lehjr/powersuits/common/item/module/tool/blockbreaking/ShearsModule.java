@@ -60,11 +60,6 @@ public class ShearsModule extends AbstractPowerModule {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "";
-        }
-
-        @Override
         public boolean mineBlock(ItemStack powerFist, Level level, BlockState state, BlockPos pos, LivingEntity entityLiving, double playerEnergy) {
             if (level.isClientSide() || state.is(BlockTags.FIRE)) {
                 return false;

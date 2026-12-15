@@ -129,11 +129,6 @@ public class RailgunModule extends AbstractPowerModule {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "";
-        }
-
-        @Override
         public boolean isAllowed() {
             return WeaponModuleConfig.railgunIsAllowed;
         }
@@ -206,9 +201,4 @@ public class RailgunModule extends AbstractPowerModule {
             }
         }
     }
-//
-//    @Override
-//    public int getUseDuration(ItemStack stack, LivingEntity entity) {
-//        return 25;
-//    }
 }

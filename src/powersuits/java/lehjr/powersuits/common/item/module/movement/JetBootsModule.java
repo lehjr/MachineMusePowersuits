@@ -38,11 +38,6 @@ public class JetBootsModule extends AbstractPowerModule {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "";
-        }
-
-        @Override
         public boolean isAllowed() {
             return MovementModuleConfig.jetBootsModuleIsAllowed;
         }

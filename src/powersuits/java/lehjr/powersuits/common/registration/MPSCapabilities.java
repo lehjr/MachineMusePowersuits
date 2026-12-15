@@ -393,6 +393,7 @@ public class MPSCapabilities {
         final Identifier IRON_WAND = Identifier.fromNamespaceAndPath("wands", "iron_wand");
         final Identifier DIAMOND_WAND = Identifier.fromNamespaceAndPath("wands", "diamond_wand");
         final Identifier NETHERITE_WAND = Identifier.fromNamespaceAndPath("wands", "netherite_wand");
+        final String WANDS = "wands:wand";
 
         Item copper_wand = BuiltInRegistries.ITEM.getValue(COPPER_WAND);
         if(copper_wand != Items.AIR) {
@@ -400,7 +401,7 @@ public class MPSCapabilities {
                 ModuleTarget.TOOLONLY, ModuleCategory.TOOL, 1) {
                 @Override
                 public String getModuleGroup() {
-                    return "wand";
+                    return WANDS;
                 }
 
                 @Override
@@ -414,8 +415,9 @@ public class MPSCapabilities {
                     ModuleTarget.TOOLONLY, ModuleCategory.TOOL, 2) {
                     @Override
                     public String getModuleGroup() {
-                        return "wand";
+                        return WANDS;
                     }
+
 
                     @Override
                     public boolean isAllowed() {
@@ -429,8 +431,9 @@ public class MPSCapabilities {
                         ModuleTarget.TOOLONLY, ModuleCategory.TOOL, 3) {
                         @Override
                         public String getModuleGroup() {
-                            return "wand";
+                            return WANDS;
                         }
+
 
                         @Override
                         public boolean isAllowed() {
@@ -444,7 +447,7 @@ public class MPSCapabilities {
                             ModuleTarget.TOOLONLY, ModuleCategory.TOOL, 4) {
                             @Override
                             public String getModuleGroup() {
-                                return "wand";
+                                return WANDS;
                             }
 
                             @Override

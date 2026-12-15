@@ -10,6 +10,7 @@ import lehjr.numina.common.registration.NuminaCodecs;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.HeatUtils;
 import lehjr.powersuits.common.config.module.FluidStorageConfig;
+import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -102,7 +103,7 @@ public class CoolantTankModule extends AbstractPowerModule {
 
         @Override
         public String getModuleGroup() {
-            return "";
+            return MPSConstants.MOD_ID + ":coolant_tank";
         }
 
         @Override

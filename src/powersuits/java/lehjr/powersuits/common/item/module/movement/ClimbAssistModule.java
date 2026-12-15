@@ -27,11 +27,6 @@ public class ClimbAssistModule extends AbstractPowerModule {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "";
-        }
-
-        @Override
         public boolean isAllowed() {
             return MovementModuleConfig.climbAssistModuleIsAllowed;
         }

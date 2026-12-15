@@ -4,6 +4,7 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.powermodule.PowerModule;
 import lehjr.numina.common.config.NuminaCommonConfig;
+import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.AdditionalInfo;
 import net.minecraft.network.chat.Component;
@@ -42,7 +43,7 @@ public class Battery extends Item {
 
         @Override
         public String getModuleGroup() {
-            return "batteries";
+            return NuminaConstants.MOD_ID + ":battery";
         }
 
         @Override

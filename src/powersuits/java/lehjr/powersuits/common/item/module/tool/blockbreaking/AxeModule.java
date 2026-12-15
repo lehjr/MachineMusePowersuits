@@ -9,6 +9,7 @@ import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.imixin.common.item.IUseOnContextMixn;
 import lehjr.powersuits.common.config.module.AxeModuleConfig;
+import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
@@ -133,11 +134,6 @@ public class AxeModule extends AbstractPowerModule {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "Axe";
-        }
-
-        @Override
         public double getEnergyUsage() {
             return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
         }
@@ -145,6 +141,11 @@ public class AxeModule extends AbstractPowerModule {
         @Override
         public void handleBreakSpeed(PlayerEvent.BreakSpeed event) {
             event.setNewSpeed((float) (event.getNewSpeed() * applyPropertyModifiers(ModuleProperties.HARVEST_SPEED)));
+        }
+
+        @Override
+        public String getModuleGroup() {
+            return MPSConstants.MOD_ID + ":axe";
         }
     }
 }

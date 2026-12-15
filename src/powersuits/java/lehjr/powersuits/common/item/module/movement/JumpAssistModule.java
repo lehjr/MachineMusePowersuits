@@ -40,11 +40,6 @@ public class JumpAssistModule extends AbstractPowerModule {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "";
-        }
-
-        @Override
         public boolean isAllowed() {
             return MovementModuleConfig.jumpAssistModuleIsAllowed;
         }

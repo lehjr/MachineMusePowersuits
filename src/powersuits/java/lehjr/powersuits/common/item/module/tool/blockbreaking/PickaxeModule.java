@@ -103,13 +103,13 @@ public class PickaxeModule extends AbstractPowerModule {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "Pickaxe";
+        public int getTier() {
+            return this.tier;
         }
 
         @Override
-        public int getTier() {
-            return this.tier;
+        public String getModuleGroup() {
+            return MPSConstants.MOD_ID + ":pickaxe";
         }
     }
 }

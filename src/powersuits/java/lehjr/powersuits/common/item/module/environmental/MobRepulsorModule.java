@@ -42,11 +42,6 @@ public class MobRepulsorModule extends AbstractPowerModule {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "";
-        }
-
-        @Override
         public boolean isAllowed() {
             return EnvironmentalModuleConfig.mobRepulsorModuleIsAllowed;
         }

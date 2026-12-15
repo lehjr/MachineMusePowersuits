@@ -80,11 +80,6 @@ public class ShovelModule extends AbstractPowerModule {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "Shovel";
-        }
-
-        @Override
         public ItemStack getEmulatedTool() {
             return switch (tier) {
                 case 1 -> new ItemStack(Items.STONE_SHOVEL);
@@ -143,6 +138,11 @@ public class ShovelModule extends AbstractPowerModule {
                 }
             }
             return InteractionResult.PASS;
+        }
+
+        @Override
+        public String getModuleGroup() {
+            return MPSConstants.MOD_ID + ":shovel";
         }
     }
 }

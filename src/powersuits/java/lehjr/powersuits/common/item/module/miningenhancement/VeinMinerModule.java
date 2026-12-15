@@ -59,11 +59,6 @@ public class VeinMinerModule extends AbstractPowerModule {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "";
-        }
-
-        @Override
         public boolean isAllowed() {
             return MiningEnhancementModuleConfig.veinMinerModuleIsAllowed;
         }

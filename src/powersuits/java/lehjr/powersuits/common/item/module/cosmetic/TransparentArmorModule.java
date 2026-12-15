@@ -24,11 +24,6 @@ public class TransparentArmorModule extends AbstractPowerModule {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "";
-        }
-
-        @Override
         public boolean isAllowed() {
             return CosmeticModuleConfig.isTransparentArmorAllowed;
         }

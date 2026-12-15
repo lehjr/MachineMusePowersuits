@@ -124,11 +124,6 @@ public class CoalGeneratorModule extends AbstractPowerModule {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "combustion generators";
-        }
-
-        @Override
         public boolean isAllowed() {
             return EnergyGenerationModuleConfig.combustionGeneratorIsAllowed;
         }

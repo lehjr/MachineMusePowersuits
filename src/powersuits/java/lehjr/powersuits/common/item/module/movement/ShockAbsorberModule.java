@@ -31,11 +31,6 @@ public class ShockAbsorberModule extends AbstractPowerModule {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "";
-        }
-
-        @Override
         public boolean isAllowed() {
             return MovementModuleConfig.shockAbsorberModuleIsAllowed;
         }

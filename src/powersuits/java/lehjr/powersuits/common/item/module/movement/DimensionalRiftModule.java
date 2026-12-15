@@ -48,11 +48,6 @@ public class DimensionalRiftModule extends AbstractPowerModule {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "";
-        }
-
-        @Override
         public boolean isAllowed() {
             return MovementModuleConfig.dimensionalRiftModuleIsAllowed;
         }

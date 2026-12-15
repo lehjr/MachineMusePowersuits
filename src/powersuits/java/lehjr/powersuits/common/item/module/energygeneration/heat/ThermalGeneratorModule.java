@@ -151,11 +151,6 @@ public class ThermalGeneratorModule extends AbstractPowerModule {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "thermal generators";
-        }
-
-        @Override
         public boolean isAllowed() {
             return switch (tier) {
                 case 1 -> EnergyGenerationModuleConfig.thermalEnergyGenerator_1_isAllowed;
@@ -168,6 +163,11 @@ public class ThermalGeneratorModule extends AbstractPowerModule {
         @Override
         public boolean onPlayerTickInactive(@NonNull Player player, @NonNull Level level, @NonNull ItemStack item, int moduleIndex) {
             return super.onPlayerTickInactive(player, level, item, moduleIndex);
+        }
+
+        @Override
+        public String getModuleGroup() {
+            return MPSConstants.MOD_ID + ":thermal_generator";
         }
     }
 }
