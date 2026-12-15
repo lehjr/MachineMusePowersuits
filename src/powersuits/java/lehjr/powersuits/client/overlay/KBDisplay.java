@@ -2,35 +2,35 @@ package lehjr.powersuits.client.overlay;
 
 import com.google.common.util.concurrent.AtomicDouble;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.datafixers.util.Pair;
 import lehjr.numina.client.gui.geometry.DrawableRect;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
+import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.IconUtils;
 import lehjr.numina.common.utils.StringUtils;
 import lehjr.powersuits.client.control.MPSKeyMapping;
+import lehjr.powersuits.common.registration.MPSItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class KBDisplay extends DrawableRect {
     List<MPSKeyMapping> boundKeybinds = new ArrayList<>();
-    Map<MPSKeyMapping, Boolean> keybindsToRender = new HashMap<>();
+    Map<MPSKeyMapping, Pair<ItemStack, Boolean>> keybindsToRender = new LinkedHashMap<>();
 
     final InputConstants.Key finalId;
     final KeyModifier keyModifier;
@@ -58,57 +58,56 @@ public class KBDisplay extends DrawableRect {
             return;
         }
 
-        // clear the map first...
         keybindsToRender.clear();
-
         List<MPSKeyMapping> syncKBList = new ArrayList<>();
 
-        // ...then filter and repopulate it
         for (MPSKeyMapping kb : boundKeybinds) {
-            if (kb.showOnHud) {
-                boolean installed = false;
-                boolean active = false;
-                // just using the icon
-                Item module = BuiltInRegistries.ITEM.getValue(kb.registryName);
-                if (module == Items.AIR) {
-                    continue;
-                }
-                for (EquipmentSlot slot : EquipmentSlot.values()) {
-                    IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(player.getItemBySlot(slot));
-                    if (iModularItem != null) {
-                        int index = iModularItem.findInstalledModule(module);
-                        if (index != -1) {
-                            installed = true;
-                            if (iModularItem instanceof IModeChangingItem mci) {
-                                if (index >= 0 && index < mci.size()) {
-                                    // check if selected module is the module and if it's online and allowed
-                                    if (index == mci.getActiveMode()) {
-                                        active = mci.hasActiveModule(index, module);
-                                    } else {
-                                        // see if the module in question is a block breaking module that doesn't need to be selected to work
-                                        IPowerModule pm = mci.getModuleCapability(mci.getStackInSlot(index));
-                                        if (pm != null && pm.isAllowed() && pm.isModuleOnline()) {
-                                            for (String group : List.of("shovel", "axe", "pickaxe", "hoe", "shears")) {
-                                                if (pm.isGroup(group)) {
-                                                    active = true;
-                                                    break;
-                                                }
+            if (!kb.showOnHud) {
+                continue;
+            }
+
+            ItemStack installedStack = ItemStack.EMPTY;
+            boolean active = false;
+
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(player.getItemBySlot(slot));
+                if (iModularItem != null) {
+                    int index = iModularItem.findInstalledModuleByGroup(kb.moduleGroup);
+                    if (index != -1) {
+                        installedStack = iModularItem.getStackInSlot(index);
+                        if (iModularItem instanceof IModeChangingItem mci) {
+                            if (index >= 0 && index < mci.size()) {
+                                if (index == mci.getActiveMode()) {
+                                    active = mci.hasActiveModule(index, installedStack.getItem());
+                                } else {
+                                    IPowerModule pm = mci.getModuleCapability(installedStack);
+                                    if (pm != null && pm.isAllowed() && pm.isModuleOnline()) {
+                                        if (pm.getModule().is(MPSItems.SHEARS_MODULE)) {
+                                            active = true;
+                                            break;
+                                        }
+                                        for (ModuleCategory category : List.of(ModuleCategory.AXE, ModuleCategory.PICKAXE, ModuleCategory.HOE, ModuleCategory.SHOVEL)) {
+                                            if (pm.getCategory() == category) {
+                                                active = true;
+                                                break;
                                             }
                                         }
                                     }
                                 }
-                            } else if (slot.isArmor() && iModularItem.isModuleOnline(index)) {
-                                active = true;
                             }
+                        } else if (slot.isArmor() && iModularItem.isModuleOnline(index)) {
+                            active = true;
                         }
                     }
                 }
-                if (installed) {
-                    if (keybindsToRender.containsKey(kb) && keybindsToRender.get(kb) != active) {
-                        syncKBList.add(kb);
-                    } else {
-                        keybindsToRender.put(kb, active);
-                    }
+            }
+
+            if (!installedStack.isEmpty()) {
+                Pair<ItemStack, Boolean> prev = keybindsToRender.get(kb);
+                if (prev != null && prev.getSecond() != active) {
+                    syncKBList.add(kb);
+                } else {
+                    keybindsToRender.put(kb, Pair.of(installedStack, active));
                 }
             }
         }
@@ -135,9 +134,9 @@ public class KBDisplay extends DrawableRect {
         AtomicBoolean kbToggleVal = new AtomicBoolean(false);
         AtomicDouble x = new AtomicDouble(left() + stringwidth + 8);
 
-        keybindsToRender.forEach((kb, active) -> {
-            // just using the icon
-            ItemStack module = new ItemStack(BuiltInRegistries.ITEM.getValue(kb.registryName));
+        keybindsToRender.forEach((kb, entry) -> {
+            ItemStack module = entry.getFirst();
+            boolean active = entry.getSecond();
             if (active) {
                 kbToggleVal.set(true);
             }

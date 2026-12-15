@@ -7,26 +7,29 @@ import lehjr.numina.client.gui.frame.AbstractGuiFrame;
 import lehjr.numina.client.gui.frame.ScrollableFrame;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.client.gui.geometry.Rect;
+import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
+import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.IconUtils;
 import lehjr.powersuits.client.control.KeyMappingReaderWriter;
+import lehjr.powersuits.client.control.KeymappingKeyHandler;
 import lehjr.powersuits.client.control.MPSKeyMapping;
 import lehjr.powersuits.client.overlay.MPSOverlay;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 
-/**
- * @author lehjr
- */
 public class KeymapFrame extends ScrollableFrame {
     @Nullable
     MPSKeyMapping keybindingToRemap = null;
@@ -46,18 +49,48 @@ public class KeymapFrame extends ScrollableFrame {
         loadConditions();
     }
 
+    private static ItemStack resolveDisplayStack(MPSKeyMapping kb) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null) {
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                IModularItem cap = NuminaCapabilities.getModularItemOrModeChangingCapability(player.getItemBySlot(slot));
+                if (cap != null) {
+                    int index = cap.findInstalledModuleByGroup(kb.moduleGroup);
+                    if (index != -1) {
+                        return cap.getStackInSlot(index);
+                    }
+                }
+            }
+            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                IModularItem cap = NuminaCapabilities.getModularItemOrModeChangingCapability(player.getInventory().getItem(i));
+                if (cap != null) {
+                    int index = cap.findInstalledModuleByGroup(kb.moduleGroup);
+                    if (index != -1) {
+                        return cap.getStackInSlot(index);
+                    }
+                }
+            }
+        }
+        return new ItemStack(BuiltInRegistries.ITEM.getValue(kb.registryName));
+    }
+
     public void loadConditions() {
         this.keyBindSubFrames = new ArrayList<>();
         this.totalSize = 0;
-        Arrays.stream(Minecraft.getInstance().options.keyMappings)
-            .filter(MPSKeyMapping.class::isInstance)
-            .map(MPSKeyMapping.class::cast)
+        KeymappingKeyHandler.keyMappings.values().stream()
+            .sorted(Comparator.comparing(kb -> resolveDisplayStack(kb).getHoverName().getString()))
             .forEach(keyBinding -> {
                 KeyBindSubFrame prev = !keyBindSubFrames.isEmpty() ? keyBindSubFrames.getLast() : null;
                 KeyBindSubFrame subFrame = new KeyBindSubFrame(left(), top(), width() - 8, keyBinding, prev);
                 keyBindSubFrames.add(subFrame);
                 this.totalSize += (int) subFrame.height();
             });
+    }
+
+    private boolean isSubFrameVisible(KeyBindSubFrame subframe) {
+        double viewTop = top() + this.currentScrollPixels;
+        double viewBottom = bottom() + this.currentScrollPixels;
+        return subframe.bottom() > viewTop && subframe.top() < viewBottom;
     }
 
     @Override
@@ -69,7 +102,9 @@ public class KeymapFrame extends ScrollableFrame {
             gfx.pose().translate(0.0F, (float) -this.currentScrollPixels);
 
             for (KeyBindSubFrame subframe : keyBindSubFrames) {
-                subframe.extractRenderState(gfx, mouseX, (int) (currentScrollPixels + mouseY), partialTick);
+                if (isSubFrameVisible(subframe)) {
+                    subframe.extractRenderState(gfx, mouseX, (int) (currentScrollPixels + mouseY), partialTick);
+                }
             }
             gfx.pose().popMatrix();
             super.postRender(gfx, mouseX, mouseY, partialTick);
@@ -88,9 +123,11 @@ public class KeymapFrame extends ScrollableFrame {
                 return true;
             }
 
-            for (KeyBindSubFrame subframe : keyBindSubFrames) {
-                if (subframe.mouseClicked(mouseX, mouseY + getCurrentScrollPixels(), button)) {
-                    return true;
+            if (containsPoint(mouseX, mouseY)) {
+                for (KeyBindSubFrame subframe : keyBindSubFrames) {
+                    if (isSubFrameVisible(subframe) && subframe.mouseClicked(mouseX, mouseY + getCurrentScrollPixels(), button)) {
+                        return true;
+                    }
                 }
             }
         }
@@ -128,8 +165,9 @@ public class KeymapFrame extends ScrollableFrame {
 
     @Override
     public List<Component> getToolTip(int x, int y) {
-        if (this.isEnabled() && this.isVisible()) {
+        if (this.isEnabled() && this.isVisible() && containsPoint(x, y)) {
             return keyBindSubFrames.stream()
+                .filter(this::isSubFrameVisible)
                 .filter(subframe -> subframe.getToolTip(x, (int) (y + getCurrentScrollPixels())) != null)
                 .map(subframe -> subframe.getToolTip(x, (int) (y + getCurrentScrollPixels())))
                 .findFirst()
@@ -148,7 +186,7 @@ public class KeymapFrame extends ScrollableFrame {
         public KeyBindSubFrame(double left, double top, double width, MPSKeyMapping kb, KeyBindSubFrame aboveThis) {
             super(new Rect(left, top, left + width, top + 22).setBelow(aboveThis));
             this.kb = kb;
-            this.module = new ItemStack(BuiltInRegistries.ITEM.getValue(kb.registryName));
+            this.module = resolveDisplayStack(kb);
             this.checkbox = new Checkbox(
                 left() + 25,
                 top(),
@@ -192,10 +230,9 @@ public class KeymapFrame extends ScrollableFrame {
         public boolean mouseReleased(double mouseX, double mouseY, int button) {
             return checkbox.mouseReleased(mouseX, mouseY, button) || this.button.mouseReleased(mouseX, mouseY, button);
         }
-
         @Nullable
         @Override
-        public List<Component> getToolTip(int x, int y) {
+        public List getToolTip(int x, int y) {
             if (checkbox.containsPoint(x, y)) {
                 return Arrays.asList(Component.translatable("gui.powersuits.showOnHud"));
             }

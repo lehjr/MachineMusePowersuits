@@ -3,6 +3,7 @@ package lehjr.powersuits.client.control;
 import com.mojang.blaze3d.platform.InputConstants;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.module.externalitems.IOtherModItemsAsModules;
+import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.player.keystates.IPlayerKeyStates;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.serverbound.PlayerUpdatePacketServerBound;
@@ -151,32 +152,38 @@ public class KeymappingKeyHandler {
 
     @SuppressWarnings("ConstantValue")
     public static List<MPSKeyMapping> getMPSKeyMappings() {
-        Options options = Minecraft.getInstance().options;
-        if (options == null || options.keyMappings == null) {
-            return new ArrayList<>(keyMappings.values());
-        }
-        return Arrays.stream(options.keyMappings)
-            .filter(MPSKeyMapping.class::isInstance)
-            .map(MPSKeyMapping.class::cast)
-            .collect(Collectors.toList());
+//        Options options = Minecraft.getInstance().options;
+//        if (options == null || options.keyMappings == null) {
+//            return new ArrayList<>(keyMappings.values());
+//        }
+//        return Arrays.stream(options.keyMappings)
+//            .filter(MPSKeyMapping.class::isInstance)
+//            .map(MPSKeyMapping.class::cast)
+//            .collect(Collectors.toList());
+        return new ArrayList<>(keyMappings.values());
     }
 
     public static void registerKeybinding(ItemLike itemLike) {
         if (itemLike instanceof Item item && item != Items.AIR) {
-            registerKeybinding(ItemUtils.getRegistryName(item), false);
+            Identifier regName = ItemUtils.getRegistryName(item);
+            IPowerModule pm = NuminaCapabilities.getPowerModuleCapability(new ItemStack(item));
+            String group = (pm != null && !pm.getModuleGroup().isEmpty()) ? pm.getModuleGroup() : regName.toString();
+            registerKeybinding(regName, group, false);
         }
     }
 
-    public static void registerKeybinding(Identifier registryName, boolean showOnHud) {
+    public static void registerKeybinding(Identifier registryName, String moduleGroup, boolean showOnHud) {
         if (registryName == null || registryName.equals(ItemUtils.getRegistryName(Items.AIR))) {
             return;
         }
-        String keybindingName = "keybinding." + registryName.getNamespace() + "." + registryName.getPath();
-        registerKeyBinding(registryName, keybindingName, InputConstants.UNKNOWN, KeyModifier.NONE, MPS_CATEGORY, showOnHud, false);
+        String cleanGroup = (moduleGroup == null || moduleGroup.isEmpty()) ? registryName.toString() : moduleGroup;
+        String keybindingName = "keybinding." + cleanGroup.replace(':', '.');
+        registerKeyBinding(registryName, cleanGroup, keybindingName, InputConstants.UNKNOWN, KeyModifier.NONE, MPS_CATEGORY, showOnHud, false);
     }
 
     public static void registerKeyBinding(
         Identifier registryName,
+        String moduleGroup,
         String keybindingName,
         InputConstants.Key key,
         KeyModifier modifier,
@@ -187,9 +194,10 @@ public class KeymappingKeyHandler {
         if (registryName == null || registryName.equals(ItemUtils.getRegistryName(Items.AIR))) {
             return;
         }
+        String cleanGroup = (moduleGroup == null || moduleGroup.isEmpty()) ? registryName.toString() : moduleGroup;
         MPSKeyMapping existing = keyMappings.get(keybindingName);
         if (existing == null) {
-            MPSKeyMapping newMapping = new MPSKeyMapping(registryName, keybindingName, key.getValue(), category, showOnHud);
+            MPSKeyMapping newMapping = new MPSKeyMapping(registryName, cleanGroup, keybindingName, key.getValue(), category, showOnHud);
             newMapping.setKeyModifierAndCodeInternal(modifier, key);
             keyMappings.put(keybindingName, newMapping);
         } else if (overwrite) {

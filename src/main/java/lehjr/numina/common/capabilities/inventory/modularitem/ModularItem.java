@@ -385,6 +385,32 @@ public class ModularItem extends ItemAccessItemHandler implements IModularItem {
         return findInstalledModule(item) > -1;
     }
 
+    @Override
+    public int findInstalledModuleByGroup(String moduleGroup) {
+        if (moduleGroup != null && !moduleGroup.isEmpty()) {
+            int slots = size();
+            for (int i = 0; i < slots; i++) {
+                IPowerModule pm = getModuleCapability(getStackInSlot(i));
+                if (pm != null && pm.isGroup(moduleGroup)) {
+                    return i;
+                }
+            }
+        }
+        return -1;
+    }
+
+    @Override
+    public boolean isModuleGroupOnline(String moduleGroup) {
+        int slot = findInstalledModuleByGroup(moduleGroup);
+        return isSlotValid(slot) && isModuleOnline(getStackInSlot(slot));
+    }
+
+    @Override
+    public boolean toggleModuleByGroup(String moduleGroup, boolean online) {
+        int slot = findInstalledModuleByGroup(moduleGroup);
+        return toggleModule(online, slot);
+    }
+
     /**
      * returns the module capability only if the module is present and online
      */

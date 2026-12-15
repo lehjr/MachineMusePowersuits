@@ -110,7 +110,7 @@ public class SolarGeneratorModule extends AbstractPowerModule {
 
         @Override
         public String getModuleGroup() {
-            return MPSConstants.MOD_ID + ":thermal_generator_module";
+            return MPSConstants.MOD_ID + ":solar_generator";
         }
     }
 }

@@ -5,6 +5,7 @@ import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.serverbound.ToggleRequestPacketServerBound;
 import lehjr.numina.common.registration.NuminaCapabilities;
+import lehjr.numina.common.utils.ItemUtils;
 import lehjr.powersuits.client.overlay.MPSOverlay;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -15,14 +16,19 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class MPSKeyMapping extends KeyMapping {
     public final Identifier registryName;
+    public final String moduleGroup;
     public boolean showOnHud = true;
     public boolean toggleVal = false;
 
-    public MPSKeyMapping(Identifier registryName, String name, int key, KeyMapping.Category category, boolean showOnHud) {
+    public MPSKeyMapping(Identifier registryName, String moduleGroup, String name, int key, KeyMapping.Category category, boolean showOnHud) {
         super(name, key, category);
         this.registryName = registryName;
+        this.moduleGroup = moduleGroup;
         this.showOnHud = showOnHud;
         initToggleVal();
     }
@@ -75,7 +81,7 @@ public class MPSKeyMapping extends KeyMapping {
 
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             IModularItem cap = NuminaCapabilities.getModularItemOrModeChangingCapability(player.getItemBySlot(slot));
-            if (cap != null && cap.isModuleOnline(registryName)) {
+            if (cap != null && cap.isModuleGroupOnline(moduleGroup)) {
                 toggleVal = true;
                 return;
             }
@@ -83,7 +89,7 @@ public class MPSKeyMapping extends KeyMapping {
 
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             IModularItem cap = NuminaCapabilities.getModularItemOrModeChangingCapability(player.getInventory().getItem(i));
-            if (cap != null && cap.isModuleOnline(registryName)) {
+            if (cap != null && cap.isModuleGroupOnline(moduleGroup)) {
                 toggleVal = true;
                 return;
             }
@@ -97,13 +103,22 @@ public class MPSKeyMapping extends KeyMapping {
         }
 
         toggleVal = online;
-        NuminaPackets.sendToServer(new ToggleRequestPacketServerBound(registryName, toggleVal));
+        Set<Identifier> syncedIds = new HashSet<>();
 
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack stack = player.getItemBySlot(slot);
             IModularItem modularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(stack);
-            if (modularItem != null && modularItem.toggleModule(registryName, toggleVal)) {
-                player.setItemSlot(slot, modularItem.getModularItemStack());
+            if (modularItem != null) {
+                int slotIdx = modularItem.findInstalledModuleByGroup(moduleGroup);
+                if (slotIdx != -1) {
+                    Identifier installedId = ItemUtils.getRegistryName(modularItem.getStackInSlot(slotIdx));
+                    if (syncedIds.add(installedId)) {
+                        NuminaPackets.sendToServer(new ToggleRequestPacketServerBound(installedId, toggleVal));
+                    }
+                    if (modularItem.toggleModule(toggleVal, slotIdx)) {
+                        player.setItemSlot(slot, modularItem.getModularItemStack());
+                    }
+                }
             }
         }
 
@@ -112,8 +127,17 @@ public class MPSKeyMapping extends KeyMapping {
             if (i == selectedSlot) continue;
             ItemStack stack = player.getInventory().getItem(i);
             IModularItem modularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(stack);
-            if (modularItem != null && modularItem.toggleModule(registryName, toggleVal)) {
-                player.getInventory().setItem(i, modularItem.getModularItemStack());
+            if (modularItem != null) {
+                int slotIdx = modularItem.findInstalledModuleByGroup(moduleGroup);
+                if (slotIdx != -1) {
+                    Identifier installedId = ItemUtils.getRegistryName(modularItem.getStackInSlot(slotIdx));
+                    if (syncedIds.add(installedId)) {
+                        NuminaPackets.sendToServer(new ToggleRequestPacketServerBound(installedId, toggleVal));
+                    }
+                    if (modularItem.toggleModule(toggleVal, slotIdx)) {
+                        player.getInventory().setItem(i, modularItem.getModularItemStack());
+                    }
+                }
             }
         }
 

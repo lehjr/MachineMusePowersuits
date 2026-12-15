@@ -119,6 +119,13 @@ public interface IModularItem extends ResourceHandler<ItemResource> {
      */
     boolean isModuleOnline(ItemStack module);
 
+    int findInstalledModuleByGroup(String moduleGroup);
+
+    boolean isModuleGroupOnline(String moduleGroup);
+
+    boolean toggleModuleByGroup(String moduleGroup, boolean online);
+
+
     ItemStack getOnlineModuleOrEmpty(Identifier moduleName);
 
     boolean toggleModule(boolean online, int moduleIndex);
