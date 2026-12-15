@@ -4,6 +4,7 @@ import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.player.keystates.IPlayerKeyStates;
 import lehjr.numina.common.config.NuminaCommonConfig;
+import lehjr.numina.common.recipe.SmithingUpgradeRecipe;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.registration.NuminaCodecs;
 import lehjr.numina.common.utils.HeatUtils;
@@ -13,11 +14,16 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.world.item.crafting.SmithingTransformRecipe;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.neoforged.bus.api.EventPriority;
@@ -27,6 +33,35 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 public class PlayerUpdateHandler {
+    @SubscribeEvent
+    public static void onSmithingUpgradeCrafted(PlayerEvent.ItemCraftedEvent event) {
+        Player player = event.getEntity();
+        if (!(player.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        if (!(player.containerMenu instanceof SmithingMenu smithingMenu)) {
+            return;
+        }
+
+        ItemStack template = smithingMenu.getSlot(0).getItem();
+        ItemStack base = smithingMenu.getSlot(1).getItem();
+        ItemStack addition = smithingMenu.getSlot(2).getItem();
+        if (addition.isEmpty()) {
+            return;
+        }
+
+        SmithingRecipeInput input = new SmithingRecipeInput(template, base, addition);
+        serverLevel.recipeAccess().getRecipeFor(RecipeType.SMITHING, input, serverLevel).ifPresent(holder -> {
+            if (holder.value() instanceof SmithingUpgradeRecipe upgradeRecipe) {
+                int requiredCount = upgradeRecipe.getAdditionalIngredient().count();
+                if (requiredCount > 1) {
+                    // SmithingMenu#onTake shrinks slot 2 by 1 right after onCraftedBy, so remove the remaining (requiredCount - 1)
+                    smithingMenu.getSlot(2).remove(requiredCount - 1);
+                }
+            }
+        });
+    }
+
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onPlayerUpdate(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
