@@ -1,7 +1,6 @@
 package lehjr.numina.common.utils;
 
 import lehjr.numina.common.capabilities.heat.IHeatStorage;
-import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.constants.NuminaRegistryNames;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import net.minecraft.core.registries.Registries;
@@ -17,7 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
-import javax.annotation.Nonnull;
 import java.util.HashMap;
 import java.util.Map;
 

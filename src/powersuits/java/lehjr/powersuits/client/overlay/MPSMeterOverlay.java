@@ -15,8 +15,6 @@ import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.MathUtils;
 import lehjr.numina.common.utils.StringUtils;
 import lehjr.powersuits.client.config.MPSClientConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
-import lehjr.powersuits.common.constants.MPSRegistryNames;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -25,10 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
-
-import java.util.Objects;
 
 public class MPSMeterOverlay {
     private static HeatMeter heatMeter = null;

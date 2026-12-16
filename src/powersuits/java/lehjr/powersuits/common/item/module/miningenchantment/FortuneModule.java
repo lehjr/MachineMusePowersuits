@@ -5,7 +5,6 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.powersuits.common.config.module.MiningEnchantmentModuleConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.Holder;
 import net.minecraft.world.item.ItemStack;

@@ -9,8 +9,8 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-
 import org.jspecify.annotations.Nullable;
+
 import java.util.concurrent.Callable;
 
 public class HeatMeter {

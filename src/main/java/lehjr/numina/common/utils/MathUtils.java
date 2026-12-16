@@ -3,8 +3,8 @@ package lehjr.numina.common.utils;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
-
 import org.jspecify.annotations.Nullable;
+
 import java.util.Random;
 
 public class MathUtils {

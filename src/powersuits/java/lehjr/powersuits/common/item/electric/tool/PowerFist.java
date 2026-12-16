@@ -7,7 +7,6 @@ import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.ItemUtils;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.constants.MPSRegistryNames;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;

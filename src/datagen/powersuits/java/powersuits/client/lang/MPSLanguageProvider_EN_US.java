@@ -1,7 +1,5 @@
 package powersuits.client.lang;
 
-import lehjr.numina.common.constants.ModuleProperties;
-import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.registration.MPSBlocks;
 import lehjr.powersuits.common.registration.MPSItems;

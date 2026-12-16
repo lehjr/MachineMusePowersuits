@@ -30,8 +30,8 @@ import lehjr.numina.client.gui.geometry.IDrawableRect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-
 import org.jspecify.annotations.Nullable;
+
 import java.util.List;
 
 public interface IGuiFrame extends IDrawableRect {

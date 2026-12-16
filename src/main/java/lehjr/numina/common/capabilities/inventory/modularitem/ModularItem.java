@@ -7,7 +7,6 @@ import lehjr.numina.common.capabilities.module.thruster.IThruster;
 import lehjr.numina.common.capabilities.module.tickable.IPlayerTickModule;
 import lehjr.numina.common.capabilities.module.toggleable.IToggleableModule;
 import lehjr.numina.common.constants.ModuleProperties;
-import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.utils.TagUtils;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;

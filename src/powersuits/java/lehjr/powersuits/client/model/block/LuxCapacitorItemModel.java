@@ -8,7 +8,6 @@ import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.TagUtils;
 import lehjr.powersuits.common.block.LuxCapacitorBlock;
-import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
 import net.minecraft.client.renderer.item.ItemModel;

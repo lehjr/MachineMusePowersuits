@@ -1,6 +1,5 @@
 package lehjr.powersuits.common.capabilities.armor;
 
-import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.render.modelspec.IArmorModelSpecNBT;
 import lehjr.numina.common.capabilities.render.modelspec.JavaModelSpec;
 import lehjr.numina.common.capabilities.render.modelspec.JavaPartSpec;

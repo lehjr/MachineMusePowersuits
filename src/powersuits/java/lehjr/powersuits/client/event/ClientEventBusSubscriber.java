@@ -1,5 +1,6 @@
 package lehjr.powersuits.client.event;
 
+import lehjr.numina.client.event.NuminaModelBakeEventHandler;
 import lehjr.numina.client.sound.Musique;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
@@ -18,10 +19,12 @@ import lehjr.powersuits.client.control.KeymappingKeyHandler;
 import lehjr.powersuits.client.gui.module.install_salvage.InstallSalvageGui;
 import lehjr.powersuits.client.overlay.MPSOverlay;
 import lehjr.powersuits.client.render.SonicBeamRenderer;
+import lehjr.powersuits.client.render.block.LuxCapacitorBER;
 import lehjr.powersuits.client.render.block.TinkerTableBER;
 import lehjr.powersuits.client.render.entity.LuxCapacitorEntityRenderer;
 import lehjr.powersuits.client.render.entity.PlasmaBoltEntityRenderer;
 import lehjr.powersuits.client.render.entity.SpinningBladeEntityRenderer;
+import lehjr.powersuits.client.render.item.LuxCapacitorSpecialRenderer;
 import lehjr.powersuits.client.render.item.PowerFistSpecialRenderer;
 import lehjr.powersuits.client.render.item.TinkerTableSpecialRenderer;
 import lehjr.powersuits.common.constants.MPSConstants;
@@ -53,7 +56,6 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
@@ -69,6 +71,9 @@ public class ClientEventBusSubscriber {
         NeoForge.EVENT_BUS.register(new KeymappingKeyHandler());
         event.enqueueWork(() -> KeyMappingReaderWriter.INSTANCE.readInKeybinds());
         NeoForge.EVENT_BUS.addListener(SonicBeamRenderer::onSubmitCustomGeometry);
+        NuminaModelBakeEventHandler.registerLocationProvider(() ->
+            NuminaModelBakeEventHandler.addLocation(LuxCapacitorSpecialRenderer.MODEL_ID)
+        );
     }
 
     @SubscribeEvent
@@ -110,6 +115,7 @@ public class ClientEventBusSubscriber {
         //        event.registerEntityRenderer(MPSEntities.PLASMA_BALL_ENTITY_TYPE.get(), PlasmaBallEntityRenderer2::new);
         event.registerEntityRenderer(MPSEntities.SPINNING_BLADE_ENTITY_TYPE.get(), SpinningBladeEntityRenderer::new);
         event.registerBlockEntityRenderer(MPSBlockEntities.TINKER_TABLE_BLOCKENTITY_TYPE.get(), TinkerTableBER::new);
+        event.registerBlockEntityRenderer(MPSBlockEntities.LUX_CAP_BLOCK_ENTITY_TYPE.get(), LuxCapacitorBER::new);
     }
 
     @SubscribeEvent
@@ -250,6 +256,10 @@ public class ClientEventBusSubscriber {
         event.register(
             Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, "tinker_table"),
             TinkerTableSpecialRenderer.Unbaked.MAP_CODEC
+        );
+        event.register(
+            Identifier.fromNamespaceAndPath(MPSConstants.MOD_ID, "lux_capacitor"),
+            LuxCapacitorSpecialRenderer.Unbaked.MAP_CODEC
         );
     }
 }

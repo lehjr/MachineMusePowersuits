@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.utils.TagUtils;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.constants.MPSRegistryNames;
 import lehjr.powersuits.common.entity.LuxCapacitorEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;

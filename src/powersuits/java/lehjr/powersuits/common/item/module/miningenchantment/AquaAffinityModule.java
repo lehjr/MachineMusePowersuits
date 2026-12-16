@@ -5,7 +5,6 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.powersuits.common.config.module.MiningEnchantmentModuleConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.Holder;
 import net.minecraft.world.item.ItemStack;
@@ -14,7 +13,6 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nonnull;
-
 
 // Note: tried as an enchantment, but failed to function properly due to how block breaking code works
 public class AquaAffinityModule extends AbstractPowerModule {

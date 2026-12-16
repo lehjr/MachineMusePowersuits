@@ -9,7 +9,6 @@ import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.HeatUtils;
 import lehjr.numina.common.utils.MathUtils;
 import lehjr.powersuits.common.config.module.WeaponModuleConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.entity.PlasmaBallEntity;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.world.InteractionHand;

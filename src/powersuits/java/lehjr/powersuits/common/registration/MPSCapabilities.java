@@ -2,7 +2,6 @@ package lehjr.powersuits.common.registration;
 
 import lehjr.numina.common.capabilities.energy.ModularItemEnergyWrapper;
 import lehjr.numina.common.capabilities.module.externalitems.OtherModItemsAsModules;
-import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.toggleable.IToggleableModule;

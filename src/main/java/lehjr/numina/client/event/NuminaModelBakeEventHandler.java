@@ -12,6 +12,7 @@ import net.minecraft.client.resources.model.ModelDebugName;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.client.resources.model.cuboid.ItemTransforms;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.sprite.TextureSlots;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextMap;
@@ -25,23 +26,30 @@ import net.neoforged.neoforge.client.model.obj.ObjLoader;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import net.neoforged.neoforge.client.model.standalone.UnbakedStandaloneModel;
 import org.jspecify.annotations.Nullable;
-import net.minecraft.client.resources.model.sprite.Material;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 @EventBusSubscriber(modid = NuminaConstants.MOD_ID, value = Dist.CLIENT)
 public class NuminaModelBakeEventHandler {
     private static final Set<Identifier> LOCATIONS = new HashSet<>();
+    private static final List<Runnable> LOCATION_PROVIDERS = new ArrayList<>();
     private static final Map<Identifier, StandaloneModelKey<OBJBakedCompositeModel>> KEYS = new HashMap<>();
+
+    public static void registerLocationProvider(Runnable provider) {
+        LOCATION_PROVIDERS.add(provider);
+    }
 
     @SubscribeEvent
     public static void onRegisterStandalone(ModelEvent.RegisterStandalone event) {
         LOCATIONS.clear();
         KEYS.clear();
         ModelSpecLoader.INSTANCE.parse();
+        LOCATION_PROVIDERS.forEach(Runnable::run);
 
         for (Identifier location : LOCATIONS) {
             StandaloneModelKey<OBJBakedCompositeModel> key = new StandaloneModelKey<>(() -> location.toString());
@@ -49,6 +57,7 @@ public class NuminaModelBakeEventHandler {
             event.register(key, new UnbakedObjCompositeModel(location));
         }
     }
+
 
     public static void addLocation(Identifier location) {
         LOCATIONS.add(location);
@@ -154,6 +163,5 @@ public class NuminaModelBakeEventHandler {
             var missingSprite = baker.materials().resolveSlot(slots, "particle", debugName).sprite();
             return new OBJBakedCompositeModel(missingSprite, bakedParts.build(), ItemTransforms.NO_TRANSFORMS);
         }
-
     }
 }

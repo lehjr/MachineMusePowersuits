@@ -28,8 +28,8 @@ import numina.common.loot.NuminaBlockLoot;
 import numina.common.loot.NuminaBlockTagProvider;
 import numina.common.recipes.NuminaRecipeGenerator;
 
-import java.util.Set;
 import java.util.List;
+import java.util.Set;
 
 @EventBusSubscriber(modid = NuminaConstants.MOD_ID)
 public class NuminaDataGenerator {

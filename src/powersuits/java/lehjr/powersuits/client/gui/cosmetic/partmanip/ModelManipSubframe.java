@@ -11,7 +11,6 @@ import lehjr.numina.common.capabilities.render.modelspec.NuminaModelSpecRegistry
 import lehjr.numina.common.capabilities.render.modelspec.PartSpecBase;
 import lehjr.numina.common.capabilities.render.modelspec.SpecBase;
 import lehjr.numina.common.capabilities.render.modelspec.SpecBinding;
-import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.constants.NuminaIcons;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.network.NuminaPackets;
@@ -25,7 +24,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import org.jspecify.annotations.NonNull;
 

@@ -8,7 +8,6 @@ import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.HeatUtils;
 import lehjr.numina.common.utils.TagUtils;
 import lehjr.powersuits.common.config.module.EnergyGenerationModuleConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;

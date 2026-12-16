@@ -9,7 +9,6 @@ import lehjr.numina.common.capabilities.module.toggleable.ToggleableModule;
 import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.powersuits.client.sound.MPSSoundDictionary;
 import lehjr.powersuits.common.config.module.MovementModuleConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;

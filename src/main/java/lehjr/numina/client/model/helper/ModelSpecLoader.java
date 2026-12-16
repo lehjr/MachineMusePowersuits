@@ -53,8 +53,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-
 import org.jspecify.annotations.Nullable;
+
 import java.io.BufferedReader;
 import java.util.HashMap;
 import java.util.Map;

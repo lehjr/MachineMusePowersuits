@@ -1,5 +1,7 @@
 package numina.client.model;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import lehjr.numina.client.render.item.NuminaArmorStandItemRenderer;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaBlocks;
@@ -20,9 +22,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 
 public class NuminaModelProvider extends ModelProvider {
 

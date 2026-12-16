@@ -17,9 +17,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-
-import javax.annotation.Nonnull;
 import org.jspecify.annotations.Nullable;
+
 import java.util.List;
 
 /**

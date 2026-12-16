@@ -9,6 +9,7 @@ import lehjr.numina.client.gui.frame.ScrollableFrame;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.client.gui.geometry.Rect;
 import lehjr.numina.common.base.NuminaLogger;
+import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.UnitMap;
 import lehjr.numina.common.constants.NuminaConstants;
@@ -238,12 +239,22 @@ public class ModuleTweakFrame extends ScrollableFrame {
                 y += 22;
             }
 
-            sliders.forEach(slider->{
+            sliders.forEach(slider -> {
                 slider.setValue(TagUtils.getDoubleOrZero(moduleTag, slider.id()));
-                slider.setOnUpdated(()-> {
-                    itemTarget.selectedType().ifPresent(type-> {
-                        NuminaPackets.sendToServer(new TweakRequestDoublePacketServerBound(type, ItemUtils.getRegistryName(pm.getModule()), slider.id(),
-                            slider.getValue()));
+                slider.setOnUpdated(() -> {
+                    itemTarget.selectedType().ifPresent(type -> {
+                        NuminaPackets.sendToServer(new TweakRequestDoublePacketServerBound(
+                            type,
+                            ItemUtils.getRegistryName(pm.getModule()),
+                            slider.id(),
+                            slider.getValue()
+                        ));
+                        // Update client-side module stack immediately so sliders & readouts respond in real time
+                        IModularItem modularItem = itemTarget.getModularItemCapability();
+                        if (modularItem != null && moduleTarget.getSelectedModule() != null) {
+                            int slot = moduleTarget.getSelectedModule().getInventorySlot();
+                            modularItem.setModuleDouble(slot, slider.id(), slider.getValue());
+                        }
                         moduleTarget.refreshModule();
                     });
                 });

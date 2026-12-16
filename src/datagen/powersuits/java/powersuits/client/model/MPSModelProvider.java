@@ -3,6 +3,8 @@ package powersuits.client.model;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.math.Quadrant;
+import lehjr.powersuits.client.render.item.LuxCapacitorSpecialRenderer;
+import lehjr.powersuits.client.render.item.PowerFistSpecialRenderer;
 import lehjr.powersuits.client.render.item.TinkerTableSpecialRenderer;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.registration.MPSBlocks;
@@ -19,6 +21,9 @@ import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.renderer.block.dispatch.VariantMutator;
+import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.SelectItemModel;
+import net.minecraft.client.renderer.item.properties.select.DisplayContext;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -26,13 +31,10 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import lehjr.powersuits.client.render.item.PowerFistSpecialRenderer;
-import net.minecraft.client.renderer.item.ItemModel;
-import net.minecraft.client.renderer.item.SelectItemModel;
-import net.minecraft.client.renderer.item.properties.select.DisplayContext;
-import net.minecraft.world.item.ItemDisplayContext;
+
 import java.util.List;
 
 public class MPSModelProvider extends ModelProvider {
@@ -98,6 +100,11 @@ public class MPSModelProvider extends ModelProvider {
             textures.addProperty("luxdark", MPSConstants.MOD_ID + ":block/luxdark");
             textures.addProperty("white", "numina:block/white");
             json.add("textures", textures);
+            JsonObject visibility = new JsonObject();
+            visibility.addProperty("lightBaseLower", true);
+            visibility.addProperty("lightBaseUpper", true);
+            visibility.addProperty("lightlens", false);
+            json.add("visibility", visibility);
             return json;
         });
 
@@ -168,7 +175,10 @@ public class MPSModelProvider extends ModelProvider {
             json.add("display", display);
             return json;
         });
-        itemModels.itemModelOutput.accept(luxItem, ItemModelUtils.plainModel(luxItemModelId));
+        itemModels.itemModelOutput.accept(
+            MPSItems.LUX_CAPACITOR_ITEM.get(),
+            ItemModelUtils.specialModel(luxItemModelId, new LuxCapacitorSpecialRenderer.Unbaked())
+        );
 
         // Plasma Ball Entity OBJ Model
         EntityType<?> plasmaBall = MPSEntities.PLASMA_BALL_ENTITY_TYPE.get();
@@ -304,7 +314,12 @@ public class MPSModelProvider extends ModelProvider {
             json.add("textures", textures);
             return json;
         });
-        itemModels.itemModelOutput.accept(luxModule, ItemModelUtils.plainModel(luxModuleModelId));
+//        itemModels.itemModelOutput.accept(luxModule, ItemModelUtils.plainModel(luxModuleModelId));
+        itemModels.itemModelOutput.accept(
+            MPSItems.LUX_CAPACITOR_MODULE.get(),
+            ItemModelUtils.specialModel(luxModuleModelId, new LuxCapacitorSpecialRenderer.Unbaked())
+        );
+
         // Vision
         this.basicItem(itemModels, MPSItems.BINOCULARS_MODULE.get(), "item/module/vision/binoculars");
         this.basicItem(itemModels, MPSItems.NIGHTVISION_MODULE.get(), "item/module/vision/night_vision");

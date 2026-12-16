@@ -53,7 +53,7 @@ public class LuxCapacitorEntity extends ThrowableProjectile implements IEntityWi
     }
 
     public Color getColor() {
-        return new Color(this.entityData.get(COLOR));
+        return Color.fromARGB(this.entityData.get(COLOR));
     }
 
     public void setUpEntity(LivingEntity shootingEntity, Color color) {

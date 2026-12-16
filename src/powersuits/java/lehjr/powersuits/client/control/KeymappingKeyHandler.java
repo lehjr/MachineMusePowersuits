@@ -15,7 +15,6 @@ import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.registration.MPSCapabilities;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Options;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -31,11 +30,9 @@ import net.neoforged.neoforge.client.settings.KeyModifier;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 public class KeymappingKeyHandler {
     public static final KeyMapping.Category MPS_CATEGORY = new KeyMapping.Category(
