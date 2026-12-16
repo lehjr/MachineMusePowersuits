@@ -3,10 +3,10 @@
   "minVersion": "0.8",
   "package": "lehjr.numina.mixin",
   "compatibilityLevel": "JAVA_17",
+  "refmap": "numina.refmap.json",
   "client": [
   ],
   "mixins": [
-    "common.item.MixinRangedWrapper",
     "common.item.MixinUseOnContext"
   ],
   "injectors": {

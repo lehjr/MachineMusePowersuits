@@ -40,7 +40,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.wrapper.RangedWrapper;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -80,15 +79,16 @@ public interface IModularItem extends IItemHandlerModifiable, IItemHandler {
      */
     int getTier();
 
-    void setRangedWrapperMap(Map<ModuleCategory, RangedWrapper> rangedWrappers);
+    void setRangedWrapperMap(Map<ModuleCategory, RangedRecord> rangedWrappers);
 
     /**
      * Ranged wrappers are used as a way of partitioning the storage so that some special purpose modules have a specific slot.
      * This is done as a way of mitigating performance issues of parsing the entire storage while having to perform related calculations
      * based on the presence of certain modules.
+     *
      * @return ranged wrapper
      */
-    Map<ModuleCategory, RangedWrapper> getRangedWrappers();
+    Map<ModuleCategory, RangedRecord> getRangedWrappers();
 
     boolean isModuleValidForPlacement(int slot, ItemStack module);
 

@@ -153,6 +153,7 @@ public class NuminaArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
                             if (partSpec instanceof JavaPartSpec) {
                                 ResourceLocation location = ((JavaPartSpec) partSpec).getTextureLocation();
                                 this.getParentModel().copyPropertiesTo(model);
+                                assert partSpec.getBinding().getTarget() != null;
                                 ModelPart part = partSpec.getBinding().getTarget().apply(model);
                                 poseStack.pushPose();
                                 if (part != null) {

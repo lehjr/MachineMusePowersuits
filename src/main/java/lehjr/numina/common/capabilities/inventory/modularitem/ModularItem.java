@@ -27,7 +27,6 @@
 package lehjr.numina.common.capabilities.inventory.modularitem;
 
 import com.mojang.datafixers.util.Pair;
-import lehjr.numina.common.base.Numina;
 import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.CapabilityUpdate;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
@@ -40,7 +39,6 @@ import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.constants.TagConstants;
 import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.TagUtils;
-import lehjr.numina.imixin.common.item.IMixinRangedWrapper;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -67,7 +65,7 @@ public class ModularItem extends ItemStackHandler implements IModularItem, Capab
     final boolean isTool;
     ItemStack modularItem;
     final int tier;
-    Map<ModuleCategory, RangedWrapper> rangedWrappers;
+    Map<ModuleCategory, RangedRecord> rangedWrappers;
     ModuleTarget target;
 
     public ModularItem(@Nonnull ItemStack modularItem, int tier, int size) {
@@ -105,12 +103,12 @@ public class ModularItem extends ItemStackHandler implements IModularItem, Capab
     }
 
     @Override
-    public Map<ModuleCategory, RangedWrapper> getRangedWrappers() {
+    public Map<ModuleCategory, RangedRecord> getRangedWrappers() {
         return rangedWrappers;
     }
 
     @Override
-    public void setRangedWrapperMap(Map<ModuleCategory, RangedWrapper> rangedWrappers) {
+    public void setRangedWrapperMap(Map<ModuleCategory, RangedRecord> rangedWrappers) {
         this.rangedWrappers = rangedWrappers;
     }
 
@@ -179,9 +177,9 @@ public class ModularItem extends ItemStackHandler implements IModularItem, Capab
     @Nullable
     @Override
     public Pair<Integer, Integer> getRangeForCategory(ModuleCategory category) {
-        RangedWrapper rangedWrapper = getRangedWrappers().get(category);
+        RangedRecord rangedWrapper = getRangedWrappers().get(category);
         if (rangedWrapper != null){
-            return ((IMixinRangedWrapper)rangedWrapper).numina$getRange();
+            return rangedWrapper.toPair();
         }
         return null;
     }
@@ -509,15 +507,15 @@ public class ModularItem extends ItemStackHandler implements IModularItem, Capab
             ModuleCategory category = pm == null ? ModuleCategory.NONE : pm.getCategory();
 
             // Specfic module type for limited modules
-            RangedWrapper wrapper = getRangedWrappers().get(category);
-            NuminaLogger.logDebug("wrapper: " + wrapper);
+            RangedRecord rangedRecord = getRangedWrappers().get(category);
+            NuminaLogger.logDebug("wrapper: " + rangedRecord);
             // fallback on generic type if null
-            if (wrapper == null) {
-                wrapper = getRangedWrappers().get(ModuleCategory.NONE);
+            if (rangedRecord == null) {
+                rangedRecord = getRangedWrappers().get(ModuleCategory.NONE);
             }
 
             // Note, not using the actual wrapper mechanics, just slot ranges
-            if (wrapper != null && ((IMixinRangedWrapper)wrapper).numina$contains(slot)) {
+            if (rangedRecord != null && rangedRecord.containsSlot(slot)) {
                 if (getStackInSlot(slot).is(module.getItem())) {
                     return 1;
                 }

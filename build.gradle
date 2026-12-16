@@ -288,6 +288,12 @@ legacyForge {
 
 configurations.dataAdditionalRuntimeClasspath.extendsFrom configurations.datagenNonMod
 
+mixin {
+    add sourceSets.main, 'numina.refmap.json'
+    config 'numina.mixins.json'
+}
+
+
 static void exclusiveRepo(RepositoryHandler handler, String url, Consumer<InclusiveRepositoryContentDescriptor> filterSetup) {
     handler.exclusiveContent {
         it.forRepositories(handler.maven {
@@ -326,6 +332,7 @@ dependencies {
     modCompileOnly("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
     modRuntimeOnly("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
     modRuntimeOnly("net.mezzdev.config:mezz_config-${minecraft_version}-forge:0.6.10")
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }
 
 def getManifestAttributes(String title) {

@@ -55,8 +55,4 @@ public class SpecBinding {
     public EquipmentSlot getSlot() {
         return slot;
     }
-
-    public String getItemState() {
-        return itemStateString;
-    }
 }
