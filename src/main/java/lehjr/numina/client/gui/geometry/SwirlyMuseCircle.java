@@ -3,6 +3,7 @@ package lehjr.numina.client.gui.geometry;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import lehjr.numina.common.math.Color;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -14,7 +15,7 @@ import org.jspecify.annotations.Nullable;
 import java.nio.FloatBuffer;
 
 public class SwirlyMuseCircle {
-    public static final float detail = 2;
+    public static final float detail = 32F;
     protected FloatBuffer points;
     protected FloatBuffer color;
     int numsegments;
@@ -53,7 +54,7 @@ public class SwirlyMuseCircle {
             pose,
             points.duplicate(),
             color.duplicate(),
-            1.0F / scale, // ~1px line thickness in screen space
+            1.0F / (scale * (float) Minecraft.getInstance().getWindow().getGuiScale()), // ~1px line thickness in screen space
             gfx.peekScissorStack(),
             bounds
         ));
@@ -98,20 +99,16 @@ public class SwirlyMuseCircle {
                 float x0 = xs[i], y0 = ys[i];
                 float x1 = xs[i + 1], y1 = ys[i + 1];
 
-                float dx = x1 - x0;
-                float dy = y1 - y0;
-                float len = (float) Math.hypot(dx, dy);
-                if (len < 1e-5F) {
-                    continue;
-                }
+                // Outward radial unit normal (circle is centered at 0,0 with radius = detail)
+                float nx0 = (x0 / detail) * halfThickness;
+                float ny0 = (y0 / detail) * halfThickness;
+                float nx1 = (x1 / detail) * halfThickness;
+                float ny1 = (y1 / detail) * halfThickness;
 
-                float nx = (-dy / len) * halfThickness;
-                float ny = (dx / len) * halfThickness;
-
-                consumer.addVertexWith2DPose(pose, x0 - nx, y0 - ny).setColor(rs[i], gs[i], bs[i], as[i]);
-                consumer.addVertexWith2DPose(pose, x0 + nx, y0 + ny).setColor(rs[i], gs[i], bs[i], as[i]);
-                consumer.addVertexWith2DPose(pose, x1 + nx, y1 + ny).setColor(rs[i + 1], gs[i + 1], bs[i + 1], as[i + 1]);
-                consumer.addVertexWith2DPose(pose, x1 - nx, y1 - ny).setColor(rs[i + 1], gs[i + 1], bs[i + 1], as[i + 1]);
+                consumer.addVertexWith2DPose(pose, x0 - nx0, y0 - ny0).setColor(rs[i], gs[i], bs[i], as[i]);
+                consumer.addVertexWith2DPose(pose, x0 + nx0, y0 + ny0).setColor(rs[i], gs[i], bs[i], as[i]);
+                consumer.addVertexWith2DPose(pose, x1 + nx1, y1 + ny1).setColor(rs[i + 1], gs[i + 1], bs[i + 1], as[i + 1]);
+                consumer.addVertexWith2DPose(pose, x1 - nx1, y1 - ny1).setColor(rs[i + 1], gs[i + 1], bs[i + 1], as[i + 1]);
             }
         }
 

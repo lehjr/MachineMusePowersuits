@@ -181,12 +181,21 @@ public final class NuminaGuiShapes {
             pts[i * 2 + 1] = y1 + dy * t + ny * offset;
         }
 
+        Matrix3x2f pose = new Matrix3x2f(gfx.pose());
+        ScreenRectangle paddedLocal = new ScreenRectangle(
+            bounds.left() - 2,
+            bounds.top() - 2,
+            bounds.width() + 4,
+            bounds.height() + 4
+        );
+        ScreenRectangle transformedBounds = paddedLocal.transformMaxBounds(pose);
+
         gfx.submitGuiElementRenderState(new LightningRenderState(
-            new Matrix3x2f(gfx.pose()),
+            pose,
             pts,
             color.getARGBInt(),
             thickness,
-            bounds,
+            transformedBounds,
             gfx.peekScissorStack()
         ));
     }
@@ -223,10 +232,11 @@ public final class NuminaGuiShapes {
                 float nx = -dy / len * half;
                 float ny = dx / len * half;
 
-                consumer.addVertexWith2DPose(pose, x1 + nx, y1 + ny).setColor(argb);
+                // Counter-clockwise (CCW) screen winding for RenderPipelines.GUI
                 consumer.addVertexWith2DPose(pose, x1 - nx, y1 - ny).setColor(argb);
-                consumer.addVertexWith2DPose(pose, x2 - nx, y2 - ny).setColor(argb);
+                consumer.addVertexWith2DPose(pose, x1 + nx, y1 + ny).setColor(argb);
                 consumer.addVertexWith2DPose(pose, x2 + nx, y2 + ny).setColor(argb);
+                consumer.addVertexWith2DPose(pose, x2 - nx, y2 - ny).setColor(argb);
             }
         }
     }

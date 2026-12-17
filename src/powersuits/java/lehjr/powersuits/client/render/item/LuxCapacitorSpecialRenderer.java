@@ -13,7 +13,6 @@ import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.TagUtils;
 import lehjr.powersuits.common.block.LuxCapacitorBlock;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.registration.MPSBlocks;
 import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.client.model.geom.builders.UVPair;
