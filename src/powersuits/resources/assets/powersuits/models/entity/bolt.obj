@@ -1,6 +1,4 @@
-# Blender v2.90.1 OBJ File: ''
-# www.blender.org
-mtllib bolt.mtl
+
 o Cube
 v 0.250000 0.062500 -0.062500
 v 0.250000 -0.062500 -0.062500

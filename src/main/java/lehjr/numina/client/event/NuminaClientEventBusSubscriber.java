@@ -33,7 +33,6 @@ import lehjr.numina.client.render.entity.NuminaArmorStandRenderer;
 import lehjr.numina.client.render.item.NuminaArmorLayer;
 import lehjr.numina.client.screen.ArmorStandScreen;
 import lehjr.numina.client.screen.ChargingBaseScreen;
-import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaEntities;
 import lehjr.numina.common.registration.NuminaMenus;

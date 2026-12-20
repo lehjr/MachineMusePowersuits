@@ -5,7 +5,6 @@ import lehjr.numina.common.capabilities.inventory.modularitem.RangedRecord;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.wrapper.RangedWrapper;
 
 import java.util.HashMap;
 import java.util.Map;

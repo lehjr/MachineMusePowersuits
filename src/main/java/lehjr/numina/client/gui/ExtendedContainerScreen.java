@@ -3,7 +3,6 @@ package lehjr.numina.client.gui;
 import lehjr.numina.client.gui.frame.IGuiFrame;
 import lehjr.numina.client.gui.geometry.IRect;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
-import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.container.slot.IHideableSlot;
 import lehjr.numina.common.container.slot.IIConProvider;
 import lehjr.numina.common.math.Color;

@@ -5,7 +5,6 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.recipe.ingredients.MinEnchantedIngredient;
 import lehjr.numina.common.registration.RecipeSerializersRegistry;
 import net.minecraft.advancements.Advancement;

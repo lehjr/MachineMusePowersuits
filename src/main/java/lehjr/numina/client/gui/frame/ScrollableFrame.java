@@ -1,11 +1,8 @@
 package lehjr.numina.client.gui.frame;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import lehjr.numina.client.gui.geometry.Rect;
-import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.utils.MathUtils;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nonnull;
 

@@ -39,7 +39,6 @@ import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.powersuits.common.config.module.HoeModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
-import lehjr.powersuits.common.registration.MPSItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;

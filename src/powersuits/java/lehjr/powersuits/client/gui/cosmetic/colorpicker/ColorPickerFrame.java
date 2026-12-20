@@ -35,7 +35,6 @@ import lehjr.numina.client.gui.frame.ModularItemSelectionFrame;
 import lehjr.numina.client.gui.frame.ScrollableFrame;
 import lehjr.numina.client.gui.geometry.IRect;
 import lehjr.numina.client.gui.geometry.Rect;
-import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.render.IModelSpec;
 import lehjr.numina.common.constants.TagConstants;
 import lehjr.numina.common.math.Color;

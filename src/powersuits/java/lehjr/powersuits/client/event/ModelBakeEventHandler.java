@@ -34,7 +34,6 @@ import lehjr.powersuits.client.model.helper.LuxCapHelper;
 import lehjr.powersuits.client.model.item.PowerFistModelWrapper;
 import lehjr.powersuits.client.render.item.MPSBEWLR;
 import lehjr.powersuits.common.constants.MPSConstants;
-import lehjr.powersuits.common.constants.MPSRegistryNames;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;

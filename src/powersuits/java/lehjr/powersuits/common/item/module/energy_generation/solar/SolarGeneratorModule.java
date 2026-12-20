@@ -36,7 +36,6 @@ import lehjr.numina.common.utils.HeatUtils;
 import lehjr.powersuits.common.config.module.EnergyGenerationModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
-import lehjr.powersuits.common.registration.MPSItems;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
@@ -46,9 +45,7 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.LazyOptional;
-import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class SolarGeneratorModule extends AbstractPowerModule {

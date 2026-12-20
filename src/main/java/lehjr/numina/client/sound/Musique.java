@@ -27,7 +27,6 @@
 package lehjr.numina.client.sound;
 
 import lehjr.numina.client.config.NuminaClientConfig;
-import lehjr.numina.common.base.NuminaLogger;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;

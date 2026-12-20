@@ -1,6 +1,5 @@
 package lehjr.powersuits.common.capability.armor;
 
-import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.heat.IHeatStorage;
 import lehjr.numina.common.capabilities.heat.ModularItemHeatWrapper;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;

@@ -27,7 +27,6 @@
 package lehjr.powersuits.common.item.module.environmental;
 
 import lehjr.numina.client.config.NuminaClientConfig;
-import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;

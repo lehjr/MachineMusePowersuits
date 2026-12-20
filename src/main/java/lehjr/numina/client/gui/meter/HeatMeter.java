@@ -3,7 +3,6 @@ package lehjr.numina.client.gui.meter;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import lehjr.numina.client.config.IMeterConfig;
-import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.utils.IconUtils;

@@ -26,7 +26,6 @@
 
 package lehjr.numina.common.capabilities.render.modelspec;
 
-import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.constants.TagConstants;
 import lehjr.numina.common.map.NuminaRegistry;
 import net.minecraft.core.NonNullList;
