@@ -463,8 +463,8 @@ void setGenericCurseArtifactData(UploadArtifact artifact, Provider changelog) {
     artifact.changelog = changelog
     artifact.changelogType = 'markdown'
     artifact.releaseType = release_type
-// Backport: Forge instead of NeoForge
     artifact.addModLoader('Forge')
+    artifact.addEnvironment('Client', 'Server')
     artifact.addJavaVersion("Java ${java_version}")
     artifact.addGameVersion(minecraft_version)
 }
@@ -490,7 +490,7 @@ if (System.getenv('MODRINTH_TOKEN') != null || project.hasProperty('modrinthToke
         } else {
             token = System.getenv('MODRINTH_TOKEN')
         }
-        projectId = 'Ce6I4WUE'
+        projectId = 'MRNzikxs'
         versionNumber = "${basicVersion}"
         versionType = "${release_type}"
         gameVersions.add("${minecraft_version}")
