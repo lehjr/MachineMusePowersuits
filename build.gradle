@@ -382,6 +382,10 @@ obfuscation {
     reobfuscate(powersuitsJar, sourceSets.powersuits)
 }
 
+tasks.named('build') {
+    dependsOn(tasks.named('reobfJar'), tasks.named('reobfPowersuitsJar'))
+}
+
 tasks.named('reobfPowersuitsJar', Jar) {
     archiveBaseName.set('ModularPowersuits')
     archiveClassifier.set('')
