@@ -490,7 +490,7 @@ if (System.getenv('CURSEFORGE_KEY') != null || project.hasProperty('curseforgeKe
         }
 
         //Secondary modules/projects
-        def powersuitsCfUpload = uploadSecondaryCurseProject(task, 345425, changelogFile, powersuitsJar)
+        def powersuitsCfUpload = uploadSecondaryCurseProject(task, 235442, changelogFile, powersuitsJar)
 
         doLast {
             //Note: Quiet is the level above warning but below error. We want these to show regardless of logging level
@@ -535,7 +535,7 @@ if (System.getenv('MODRINTH_TOKEN') != null || project.hasProperty('modrinthToke
         } else {
             token = System.getenv('MODRINTH_TOKEN')
         }
-        projectId = 'Ce6I4WUE'
+        projectId = "MRNzikxs"
         //Use the full "basic" version number rather than just mod version number so that if multiple releases end up happening due to bugs
         // then we don't run into conflicts in uploading
         //Note: The versionName is set to the versionNumber automatically
