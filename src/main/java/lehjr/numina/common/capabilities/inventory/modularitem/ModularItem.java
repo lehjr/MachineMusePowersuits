@@ -9,7 +9,6 @@ import lehjr.numina.common.capabilities.module.toggleable.IToggleableModule;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.TagUtils;
-import lehjr.numina.imixin.common.item.IMixinRangedWrapper;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -22,17 +21,15 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ComponentItemHandler;
-import net.neoforged.neoforge.items.wrapper.RangedWrapper;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 
 public class ModularItem extends ComponentItemHandler implements IModularItem {
     final boolean isTool;
     final int tier;
-    Map<ModuleCategory, RangedWrapper> rangedWrappers;
+    Map<ModuleCategory, RangedRecord> rangedWrappers;
 
     public ModularItem(ItemStack modularItem, int tier, int size) {
         this(modularItem, tier, size, false);
@@ -56,12 +53,12 @@ public class ModularItem extends ComponentItemHandler implements IModularItem {
     }
 
     @Override
-    public Map<ModuleCategory, RangedWrapper> getRangedWrappers() {
+    public Map<ModuleCategory, RangedRecord> getRangedWrappers() {
         return rangedWrappers;
     }
 
     @Override
-    public void setRangedWrapperMap(Map<ModuleCategory, RangedWrapper> rangedWrappersIn) {
+    public void setRangedWrapperMap(Map<ModuleCategory, RangedRecord> rangedWrappersIn) {
         this.rangedWrappers = rangedWrappersIn;
     }
 
@@ -130,9 +127,9 @@ public class ModularItem extends ComponentItemHandler implements IModularItem {
     @Nullable
     @Override
     public Pair<Integer, Integer> getRangeForCategory(ModuleCategory category) {
-        RangedWrapper rangedWrapper = getRangedWrappers().get(category);
-        if (rangedWrapper != null){
-            return ((IMixinRangedWrapper)rangedWrapper).numina$getRange();
+        RangedRecord rarangedRecord = getRangedWrappers().get(category);
+        if (rarangedRecord != null){
+            return rarangedRecord.toPair();
         }
         return null;
     }
@@ -161,7 +158,7 @@ public class ModularItem extends ComponentItemHandler implements IModularItem {
             ModuleCategory category = pm == null ? ModuleCategory.NONE : pm.getCategory();
 
             // Specfic module type for limited modules
-            RangedWrapper wrapper = getRangedWrappers().get(category);
+            RangedRecord wrapper = getRangedWrappers().get(category);
 //            NuminaLogger.logDebug("wrapper: " + wrapper);
             // fallback on generic type if null
             if (wrapper == null) {
@@ -169,7 +166,7 @@ public class ModularItem extends ComponentItemHandler implements IModularItem {
             }
 
             // Note, not using the actual wrapper mechanics, just slot ranges
-            if (wrapper != null && ((IMixinRangedWrapper)wrapper).numina$contains(slot)) {
+            if (wrapper != null && wrapper.containsSlot(slot)) {
                 if (getStackInSlot(slot).is(module.getItem())) {
                     return 1;
                 }

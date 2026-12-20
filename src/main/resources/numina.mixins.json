@@ -8,7 +8,6 @@
     },
     "mixins" : [
         "common.item.ItemStackDamageToEnergyDrainMixin",
-        "common.item.MixinRangedWrapper",
         "common.item.MixinUseOnContext",
         "common.recipe.SmithingMenuMixin"
     ]

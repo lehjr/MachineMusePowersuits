@@ -1,12 +1,12 @@
 package lehjr.powersuits.common.capabilities.armor;
 
 import lehjr.numina.common.capabilities.inventory.modularitem.ModularItem;
+import lehjr.numina.common.capabilities.inventory.modularitem.RangedRecord;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.utils.ItemUtils;
 import lehjr.powersuits.common.config.ArmorConfig;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.wrapper.RangedWrapper;
 
 import javax.annotation.Nonnull;
 import java.util.HashMap;
@@ -23,36 +23,36 @@ public class PowerArmorModularItemWrapper extends ModularItem {
         super(modularItem, tier, size);
         this.type = ItemUtils.getArmorType(modularItem);
         ArmorItem.Type type = ItemUtils.getArmorType(getModularItemStack());
-        Map<ModuleCategory, RangedWrapper> rangedWrapperMap = new HashMap<>();
+        Map<ModuleCategory, RangedRecord> rangedWrapperMap = new HashMap<>();
         int numSlots = getSlots();
 
         switch (type) {
             case HELMET -> {
 
                 // Note on ranged wrapper. The max slot is actually max plus 1.
-                rangedWrapperMap.put(ModuleCategory.ARMOR, new RangedWrapper(this, 0, 1));
+                rangedWrapperMap.put(ModuleCategory.ARMOR, new RangedRecord(0, 1));
                 if (numSlots > 1) {
-                    rangedWrapperMap.put(ModuleCategory.ENERGY_STORAGE, new RangedWrapper(this, 1, 2));
+                    rangedWrapperMap.put(ModuleCategory.ENERGY_STORAGE, new RangedRecord(1, 2));
                     if (numSlots > 2) {
-                        rangedWrapperMap.put(ModuleCategory.ENERGY_GENERATION, new RangedWrapper(this, 2, 3));
+                        rangedWrapperMap.put(ModuleCategory.ENERGY_GENERATION, new RangedRecord(2, 3));
                         if (numSlots > 3) {
-                            rangedWrapperMap.put(ModuleCategory.NONE, new RangedWrapper(this, 3, numSlots));
+                            rangedWrapperMap.put(ModuleCategory.NONE, new RangedRecord(3, numSlots));
                         }
                     }
                 }
                 setRangedWrapperMap(rangedWrapperMap);
             }
             case CHESTPLATE -> {
-                rangedWrapperMap.put(ModuleCategory.ARMOR, new RangedWrapper(this, 0, 1));
+                rangedWrapperMap.put(ModuleCategory.ARMOR, new RangedRecord(0, 1));
                 if (numSlots > 1) {
-                    rangedWrapperMap.put(ModuleCategory.ENERGY_STORAGE, new RangedWrapper(this, 1, 2));
+                    rangedWrapperMap.put(ModuleCategory.ENERGY_STORAGE, new RangedRecord(1, 2));
                     if (numSlots > 2) {
-                        rangedWrapperMap.put(ModuleCategory.ENERGY_GENERATION, new RangedWrapper(this, 2, 3));
+                        rangedWrapperMap.put(ModuleCategory.ENERGY_GENERATION, new RangedRecord(2, 3));
                         // TODO?: cooling system sub category?
                         if (numSlots > 3) {
-                            rangedWrapperMap.put(ModuleCategory.FLUID_STORAGE, new RangedWrapper(this, 3, 4));
+                            rangedWrapperMap.put(ModuleCategory.FLUID_STORAGE, new RangedRecord(3, 4));
                             if(numSlots > 4) {
-                                rangedWrapperMap.put(ModuleCategory.NONE, new RangedWrapper(this, 4, numSlots));
+                                rangedWrapperMap.put(ModuleCategory.NONE, new RangedRecord(4, numSlots));
                             }
                         }
                     }
@@ -61,13 +61,13 @@ public class PowerArmorModularItemWrapper extends ModularItem {
             }
 
             case LEGGINGS -> {
-                rangedWrapperMap.put(ModuleCategory.ARMOR, new RangedWrapper(this, 0, 1));
+                rangedWrapperMap.put(ModuleCategory.ARMOR, new RangedRecord(0, 1));
                 if (numSlots > 1) {
-                    rangedWrapperMap.put(ModuleCategory.ENERGY_STORAGE, new RangedWrapper(this, 1, 2));
+                    rangedWrapperMap.put(ModuleCategory.ENERGY_STORAGE, new RangedRecord(1, 2));
                     if (numSlots > 2) {
-                        rangedWrapperMap.put(ModuleCategory.ENERGY_GENERATION, new RangedWrapper(this, 2, 3));
+                        rangedWrapperMap.put(ModuleCategory.ENERGY_GENERATION, new RangedRecord(2, 3));
                         if (numSlots > 3) {
-                            rangedWrapperMap.put(ModuleCategory.NONE, new RangedWrapper(this, 3, numSlots));
+                            rangedWrapperMap.put(ModuleCategory.NONE, new RangedRecord(3, numSlots));
                         }
                     }
                 }
@@ -75,13 +75,13 @@ public class PowerArmorModularItemWrapper extends ModularItem {
             }
 
             case BOOTS -> {
-                rangedWrapperMap.put(ModuleCategory.ARMOR, new RangedWrapper(this, 0, 1));
+                rangedWrapperMap.put(ModuleCategory.ARMOR, new RangedRecord(0, 1));
                 if (numSlots > 1) {
-                    rangedWrapperMap.put(ModuleCategory.ENERGY_STORAGE, new RangedWrapper(this, 1, 2));
+                    rangedWrapperMap.put(ModuleCategory.ENERGY_STORAGE, new RangedRecord(1, 2));
                     if (numSlots > 2) {
-                        rangedWrapperMap.put(ModuleCategory.ENERGY_GENERATION, new RangedWrapper(this, 2, 3));
+                        rangedWrapperMap.put(ModuleCategory.ENERGY_GENERATION, new RangedRecord(2, 3));
                         if (numSlots > 3) {
-                            rangedWrapperMap.put(ModuleCategory.NONE, new RangedWrapper(this, 3, numSlots));
+                            rangedWrapperMap.put(ModuleCategory.NONE, new RangedRecord(3, numSlots));
                         }
                     }
                 }
