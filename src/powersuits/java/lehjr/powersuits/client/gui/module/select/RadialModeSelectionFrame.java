@@ -79,9 +79,10 @@ public class RadialModeSelectionFrame extends AbstractGuiFrame<DrawableTile> {
 
         //Switch to selected mode if mode changed
         if (mcmi != null && selectedModuleNew != null) {
-            // update to detect mode changes
             selectedModule = selectedModuleNew;
-            NuminaPackets.sendToServer(new ModeChangeRequestPacketServerBound(getSelectedModule().getInventorySlot()));
+            int newSlot = getSelectedModule().getInventorySlot();
+            mcmi.setActiveMode(newSlot);
+            NuminaPackets.sendToServer(new ModeChangeRequestPacketServerBound(newSlot));
             selectedModuleNew = null;
         }
     }

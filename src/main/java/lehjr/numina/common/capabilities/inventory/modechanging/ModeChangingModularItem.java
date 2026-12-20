@@ -66,7 +66,7 @@ import java.util.List;
  * Note that loops starting with 1 instead of 0 are intentional to skip power storage module in the first slot
  */
 public class ModeChangingModularItem extends ModularItem implements IModeChangingItem {
-    protected static int activeMode = -1;
+    protected int activeMode = -1;
 
     public ModeChangingModularItem(@Nonnull ItemStack modularItem, int tier, int size) {
         this(modularItem, tier, NonNullList.withSize(size, ItemStack.EMPTY));

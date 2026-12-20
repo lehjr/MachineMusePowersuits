@@ -451,7 +451,7 @@ if (System.getenv('CURSEFORGE_KEY') != null || project.hasProperty('curseforgeKe
                     'jei'
             )
         }
-        def powersuitsCfUpload = uploadSecondaryCurseProject(task, 345425, changelogFile, tasks.named('reobfPowersuitsJar'))
+        def powersuitsCfUpload = uploadSecondaryCurseProject(task, 235442, changelogFile, tasks.named('reobfPowersuitsJar'))
         doLast {
             logger.quiet('curseforge.com{}', (Object) mainCfUpload.curseFileId)
             logger.quiet('curseforge.com{}', (Object) powersuitsCfUpload.curseFileId)
