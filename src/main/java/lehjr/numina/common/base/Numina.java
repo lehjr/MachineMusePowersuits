@@ -71,9 +71,9 @@ public class Numina {
         // Register ourselves for server and other game events we are interested in
         MinecraftForge.EVENT_BUS.register(this);
         SoundDictionary.NUMINA_SOUND_EVENTS.register(modEventBus);
-
         RecipeSerializersRegistry.RECIPE_SERIALIZERS.register(modEventBus);
 
+        MinecraftForge.EVENT_BUS.register(PlayerUpdateHandler.class);
         MinecraftForge.EVENT_BUS.addListener(HarvestEventHandler::handleHarvestCheck);
         MinecraftForge.EVENT_BUS.addListener(HarvestEventHandler::handleBreakSpeed);
 
@@ -84,7 +84,6 @@ public class Numina {
     private void setup(final FMLCommonSetupEvent event) {
         NuminaPackets.registerNuminaPackets();
         NuminaIngredientTypes.regIngredients(event);
-        MinecraftForge.EVENT_BUS.register(new PlayerUpdateHandler());
     }
 
     @SubscribeEvent

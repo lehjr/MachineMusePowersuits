@@ -195,7 +195,6 @@ public class ModularItem extends ItemStackHandler implements IModularItem, Capab
         if (!isModuleValid(module)) {
             IPowerModule cap = getModuleCapability(module);
             if (cap == null) {
-//                NuminaLogger.logDebug("no capability for module");
                 return false;
             }
         }
@@ -489,16 +488,12 @@ public class ModularItem extends ItemStackHandler implements IModularItem, Capab
         if (module.isEmpty()) {
             return 1;
         }
-
-        NuminaLogger.logDebug("checking stack limit 1");
-
         if (isModuleValid(module)) {
             //  Check if the module is already in this slot instead of just blindly
             // checking if module is already installed somewhere. This is because this method will be called
             // on loading to check if the module is valid for the given slot.
             int isInstalled = findInstalledModule(module);
             if (isSlotValid(isInstalled) && isInstalled != slot) {
-                NuminaLogger.logDebug("module already installed in slot: " + isInstalled);
                 return 0;
             }
 
@@ -508,7 +503,6 @@ public class ModularItem extends ItemStackHandler implements IModularItem, Capab
 
             // Specfic module type for limited modules
             RangedRecord rangedRecord = getRangedWrappers().get(category);
-            NuminaLogger.logDebug("wrapper: " + rangedRecord);
             // fallback on generic type if null
             if (rangedRecord == null) {
                 rangedRecord = getRangedWrappers().get(ModuleCategory.NONE);
@@ -521,7 +515,6 @@ public class ModularItem extends ItemStackHandler implements IModularItem, Capab
                 }
                 return getStackInSlot(slot).isEmpty() ? 1: 0;
             }
-            NuminaLogger.logDebug("checking stack limit 2");
         }
         return 0;
     }

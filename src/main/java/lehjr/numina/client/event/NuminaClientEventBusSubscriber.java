@@ -137,7 +137,6 @@ public class NuminaClientEventBusSubscriber {
 
     @SubscribeEvent
     public static void onAddAdditional(ModelEvent.RegisterAdditional e) {
-        NuminaLogger.logDebug("adding additional models");
         ModelBakeEventHandler.onAddAdditional(e);
     }
 

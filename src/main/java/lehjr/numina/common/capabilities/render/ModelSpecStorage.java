@@ -53,8 +53,6 @@ public class ModelSpecStorage implements IModelSpec, INBTSerializable<CompoundTa
     @Override
     public CompoundTag setRenderTag(CompoundTag renderDataIn, String tagName) {
         CompoundTag itemTag = TagUtils.getMuseModularItemTag(itemStack);
-//        NuminaLogger.logDebug("ItemTag before: " + itemTag);
-//        NuminaLogger.logDebug("full tag data before: " + itemStack.serializeNBT());
         if (tagName != null) {
             if (Objects.equals(tagName, TagConstants.RENDER)) {
 //                NuminaLogger.logger.debug("Removing render tag");

@@ -329,7 +329,6 @@ public class ColorPickerFrame extends ScrollableFrame {
                 if (colorCol >= 0 && colorCol < colors().length) {
                     onSelectColor(colorCol);
                 } else if (colorCol == colors().length) {
-                    NuminaLogger.logger.debug("Adding color");
                     List<Integer> intList = Arrays.stream(getIntArray(getOrCreateColorTag())).boxed().collect(Collectors.toList());
                     intList.add(Color.WHITE.getARGBInt());
                     setColorTagMaybe(intList);

@@ -107,9 +107,6 @@ public class NuminaModelSpecRegistry extends NuminaRegistry<SpecBase> {
     public boolean addPart(PartSpecBase part) {
         try {
             String baseName = part.spec.getOwnName();
-
-            NuminaLogger.logDebug("adding part < " + part.partName +" > for model < " + baseName +" >" );
-
             SpecBase base = get(baseName);
             base.put(part, part.partName);
             return true;

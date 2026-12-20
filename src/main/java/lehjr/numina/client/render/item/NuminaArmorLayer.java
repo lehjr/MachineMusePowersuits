@@ -137,8 +137,6 @@ public class NuminaArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
                     for (CompoundTag tag : NBTTagAccessor.getValues(renderTag)) {
                         PartSpecBase partSpec = NuminaModelSpecRegistry.getInstance().getPart(tag);
                         if (partSpec != null) {
-//                                NuminaLogger.logDebug("partSpec class: " + partSpec.getClass());
-
                             int partColor;
                             int ix = partSpec.getColorIndex(tag);
                             // checks the range of the index to avoid errors OpenGL or crashing

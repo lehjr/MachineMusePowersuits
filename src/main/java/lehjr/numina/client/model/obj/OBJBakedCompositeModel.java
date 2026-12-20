@@ -53,14 +53,11 @@ public class OBJBakedCompositeModel implements IDynamicBakedModel {
 
     @Override
     public @NotNull List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, @NotNull RandomSource rand) {
-//        NuminaLogger.logDebug("OBJBakedCompositeModel getting quads and state is: " + state + ", this class: " + this.getClass());
         return IDynamicBakedModel.super.getQuads(state, side, rand);
     }
 
     @Override
     public @NotNull List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, @NotNull RandomSource rand, @NotNull ModelData extraData, @Nullable RenderType renderType) {
-//        NuminaLogger.logDebug("OBJBakedCompositeModel getting quads with extraData and state is: " + state + ", this class: " + this.getClass());
-
         ImmutableList.Builder<BakedQuad> builder = ImmutableList.builder();
         for (Map.Entry<String, OBJBakedPart> entry : bakedParts.entrySet()) {
             builder.addAll(entry.getValue().getQuads(state, side, rand, OBJPartData.getOBJPartData(extraData, entry.getKey()), renderType));
