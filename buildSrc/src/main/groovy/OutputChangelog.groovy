@@ -33,7 +33,7 @@ abstract class OutputChangelog extends DefaultTask {
     OutputChangelog(Provider<GrgitService> grgitService) {
         this.grgitService = grgitService
         usesService(grgitService)
-        releaseType = providerFactory.gradleProperty('release_type')
+        releaseType = providerFactory.gradleProperty('release_type').orElse('release')
         modVersion = providerFactory.gradleProperty('mod_version')
         currentCommit = providerFactory.environmentVariable('GIT_COMMIT')
         previousCommit = providerFactory.environmentVariable('GIT_PREVIOUS_SUCCESSFUL_COMMIT')
@@ -53,44 +53,50 @@ abstract class OutputChangelog extends DefaultTask {
 
     @TaskAction
     void execute() {
-        def generatedChangelog = 'Unable to generate changelog :('
+        String generatedChangelog = ''
 
-        if (currentCommit.isPresent() && previousCommit.isPresent()) {
-            generatedChangelog = ''
-            //Use the service to avoid eagerly instantiating the grgit instance, and only do so when we actually need it
-            // for usage in generating the changelog for either CF or Modrinth
-            def commits = grgitService.get().grgit.log {
-                range(previousCommit.get(), currentCommit.get())
-            }.reverse()
-            for (def commit : commits) {
-                //Use full message rather than short message to get any new lines, and trim it so that any trailing new lines
-                // get removed so that we don't end up with extra spaces
-                String message = commit.fullMessage.trim()
-                if (!message.startsWith('Merge branch') && !message.startsWith('Merge pull request') && !message.contains('[no-changelog]')) {
-                    //Ignore Merges and PR Merges
-                    message = message.replaceAll('#(\\d+)', { match ->//turn issues/prs into links (github currently supports prs being linked as issues)
-                        return "[${match[0]}](https://github.com/mekanism/Mekanism/issues/${match[1]})"
-                    }).replaceAll('\\n', '  \n\t')//convert new lines that are part of a commit message into new lines and a tab
-                    if (generatedChangelog != '') {
-                        //If this isn't the first commit prepend an extra newline
-                        generatedChangelog += '  \n'
-                    }
-                    generatedChangelog += "[${commit.getAbbreviatedId()}](https://github.com/mekanism/Mekanism/commit/${commit.id}) - ${message}"
+        try {
+            def grgit = grgitService.get().grgit
+            String endRev = currentCommit.getOrElse('HEAD')
+            String startRev = previousCommit.orNull
+
+            if (startRev == null) {
+                def tags = grgit.tag.list()
+                if (!tags.isEmpty()) {
+                    startRev = tags.last().name
                 }
             }
-            logger.lifecycle('Changelog generated')
+
+            def commits = (startRev != null
+                    ? grgit.log { range(startRev, endRev) }
+                    : grgit.log { maxCommits = 15 }
+            ).reverse()
+
+            for (def commit : commits) {
+                String message = commit.fullMessage.trim()
+                if (!message.startsWith('Merge branch') && !message.startsWith('Merge pull request') && !message.contains('[no-changelog]')) {
+                    message = message.replaceAll('\\n', '  \n\t')
+                    if (!generatedChangelog.isEmpty()) {
+                        generatedChangelog += '  \n'
+                    }
+                    generatedChangelog += "- `${commit.getAbbreviatedId()}` - ${message}"
+                }
+            }
+            logger.lifecycle('Changelog generated ({} commits)', commits.size())
+        } catch (Exception e) {
+            logger.warn('Could not read git history for changelog: {}', e.message)
+        }
+
+        if (generatedChangelog.isEmpty()) {
+            generatedChangelog = "Release ${modVersion.get()}"
         }
 
         if (releaseNotes.isPresent()) {
-            //Add any version specific changelog stuff
             generatedChangelog = releaseNotes.get().asFile.text + '\n\n' + generatedChangelog
         }
 
         if (releaseType.get() == 'alpha') {
-            //Add a warning at the top about what an alpha build means
-            generatedChangelog = 'Warning: Mekanism is currently in alpha, and is not recommended for widespread use in modpacks. There are likely to be game breaking bugs, ' +
-                    'and updating from one alpha to the next may cause various mekanism blocks to disappear/void their contents. While we will try to not have this happen/keep ' +
-                    'it to a minimum make sure to make backups. You can read more about the alpha state of this project [here](https://github.com/mekanism/Mekanism#alpha-status).\n\n' +
+            generatedChangelog = "Warning: This is an alpha build of Modular Powersuits / Numina. Make sure to back up your world before updating.\n\n" +
                     generatedChangelog
         }
 
