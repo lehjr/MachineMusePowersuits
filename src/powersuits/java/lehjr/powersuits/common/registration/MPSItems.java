@@ -8,6 +8,7 @@ import lehjr.powersuits.common.item.electric.tool.PowerFist;
 import lehjr.powersuits.common.item.module.armor.ArmorPlatingModule;
 import lehjr.powersuits.common.item.module.armor.EnergyShieldModule;
 import lehjr.powersuits.common.item.module.cosmetic.TransparentArmorModule;
+import lehjr.powersuits.common.item.module.energy_generation.KineticGeneratorModule;
 import lehjr.powersuits.common.item.module.energy_generation.solar.SolarGeneratorModule;
 import lehjr.powersuits.common.item.module.energy_generation.thermal.ThermalGeneratorModule;
 import lehjr.powersuits.common.item.module.environmental.*;
@@ -106,6 +107,10 @@ public class MPSItems {
     public static RegistryObject<Item> THERMAL_GENERATOR_MODULE_2 = MPS_ITEMS.register(MPSConstants.THERMAL_GENERATOR_MODULE_2.getPath(), ()-> new ThermalGeneratorModule(2));
     public static RegistryObject<Item> THERMAL_GENERATOR_MODULE_3 = MPS_ITEMS.register(MPSConstants.THERMAL_GENERATOR_MODULE_3.getPath(), ()-> new ThermalGeneratorModule(3));
     public static RegistryObject<Item> THERMAL_GENERATOR_MODULE_4 = MPS_ITEMS.register(MPSConstants.THERMAL_GENERATOR_MODULE_4.getPath(), ()-> new ThermalGeneratorModule(4));
+
+    // Kinetic
+    public static RegistryObject<Item> KINETIC_GENERATOR_MODULE = MPS_ITEMS.register(MPSConstants.KINETIC_GENERATOR_MODULE_1.getPath(), KineticGeneratorModule::new);
+
 
     // Solar --------------------------------------------------------------------------------------
     public static RegistryObject<Item> SOLAR_GENERATOR_MODULE_1 = MPS_ITEMS.register(MPSConstants.SOLAR_GENERATOR_MODULE_1.getPath(), ()-> new SolarGeneratorModule(1));

@@ -1,29 +1,3 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.powersuits.common.item.module.energy_generation;
 
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
@@ -33,6 +7,7 @@ import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
+import lehjr.powersuits.common.config.module.EnergyGenerationModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.Direction;
@@ -49,7 +24,7 @@ import javax.annotation.Nullable;
 public class KineticGeneratorModule extends AbstractPowerModule {
     @Nullable
     @Override
-    public ICapabilityProvider initCapabilities (ItemStack stack, @Nullable CompoundTag nbt){
+    public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
         return new CapProvider(stack);
     }
 
@@ -71,41 +46,25 @@ public class KineticGeneratorModule extends AbstractPowerModule {
         class Ticker extends PlayerTickModule {
             public Ticker(ItemStack module) {
                 super(module, ModuleCategory.ENERGY_GENERATION, ModuleTarget.LEGSONLY);
-                addBaseProperty(MPSConstants.ENERGY_GENERATION, 2000);
-                addTradeoffProperty(MPSConstants.ENERGY_GENERATED, MPSConstants.ENERGY_GENERATION, 6000, "FE");
-                addBaseProperty(NuminaConstants.MOVEMENT_RESISTANCE, 0.01F);
-                addTradeoffProperty(MPSConstants.ENERGY_GENERATED, NuminaConstants.MOVEMENT_RESISTANCE, 0.49F, "%");
+                addBaseProperty(MPSConstants.ENERGY_GENERATION, EnergyGenerationModuleConfig.kineticGeneratorModuleEnergyGenerationBase);
+                addTradeoffProperty(MPSConstants.ENERGY_GENERATED, MPSConstants.ENERGY_GENERATION, EnergyGenerationModuleConfig.kineticGeneratorModuleEnergyGenerationMultiplier, "FE");
+                addBaseProperty(NuminaConstants.MOVEMENT_RESISTANCE, EnergyGenerationModuleConfig.kineticGeneratorModuleMovementResistanceBase);
+                addTradeoffProperty(MPSConstants.ENERGY_GENERATED, NuminaConstants.MOVEMENT_RESISTANCE, EnergyGenerationModuleConfig.kineticGeneratorModuleMovementResistanceMultiplier, "%");
             }
 
             @Override
             public boolean onPlayerTickActive(Player player, Level level, ItemStack host, int moduleIndex) {
-                if (player.getAbilities().flying || player.isPassenger() || player.isFallFlying() || !player.onGround())
-                    return onPlayerTickInactive(player, level, host, moduleIndex);
+                if (level.isClientSide() || player.getAbilities().flying || player.isPassenger() || player.isFallFlying() || !player.onGround()) {
+                    return false;
+                }
 
-                // really hate running this check on every tick but needed for player speed adjustments
-                if (ElectricItemUtils.getPlayerEnergy(player) < ElectricItemUtils.getMaxPlayerEnergy(player)) {
-                    // server side
-                    if (!player.level().isClientSide &&
-                            // every 20 ticks
-                            (player.level().getGameTime() % 20) == 0 &&
-                            // player not jumping, flying, or riding
-                            player.onGround()) {
-                        double distance = player.walkDist - player.walkDistO;
-                        ElectricItemUtils.givePlayerEnergy(player, (int) (distance * 20 * applyPropertyModifiers(MPSConstants.ENERGY_GENERATION)));
+                if ((level.getGameTime() % 20) == 0 && ElectricItemUtils.getPlayerEnergy(player) < ElectricItemUtils.getMaxPlayerEnergy(player)) {
+                    double distance = Math.hypot(player.getX() - player.xo, player.getZ() - player.zo);
+                    if (distance > 0.001 && distance <= 2.0) {
+                        ElectricItemUtils.givePlayerEnergy(player, (int) (distance * 20 * applyPropertyModifiers(MPSConstants.ENERGY_GENERATION)), false);
                     }
                 }
                 return false;
-            }
-
-//            @Override
-//            public void onPlayerTickInactive(Player player, ItemStack itemStackIn) {
-//                // remove attribute modifier when not active
-//                getModule.removeTagKey("AttributeModifiers");
-//            }
-
-            @Override
-            public boolean onPlayerTickInactive(Player player, Level level, ItemStack host, int moduleIndex) {
-                return super.onPlayerTickInactive(player, level, host, moduleIndex);
             }
 
             @Override
@@ -120,7 +79,7 @@ public class KineticGeneratorModule extends AbstractPowerModule {
 
             @Override
             public boolean isAllowed() {
-                return true;
+                return EnergyGenerationModuleConfig.kineticGeneratorModuleIsAllowed;
             }
         }
 
