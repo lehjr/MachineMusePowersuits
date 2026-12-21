@@ -59,6 +59,15 @@ public class PowerFist extends AbstractElectricTool {
         return fallback;
     }
 
+    @Override
+    public float getDestroySpeed(ItemStack stack, BlockState state) {
+        IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(stack);
+        if (mci != null) {
+            return mci.getDestroySpeed(stack, state);
+        }
+        return super.getDestroySpeed(stack, state);
+    }
+
     /**
      * Called server side when a Block is destroyed using this Item. Return true to trigger the "Use Item" statistic.
      *
