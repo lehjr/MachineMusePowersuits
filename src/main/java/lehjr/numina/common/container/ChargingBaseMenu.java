@@ -34,12 +34,7 @@ public class ChargingBaseMenu extends AbstractContainerMenu {
             this.blockEntity = chargingBase;
 
             // slot 0
-            addSlot(new CategoryIconSlotItemHandler(chargingBase.getItems(), -1, SLOT, 79, 35, ModuleCategory.ENERGY_STORAGE) {
-                @Override
-                public @Nullable Identifier getNoItemIcon() {
-                    return NuminaSlotBackgrounds.ENERGY_STORAGE_ICON;
-                }
-            });
+            addSlot(new CategoryIconSlotItemHandler(chargingBase.getItems(), -1, SLOT, 79, 35, ModuleCategory.ENERGY_STORAGE));
 
             // Setup syncing of power from server to client so that the GUI can show the amount of power in the block
             // Unfortunatelly on a dedicated server ints are actually truncated to short so we need

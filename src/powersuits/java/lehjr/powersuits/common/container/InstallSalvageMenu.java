@@ -2,7 +2,6 @@ package lehjr.powersuits.common.container;
 
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
-import lehjr.numina.common.constants.NuminaSlotBackgrounds;
 import lehjr.numina.common.container.slot.CategoryIconSlotItemHandler;
 import lehjr.numina.common.container.slot.EquipmentIconSlotItemHandler;
 import lehjr.numina.common.container.slot.HideableSlotItemHandler;
@@ -10,14 +9,12 @@ import lehjr.numina.common.container.slot.IHideableSlot;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.MathUtils;
 import lehjr.powersuits.common.registration.MPSMenuTypes;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
 
 public class InstallSalvageMenu extends AbstractContainerMenu {
     EquipmentSlot slotType;
@@ -90,11 +87,6 @@ public class InstallSalvageMenu extends AbstractContainerMenu {
             if (MathUtils.isIntInRange(cap.getRangeForCategory(ModuleCategory.ARMOR), modularItemInvIndex)) {
                 // OFFHAND
                 addSlot(new EquipmentIconSlotItemHandler(cap, parentSlot, modularItemInvIndex, 178 + innercol * 18, 14 + innerrow * 18, EquipmentSlot.OFFHAND) {
-                    @Nullable
-                    @Override
-                    public Identifier getNoItemIcon() {
-                        return super.getNoItemIcon();
-                    }
 
                     @Override
                     public boolean mayPlace(ItemStack stack) {
@@ -114,13 +106,7 @@ public class InstallSalvageMenu extends AbstractContainerMenu {
                                 });
                             } else {
                                 addSlot(new HideableSlotItemHandler(cap, parentSlot, modularItemInvIndex, 178 + innercol * 18, 14 + innerrow * 18) {
-                                    @Override
-                                    @Nullable
-                                    public Identifier getNoItemIcon() {
-                                        return NuminaSlotBackgrounds.getIconSpriteForCategory(category);
-                                    }
-
-                                    @Override
+                                        @Override
                                     public boolean mayPlace(ItemStack stack) {
                                         return cap.isModuleValidForPlacement(finalModularItemInvIndex, stack);
                                     }
