@@ -44,6 +44,15 @@ public class PowerFist extends AbstractElectricTool {
     }
 
     @Override
+    public float getDestroySpeed(ItemStack stack, BlockState state) {
+        IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(stack);
+        if (mci != null) {
+            return mci.getDestroySpeed(stack, state);
+        }
+        return super.getDestroySpeed(stack, state);
+    }
+
+    @Override
     public boolean isDamageable(ItemStack stack) {
         return false;
     }
