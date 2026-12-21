@@ -28,11 +28,6 @@ public record SetSprintAssistDoubleAndDrainServerBound(double boost, int drainAm
                 packetBuffer.readInt());
     }
 
-    // probably not needed
-//    public static void sendToClient(ServerPlayer player, int value) {
-//        MPSPackets.CHANNEL_INSTANCE.send(PacketDistributor.PLAYER.with(() -> player),new SetSprintAssistDoubleClientBound(value), player);
-//    }
-
     public static void handle(SetSprintAssistDoubleAndDrainServerBound data, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();

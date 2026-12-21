@@ -49,7 +49,7 @@ import net.minecraftforge.common.util.LazyOptional;
 import javax.annotation.Nullable;
 
 public class SolarGeneratorModule extends AbstractPowerModule {
-    static int tier;
+    int tier;
     private SolarGeneratorModule(){
         tier = 0;
     }
@@ -61,17 +61,17 @@ public class SolarGeneratorModule extends AbstractPowerModule {
     @Nullable
     @Override
     public ICapabilityProvider initCapabilities (ItemStack stack, @Nullable CompoundTag nbt){
-        return new CapProvider(stack);
+        return new CapProvider(stack, tier);
     }
 
-    public class CapProvider implements ICapabilityProvider {
+    public static class CapProvider implements ICapabilityProvider {
         ItemStack module;
         private final SolarGeneratorTickingCapability ticker;
         private final LazyOptional<IPowerModule> powerModuleHolder;
 
-        public CapProvider(ItemStack module) {
+        public CapProvider(ItemStack module, int tier) {
             this.module = module;
-            this.ticker = new SolarGeneratorTickingCapability(module);
+            this.ticker = new SolarGeneratorTickingCapability(module, tier);
 
             powerModuleHolder = LazyOptional.of(() -> {
                 ticker.loadCapValues();
@@ -80,8 +80,10 @@ public class SolarGeneratorModule extends AbstractPowerModule {
         }
 
         public static class SolarGeneratorTickingCapability extends PlayerTickModule {
-            public SolarGeneratorTickingCapability(ItemStack module) {
+            int tier;
+            public SolarGeneratorTickingCapability(ItemStack module, int tier) {
                 super(module, ModuleCategory.ENERGY_GENERATION, ModuleTarget.HEADONLY);
+                this.tier = tier;
                 switch(tier) {
                     case 1-> {
                         addBaseProperty(MPSConstants.ENERGY_GENERATION_DAY, EnergyGenerationModuleConfig.solarGeneratorModule_1_energyGenerationDay, "FE");

@@ -38,10 +38,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class CoolantTankModule extends AbstractPowerModule {
-    static int tier;
-    private CoolantTankModule() {
-        tier = 0;
-    }
+    int tier;
 
     public CoolantTankModule(int tierIn) {
         tier = tierIn;
@@ -50,7 +47,7 @@ public class CoolantTankModule extends AbstractPowerModule {
     @Nullable
     @Override
     public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-        return new CapProvider(stack);
+        return new CapProvider(stack, tier);
     }
 
     public class CapProvider implements ICapabilityProvider {
@@ -59,9 +56,9 @@ public class CoolantTankModule extends AbstractPowerModule {
         private final LazyOptional<IPowerModule> powerModuleHolder;
         FluidHandlerItemStack fluidHandler;
 
-        public CapProvider(@Nonnull ItemStack module) {
+        public CapProvider(@Nonnull ItemStack module, int tier) {
             this.module = module;
-            this.ticker = new Ticker(module);
+            this.ticker = new Ticker(module, tier);
 
             powerModuleHolder = LazyOptional.of(() -> {
                 ticker.loadCapValues();
@@ -87,8 +84,10 @@ public class CoolantTankModule extends AbstractPowerModule {
         }
 
         public static class Ticker extends PlayerTickModule {
-            public Ticker(ItemStack module) {
+            int tier;
+            public Ticker(ItemStack module, int tier) {
                 super(module, ModuleCategory.FLUID_STORAGE, ModuleTarget.TORSOONLY);
+                this.tier = tier;
 
                 switch (tier) {
                     case 1 -> {

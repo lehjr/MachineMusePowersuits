@@ -31,11 +31,7 @@ import javax.annotation.Nullable;
  * 6:43 PM 4/23/13
  */
 public class ThermalGeneratorModule extends AbstractPowerModule {
-    static int tier;
-    private ThermalGeneratorModule() {
-        tier = 0;
-    }
-
+    int tier;
     public ThermalGeneratorModule(int tierIn) {
         tier = tierIn;
     }
@@ -43,7 +39,7 @@ public class ThermalGeneratorModule extends AbstractPowerModule {
     @Nullable
     @Override
     public ICapabilityProvider initCapabilities (ItemStack stack, @Nullable CompoundTag nbt){
-        return new CapProvider(stack);
+        return new CapProvider(stack, tier);
     }
 
     public static class CapProvider implements ICapabilityProvider {
@@ -51,9 +47,9 @@ public class ThermalGeneratorModule extends AbstractPowerModule {
         private final ThermalGeneratorTickingCapability ticker;
         private final LazyOptional<IPowerModule> powerModuleHolder;
 
-        public CapProvider(ItemStack module) {
+        public CapProvider(ItemStack module, int tier) {
             this.module = module;
-            this.ticker = new ThermalGeneratorTickingCapability(module);
+            this.ticker = new ThermalGeneratorTickingCapability(module, tier);
 
             powerModuleHolder = LazyOptional.of(() -> {
                 ticker.loadCapValues();
@@ -61,10 +57,11 @@ public class ThermalGeneratorModule extends AbstractPowerModule {
             });
         }
 
-
         public static class ThermalGeneratorTickingCapability extends PlayerTickModule {
-            public ThermalGeneratorTickingCapability(ItemStack module) {
+            int tier;
+            public ThermalGeneratorTickingCapability(ItemStack module, int tier) {
                 super(module, ModuleCategory.ENERGY_GENERATION, ModuleTarget.TORSOONLY);
+                this.tier = tier;
                 switch(tier) {
                     case 1 -> {
                         addBaseProperty(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_thermoelectricEnergyGeneration);

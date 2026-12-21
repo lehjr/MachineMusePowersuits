@@ -165,28 +165,29 @@ public class ElectricArmor extends ArmorItem {
                             }
                             knockbackResistance += pm.applyPropertyModifiers(MPSConstants.KNOCKBACK_RESISTANCE);
                             toughnessVal += pm.applyPropertyModifiers(MPSConstants.ARMOR_TOUGHNESS);
-
-//                            if(slot == EquipmentSlot.LEGS) {
-//                                pm.getModule().getAttributeModifiers(slotType).get(Attributes.MOVEMENT_SPEED).forEach(attributeModifier -> speed +=. getAndAdd(attributeModifier.getAmount()));
-//                                if (!pm.getModule().getAttributeModifiers(slotType).get(ForgeMod.STEP_HEIGHT_ADDITION.get()).isEmpty()) {
-//                                    stepHeight = 0.5F;
-//                                }
-//                            }
                         }
                     }
                 }
             }
-            if(slot == EquipmentSlot.LEGS) {
-                int index = iModularItem.findInstalledModule(MPSConstants.CLIMB_ASSIST_MODULE);
-                if (iModularItem.isSlotValid(index)) {
-                    IPowerModule pm = iModularItem.getModuleCapability(iModularItem.getStackInSlot(index));
+            if (slot == EquipmentSlot.LEGS) {
+                int climbIndex = iModularItem.findInstalledModule(MPSConstants.CLIMB_ASSIST_MODULE);
+                if (iModularItem.isSlotValid(climbIndex)) {
+                    IPowerModule pm = iModularItem.getModuleCapability(iModularItem.getStackInSlot(climbIndex));
                     if (pm != null && pm.isAllowed() && pm.isModuleOnline()) {
                         stepHeight = (float) pm.applyPropertyModifiers(MPSConstants.STEP_HEIGHT);
                     } else {
-                        stepHeight = 0.5F;
+                        stepHeight = 0.0F;
                     }
                 } else {
-                    stepHeight = 0.5F;
+                    stepHeight = 0.0F;
+                }
+
+                int sprintIndex = iModularItem.findInstalledModule(MPSConstants.SPRINT_ASSIST_MODULE);
+                if (iModularItem.isSlotValid(sprintIndex)) {
+                    IPowerModule pm = iModularItem.getModuleCapability(iModularItem.getStackInSlot(sprintIndex));
+                    if (pm != null && pm.isAllowed() && pm.isModuleOnline()) {
+                        speed = iModularItem.getModuleDouble(sprintIndex, MPSConstants.MOVEMENT_SPEED);
+                    }
                 }
             }
         }
@@ -213,137 +214,16 @@ public class ElectricArmor extends ArmorItem {
             builder.put(ForgeMod.STEP_HEIGHT_ADDITION.get(), new AttributeModifier(ARMOR_MODIFIERS[slot.getIndex()], ForgeMod.STEP_HEIGHT_ADDITION.getId().getNamespace(), stepHeight, AttributeModifier.Operation.ADDITION));
         }
 
-
         if (speed != 0 || movementResistance != 0) {
-            /*
-                --------------------------
-                kinetic gen max speed hit: 0.025 (total walking speed: 0.075) ( total running speed: 0.08775)
-                --------------------------
-
-                -----------------------
-                sprint max speed boost: 0.1625 ( total: 0.34125 )
-                ----------------------
-
-                walking max speed boost: 0.1 ( total: 0.2 )
-                -----------------------
-
-                vanilla walk speed:
-                -------------------
-                0.13
-
-                vanilla sprint speed:
-                ---------------------
-                0.1
-
-                resistance should be up to about 80% of walking speed or 0.08
-             */
-
-//            builder.put(Attributes.MOVEMENT_SPEED,
-//                    new AttributeModifier(ARMOR_MODIFIERS[slot.getIndex()],
-//                            Attributes.MOVEMENT_SPEED.getDescriptionId(),
-//                            (speed - movementResistance * 0.16), // up to 80% walking speed restriction
-//                            AttributeModifier.Operation.ADDITION));
+            builder.put(Attributes.MOVEMENT_SPEED,
+                    new AttributeModifier(ARMOR_MODIFIERS[slot.getIndex()],
+                            Attributes.MOVEMENT_SPEED.getDescriptionId(),
+                            (speed - movementResistance * 0.16),
+                            AttributeModifier.Operation.ADDITION));
         }
-
-//        if (swimBoost.get() > 0) {
-//            builder.put(ForgeMod.SWIM_SPEED.get(),
-//                    new AttributeModifier(ARMOR_MODIFIERS[slot.getIndex()],
-//                            ForgeMod.SWIM_SPEED.get().getDescriptionId(),
-//                            swimBoost.get(),
-//                            AttributeModifier.Operation.ADDITION));
-//        }
 
         return builder.build();
     }
-
-
-
-
-    //    /**
-//     * This will work for the vanilla slotType models. This will not work for high polly models due to how the rendering works
-//     *
-//     * @param armor
-//     * @param entity
-//     * @param equipmentSlotType
-//     * @param slotType
-//     * @return
-//     */
-//    @Nullable
-//    @Override
-//    public String getArmorTexture(ItemStack armor, Entity entity, EquipmentSlot equipmentSlotType, String slotType) {
-//        if (slotType == "overlay") { // this is to allow a tint to be applied tot the armor
-//            return NuminaConstants.BLANK_ARMOR_MODEL_PATH.toString();
-//        }
-//
-//        if (!equipmentSlotType.equals(armor.getEquipmentSlot())) {
-//            return NuminaConstants.BLANK_ARMOR_MODEL_PATH.toString();
-//        }
-//
-//        if (entity instanceof LivingEntity) {
-//            if (armor.getCapability(ForgeCapabilities.ITEM_HANDLER)
-//                    .filter(IModularItem.class::isInstance)
-//                    .map(IModularItem.class::cast)
-//                    .map(iItemHandler -> iItemHandler.isModuleOnline(MPSRegistryNames.TRANSPARENT_ARMOR_MODULE)).orElse(false)) {
-//                return NuminaConstants.BLANK_ARMOR_MODEL_PATH.toString();
-//            }
-//        }
-//
-//        return armor.getCapability(NuminaCapabilities.RENDER)
-//                .filter(IArmorModelSpecNBT.class::isInstance)
-//                .map(IArmorModelSpecNBT.class::cast)
-//                .map(spec -> {
-//                    if (spec.getSpecList() == SpecType.NONE) {
-//                        return NuminaConstants.BLANK_ARMOR_MODEL_PATH.toString();
-//                    }
-//
-//                    if (spec.getRenderTag() != null && spec.getRenderTag().isEmpty()) {
-//                        return NuminaConstants.BLANK_ARMOR_MODEL_PATH.toString();
-//                    }
-//                    return spec.getArmorTexture().toString();
-//                })
-//                .orElse(TextureAtlas.LOCATION_BLOCKS.toString());
-//    }
-
-//    @Override
-//    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-//        consumer.accept(new IClientItemExtensions() {
-//            @Override
-//            public @NotNull HumanoidModel<?> getHumanoidArmorModel(LivingEntity livingEntity, ItemStack itemStack, EquipmentSlot armorSlot, HumanoidModel<?> _default) {
-//                return itemStack.getCapability(NuminaCapabilities.RENDER).map(spec -> {
-//                    CompoundTag renderTag = spec.getRenderTag();
-//                    EquipmentSlot slot = Mob.getEquipmentSlotForItem(itemStack);
-//                    /** sets up default spec tags. A tag with all parts disabled should still have a color tag rather than being empty or null */
-//                    if ((renderTag == null || renderTag.isEmpty()) && livingEntity == Minecraft.getInstance().player && armorSlot == slot) {
-//                        renderTag = spec.getDefaultRenderTag();
-//                        if (renderTag != null && !renderTag.isEmpty()) {
-//                            spec.setRenderTag(renderTag, TagConstants.RENDER);
-//                            NuminaPackets.CHANNEL_INSTANCE.sendToServer(new CosmeticInfoPacket(armorSlot, TagConstants.RENDER, renderTag));
-//                        }
-//                    }
-//
-//                    /** Armor skin uses vanilla model, but returning _default for EnumSpecType.NONE renders a garbage model */
-//                    if (spec.getRenderTag() != null && (spec.getSpecList() == SpecType.ARMOR_SKIN)) {
-//                        return _default;
-//                    }
-//
-//                    HumanoidModel model = ArmorModelInstance.getInstance();
-//                    ItemStack chestplate = ItemUtils.getItemFromEntitySlot(livingEntity, EquipmentSlot.CHEST);
-//                    if (chestplate.getCapability(ForgeCapabilities.ITEM_HANDLER)
-//                            .filter(IModularItem.class::isInstance)
-//                            .map(IModularItem.class::cast)
-//                            .map(iItemHandler -> iItemHandler.isModuleOnline(MPSRegistryNames.ACTIVE_CAMOUFLAGE_MODULE)).orElse(false)) {
-//                        ((HighPolyArmor) model).setVisibleSection(null);
-//                    } else {
-//                        if (renderTag != null) {
-//                            ((HighPolyArmor) model).setVisibleSection(slot);
-//                            ((HighPolyArmor) model).setRenderSpec(renderTag);
-//                        }
-//                    }
-//                    return model;
-//                }).orElse(_default);
-//            }
-//        });
-//    }
 
     @Override
     public boolean makesPiglinsNeutral(ItemStack stack, LivingEntity wearer) {
