@@ -28,7 +28,7 @@
 //
 //import lehjr.numina.common.base.NuminaLogger;
 //import lehjr.numina.common.capabilities.render.modelspec.*;
-//import lehjr.numina.common.constants.TagConstants;
+//import lehjr.numina.common.constants.ModuleProperties;
 //import lehjr.powersuits.common.item.electric.armor.AbstractElectricItemArmor;
 //import lehjr.powersuits.common.item.electric.tool.PowerFist;
 //import net.minecraft.nbt.CompoundTag;
@@ -137,13 +137,13 @@
 //
 //        CompoundTag nbt = new CompoundTag();
 //        for (CompoundTag elem : prefArray) {
-//            nbt.put(elem.getString(TagConstants.MODEL) + "." + elem.getString(TagConstants.PART), elem);
+//            nbt.put(elem.getString(ModuleProperties.MODEL) + "." + elem.getString(ModuleProperties.PART), elem);
 //        }
 //
 //        if (!specList.isEmpty())
-//            nbt.put(TagConstants.SPECLIST, specList);
+//            nbt.put(ModuleProperties.SPECLIST, specList);
 //
-//        nbt.put(TagConstants.COLORS, new IntArrayTag(colors));
+//        nbt.put(ModuleProperties.COLORS, new IntArrayTag(colors));
 //
 //        return nbt;
 //    }

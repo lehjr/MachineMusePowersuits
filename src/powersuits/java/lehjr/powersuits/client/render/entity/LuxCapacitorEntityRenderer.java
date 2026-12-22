@@ -27,7 +27,7 @@
 package lehjr.powersuits.client.render.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import lehjr.numina.common.constants.TagConstants;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.math.Color;
 import lehjr.powersuits.common.constants.MPSRegistryNames;
 import lehjr.powersuits.common.entity.LuxCapacitorEntity;
@@ -66,7 +66,7 @@ public class LuxCapacitorEntityRenderer extends EntityRenderer<LuxCapacitorEntit
     ItemStack getStack(Color color) {
         ItemStack stack = new ItemStack(ForgeRegistries.ITEMS.getValue(MPSRegistryNames.LUX_CAPACITOR));
         CompoundTag nbt = stack.getOrCreateTag();
-        nbt.putInt(TagConstants.COLOR, color.getARGBInt());
+        nbt.putInt(ModuleProperties.COLOR, color.getARGBInt());
         return stack;
     }
 

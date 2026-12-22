@@ -29,7 +29,7 @@ package lehjr.powersuits.common.blockentity;
 
 import lehjr.numina.common.capabilities.render.color.ColorStorage;
 import lehjr.numina.common.capabilities.render.color.IColorTag;
-import lehjr.numina.common.constants.TagConstants;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.powersuits.client.model.helper.LuxCapHelper;
@@ -95,7 +95,7 @@ public class LuxCapacitorBlockEntity extends BlockEntity {
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        colorStorage.deserializeNBT((IntTag) tag.get(TagConstants.COLOR));
+        colorStorage.deserializeNBT((IntTag) tag.get(ModuleProperties.COLOR));
     }
 
     @Override
@@ -110,7 +110,7 @@ public class LuxCapacitorBlockEntity extends BlockEntity {
     }
 
     public CompoundTag save(CompoundTag tag) {
-        tag.put(TagConstants.COLOR, colorStorage.serializeNBT());
+        tag.put(ModuleProperties.COLOR, colorStorage.serializeNBT());
         return tag;
     }
 

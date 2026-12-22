@@ -29,7 +29,7 @@ package lehjr.numina.common.capabilities.module.toggleable;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.powermodule.PowerModule;
-import lehjr.numina.common.constants.TagConstants;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.TagUtils;
 import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
@@ -42,14 +42,14 @@ public abstract class ToggleableModule extends PowerModule implements IToggleabl
 
     public ToggleableModule(ItemStack module, ModuleCategory category, ModuleTarget target) {
         super(module, category, target);
-        online = TagUtils.getModularItemBoolean(module, TagConstants.TAG_ONLINE);
+        online = TagUtils.getModularItemBoolean(module, ModuleProperties.TAG_ONLINE);
     }
 
     @Override
     public void loadCapValues() {
         final CompoundTag tag = TagUtils.getModuleTag(module);
-        if (tag.contains(TagConstants.TAG_ONLINE, Tag.TAG_BYTE)) {
-            deserializeNBT((ByteTag) tag.get(TagConstants.TAG_ONLINE));
+        if (tag.contains(ModuleProperties.TAG_ONLINE, Tag.TAG_BYTE)) {
+            deserializeNBT((ByteTag) tag.get(ModuleProperties.TAG_ONLINE));
         }
     }
 
@@ -71,11 +71,11 @@ public abstract class ToggleableModule extends PowerModule implements IToggleabl
 
     @Override
     public void onValueChanged() {
-        TagUtils.setModuleBoolean(module, TagConstants.TAG_ONLINE, online);
+        TagUtils.setModuleBoolean(module, ModuleProperties.TAG_ONLINE, online);
     }
 
     @Override
     public boolean isModuleOnline() {
-        return TagUtils.getModuleBoolean(module, TagConstants.TAG_ONLINE);
+        return TagUtils.getModuleBoolean(module, ModuleProperties.TAG_ONLINE);
     }
 }

@@ -26,6 +26,7 @@
 
 package lehjr.powersuits.common.constants;
 
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.utils.StringUtils;
 import net.minecraft.resources.ResourceLocation;
@@ -63,8 +64,8 @@ public class MPSConstants {
     public static final String POWER = "power";
     public static final String DIAMETER ="diameter";
 
-    public static final String HARVEST_SPEED_BASE = NuminaConstants.HARVEST_SPEED + BASE;
-    public static final String HARVEST_SPEED_OVERCLOCK_MULTIPLIER = NuminaConstants.HARVEST_SPEED + OVERCLOCK_MULTIPLIER;
+    public static final String HARVEST_SPEED_BASE = ModuleProperties.HARVEST_SPEED + BASE;
+    public static final String HARVEST_SPEED_OVERCLOCK_MULTIPLIER = ModuleProperties.HARVEST_SPEED + OVERCLOCK_MULTIPLIER;
 
     public static final String ENERGY_CONSUMPTION_POWER_BASE = ENERGY_CONSUMPTION + StringUtils.capitalize(POWER) + BASE;
     public static final String ENERGY_CONSUMPTION_POWER_MULTIPLIER = ENERGY_CONSUMPTION + StringUtils.capitalize(POWER) + MULTIPLIER;

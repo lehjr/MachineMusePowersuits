@@ -28,7 +28,7 @@ package lehjr.powersuits.client.model.block;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import lehjr.numina.client.model.obj.OBJBakedCompositeModel;
-import lehjr.numina.common.constants.TagConstants;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.powersuits.client.model.helper.LuxCapHelper;
@@ -162,8 +162,8 @@ public class LuxCapacitorModelWrapper extends BakedModelWrapper<OBJBakedComposit
         public BakedModel resolve(BakedModel model, ItemStack stack, @Nullable ClientLevel worldIn, @Nullable LivingEntity entityIn,  int pSeed) {
 //            Color color;
             // this one is just for the launched item
-            if (stack.hasTag() && stack.getTag().contains(TagConstants.COLOR, Tag.TAG_INT)) {
-                color = new Color( stack.getTag().getInt(TagConstants.COLOR));
+            if (stack.hasTag() && stack.getTag().contains(ModuleProperties.COLOR, Tag.TAG_INT)) {
+                color = new Color( stack.getTag().getInt(ModuleProperties.COLOR));
                 // this is for the active icon
             } else {
                 color = stack.getCapability(NuminaCapabilities.Module.POWER_MODULE).map(pm -> {

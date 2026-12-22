@@ -32,6 +32,7 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.rightclick.IRightClickModule;
 import lehjr.numina.common.capabilities.module.toggleable.ToggleableModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
@@ -99,7 +100,7 @@ public class ShearsModule extends AbstractPowerModule {
             public BlockBreaker(ItemStack module) {
                 super(module, ModuleCategory.TOOL, ModuleTarget.TOOLONLY);
                 addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, ToolModuleConfig.shearsModuleEnergyConsumptionBase, "FE");
-                addBaseProperty(NuminaConstants.HARVEST_SPEED, ToolModuleConfig.shearsModuleEnergyHarvestSpeedBase, "x");
+                addBaseProperty(ModuleProperties.HARVEST_SPEED, ToolModuleConfig.shearsModuleEnergyHarvestSpeedBase, "x");
             }
 
             @Override
@@ -143,7 +144,7 @@ public class ShearsModule extends AbstractPowerModule {
 
             @Override
             public void handleBreakSpeed(PlayerEvent.BreakSpeed event) {
-                event.setNewSpeed((float) (event.getNewSpeed() * applyPropertyModifiers(NuminaConstants.HARVEST_SPEED)));
+                event.setNewSpeed((float) (event.getNewSpeed() * applyPropertyModifiers(ModuleProperties.HARVEST_SPEED)));
             }
 
             @Override

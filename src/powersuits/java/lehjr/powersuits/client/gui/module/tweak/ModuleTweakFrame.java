@@ -38,7 +38,7 @@ import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.UnitMap;
 import lehjr.numina.common.constants.NuminaConstants;
-import lehjr.numina.common.constants.TagConstants;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.packets.serverbound.TweakRequestDoublePacketServerBound;
 import lehjr.numina.common.utils.ItemUtils;
@@ -139,7 +139,7 @@ public class ModuleTweakFrame extends ScrollableFrame {
             String formattedValue = StringUtils.formatNumberFromUnits(property.getValue(), getUnit(name));
             double valueWidth = StringUtils.getStringWidth(formattedValue);
             double allowedNameWidth = width() - valueWidth - margin * 2;
-            List<Component> namesList = StringUtils.wrapComponentToLength(Component.translatable(TagConstants.MODULE_TRADEOFF_PREFIX + name), (int)allowedNameWidth);
+            List<Component> namesList = StringUtils.wrapComponentToLength(Component.translatable(ModuleProperties.MODULE_TRADEOFF_PREFIX + name), (int)allowedNameWidth);
 
             for (int i = 0; i < namesList.size(); i++) {
                 StringUtils.drawLeftAlignedShadowedString(gfx, namesList.get(i), left() + margin, nexty + 9 * i);
@@ -223,6 +223,7 @@ public class ModuleTweakFrame extends ScrollableFrame {
                 String translationString = NuminaConstants.MODULE_TRADEOFF_PREFIX + tweak;
                 Component translation = Component.translatable(translationString);
                 if(translationString.equals(translation.getString())) {
+                    System.out.println("missing translation: " + translationString);
                     NuminaLogger.logDebug("missing translation: " + translationString);
                 }
 

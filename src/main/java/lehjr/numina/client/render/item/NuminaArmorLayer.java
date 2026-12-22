@@ -39,7 +39,7 @@ import lehjr.numina.common.capabilities.render.modelspec.NuminaModelSpecRegistry
 import lehjr.numina.common.capabilities.render.modelspec.ObjPartSpec;
 import lehjr.numina.common.capabilities.render.modelspec.PartSpecBase;
 import lehjr.numina.common.constants.NuminaConstants;
-import lehjr.numina.common.constants.TagConstants;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.tags.NBTTagAccessor;
@@ -126,7 +126,7 @@ public class NuminaArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
                 CompoundTag renderTag = renderCapability.getRenderTagOrDefault();
 
                 if (renderTag != null && !renderTag.isEmpty()) {
-                    int[] colors = renderTag.getIntArray(TagConstants.COLORS);
+                    int[] colors = renderTag.getIntArray(ModuleProperties.COLORS);
                     if (colors.length == 0) {
                         colors = new int[]{Color.WHITE.getARGBInt()};
                     }
@@ -170,7 +170,7 @@ public class NuminaArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
                                 HighPolyArmor highPolyArmor = ArmorModelInstance.getInstance();
                                 highPolyArmor.copyPropertiesFrom(getParentModel());
                                 VertexConsumer consumer = bufferSource.getBuffer((RenderType.entityTranslucentCull(InventoryMenu.BLOCK_ATLAS)));
-                                highPolyArmor.renderToBuffer((ObjPartSpec) partSpec, tag, poseStack, consumer, glow ? NuminaConstants.FULL_BRIGHTNESS : packedLight, OverlayTexture.NO_OVERLAY, color);
+                                highPolyArmor.renderToBuffer((ObjPartSpec) partSpec, tag, poseStack, consumer, glow ? LightTexture.FULL_BRIGHT : packedLight, OverlayTexture.NO_OVERLAY, color);
 
                                 if (transform != Transformation.identity()) {
                                     poseStack.popPose();

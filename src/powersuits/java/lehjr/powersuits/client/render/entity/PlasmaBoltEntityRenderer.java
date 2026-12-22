@@ -1,29 +1,3 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.powersuits.client.render.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -92,14 +66,14 @@ public class PlasmaBoltEntityRenderer extends EntityRenderer<PlasmaBallEntity> {
          */
         matrixStackIn.scale(scale, scale, scale);
 
-        // Lightning renderer // seems to be working?
+        // Lightning renderer
         for (int i = 0; i < 9; i++) {
-            double angle1 = (Math.random() * 2 * Math.PI);
-            double angle2 = (Math.random() * 2 * Math.PI);
-            double angle3 = (Math.random() * 2 * Math.PI);
-            IconUtils.INSTANCE.getIcon().lightning.drawLightning(bufferIn, matrixStackIn,
-                    (float)(Math.cos(angle1) * 0.5), (float)(Math.sin(angle1) * 0.5), (float)(Math.cos(angle3) * 0.5),
-                    (float) (Math.cos(angle2) * 5), (float)(Math.sin(angle2) * 5), (float)(Math.sin(angle3) * 5),
+            double angle1 = Math.random() * 2 * Math.PI;
+            double angle2 = Math.random() * 2 * Math.PI;
+            double angle3 = Math.random() * 2 * Math.PI;
+            drawLightning(bufferIn, matrixStackIn,
+                    (float) (Math.cos(angle1) * 0.5), (float) (Math.sin(angle1) * 0.5), (float) (Math.cos(angle3) * 0.5),
+                    (float) (Math.cos(angle2) * 5), (float) (Math.sin(angle2) * 5), (float) (Math.sin(angle3) * 5),
                     new Color(1F, 1F, 1F, 0.9F));
         }
 
@@ -113,6 +87,55 @@ public class PlasmaBoltEntityRenderer extends EntityRenderer<PlasmaBallEntity> {
             renderPlasmaBall(matrixStackIn, bufferIn, (float) (1+timeScale)*scalFactor,color4.withAlpha(0.75F));
         }
         matrixStackIn.popPose();
+    }
+
+    public static void drawLightning(
+            MultiBufferSource bufferIn,
+            PoseStack poseStack,
+            float x1, float y1, float z1,
+            float x2, float y2, float z2,
+            Color color
+    ) {
+        int segments = 6;
+        float[] px = new float[segments + 1];
+        float[] py = new float[segments + 1];
+        float[] pz = new float[segments + 1];
+
+        px[0] = x1;
+        py[0] = y1;
+        pz[0] = z1;
+        px[segments] = x2;
+        py[segments] = y2;
+        pz[segments] = z2;
+
+        float jitter = 0.25F;
+        for (int i = 1; i < segments; i++) {
+            float t = (float) i / segments;
+            px[i] = x1 + (x2 - x1) * t + (float) ((Math.random() - 0.5) * jitter);
+            py[i] = y1 + (y2 - y1) * t + (float) ((Math.random() - 0.5) * jitter);
+            pz[i] = z1 + (z2 - z1) * t + (float) ((Math.random() - 0.5) * jitter);
+        }
+
+        int argb = color.getARGBInt();
+        float halfWidth = 0.04F;
+        var matrix = poseStack.last().pose();
+        VertexConsumer vertexConsumer = bufferIn.getBuffer(RenderType.lightning());
+
+        for (int i = 0; i < segments; i++) {
+            float ax = px[i], ay = py[i], az = pz[i];
+            float bx = px[i + 1], by = py[i + 1], bz = pz[i + 1];
+
+            // Perpendicular ribbon quads in XY and XZ so the bolt has thickness from any angle
+            vertexConsumer.vertex(matrix, ax - halfWidth, ay, az).color(argb).endVertex();
+            vertexConsumer.vertex(matrix, ax + halfWidth, ay, az).color(argb).endVertex();
+            vertexConsumer.vertex(matrix, bx + halfWidth, by, bz).color(argb).endVertex();
+            vertexConsumer.vertex(matrix, bx - halfWidth, by, bz).color(argb).endVertex();
+
+            vertexConsumer.vertex(matrix, ax, ay - halfWidth, az).color(argb).endVertex();
+            vertexConsumer.vertex(matrix, ax, ay + halfWidth, az).color(argb).endVertex();
+            vertexConsumer.vertex(matrix, bx, by + halfWidth, bz).color(argb).endVertex();
+            vertexConsumer.vertex(matrix, bx, by - halfWidth, bz).color(argb).endVertex();
+        }
     }
 
     static void renderPlasmaBall(PoseStack matrixStackIn, MultiBufferSource bufferIn, float scale, Color color) {

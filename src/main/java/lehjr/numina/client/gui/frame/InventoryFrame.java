@@ -33,6 +33,7 @@ import lehjr.numina.client.gui.geometry.IDrawableRect;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.client.gui.geometry.Rect;
 import lehjr.numina.common.constants.NuminaConstants;
+import lehjr.numina.common.constants.NuminaSlotBackgrounds;
 import lehjr.numina.common.container.slot.IHideableSlot;
 import lehjr.numina.common.utils.IconUtils;
 import lehjr.numina.common.utils.MathUtils;
@@ -252,7 +253,7 @@ public abstract class InventoryFrame extends ScrollableFrame implements IContain
 
 
     class SlotRect extends Rect implements IDrawableRect {
-        public final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(NuminaConstants.MOD_ID, "textures/gui/container/slot_rect.png");
+
         float zLevel = 0;
         int slot;
 
@@ -265,7 +266,7 @@ public abstract class InventoryFrame extends ScrollableFrame implements IContain
         public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.setShaderTexture(0, BACKGROUND);
+            RenderSystem.setShaderTexture(0, NuminaSlotBackgrounds.SLOT_BACKGROUND);
             IconUtils.blit(gfx.pose(), (float)left(), (float)top(), this.getZLevel(), 0, 0, (float)width(), (float)height(), 18, 18);
         }
 

@@ -28,16 +28,16 @@ package lehjr.numina.common.capabilities.module.toggleable;
 
 import lehjr.numina.common.capabilities.CapabilityUpdate;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
-import lehjr.numina.common.constants.TagConstants;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.TagUtils;
 
 public interface IToggleableModule extends IPowerModule, CapabilityUpdate {
     default void toggleModule(boolean online) {
-        TagUtils.setModuleBoolean(getModule(), TagConstants.TAG_ONLINE, online);
+        TagUtils.setModuleBoolean(getModule(), ModuleProperties.TAG_ONLINE, online);
     }
 
     @Override
     default boolean isModuleOnline() {
-        return TagUtils.getModuleBoolean(getModule(), TagConstants.TAG_ONLINE);
+        return TagUtils.getModuleBoolean(getModule(), ModuleProperties.TAG_ONLINE);
     }
 }

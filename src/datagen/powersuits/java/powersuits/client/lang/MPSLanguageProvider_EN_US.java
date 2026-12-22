@@ -93,16 +93,9 @@ public class MPSLanguageProvider_EN_US extends AbstractLangageProviderMPS {
         add(MPSItems.SOLAR_GENERATOR_MODULE_4.get(), "Solar Generator 4");
         addItemDescriptions(MPSItems.SOLAR_GENERATOR_MODULE_4.get(), "Let the sun power your adventures.");
 
-
-        // High Efficiency Solar Generator -------------------------------------------------------------
-//        add(MPSItems.ADVANCED_SOLAR_GENERATOR_MODULE.get(), "High Efficiency Solar Generator");
-//
-//        addItemDescriptions(MPSItems.ADVANCED_SOLAR_GENERATOR_MODULE.get(), "A solar generator with 3 times the power generation of the standard solar generator.");
-
         // Kinetic Generator ---------------------------------------------------------------------------
-//        add(MPSItems.KINETIC_GENERATOR_MODULE.get(), "Kinetic Generator");
-//
-//        addItemDescriptions(MPSItems.KINETIC_GENERATOR_MODULE.get(), "Generate power with your movement.");
+        add(MPSItems.KINETIC_GENERATOR_MODULE.get(), "Kinetic Generator");
+        addItemDescriptions(MPSItems.KINETIC_GENERATOR_MODULE.get(), "Generate power with your movement.");
 
         // Thermal Generator ---------------------------------------------------------------------------
         add(MPSItems.THERMAL_GENERATOR_MODULE_1.get(), "Thermal Generator 1");

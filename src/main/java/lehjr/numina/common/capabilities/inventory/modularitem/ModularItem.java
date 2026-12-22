@@ -35,7 +35,7 @@ import lehjr.numina.common.capabilities.module.thruster.IThruster;
 import lehjr.numina.common.capabilities.module.tickable.IPlayerTickModule;
 import lehjr.numina.common.capabilities.module.toggleable.IToggleableModule;
 import lehjr.numina.common.constants.NuminaConstants;
-import lehjr.numina.common.constants.TagConstants;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.TagUtils;
 import net.minecraft.core.NonNullList;
@@ -471,7 +471,7 @@ public class ModularItem extends ItemStackHandler implements IModularItem, Capab
         for(int i = 0; i < getSlots(); i++) {
             IPowerModule pm = getModuleCapability(getStackInSlot(i));
             if(pm != null && pm.isAllowed() && pm.isModuleOnline()) {
-                movementResistance += pm.applyPropertyModifiers(NuminaConstants.MOVEMENT_RESISTANCE);
+                movementResistance += pm.applyPropertyModifiers(ModuleProperties.MOVEMENT_RESISTANCE);
             }
         }
         return movementResistance;
@@ -523,19 +523,19 @@ public class ModularItem extends ItemStackHandler implements IModularItem, Capab
     @Override
     protected void onContentsChanged(final int slot) {
         super.onContentsChanged(slot);
-//        modularItem.addTagElement(TagConstants.TAG_MODULE_SETTINGS, serializeNBT());
-        modularItem.addTagElement(TagConstants.TAG_ITEM_PREFIX, serializeNBT());
+//        modularItem.addTagElement(ModuleProperties.TAG_MODULE_SETTINGS, serializeNBT());
+        modularItem.addTagElement(ModuleProperties.TAG_ITEM_PREFIX, serializeNBT());
     }
 
     @Override
     public void loadCapValues() {
         final CompoundTag nbt = getModularItemStack().getOrCreateTag();
-        if (nbt.contains(TagConstants.TAG_MODULE_SETTINGS, Tag.TAG_COMPOUND)) {
-            nbt.put(TagConstants.TAG_ITEM_PREFIX, Objects.requireNonNull(nbt.get(TagConstants.TAG_MODULE_SETTINGS)));
-            nbt.remove(TagConstants.TAG_MODULE_SETTINGS);
+        if (nbt.contains(ModuleProperties.TAG_MODULE_SETTINGS, Tag.TAG_COMPOUND)) {
+            nbt.put(ModuleProperties.TAG_ITEM_PREFIX, Objects.requireNonNull(nbt.get(ModuleProperties.TAG_MODULE_SETTINGS)));
+            nbt.remove(ModuleProperties.TAG_MODULE_SETTINGS);
         }
-        if(nbt.contains(TagConstants.TAG_ITEM_PREFIX)) {
-            deserializeNBT((CompoundTag) nbt.get(TagConstants.TAG_ITEM_PREFIX));
+        if(nbt.contains(ModuleProperties.TAG_ITEM_PREFIX)) {
+            deserializeNBT((CompoundTag) nbt.get(ModuleProperties.TAG_ITEM_PREFIX));
         }
     }
 

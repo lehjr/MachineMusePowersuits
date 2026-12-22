@@ -42,13 +42,6 @@ public class HideableSlotItemHandler extends SlotItemHandler implements IHideabl
         this.index = index;
     }
 
-    public HideableSlotItemHandler(IItemHandler itemHandler, int parent, int index, int xPosition, int yPosition, boolean isEnabled) {
-        super(itemHandler, index, xPosition, yPosition);
-        this.parentSlot = parent;
-        this.isEnabled = isEnabled;
-        this.index = index;
-    }
-
     public int getIndex() {
         return index;
     }

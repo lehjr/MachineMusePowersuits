@@ -27,16 +27,15 @@
 package lehjr.numina.client.event;
 
 
-import lehjr.numina.client.gui.NuminaIcons;
 import lehjr.numina.client.overlay.ModeChangingIconOverlay;
 import lehjr.numina.client.render.entity.NuminaArmorStandRenderer;
 import lehjr.numina.client.render.item.NuminaArmorLayer;
 import lehjr.numina.client.screen.ArmorStandScreen;
 import lehjr.numina.client.screen.ChargingBaseScreen;
+import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaEntities;
 import lehjr.numina.common.registration.NuminaMenus;
-import lehjr.numina.common.utils.IconUtils;
 import net.forge.client.NuminaObjLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -47,14 +46,19 @@ import net.minecraft.client.renderer.entity.layers.ElytraLayer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.*;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 
 import javax.annotation.Nullable;
 import java.util.Map;
@@ -69,12 +73,6 @@ public class NuminaClientEventBusSubscriber {
     @SubscribeEvent
     public static void registerKeyBinding(RegisterKeyMappingsEvent event) {
         event.register(NuminaFOVUpdateEventHandler.fovToggleKey.get());
-    }
-
-    @SubscribeEvent
-    public static void onRegisterReloadListenerEvent(RegisterClientReloadListenersEvent event) {
-        NuminaIcons icon = IconUtils.getIcon();
-        event.registerReloadListener(icon.getSpriteUploader());
     }
 
     @SubscribeEvent

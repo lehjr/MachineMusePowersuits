@@ -206,6 +206,8 @@ public class MPSItemModelProvider extends AbstractItemModelProvider {
         this.basicItem(MPSItems.TRANSPARENT_ARMOR_MODULE.get(), "item/module/cosmetic/transparent_armor");
 
         // Energy Generation --------------------------------------------------------------------------
+        this.basicItem(MPSItems.KINETIC_GENERATOR_MODULE.get(), "item/module/energy/generation/generator.kinetic");
+
         // Thermal
         this.basicItem(MPSItems.THERMAL_GENERATOR_MODULE_1.get(), "item/module/energy/generation/thermalgenerator1");
         this.basicItem(MPSItems.THERMAL_GENERATOR_MODULE_2.get(), "item/module/energy/generation/thermalgenerator2");

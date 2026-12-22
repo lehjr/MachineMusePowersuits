@@ -32,7 +32,7 @@ import lehjr.numina.common.capabilities.module.enhancement.IMiningEnhancementMod
 import lehjr.numina.common.capabilities.module.externalitems.IOtherModItemsAsModules;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.rightclick.IRightClickModule;
-import lehjr.numina.common.constants.TagConstants;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.packets.serverbound.ModeChangeRequestPacketServerBound;
 import lehjr.numina.common.registration.NuminaCapabilities;
@@ -358,15 +358,15 @@ public class ModeChangingModularItem extends ModularItem implements IModeChangin
         CompoundTag tag =  super.serializeNBT();
         int mode = getActiveMode();
         if (mode != -1) {
-            tag.putInt(TagConstants.MODE, mode);
+            tag.putInt(ModuleProperties.MODE, mode);
         }
         return tag;
     }
 
     @Override
     public void deserializeNBT(CompoundTag nbt) {
-        if (nbt.contains(TagConstants.MODE, Tag.TAG_INT)) {
-            activeMode = nbt.getInt(TagConstants.MODE);
+        if (nbt.contains(ModuleProperties.MODE, Tag.TAG_INT)) {
+            activeMode = nbt.getInt(ModuleProperties.MODE);
         }
         super.deserializeNBT(nbt);
     }

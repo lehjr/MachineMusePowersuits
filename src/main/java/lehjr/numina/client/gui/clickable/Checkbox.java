@@ -26,24 +26,20 @@
 
 package lehjr.numina.client.gui.clickable;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import lehjr.numina.client.gui.NuminaIcons;
 import lehjr.numina.client.gui.geometry.IDrawable;
 import lehjr.numina.client.gui.geometry.IDrawableRect;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.client.gui.geometry.Rect;
+import lehjr.numina.common.constants.NuminaIcons;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.utils.StringUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 
 public class Checkbox extends Clickable {
-    private static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("textures/gui/checkbox.png");
     private final boolean showLabel;
     protected boolean isChecked;
     protected CheckboxTile tile;
@@ -141,22 +137,21 @@ public class Checkbox extends Clickable {
 
         @Override
         public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-//            ShaderInstance oldShader = RenderSystem.getShader();
-            RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
-            RenderSystem.enableBlend();
-            NuminaIcons.DrawableIcon.renderTextureWithColor(TEXTURE, gfx.pose(),
-                    left(), right(), top(), bottom(), getZLevel(),
-                    // int uWidth, int vHeight,
-                    20, 20,
-                    // image start x (xOffset)
-                    Checkbox.this.containsPoint(mouseX, mouseY) ? 20 : 0.0F,
-                    // image start y (yOffset)
-                    isChecked() ? 20 : 0.0F,
-                    // textureWidth, textureHeight
-                    64, 64,
-                    Color.WHITE);
-            RenderSystem.disableBlend();
-//            RenderSystem.setShader(() -> oldShader);
+            int uOffset = Checkbox.this.containsPoint(mouseX, mouseY) ? 20 : 0;
+            int vOffset = isChecked() ? 20 : 0;
+            gfx.blit(
+                    NuminaIcons.checkmark,
+                    (int) left(),
+                    (int) top(),
+                    (int) width(),
+                    (int) height(),
+                    uOffset,
+                    vOffset,
+                    20,
+                    20,
+                    64,
+                    64
+            );
         }
 
         @Override

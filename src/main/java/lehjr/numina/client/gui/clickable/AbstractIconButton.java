@@ -1,23 +1,23 @@
 package lehjr.numina.client.gui.clickable;
 
-import lehjr.numina.client.gui.NuminaIcons;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
+import net.minecraft.resources.ResourceLocation;
 
 public abstract class AbstractIconButton extends Clickable {
-    NuminaIcons.DrawableIcon icon;
+    ResourceLocation icon;
 
-    public AbstractIconButton(NuminaIcons.DrawableIcon icon, double width, double height, double leftPos, double topPos) {
+    public AbstractIconButton(ResourceLocation icon, double width, double height, double leftPos, double topPos) {
         this(icon, new MusePoint2D(width, height), new MusePoint2D(leftPos, topPos));
     }
 
-    public AbstractIconButton(NuminaIcons.DrawableIcon icon, MusePoint2D wh, MusePoint2D ul) {
+    public AbstractIconButton(ResourceLocation icon, MusePoint2D wh, MusePoint2D ul) {
         super(ul, wh);
         this.icon = icon;
         super.setWH(wh);
         super.setUL(ul);
     }
 
-    public NuminaIcons.DrawableIcon getIcon() {
+    public ResourceLocation getIcon() {
         return icon;
     }
 }

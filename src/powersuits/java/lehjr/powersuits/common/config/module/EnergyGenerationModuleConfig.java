@@ -1,5 +1,6 @@
 package lehjr.powersuits.common.config.module;
 
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraftforge.common.ForgeConfigSpec;
@@ -67,8 +68,8 @@ public class EnergyGenerationModuleConfig {
     private static final ForgeConfigSpec.BooleanValue KINETIC_ENERGY_GENERATOR_MODULE__IS_ALLOWED = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
     private static final ForgeConfigSpec.DoubleValue KINETIC_ENERGY_GENERATOR_MODULE__ENERGY_GENERATION_BASE = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(MPSConstants.ENERGY_GENERATION + MPSConstants.BASE, 2000D, 0, 100000D);
     private static final ForgeConfigSpec.DoubleValue KINETIC_ENERGY_GENERATOR_MODULE__ENERGY_GENERATION_MULTIPLIER = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(MPSConstants.ENERGY_GENERATION + MPSConstants.MULTIPLIER, 6000D, 0, 100000D);
-    private static final ForgeConfigSpec.DoubleValue KINETIC_ENERGY_GENERATOR_MODULE__MOVEMENT_RESISTANCE_BASE = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(NuminaConstants.MOVEMENT_RESISTANCE + MPSConstants.BASE, 0.01D, 0, 1.0D);
-    private static final ForgeConfigSpec.DoubleValue KINETIC_ENERGY_GENERATOR_MODULE__MOVEMENT_RESISTANCE_MULTIPLIER = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(NuminaConstants.MOVEMENT_RESISTANCE + MPSConstants.MULTIPLIER, 0.49D, 0, 1.0D);
+    private static final ForgeConfigSpec.DoubleValue KINETIC_ENERGY_GENERATOR_MODULE__MOVEMENT_RESISTANCE_BASE = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(ModuleProperties.MOVEMENT_RESISTANCE + MPSConstants.BASE, 0.01D, 0, 1.0D);
+    private static final ForgeConfigSpec.DoubleValue KINETIC_ENERGY_GENERATOR_MODULE__MOVEMENT_RESISTANCE_MULTIPLIER = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(ModuleProperties.MOVEMENT_RESISTANCE + MPSConstants.MULTIPLIER, 0.49D, 0, 1.0D);
 
     // Solar Generators ---------------------------------------------------------------------------
     private static final ForgeConfigSpec.Builder SOLAR_ENERGY_GENERATOR_MODULE_1__BUILDER = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.pop(2).push("Solar_Generators").push("Solar_Energy_Generator_Module_1");

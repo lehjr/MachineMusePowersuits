@@ -31,8 +31,6 @@ import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.MatrixUtil;
-import lehjr.numina.client.gui.NuminaIcons;
-import lehjr.numina.client.gui.NuminaSpriteUploader;
 import lehjr.numina.client.gui.geometry.SwirlyMuseCircle;
 import lehjr.numina.common.math.Color;
 import net.minecraft.client.Minecraft;
@@ -67,17 +65,6 @@ import java.util.List;
 
 public enum IconUtils {
     INSTANCE;
-    private NuminaIcons icon;
-
-    public static NuminaIcons getIcon() {
-        if (INSTANCE.icon == null) {
-            Minecraft minecraft = Minecraft.getInstance();
-            TextureManager textureManager = minecraft.getTextureManager();
-            NuminaSpriteUploader spriteUploader = new NuminaSpriteUploader(textureManager);
-            INSTANCE.icon = new NuminaIcons(spriteUploader);
-        }
-        return INSTANCE.icon;
-    }
 
     public static TextureAtlasSprite getMissingIcon() {
         return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(MissingTextureAtlasSprite.getLocation());

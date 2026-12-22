@@ -3,7 +3,7 @@ package lehjr.powersuits.client.render.item;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
-import lehjr.numina.common.constants.TagConstants;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.tags.NBTTagAccessor;
@@ -113,7 +113,7 @@ public class MPSBEWLR extends BlockEntityWithoutLevelRenderer {
                 VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucentCull(PowerFistModel2.TEXTURE));
 
                 if (renderTag != null && !renderTag.isEmpty()) {
-                    int[] colors = renderTag.getIntArray(TagConstants.COLORS);
+                    int[] colors = renderTag.getIntArray(ModuleProperties.COLORS);
 
                     if (colors.length == 0) {
                         colors = new int[]{Color.WHITE.getARGBInt()};

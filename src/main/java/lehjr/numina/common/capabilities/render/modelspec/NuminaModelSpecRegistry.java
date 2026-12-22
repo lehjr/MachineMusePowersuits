@@ -26,7 +26,7 @@
 
 package lehjr.numina.common.capabilities.render.modelspec;
 
-import lehjr.numina.common.constants.TagConstants;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.map.NuminaRegistry;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -91,12 +91,12 @@ public class NuminaModelSpecRegistry extends NuminaRegistry<SpecBase> {
     }
 
     public SpecBase getModel(CompoundTag nbt) {
-        return get(nbt.getString(TagConstants.MODEL));
+        return get(nbt.getString(ModuleProperties.MODEL));
     }
 
     public PartSpecBase getPart(CompoundTag nbt, SpecBase model) {
         if (model == null) return null;
-        return model.get(nbt.getString(TagConstants.PART));
+        return model.get(nbt.getString(ModuleProperties.PART));
     }
 
     public PartSpecBase getPart(CompoundTag nbt) {

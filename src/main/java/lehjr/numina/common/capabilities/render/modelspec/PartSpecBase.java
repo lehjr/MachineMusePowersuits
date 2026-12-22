@@ -26,7 +26,7 @@
 
 package lehjr.numina.common.capabilities.render.modelspec;
 
-import lehjr.numina.common.constants.TagConstants;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.math.Color;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -90,12 +90,12 @@ public abstract class PartSpecBase {
     }
 
     public boolean getGlow(CompoundTag nbt) {
-        return nbt.contains(TagConstants.GLOW) ? nbt.getBoolean(TagConstants.GLOW) : this.defaultglow;
+        return nbt.contains(ModuleProperties.GLOW) ? nbt.getBoolean(ModuleProperties.GLOW) : this.defaultglow;
     }
 
     public void setGlow(CompoundTag nbt, boolean g) {
-        if (g == this.defaultglow) nbt.remove(TagConstants.GLOW);
-        else nbt.putBoolean(TagConstants.GLOW, g);
+        if (g == this.defaultglow) nbt.remove(ModuleProperties.GLOW);
+        else nbt.putBoolean(ModuleProperties.GLOW, g);
     }
 
     public boolean isForHand(HumanoidArm arm, LivingEntity entity) {
@@ -114,14 +114,14 @@ public abstract class PartSpecBase {
     }
 
     public int getColorIndex(CompoundTag nbt) {
-        return nbt.contains(TagConstants.COLOUR_INDEX) ? nbt.getInt(TagConstants.COLOUR_INDEX) : this.defaultcolorindex;
+        return nbt.contains(ModuleProperties.COLOUR_INDEX) ? nbt.getInt(ModuleProperties.COLOUR_INDEX) : this.defaultcolorindex;
     }
 
     public void setColorIndex(CompoundTag nbt, int c) {
         if (c == this.defaultcolorindex) {
-            nbt.remove(TagConstants.COLOUR_INDEX);
+            nbt.remove(ModuleProperties.COLOUR_INDEX);
         } else {
-            nbt.putInt(TagConstants.COLOUR_INDEX, c);
+            nbt.putInt(ModuleProperties.COLOUR_INDEX, c);
         }
     }
 
@@ -131,11 +131,11 @@ public abstract class PartSpecBase {
     }
 
     public void setModel(CompoundTag nbt, String modelname) {
-        nbt.putString(TagConstants.MODEL, modelname);
+        nbt.putString(ModuleProperties.MODEL, modelname);
     }
 
     public void setPart(CompoundTag nbt) {
-        nbt.putString(TagConstants.PART, this.partName);
+        nbt.putString(ModuleProperties.PART, this.partName);
     }
 
     public CompoundTag multiSet(CompoundTag nbt, Integer colorIndex, Boolean glow) {

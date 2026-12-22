@@ -26,7 +26,7 @@
 
 package lehjr.numina.common.utils;
 
-import lehjr.numina.common.constants.TagConstants;
+import lehjr.numina.common.constants.ModuleProperties;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -53,8 +53,8 @@ public class TagUtils {
         }
 
         CompoundTag stackTag = stack.getOrCreateTag();
-        CompoundTag properties = (stackTag.contains(TagConstants.TAG_ITEM_PREFIX)) ? stackTag.getCompound(TagConstants.TAG_ITEM_PREFIX) : new CompoundTag();
-        stackTag.put(TagConstants.TAG_ITEM_PREFIX, properties);
+        CompoundTag properties = (stackTag.contains(ModuleProperties.TAG_ITEM_PREFIX)) ? stackTag.getCompound(ModuleProperties.TAG_ITEM_PREFIX) : new CompoundTag();
+        stackTag.put(ModuleProperties.TAG_ITEM_PREFIX, properties);
         stack.setTag(stackTag);
         return properties;
     }
@@ -71,8 +71,8 @@ public class TagUtils {
         }
 
         CompoundTag stackTag = module.getOrCreateTag();
-        CompoundTag properties = (stackTag.contains(TagConstants.TAG_MODULE_PREFIX)) ? stackTag.getCompound(TagConstants.TAG_MODULE_PREFIX) : new CompoundTag();
-        stackTag.put(TagConstants.TAG_MODULE_PREFIX, properties);
+        CompoundTag properties = (stackTag.contains(ModuleProperties.TAG_MODULE_PREFIX)) ? stackTag.getCompound(ModuleProperties.TAG_MODULE_PREFIX) : new CompoundTag();
+        stackTag.put(ModuleProperties.TAG_MODULE_PREFIX, properties);
         module.setTag(stackTag);
         return properties;
     }
@@ -246,9 +246,9 @@ public class TagUtils {
     // Misc -----------------------------------------------------------------------------------------------------------
     public static void setModuleBlockState(@Nonnull ItemStack module, BlockState mimicBlock) {
         if(mimicBlock != null) {
-            getModuleTag(module).put(TagConstants.BLOCKSTATE, NbtUtils.writeBlockState(mimicBlock));
+            getModuleTag(module).put(ModuleProperties.BLOCKSTATE, NbtUtils.writeBlockState(mimicBlock));
         } else  {
-            getModuleTag(module).remove(TagConstants.BLOCKSTATE);
+            getModuleTag(module).remove(ModuleProperties.BLOCKSTATE);
         }
     }
 
@@ -256,6 +256,6 @@ public class TagUtils {
         HolderGetter<Block> blockGetter = level != null
                 ? level.holderLookup(Registries.BLOCK)
                 : BuiltInRegistries.BLOCK.asLookup();
-        return NbtUtils.readBlockState(blockGetter, getModuleTag(module).getCompound(TagConstants.BLOCKSTATE));
+        return NbtUtils.readBlockState(blockGetter, getModuleTag(module).getCompound(ModuleProperties.BLOCKSTATE));
     }
 }

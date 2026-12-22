@@ -3,7 +3,7 @@ package lehjr.numina.common.capabilities.heat;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.constants.NuminaConstants;
-import lehjr.numina.common.constants.TagConstants;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.TagUtils;
 import net.minecraft.world.item.ItemStack;
@@ -72,12 +72,12 @@ public class ModularItemHeatWrapper extends HeatStorage {
 
     @Override
     public void loadCapValues() {
-        heat = Math.min(capacity, TagUtils.getModularItemDouble(stack, TagConstants.HEAT));
+        heat = Math.min(capacity, TagUtils.getModularItemDouble(stack, ModuleProperties.HEAT));
     }
 
     @Override
     public void onValueChanged() {
-        TagUtils.setModularItemDouble(stack, TagConstants.HEAT, heat);
+        TagUtils.setModularItemDouble(stack, ModuleProperties.HEAT, heat);
     }
 
     public double getModuleMaxHeat() {

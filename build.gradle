@@ -293,6 +293,9 @@ mixin {
     config 'numina.mixins.json'
 }
 
+tasks.matching { it.name.startsWith('run') || it.name == 'prepareRuns' }.configureEach {
+    dependsOn(tasks.named('processResources'), tasks.named('processPowersuitsResources'))
+}
 
 static void exclusiveRepo(RepositoryHandler handler, String url, Consumer<InclusiveRepositoryContentDescriptor> filterSetup) {
     handler.exclusiveContent {

@@ -26,7 +26,7 @@
 
 package lehjr.numina.common.capabilities.render;
 
-import lehjr.numina.common.constants.TagConstants;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.TagUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
@@ -54,22 +54,22 @@ public class ModelSpecStorage implements IModelSpec, INBTSerializable<CompoundTa
     public CompoundTag setRenderTag(CompoundTag renderDataIn, String tagName) {
         CompoundTag itemTag = TagUtils.getMuseModularItemTag(itemStack);
         if (tagName != null) {
-            if (Objects.equals(tagName, TagConstants.RENDER)) {
+            if (Objects.equals(tagName, ModuleProperties.RENDER)) {
 //                NuminaLogger.logger.debug("Removing render tag");
-                itemTag.remove(TagConstants.RENDER);
+                itemTag.remove(ModuleProperties.RENDER);
                 if (!renderDataIn.isEmpty()) {
-//                    NuminaLogger.logger.debug("Adding tag " + TagConstants.RENDER + " : " + renderDataIn);
-                    itemTag.put(TagConstants.RENDER, renderDataIn);
+//                    NuminaLogger.logger.debug("Adding tag " + ModuleProperties.RENDER + " : " + renderDataIn);
+                    itemTag.put(ModuleProperties.RENDER, renderDataIn);
                 } else {
-                    itemTag.put(TagConstants.RENDER, new CompoundTag());
+                    itemTag.put(ModuleProperties.RENDER, new CompoundTag());
                     setColorArray(new int[]{-1});
                 }
             } else {
                 CompoundTag renderTag;
-                if (!itemTag.contains(TagConstants.RENDER)) {
+                if (!itemTag.contains(ModuleProperties.RENDER)) {
                     renderTag = new CompoundTag();
                 } else {
-                    renderTag = itemTag.getCompound(TagConstants.RENDER);
+                    renderTag = itemTag.getCompound(ModuleProperties.RENDER);
                 }
                 if (renderDataIn.isEmpty()) {
 //                    NuminaLogger.logger.debug("Removing tag " + tagName);
@@ -80,11 +80,11 @@ public class ModelSpecStorage implements IModelSpec, INBTSerializable<CompoundTa
                     renderTag.put(tagName, renderDataIn);
                 }
 
-                itemTag.put(TagConstants.RENDER, renderTag);
+                itemTag.put(ModuleProperties.RENDER, renderTag);
             }
         }
         CompoundTag stackTag = itemStack.getTag();
-        stackTag.put(TagConstants.TAG_ITEM_PREFIX, itemTag);
+        stackTag.put(ModuleProperties.TAG_ITEM_PREFIX, itemTag);
         itemStack.setTag(stackTag);
         return getRenderTag();
     }
@@ -93,7 +93,7 @@ public class ModelSpecStorage implements IModelSpec, INBTSerializable<CompoundTa
     @Nullable
     public CompoundTag getRenderTag() {
         CompoundTag itemTag = TagUtils.getMuseModularItemTag(itemStack);
-        return itemTag.getCompound(TagConstants.RENDER);
+        return itemTag.getCompound(ModuleProperties.RENDER);
     }
 
     @Override
@@ -115,7 +115,7 @@ public class ModelSpecStorage implements IModelSpec, INBTSerializable<CompoundTa
 
     @Override
     public int[] getColorArray() {
-        return  getRenderTag().getIntArray(TagConstants.COLORS);
+        return  getRenderTag().getIntArray(ModuleProperties.COLORS);
     }
 
 
@@ -129,7 +129,7 @@ public class ModelSpecStorage implements IModelSpec, INBTSerializable<CompoundTa
 
     @Override
     public CompoundTag setColorArray(int[] colors) {
-        getRenderTag().putIntArray(TagConstants.COLORS, colors);
+        getRenderTag().putIntArray(ModuleProperties.COLORS, colors);
         return getRenderTag();
     }
 
@@ -141,6 +141,6 @@ public class ModelSpecStorage implements IModelSpec, INBTSerializable<CompoundTa
 
     @Override
     public void deserializeNBT(CompoundTag nbt) {
-        setRenderTag(nbt, TagConstants.RENDER);
+        setRenderTag(nbt, ModuleProperties.RENDER);
     }
 }

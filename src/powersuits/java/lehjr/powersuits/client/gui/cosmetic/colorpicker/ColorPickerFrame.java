@@ -26,7 +26,6 @@
 
 package lehjr.powersuits.client.gui.cosmetic.colorpicker;
 
-import lehjr.numina.client.gui.NuminaIcons;
 import lehjr.numina.client.gui.clickable.Clickable;
 import lehjr.numina.client.gui.clickable.ClickableLabel;
 import lehjr.numina.client.gui.clickable.slider.VanillaFrameScrollBar;
@@ -36,7 +35,8 @@ import lehjr.numina.client.gui.frame.ScrollableFrame;
 import lehjr.numina.client.gui.geometry.IRect;
 import lehjr.numina.client.gui.geometry.Rect;
 import lehjr.numina.common.capabilities.render.IModelSpec;
-import lehjr.numina.common.constants.TagConstants;
+import lehjr.numina.common.constants.ModuleProperties;
+import lehjr.numina.common.constants.NuminaIcons;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.packets.serverbound.ColorInfoPacketServerBound;
@@ -50,6 +50,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -125,7 +126,7 @@ public class ColorPickerFrame extends ScrollableFrame {
             }
         };
 
-        slider.setDisplayString(Component.translatable(TagConstants.MODULE_TRADEOFF_PREFIX + id));
+        slider.setDisplayString(Component.translatable(ModuleProperties.MODULE_TRADEOFF_PREFIX + id));
         slider.setShowDecimal(false);
         slider.setSuffix("%");
         slider.setActive(true);
@@ -150,7 +151,7 @@ public class ColorPickerFrame extends ScrollableFrame {
                     // set full default render tag instead of just part of it.
                     if (renderTag == null || renderTag.isEmpty()) {
                         this.itemSelector.selectedType().ifPresent(slotType ->
-                                NuminaPackets.sendToServer(new CosmeticInfoPacketServerBound(slotType, TagConstants.RENDER, spec.getDefaultRenderTag())));
+                                NuminaPackets.sendToServer(new CosmeticInfoPacketServerBound(slotType, ModuleProperties.RENDER, spec.getDefaultRenderTag())));
                     } else  {
                         int[] colors = spec.getColorArray();
 
@@ -171,9 +172,9 @@ public class ColorPickerFrame extends ScrollableFrame {
                 .map(IModelSpec.class::cast)
                 .map(spec -> {
                     CompoundTag renderSpec = spec.getRenderTag();
-                    renderSpec.put(TagConstants.COLORS, new IntArrayTag(intList));
+                    renderSpec.put(ModuleProperties.COLORS, new IntArrayTag(intList));
                     this.itemSelector.selectedType().ifPresent(slotType -> NuminaPackets.sendToServer(new ColorInfoPacketServerBound(slotType, this.colors())));
-                    return (IntArrayTag) renderSpec.get(TagConstants.COLORS);
+                    return (IntArrayTag) renderSpec.get(ModuleProperties.COLORS);
 
                 }).orElse(new IntArrayTag(new int[]{-1}));
     }
@@ -356,19 +357,25 @@ public class ColorPickerFrame extends ScrollableFrame {
             return false;
         }
 
+        private void drawTintedIcon(GuiGraphics gfx, ResourceLocation texture, double left, double top, Color color) {
+            int x = (int) Math.round(left);
+            int y = (int) Math.round(top);
+            gfx.setColor(color.r, color.g, color.b, color.a);
+            gfx.blit(texture, x, y, 0, 0, 8, 8, 8, 8);
+            gfx.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        }
+
         @Override
         public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-            NuminaIcons icon = IconUtils.INSTANCE.getIcon();
-
             // colors
-            for (int i=0; i < colors().length; i++) {
-                icon.colorclicker.draw(gfx.pose(), this.left() + 8 + i * 8, this.top() + 8 , new Color(colors()[i]));
+            for (int i = 0; i < colors().length; i++) {
+                drawTintedIcon(gfx, NuminaIcons.colorclicker, this.left() + 8 + i * 8, this.top() + 8, new Color(colors()[i]));
             }
 
-            icon.colorclicker.draw(gfx.pose(), this.left() + 8 + colors().length * 8, this.top() + 8, Color.WHITE);
-            icon.armordisplayselect.draw(gfx.pose(), this.left() + 8 + selectedColor * 8, this.top() + 8, Color.WHITE);
-            icon.minusSign.draw(gfx.pose(), this.left() + 8 + selectedColor * 8, this.top(), Color.RED);
-            icon.plusSign.draw(gfx.pose(), this.left() + 8 + colors().length * 8, this.top() + 8, Color.GREEN);
+            drawTintedIcon(gfx, NuminaIcons.colorclicker, this.left() + 8 + colors().length * 8, this.top() + 8, Color.WHITE);
+            drawTintedIcon(gfx, NuminaIcons.armordisplayselect, this.left() + 8 + selectedColor * 8, this.top() + 8, Color.WHITE);
+            drawTintedIcon(gfx, NuminaIcons.minusSign, this.left() + 8 + selectedColor * 8, this.top(), Color.RED);
+            drawTintedIcon(gfx, NuminaIcons.plusSign, this.left() + 8 + colors().length * 8, this.top() + 8, Color.GREEN);
         }
     }
 }

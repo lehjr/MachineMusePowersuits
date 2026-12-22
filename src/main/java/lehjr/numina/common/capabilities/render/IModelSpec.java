@@ -28,7 +28,7 @@ package lehjr.numina.common.capabilities.render;
 
 import lehjr.numina.common.capabilities.render.modelspec.NuminaModelSpecRegistry;
 import lehjr.numina.common.capabilities.render.modelspec.SpecBase;
-import lehjr.numina.common.constants.TagConstants;
+import lehjr.numina.common.constants.ModuleProperties;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
@@ -48,7 +48,7 @@ public interface IModelSpec {
         }
         NonNullList<SpecBase> specs = NonNullList.create();
         for (String key : renderTag.getAllKeys()) {
-            if (key.equals(TagConstants.COLORS)) {
+            if (key.equals(ModuleProperties.COLORS)) {
                 continue;
             }
             if (renderTag.get(key) instanceof CompoundTag) {
@@ -89,7 +89,7 @@ public interface IModelSpec {
     int[] getColorArray();
 
     default int[] getColorArrayOrDefault() {
-        return getRenderTagOrDefault().getIntArray(TagConstants.COLORS);
+        return getRenderTagOrDefault().getIntArray(ModuleProperties.COLORS);
     }
 
     int getNewColorIndex(List<Integer> colors, List<Integer> oldColors, Integer index);

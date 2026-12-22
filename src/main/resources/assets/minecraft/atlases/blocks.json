@@ -1,0 +1,19 @@
+{
+  "sources": [
+    {
+      "type": "single",
+      "resource": "numina:gui/sprites/icons/energystorage",
+      "sprite": "numina:icons/energystorage"
+    },
+    {
+      "type": "single",
+      "resource": "numina:gui/sprites/icons/energygeneration",
+      "sprite": "numina:icons/energygeneration"
+    },
+    {
+      "type": "single",
+      "resource": "numina:gui/sprites/icons/droplet",
+      "sprite": "numina:icons/droplet"
+    }
+  ]
+}

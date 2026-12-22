@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
+import lehjr.numina.common.constants.NuminaSlotBackgrounds;
 import lehjr.numina.common.container.slot.*;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
@@ -92,12 +93,6 @@ public class InstallSalvageMenu extends AbstractContainerMenu {
             if (MathUtils.isIntInRange(cap.getRangeForCategory(ModuleCategory.ARMOR), modularItemInvIndex)) {
                 // OFFHAND
                 addSlot(new EquipmentIconSlotItemHandler(cap, parentSlot, modularItemInvIndex, 178 + innercol * 18, 14 + innerrow * 18, EquipmentSlot.OFFHAND) {
-                    @OnlyIn(Dist.CLIENT)
-                    @Override
-                    public void drawIconAt(PoseStack matrixStack, double posX, double posY, Color color) {
-
-                    }
-
                     @Override
                     public boolean mayPlace(ItemStack stack) {
 //                        NuminaLogger.logDebug("may place <" + stack +"> " + cap.isModuleValidForPlacement(finalModularItemInvIndex, stack));
@@ -125,7 +120,7 @@ public class InstallSalvageMenu extends AbstractContainerMenu {
                                     @Override
                                     @Nullable
                                     public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                                        return SlotBackgrounds.getIconLocationPairForCategory(category);
+                                        return NuminaSlotBackgrounds.getIconLocationPairForCategory(category);
                                     }
 
                                     @Override
@@ -169,20 +164,14 @@ public class InstallSalvageMenu extends AbstractContainerMenu {
     }
 
     int equipmentSlotToParent(EquipmentSlot slotType) {
-        switch (slotType) {
-            case HEAD:
-                return 39;
-            case CHEST:
-                return 38;
-            case LEGS:
-                return 37;
-            case FEET:
-                return 36;
-            case OFFHAND:
-                return 40;
-            default:
-                return  -1;
-        }
+        return switch (slotType) {
+            case HEAD -> 39;
+            case CHEST -> 38;
+            case LEGS -> 37;
+            case FEET -> 36;
+            case OFFHAND -> 40;
+            default -> -1;
+        };
     }
 
     public int getMainInventoryStart() {

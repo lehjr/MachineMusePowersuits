@@ -1,6 +1,7 @@
 package numina.client.lang;
 
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaBlocks;
 import lehjr.numina.common.registration.NuminaEntities;
@@ -74,7 +75,16 @@ public class NuminaLanguageProvider_EN_US extends AbstractLanguageProviderNumina
         add(NuminaConstants.MAX_TRAMSFER, "Maximum Transfer per Tick");
 
         // Harvest Speed -------------------------------------------------------------------------------
-        addTradeoff(NuminaConstants.HARVEST_SPEED, "Harvest Speed");
+        addTradeoff(ModuleProperties.HARVEST_SPEED, "Harvest Speed");
+
+
+
+//        • "module.tradeoff.energyGenerated" (or NuminaConstants.TRADEOFF_PREFIX + MPSConstants.ENERGY_GENERATED): "Energy Generated"
+//• "module.property.energyGeneration" (or NuminaConstants.PROPERTY_PREFIX + MPSConstants.ENERGY_GENERATION): "Energy Generation"
+//• "module.property.movementResistance" (or NuminaConstants.PROPERTY_PREFIX + NuminaConstants.MOVEMENT_RESISTANCE): "Movement Resistance"
+//
+//
+
     }
 
     @Override

@@ -63,12 +63,7 @@ public class ChargingBaseMenu extends AbstractContainerMenu {
 
             // slot 0
             blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(h -> {
-                addSlot(new CategoryIconSlotItemHandler(h, -1, SLOT, 79, 35, ModuleCategory.ENERGY_STORAGE) {
-                    @Override
-                    public void drawIconAt(PoseStack matrixStack, double posX, double posY, Color color) {
-                        IconUtils.getIcon().energystorage.renderIconScaledWithColor(matrixStack, posX, posY, 16, 16, Color.WHITE);
-                    }
-                });
+                addSlot(new CategoryIconSlotItemHandler(h, -1, SLOT, 79, 35, ModuleCategory.ENERGY_STORAGE));
             });
 
             // Setup syncing of power from server to client so that the GUI can show the amount of power in the block

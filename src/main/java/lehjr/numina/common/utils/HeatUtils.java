@@ -29,6 +29,7 @@ package lehjr.numina.common.utils;
 import com.google.common.util.concurrent.AtomicDouble;
 import lehjr.numina.common.capabilities.heat.IHeatStorage;
 import lehjr.numina.common.constants.NuminaConstants;
+import lehjr.numina.common.constants.NuminaRegistryNames;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -262,7 +263,7 @@ public class HeatUtils {
         return 0;
     }
 
-    public static final ResourceKey<DamageType> OVERHEAT_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, NuminaConstants.OVERHEAT_DAMAGE_REGANAME);
+    public static final ResourceKey<DamageType> OVERHEAT_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, NuminaRegistryNames.OVERHEAT_DAMAGE_REGANAME);
 
     public static class OverheatDamage {
         private final DamageSource overheat;

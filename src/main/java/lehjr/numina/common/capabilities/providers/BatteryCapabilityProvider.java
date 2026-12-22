@@ -6,7 +6,7 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.powermodule.PowerModule;
 import lehjr.numina.common.config.NuminaCommonConfig;
-import lehjr.numina.common.constants.TagConstants;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.TagUtils;
 import net.minecraft.core.Direction;
@@ -131,8 +131,8 @@ public class BatteryCapabilityProvider implements ICapabilityProvider {
         @Override
         public void loadCapValues() {
             final CompoundTag nbt = TagUtils.getModuleTag(module);
-            if (nbt.contains(TagConstants.ENERGY, Tag.TAG_INT)) {
-                deserializeNBT(nbt.get(TagConstants.ENERGY));
+            if (nbt.contains(ModuleProperties.ENERGY, Tag.TAG_INT)) {
+                deserializeNBT(nbt.get(ModuleProperties.ENERGY));
             }
         }
 
@@ -140,7 +140,7 @@ public class BatteryCapabilityProvider implements ICapabilityProvider {
         public void onValueChanged() {
             final CompoundTag nbt = TagUtils.getModuleTag(module);
             if (nbt != null && ForgeCapabilities.ENERGY != null) { // capability is null during game loading
-                nbt.put(TagConstants.ENERGY, serializeNBT());
+                nbt.put(ModuleProperties.ENERGY, serializeNBT());
             }
         }
 

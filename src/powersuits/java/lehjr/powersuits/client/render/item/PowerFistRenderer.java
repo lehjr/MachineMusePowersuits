@@ -61,14 +61,14 @@
 //                        }
 //
 //                        if (slot != -1) {
-//                            specNBTCap.setRenderTag(renderSpec, TagConstants.RENDER);
-//                            MPAPackets.CHANNEL_INSTANCE.sendToServer(new CosmeticInfoPacket(slot, TagConstants.RENDER, renderSpec));
+//                            specNBTCap.setRenderTag(renderSpec, ModuleProperties.RENDER);
+//                            MPAPackets.CHANNEL_INSTANCE.sendToServer(new CosmeticInfoPacket(slot, ModuleProperties.RENDER, renderSpec));
 //                        }
 //                    }
 //                }
 //
 //                if (renderSpec != null) {
-//                    int[] colors = renderSpec.getIntArray(TagConstants.COLORS);
+//                    int[] colors = renderSpec.getIntArray(ModuleProperties.COLORS);
 //                    Color partColor;
 //                    Transformation transform;
 //

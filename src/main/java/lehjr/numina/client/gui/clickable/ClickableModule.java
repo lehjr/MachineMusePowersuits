@@ -31,6 +31,7 @@ import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.common.capabilities.module.externalitems.IOtherModItemsAsModules;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
+import lehjr.numina.common.constants.NuminaIcons;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.IconUtils;
@@ -130,11 +131,12 @@ public class ClickableModule extends Clickable {
 
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        // TODO: extra text and options to disable if player doesn't have the module available
-
         if (!getModule().isEmpty()) {
-            IconUtils.drawModuleAt(gfx, left(), top(), getModule(), true);
-            Lighting.setupForFlatItems();
+            int x = (int) Math.round(left());
+            int y = (int) Math.round(top());
+            gfx.renderItem(getModule(), x, y);
+            gfx.renderItemDecorations(Minecraft.getInstance().font, getModule(), x, y);
+
             if (!allowed) {
                 gfx.pose().pushPose();
                 gfx.pose().translate(0, 0, 250);
@@ -143,8 +145,11 @@ public class ClickableModule extends Clickable {
                 gfx.pose().popPose();
             } else if (installed) {
                 gfx.pose().pushPose();
-                gfx.pose().translate(0, 0,250);
-                IconUtils.getIcon().checkmark.draw(gfx.pose(), left() + 1, top() + 1, Color.LIGHT_GREEN);
+                gfx.pose().translate(0, 0, 250);
+                Color c = Color.LIGHT_GREEN;
+                gfx.setColor(c.r, c.g, c.b, c.a);
+                gfx.blit(NuminaIcons.checkmark, x + 1, y + 1, 0, 0, 16, 16, 16, 16);
+                gfx.setColor(1.0F, 1.0F, 1.0F, 1.0F);
                 gfx.pose().popPose();
             }
         }
