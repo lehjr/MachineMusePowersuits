@@ -30,6 +30,7 @@ import lehjr.numina.client.gui.geometry.IDrawable;
 import lehjr.numina.client.gui.geometry.IDrawableRect;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.client.gui.geometry.Rect;
+import lehjr.numina.common.base.Numina;
 import lehjr.numina.common.constants.NuminaIcons;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.utils.StringUtils;
@@ -37,6 +38,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 
 public class Checkbox extends Clickable {
@@ -44,7 +46,6 @@ public class Checkbox extends Clickable {
     protected boolean isChecked;
     protected CheckboxTile tile;
     Component label;
-
 
     @Deprecated
     public Checkbox(MusePoint2D position, String displayString, boolean isChecked) {
@@ -130,6 +131,8 @@ public class Checkbox extends Clickable {
         super.onPressed();
     }
 
+
+
     class CheckboxTile extends Rect implements IDrawableRect {
         public CheckboxTile(MusePoint2D ul) {
             super(ul, ul.plus(10, 10));
@@ -140,7 +143,7 @@ public class Checkbox extends Clickable {
             int uOffset = Checkbox.this.containsPoint(mouseX, mouseY) ? 20 : 0;
             int vOffset = isChecked() ? 20 : 0;
             gfx.blit(
-                    NuminaIcons.checkmark,
+                    NuminaIcons.checkbox,
                     (int) left(),
                     (int) top(),
                     (int) width(),

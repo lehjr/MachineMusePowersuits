@@ -14,6 +14,8 @@ public class NuminaIcons {
 
     public static final ResourceLocation meterglass = ResourceLocation.fromNamespaceAndPath(NuminaConstants.MOD_ID, "textures/gui/sprites/glass.png");
     public static final ResourceLocation scrollbar = ResourceLocation.fromNamespaceAndPath(NuminaConstants.MOD_ID, "textures/gui/sprites/scrollbar.png");
+   public static final ResourceLocation checkbox = ResourceLocation.withDefaultNamespace("textures/gui/checkbox.png");
+
 
     public static final ResourceLocation lightning = registerLightning("lightning");
     public static final ResourceLocation lightning2 = registerLightning("lightning2");
