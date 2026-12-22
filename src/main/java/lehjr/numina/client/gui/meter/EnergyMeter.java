@@ -1,14 +1,14 @@
 package lehjr.numina.client.gui.meter;
 
 import lehjr.numina.client.config.IMeterConfig;
+import lehjr.numina.client.gui.geometry.NuminaGuiShapes;
 import lehjr.numina.common.math.Color;
-import lehjr.numina.common.utils.IconUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.fluids.FluidStack;
@@ -23,20 +23,27 @@ public class EnergyMeter extends HeatMeter {
         super(config);
     }
 
+    @Override
     public TextureAtlasSprite getTexture() {
-        return Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(TEXTURE_LOCATION);
+        return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(TEXTURE_LOCATION);
     }
 
     @Override
-    public void drawAdditional(GuiGraphics gfx, float left, float top, float value) {
-        value = Mth.clamp(value + getConfig().getDebugValue(), 0F, 1F);
+    public void drawAdditional(GuiGraphics gfx, float xpos, float ypos, float value) {
         if (value > 0) {
-            IconUtils.drawMPDLightning(gfx,
-                    left + xsize * value, (float) (top + ysize * (Math.random() / 2F + 0.25)),
-                    1F,
-                    left, (float) (top + ysize * (Math.random() / 2 + 0.25)),
-                    1F, Color.WHITE,
-                    4, 1);
+            ScreenRectangle bounds = new ScreenRectangle(Math.round(xpos), Math.round(ypos), xsize, ysize);
+            NuminaGuiShapes.submitLightning(
+                    gfx,
+                    xpos + xsize * value,
+                    (float) (ypos + ysize * (Math.random() / 2F + 0.25)),
+                    xpos,
+                    (float) (ypos + ysize * (Math.random() / 2F + 0.25)),
+                    Color.WHITE,
+                    1.0F,
+                    4,
+                    1.0F,
+                    bounds
+            );
         }
     }
 }

@@ -1,5 +1,6 @@
 package lehjr.numina.client.gui.meter;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
 import lehjr.numina.client.config.IMeterConfig;
 import lehjr.numina.common.constants.NuminaConstants;
@@ -90,6 +91,8 @@ public class HeatMeter {
 
     public void drawGlass(GuiGraphics gfx, float left, float top) {
         Color glassColor = getConfig().getGlassColor();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         gfx.pose().pushPose();
         gfx.pose().translate(left + xsize, top, 0.0F);
         gfx.pose().mulPose(Axis.ZP.rotationDegrees(90.0F));
