@@ -32,7 +32,6 @@ import lehjr.numina.common.config.NuminaCommonConfig;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.HeatUtils;
 import lehjr.numina.common.utils.ItemUtils;
-import lehjr.numina.common.utils.PlayerUtils;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -55,6 +54,9 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 public class PlayerUpdateHandler {
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onPlayerUpdate(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
         Player player = event.player;
         NonNullList<ItemStack> modularItems = NonNullList.create();
         Level level = player.level();
@@ -72,17 +74,10 @@ public class PlayerUpdateHandler {
                 }
             }
         }
-        //  Done this way so players can let their stuff cool in their inventory without having to equip it,
-        // allowing it to cool off enough to not take damage
-        if (!modularItems.isEmpty()) {
-            // Heat update
+        if (!modularItems.isEmpty() && !level.isClientSide()) {
             HeatUtils.PlayerHeat playerHeat = HeatUtils.getPlayerHeat(player);
-
-            if (playerHeat.currentHeat() >= 0 && !level.isClientSide) { // only apply serverside so change is not applied twice
-
-                // cooling value adjustment. Too much or too little cooling makes the heat system useless.
-                double coolPlayerAmount = (PlayerUtils.getPlayerCoolingBasedOnMaterial(player) * 0.55);  // cooling value adjustment. Too much or too little cooling makes the heat system useless.
-
+            if (playerHeat.currentHeat() > 0) {
+                double coolPlayerAmount = HeatUtils.getEnvironmentalCooling(player) * 0.55;
                 if (coolPlayerAmount > 0) {
                     HeatUtils.coolPlayer(player, coolPlayerAmount);
                 }
@@ -169,12 +164,7 @@ public class PlayerUpdateHandler {
      * * @param event
      */
     @SubscribeEvent(priority = EventPriority.NORMAL)
-    public void entityAttackEventHandler(LivingAttackEvent event) {
-        // if damage is from overheat damage, just let it happen
-//        if (event.getSource() == HeatUtils.overheatDamage) { // FIXME?
-//            return;
-//        }
-
+    public static void entityAttackEventHandler(LivingAttackEvent event) {
         if (event.getSource().is(DamageTypeTags.IS_FIRE)) {
             HeatUtils.heatEntity(event);
         }

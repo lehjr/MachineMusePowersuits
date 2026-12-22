@@ -1,7 +1,6 @@
 package lehjr.numina.common.container.slot;
 
 import com.mojang.datafixers.util.Pair;
-import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.constants.NuminaSlotBackgrounds;
 import net.minecraft.resources.ResourceLocation;
@@ -17,9 +16,6 @@ final ModuleCategory category;
 
     @Override
     public @Nullable Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                NuminaLogger.logDebug("Creating category icon slot item handler : " + NuminaSlotBackgrounds.getIconLocationPairForCategory(category));
-
-
         return NuminaSlotBackgrounds.getIconLocationPairForCategory(category);
     }
 }

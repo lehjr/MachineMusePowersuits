@@ -130,8 +130,8 @@ public class BatteryCapabilityProvider implements ICapabilityProvider {
          */
         @Override
         public void loadCapValues() {
-            final CompoundTag nbt = TagUtils.getModuleTag(module);
-            if (nbt.contains(ModuleProperties.ENERGY, Tag.TAG_INT)) {
+            final CompoundTag nbt = TagUtils.getModuleTagReadOnly(module);
+            if (nbt != null && nbt.contains(ModuleProperties.ENERGY, Tag.TAG_INT)) {
                 deserializeNBT(nbt.get(ModuleProperties.ENERGY));
             }
         }
@@ -139,7 +139,7 @@ public class BatteryCapabilityProvider implements ICapabilityProvider {
         @Override
         public void onValueChanged() {
             final CompoundTag nbt = TagUtils.getModuleTag(module);
-            if (nbt != null && ForgeCapabilities.ENERGY != null) { // capability is null during game loading
+            if (ForgeCapabilities.ENERGY != null) {
                 nbt.put(ModuleProperties.ENERGY, serializeNBT());
             }
         }
@@ -164,10 +164,5 @@ public class BatteryCapabilityProvider implements ICapabilityProvider {
             }
             return energyExtracted;
         }
-
-//        @Override
-//        public int getMaxEnergyStored() {
-//            return maxEnergy;
-//        }
     }
 }

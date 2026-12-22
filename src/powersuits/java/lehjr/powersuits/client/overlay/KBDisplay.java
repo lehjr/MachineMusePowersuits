@@ -1,6 +1,5 @@
 package lehjr.powersuits.client.overlay;
 
-import com.google.common.util.concurrent.AtomicDouble;
 import com.mojang.blaze3d.platform.InputConstants;
 import lehjr.numina.client.gui.geometry.DrawableRect;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
@@ -9,9 +8,9 @@ import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.IconUtils;
-import lehjr.numina.common.utils.StringUtils;
 import lehjr.powersuits.client.control.MPSKeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,7 +20,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 public class KBDisplay extends DrawableRect {
     List<MPSKeyMapping> boundKeybinds = new ArrayList<>();
@@ -115,29 +113,39 @@ public class KBDisplay extends DrawableRect {
 
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        if(keybindsToRender.isEmpty()) {
+        if (keybindsToRender.isEmpty()) {
             return;
         }
-        float stringwidth = (float) StringUtils.getFontRenderer().width(getLabel());
-        setWidth(stringwidth + 8 + keybindsToRender.keySet().stream().toList().size() * 18);
+        Font font = Minecraft.getInstance().font;
+        int stringWidth = font.width(getLabel());
+        setWidth(stringWidth + 8 + keybindsToRender.size() * 18);
         super.render(gfx, 0, 0, partialTick);
-        AtomicBoolean kbToggleVal = new AtomicBoolean(false);
-        AtomicDouble x = new AtomicDouble(left() + stringwidth + 8);
 
-        keybindsToRender.forEach((kb, active)-> {
-            // just using the icon
-            ItemStack module = new ItemStack(Objects.requireNonNull(BuiltInRegistries.ITEM.get(kb.registryName)));
-            if(active) {
-                kbToggleVal.set(true);
+        boolean anyActive = false;
+        int x = (int) Math.round(left() + stringWidth + 8);
+        int y = (int) Math.round(top());
+
+        for (Map.Entry<MPSKeyMapping, Boolean> entry : keybindsToRender.entrySet()) {
+            MPSKeyMapping kb = entry.getKey();
+            boolean active = entry.getValue();
+            if (active) {
+                anyActive = true;
             }
-
-            IconUtils.drawModuleAt(gfx, x.get(), top(), module, active);
-            x.getAndAdd(16);
-        });
+            ItemStack module = new ItemStack(Objects.requireNonNull(BuiltInRegistries.ITEM.get(kb.registryName)));
+            if (active) {
+                gfx.renderItem(module, x, y);
+            } else {
+                IconUtils.renderDimmedItem(gfx, module, x, y, 0.35F);
+            }
+            x += 18;
+        }
 
         gfx.pose().pushPose();
-        gfx.pose().translate(0,0,100);
-        StringUtils.drawLeftAlignedText(gfx, getLabel(), (float) left() + 4, (float) top() + 9, (kbToggleVal.get()) ? Color.GREEN : Color.RED);
+        gfx.pose().translate(0, 0, 100);
+        int textX = (int) Math.round(left() + 4);
+        int textY = (int) Math.round(top() + 9 - font.lineHeight * 0.5F);
+        int textColor = (anyActive ? Color.GREEN : Color.RED).getARGBInt();
+        gfx.drawString(font, getLabel(), textX, textY, textColor, false);
         gfx.pose().popPose();
     }
 }

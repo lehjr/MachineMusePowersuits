@@ -37,16 +37,19 @@ import lehjr.numina.client.gui.geometry.Rect;
 import lehjr.numina.common.base.NuminaLogger;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.UnitMap;
-import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.constants.ModuleProperties;
+import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.packets.serverbound.TweakRequestDoublePacketServerBound;
 import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.StringUtils;
 import lehjr.numina.common.utils.TagUtils;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -134,17 +137,23 @@ public class ModuleTweakFrame extends ScrollableFrame {
         sliders.forEach(slider->  slider.render(gfx, mouseX, (int)scrolledY, partialTick));
         int nexty = sliders.size() > 0 ? (int) sliders.get(sliders.size() - 1).bottom() + 9 : 4;
 
+        Font font = Minecraft.getInstance().font;
         for (Map.Entry<String, Double> property : propertyStrings.entrySet()) {
             String name = property.getKey();
             String formattedValue = StringUtils.formatNumberFromUnits(property.getValue(), getUnit(name));
-            double valueWidth = StringUtils.getStringWidth(formattedValue);
-            double allowedNameWidth = width() - valueWidth - margin * 2;
-            List<Component> namesList = StringUtils.wrapComponentToLength(Component.translatable(ModuleProperties.MODULE_TRADEOFF_PREFIX + name), (int)allowedNameWidth);
+            int valueWidth = font.width(formattedValue);
+            int allowedNameWidth = Math.max(10, (int) (width() - valueWidth - margin * 2));
+            List<FormattedCharSequence> namesList = font.split(Component.translatable(ModuleProperties.MODULE_TRADEOFF_PREFIX + name), allowedNameWidth);
 
+            int textX = (int) Math.round(left() + margin);
             for (int i = 0; i < namesList.size(); i++) {
-                StringUtils.drawLeftAlignedShadowedString(gfx, namesList.get(i), left() + margin, nexty + 9 * i);
+                int lineY = (int) Math.round(nexty + 9 * i - font.lineHeight * 0.5F);
+                gfx.drawString(font, namesList.get(i), textX, lineY, 0xFFFFFFFF, true);
             }
-            StringUtils.drawRightAlignedShadowedString(gfx, formattedValue, right() - margin, -5 + nexty + 9 * (namesList.size() - 1) / 2);            nexty += 9 * namesList.size() + 1;
+            int rightX = (int) Math.round(right() - margin - valueWidth);
+            int valueY = (int) Math.round(-5 + nexty + 9 * (namesList.size() - 1) / 2.0F);
+            gfx.drawString(font, formattedValue, rightX, valueY, 0xFFFFFFFF, true);
+            nexty += 9 * namesList.size() + 1;
         }
 
         gfx.pose().popPose();
@@ -250,7 +259,7 @@ public class ModuleTweakFrame extends ScrollableFrame {
             }
 
             sliders.forEach(slider->{
-                slider.setValue(TagUtils.getDoubleOrZero(moduleTag, slider.id()));
+                slider.setValue(TagUtils.getDouble(moduleTag, slider.id()));
                 slider.setOnUpdated(()-> {
                     itemTarget.selectedType().ifPresent(type-> {
                         NuminaPackets.sendToServer(new TweakRequestDoublePacketServerBound(type, ItemUtils.getRegistryName(pm.getModule()), slider.id(),

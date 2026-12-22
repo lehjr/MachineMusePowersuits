@@ -33,7 +33,7 @@ public abstract class AbstractTinkerSlider extends VanillaSlider {
     }
 
     public void setValueByTag(CompoundTag tag) {
-        sliderValue = MathUtils.clampDouble(TagUtils.getDoubleOrZero(tag, id), 0, 1);
+        sliderValue = MathUtils.clampDouble(TagUtils.getDouble(tag, id), 0, 1);
     }
 
     @Override

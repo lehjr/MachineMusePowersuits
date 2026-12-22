@@ -38,7 +38,6 @@ import lehjr.numina.common.capabilities.render.modelspec.JavaPartSpec;
 import lehjr.numina.common.capabilities.render.modelspec.NuminaModelSpecRegistry;
 import lehjr.numina.common.capabilities.render.modelspec.ObjPartSpec;
 import lehjr.numina.common.capabilities.render.modelspec.PartSpecBase;
-import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;

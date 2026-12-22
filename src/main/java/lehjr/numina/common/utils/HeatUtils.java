@@ -1,36 +1,10 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.numina.common.utils;
 
 import com.google.common.util.concurrent.AtomicDouble;
 import lehjr.numina.common.capabilities.heat.IHeatStorage;
-import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.constants.NuminaRegistryNames;
 import lehjr.numina.common.registration.NuminaCapabilities;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -43,8 +17,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 import javax.annotation.Nonnull;
 import java.util.HashMap;
@@ -70,23 +44,6 @@ public class HeatUtils {
         return  new PlayerHeat(currentHeat, maxHeat);
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     /**
      * Should only be called server side
      */
@@ -104,6 +61,42 @@ public class HeatUtils {
             }
         }
         return maxHeat.get();
+    }
+
+    public static float getEnvironmentalCooling(@Nonnull Player player) {
+        if (player.isInLava()) {
+            return 0.0F;
+        }
+
+        BlockPos pos = player.blockPosition();
+        Biome biome = player.level().getBiome(pos).value();
+        float temp = biome.getBaseTemperature();
+
+        // Maps biome base temperature (0.0 -> 2.0) to cooling factor (1.0 -> 0.0)
+        float cool = Math.max(0.0F, (2.0F - temp) / 2.0F);
+
+        if (player.isInWater()) {
+            cool += 0.5F;
+        }
+
+        // High altitude bonus
+        if (pos.getY() > 128) {
+            cool += 0.5F;
+        }
+
+        // Hot arid biomes (deserts/badlands) radiate heat rapidly at night
+        if (!player.level().isDay() && !biome.hasPrecipitation() && temp >= 1.5F) {
+            cool += 0.8F;
+        }
+
+        // Standing in active rain
+        if (biome.hasPrecipitation()
+                && player.level().isRaining()
+                && player.level().canSeeSky(pos.above())) {
+            cool += 0.2F;
+        }
+
+        return cool;
     }
 
     public static double coolPlayer(LivingEntity entity, double coolJoules) {
@@ -160,73 +153,44 @@ public class HeatUtils {
      * temperature is below the max threshold.
      * @param event
      */
-    @SubscribeEvent
     public static void heatEntity(LivingAttackEvent event) {
         if (event.getSource().is(DamageTypeTags.IS_FIRE) && event.getEntity() instanceof Player player) {
-            // round amount due do float values being weird
+            if (player.level().isClientSide()) {
+                return;
+            }
+
+            // round amount due to float values being weird
             final double originalHeatToGive = Math.round(event.getAmount());
+            if (originalHeatToGive <= 0) {
+                return;
+            }
             double heatLeftToGive = originalHeatToGive;
 
             Map<EquipmentSlot, IHeatStorage> heatCapMap = getHeatCapMap(player);
-            boolean allPresent = allPresent(heatCapMap);
+            if (heatCapMap.isEmpty()) {
+                return;
+            }
 
             for (Map.Entry<EquipmentSlot, IHeatStorage> entry : heatCapMap.entrySet()) {
-                if (heatLeftToGive == 0) {
+                if (heatLeftToGive <= 0) {
                     break;
                 }
                 IHeatStorage iHeatStorage = entry.getValue();
                 heatLeftToGive -= iHeatStorage.receiveHeat(heatLeftToGive, false);
             }
 
-            // check if any heat applied to entity otherwise do nothing
+            // If equipped modular items absorbed any heat, cancel the raw fire/lava attack
             if (heatLeftToGive < originalHeatToGive) {
-                if (allPresent) {
-                    event.setCanceled(true);
-                }
+                event.setCanceled(true);
 
-                if (heatLeftToGive > 0) {
+                if (heatLeftToGive <= 0) {
+                    player.clearFire();
+                } else {
                     player.hurt(new OverheatDamage(player.level().registryAccess()).overheat(), (float) heatLeftToGive);
                 }
             }
         }
     }
-
-//    /**
-//     * Heats the player's equipment and puts out player >>IF<< the equipment's
-//     * temperature is below the max threshold.
-//     * @param event
-//     */
-//    // Looks like this event fires last whereas the other fires first
-//    public static void heatEntity(LivingDamageEvent event) {
-//
-//        if (event.getSource().is(DamageTypeTags.IS_FIRE) && event.getEntity() instanceof Player player) {
-//            // round amount due do float values being weird
-//            final double originalHeatToGive = Math.round(event.getAmount());
-//            double heatLeftToGive = originalHeatToGive;
-//
-//            Map<EquipmentSlot, IHeatStorage> heatCapMap = getHeatCapMap(player);
-//            boolean allPresent = allPresent(heatCapMap);
-//
-//            for (Map.Entry<EquipmentSlot, IHeatStorage> entry : heatCapMap.entrySet()) {
-//                if (heatLeftToGive == 0) {
-//                    break;
-//                }
-//                IHeatStorage iHeatStorage = entry.getValue();
-//                heatLeftToGive -= iHeatStorage.receiveHeat(heatLeftToGive, false);
-//            }
-//
-//            // check if any heat applied to entity otherwise do nothing
-//            if (heatLeftToGive < originalHeatToGive) {
-//                if (allPresent) {
-//                    event.setCanceled(true);
-//                }
-//
-//                if (heatLeftToGive > 0) {
-//                    player.hurt(new OverheatDamage(player.level().registryAccess()).overheat(), (float) heatLeftToGive);
-//                }
-//            }
-//        }
-//    }
 
     static Map<EquipmentSlot, IHeatStorage> getHeatCapMap (LivingEntity entity) {
         Map<EquipmentSlot, IHeatStorage> capMap = new HashMap<>();
@@ -238,13 +202,6 @@ public class HeatUtils {
             }
         }
         return capMap;
-    }
-
-    static boolean allPresent(Map<EquipmentSlot, IHeatStorage> heatCapMap) {
-        return heatCapMap.containsKey(EquipmentSlot.HEAD) &&
-                heatCapMap.containsKey(EquipmentSlot.CHEST) &&
-                heatCapMap.containsKey(EquipmentSlot.LEGS) &&
-                heatCapMap.containsKey(EquipmentSlot.FEET);
     }
 
     public static double heatItem(@Nonnull ItemStack stack, double value) {

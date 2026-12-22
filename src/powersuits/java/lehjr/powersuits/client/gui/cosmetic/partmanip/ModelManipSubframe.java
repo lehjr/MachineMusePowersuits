@@ -42,11 +42,10 @@ import lehjr.numina.common.math.Color;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.packets.serverbound.CosmeticInfoPacketServerBound;
 import lehjr.numina.common.registration.NuminaCapabilities;
-import lehjr.numina.common.utils.IconUtils;
-import lehjr.numina.common.utils.StringUtils;
 import lehjr.powersuits.client.gui.cosmetic.colorpicker.ColorPickerFrame;
 import lehjr.powersuits.client.gui.cosmetic.colorpicker.ColorRadioButton;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
@@ -264,9 +263,13 @@ public class ModelManipSubframe extends AbstractGuiFrame {
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
         if (!parts.isEmpty()) {
-            StringUtils.drawShadowedString(gfx, model.getDisaplayName(), left() + iconWidth, top() + StringUtils.getStringHeight() - iconWidth);
+            Font font = minecraft.font;
+            int textX = (int) Math.round(left() + iconWidth);
+            int textY = (int) Math.round(top() + font.lineHeight - iconWidth);
+            gfx.drawString(font, model.getDisaplayName(), textX, textY, 0xFFFFFFFF, true);
+
             openCloseButton.setPosition(new MusePoint2D(this.left() + 2, this.top() + iconWidth * 0.5));
-            openCloseButton.setDirection(open? ClickableIndicatorArrow.ArrowDirection.DOWN : ClickableIndicatorArrow.ArrowDirection.RIGHT);
+            openCloseButton.setDirection(open ? ClickableIndicatorArrow.ArrowDirection.DOWN : ClickableIndicatorArrow.ArrowDirection.RIGHT);
             openCloseButton.render(gfx, mouseX, mouseY, partialTick);
             if (open) {
                 for (PartManipSubFrame partFrame : parts) {
@@ -479,15 +482,14 @@ public class ModelManipSubframe extends AbstractGuiFrame {
 
                 Color.WHITE.setGuiGraphicsColor(gfx);
 
+                Font font = minecraft.font;
+                int textY = (int) Math.round(top() + font.lineHeight - iconWidth);
                 if (!colorButtons.isEmpty()) {
-                    StringUtils.drawText(gfx, partSpec.getDisaplayName(),
-                            colorButtons.get(colorButtons.size() - 1).right() + 4,
-                            top() + StringUtils.getStringHeight() - iconWidth,
-                            Color.WHITE);
+                    int textX = (int) Math.round(colorButtons.get(colorButtons.size() - 1).right() + 4);
+                    gfx.drawString(font, partSpec.getDisaplayName(), textX, textY, 0xFFFFFFFF, false);
                 } else {
-                    StringUtils.drawShadowedString(gfx, partSpec.getDisaplayName(),
-                            buttons.get(buttons.size() - 1).right() + 4,
-                            top() + StringUtils.getStringHeight() - iconWidth);
+                    int textX = (int) Math.round(buttons.get(buttons.size() - 1).right() + 4);
+                    gfx.drawString(font, partSpec.getDisaplayName(), textX, textY, 0xFFFFFFFF, true);
                 }
             }
         }

@@ -1,29 +1,3 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.numina.common.utils;
 
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
@@ -34,7 +8,6 @@ import lehjr.numina.common.item.ComponentItem;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -63,7 +36,7 @@ public class AdditionalInfo {
             if (iModularItem instanceof IModeChangingItem) {
                 ItemStack activeModule = ((IModeChangingItem) iModularItem).getActiveModule();
                 if (!activeModule.isEmpty()) {
-                    MutableComponent localizedName = (MutableComponent) activeModule.getDisplayName();
+                    MutableComponent localizedName = activeModule.getDisplayName().copy();
                     components.add(
                             Component.translatable(NuminaConstants.TOOLTIP_MODE)
                                     .append(Component.literal(" "))
@@ -78,19 +51,25 @@ public class AdditionalInfo {
         IPowerModule pm = stack.getCapability(NuminaCapabilities.Module.POWER_MODULE).resolve().orElse(null);
         if(iModularItem != null) {
             for (ItemStack module : iModularItem.getInstalledModules()) {
-                installed.add(((MutableComponent) module.getDisplayName()).setStyle(Style.EMPTY.applyFormat((ChatFormatting.LIGHT_PURPLE))));
+                installed.add(module.getDisplayName().copy().setStyle(Style.EMPTY.applyFormat((ChatFormatting.LIGHT_PURPLE))));
                 powerModuleFluidInfo(module, fluids);
             }
         }
 
-        if(pm != null || stack.getItem() instanceof ComponentItem) {
-            addDesc(stack, components);
-            if(pm != null) {
+        boolean hasExtraInfo = false;
+        if (pm != null || stack.getItem() instanceof ComponentItem) {
+            hasExtraInfo = true;
+            if (doAdditionalInfo) {
+                Component description = Component.translatable(stack.getItem().getDescriptionId() + ".desc");
+                components.addAll(StringUtils.wrapComponentToLength(description, 30));
+            }
+            if (pm != null) {
                 powerModuleFluidInfo(stack, fluids);
             }
         }
 
-        if(iModularItem != null) {
+        if (iModularItem != null) {
+            hasExtraInfo = true;
             if (doAdditionalInfo) {
                 if (installed.isEmpty()) {
                     Component message = Component.translatable(NuminaConstants.TOOLTIP_NO_MODULES);
@@ -99,9 +78,11 @@ public class AdditionalInfo {
                     components.add(Component.translatable(NuminaConstants.TOOLTIP_INSTALLED_MODULES));
                     components.addAll(installed);
                 }
-            } else {
-                components.add(additionalInfoInstructions());
             }
+        }
+
+        if (hasExtraInfo && !doAdditionalInfo) {
+            components.add(additionalInfoInstructions());
         }
 
         if (!fluids.isEmpty()) {
@@ -112,11 +93,10 @@ public class AdditionalInfo {
 
         IEnergyStorage energyStorage = stack.getCapability(ForgeCapabilities.ENERGY).resolve().orElse(null);
         if(energyStorage != null) {
-            // FIXME use Component.translatable??? !!!
-            components.add(Component.literal(I18n.get(NuminaConstants.TOOLTIP_BATTERY_ENERGY,
+            components.add(Component.translatable(NuminaConstants.TOOLTIP_BATTERY_ENERGY,
                             StringUtils.formatNumberShort(energyStorage.getEnergyStored()),
-                            StringUtils.formatNumberShort(energyStorage.getMaxEnergyStored())))
-                    .setStyle(Style.EMPTY.applyFormat(ChatFormatting.AQUA).withItalic(true)));
+                            StringUtils.formatNumberShort(energyStorage.getMaxEnergyStored()))
+                    .withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC));
         }
     }
 
@@ -134,15 +114,11 @@ public class AdditionalInfo {
                 }
                 int capacity = iFluidHandlerItem.getTankCapacity(i);
 
-                Component fluidName = iFluidHandlerItem.getFluidInTank(i).getDisplayName();
+                Component fluidName = iFluidHandlerItem.getFluidInTank(i).getDisplayName().copy();
                 FluidInfo fluidInfo = fluids.getOrDefault(fluidName, new FluidInfo(fluidName)).addAmmount(fluidStack.getAmount()).addMax(capacity);
                 fluids.put(fluidName, fluidInfo);
             }
         }
-        //        IPowerModule pm = module.getCapability(NuminaCapabilities.Module.POWER_MODULE);
-        //        if(pm != null || module.getItem() instanceof ComponentItem) {
-        //            addDesc(module, components, doAdditionalInfo);
-        //        }
     }
 
 

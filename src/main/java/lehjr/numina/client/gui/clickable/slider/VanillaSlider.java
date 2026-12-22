@@ -1,12 +1,9 @@
 package lehjr.numina.client.gui.clickable.slider;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
-import lehjr.numina.common.utils.IconUtils;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
@@ -41,38 +38,20 @@ public class VanillaSlider extends AbstractSlider {
 
     @Override
     public void renderBg(GuiGraphics gfx, int mouseX, int mouseY, float frameTime) {
-        Font fontrenderer = getMinecraft().font;
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, AbstractWidget.WIDGETS_LOCATION);
+        Font font = getMinecraft().font;
+        int textureStartY = 46;
+        int x = (int) Math.round(this.left());
+        int y = (int) Math.round(this.top());
+        int w = (int) Math.round(this.width());
+        int h = (int) Math.round(this.height());
+        int halfW = w / 2;
+        int rightHalfW = w - halfW;
 
-        int i = 0;
-        float textureStartY = 46F + i * 20F;
+        gfx.blit(AbstractWidget.WIDGETS_LOCATION, x, y, 0, textureStartY, halfW, h);
+        gfx.blit(AbstractWidget.WIDGETS_LOCATION, x + halfW, y, 200 - rightHalfW, textureStartY, rightHalfW, h);
 
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.enableDepthTest();
-        IconUtils.blit(gfx.pose(),
-                (float)this.left(), // left
-                (float)this.top(),  // top
-                (float)0,           // texture startx
-                textureStartY,    // texture starty
-                (float)(this.width() * 0.5F), // texture uWidth
-                (float)this.height()); // texture vHeight
-
-        IconUtils.blit(gfx.pose(),
-                (float)centerX(),
-                (float)this.top(),
-                (float)(200F - this.width() * 0.5F),
-                textureStartY,
-                (float)(this.width() * 0.5F),
-                (float)this.height());
-
-
-
-//            this.renderBg(matrixStack, mouseX, mouseY);
         int j = getFGColor();
-        gfx.drawCenteredString(fontrenderer, this.getMessage(), (int) (this.left() + this.width() / 2), (int) (this.top() + (this.height() - 8) / 2), j | Mth.ceil(255.0F) << 24);
+        gfx.drawCenteredString(font, this.getMessage(), x + w / 2, y + (h - 8) / 2, j | Mth.ceil(255.0F) << 24);
     }
 
     Component getMessage() {
@@ -81,29 +60,13 @@ public class VanillaSlider extends AbstractSlider {
 
     @Override
     public void renderKnob(GuiGraphics gfx, int mouseX, int mouseY, float frameTime) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, AbstractWidget.WIDGETS_LOCATION);
         int i = (this.containsPoint(mouseX, mouseY) ? 2 : 1) * 20;
-        float textureStartY = 46F + i;
-        float textureVheight = 20F;
-        float textureUwidth = 4F;
-        float leftStart = (float)(this.left() + (this.sliderValue * (this.width() - 8F)));
+        int textureStartY = 46 + i;
+        int x = (int) Math.round(this.left() + (this.sliderValue * (this.width() - 8.0)));
+        int y = (int) Math.round(this.top());
 
-        IconUtils.blit(gfx.pose(),
-                leftStart, // left
-                (float)this.top(), // top
-                0F, // textureStartX
-                textureStartY, // textureStartY
-                textureUwidth, // textureUwidth
-                textureVheight); // textureVheight
-        IconUtils.blit(gfx.pose(),
-                leftStart + 4,
-                (float)this.top(),
-                196F,
-                textureStartY,
-                textureUwidth,
-                textureVheight);
+        gfx.blit(AbstractWidget.WIDGETS_LOCATION, x, y, 0, textureStartY, 4, 20);
+        gfx.blit(AbstractWidget.WIDGETS_LOCATION, x + 4, y, 196, textureStartY, 4, 20);
 
         updateSlider();
     }

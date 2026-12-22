@@ -31,6 +31,7 @@ import lehjr.numina.common.utils.TagUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
@@ -50,8 +51,9 @@ public interface IPowerModule {
 
     ItemStack getModule();
 
+    @Nullable
     default CompoundTag getModuleTag() {
-        return TagUtils.getModuleTag(getModule());
+        return TagUtils.getModuleTagReadOnly(getModule());
     }
 
     boolean isAllowed();
@@ -100,7 +102,7 @@ public interface IPowerModule {
     void addPropertyModifier(String propertyName, IPropertyModifier modifier);
 
     default double applyPropertyModifiers(String propertyName) {
-        return applyPropertyModifiers(propertyName, TagUtils.getModuleTag(getModule()), 0);
+        return applyPropertyModifiers(propertyName, getModuleTag(), 0);
     }
 
     default double applyPropertyModifiers(String propertyName, CompoundTag moduleTag) {
@@ -108,10 +110,10 @@ public interface IPowerModule {
     }
 
     default double applyPropertyModifiers(String propertyName, double propertyValue) {
-        return applyPropertyModifiers(propertyName, TagUtils.getModuleTag(getModule()), propertyValue);
+        return applyPropertyModifiers(propertyName, getModuleTag(), propertyValue);
     }
 
-    default double applyPropertyModifiers(String propertyName, CompoundTag moduleTag, double propertyValue) {
+    default double applyPropertyModifiers(String propertyName, @Nullable CompoundTag moduleTag, double propertyValue) {
         if (getPropertyModifiers().containsKey(propertyName)) {
             Iterable<IPropertyModifier> propertyModifiersIterable = getPropertyModifiers().get(propertyName);
             for (IPropertyModifier modifier : propertyModifiersIterable) {
@@ -122,7 +124,7 @@ public interface IPowerModule {
     }
 
     interface IPropertyModifier {
-        double applyModifier(CompoundTag moduleTag, double value);
+        double applyModifier(@Nullable CompoundTag moduleTag, double value);
     }
 
     class PropertyModifierFlatAdditive implements IPropertyModifier {
@@ -138,7 +140,7 @@ public interface IPowerModule {
          * @return getValue + this.valueAdded
          */
         @Override
-        public double applyModifier(CompoundTag ignoredTag, double value) {
+        public double applyModifier(@Nullable CompoundTag ignoredTag, double value) {
             return value + configValue;
         }
 
@@ -168,8 +170,8 @@ public interface IPowerModule {
         }
 
         @Override
-        public double applyModifier(CompoundTag moduleTag, double value) {
-            long result = (long) (value + getMultiplier() * TagUtils.getDoubleOrZero(moduleTag, tradeoffName));
+        public double applyModifier(@Nullable CompoundTag moduleTag, double value) {
+            long result = (long) (value + getMultiplier() * TagUtils.getDouble(moduleTag, tradeoffName));
             return (double) roundWithOffset(result);
         }
 
@@ -204,8 +206,8 @@ public interface IPowerModule {
         }
 
         @Override
-        public double applyModifier(CompoundTag moduleTag, double value) {
-            return value + multiplier * TagUtils.getDoubleOrZero(moduleTag, tradeoffName);
+        public double applyModifier(@Nullable CompoundTag moduleTag, double value) {
+            return value + multiplier * TagUtils.getDouble(moduleTag, tradeoffName);
         }
 
         public String getTradeoffName() {

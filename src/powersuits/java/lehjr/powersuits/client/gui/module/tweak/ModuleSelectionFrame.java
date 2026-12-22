@@ -203,7 +203,7 @@ public class ModuleSelectionFrame extends ScrollableFrame {
         if (selectedModule != null) {
             MusePoint2D pos = selectedModule.center();
             if (pos.y() > this.currentScrollPixels + top() + 4 && pos.y() < this.currentScrollPixels + top() + height() - 4) {
-                IconUtils.drawCircleAround(circle, gfx.pose(), pos.x(), pos.y(), 10, 100);
+                circle.draw(gfx, 10, pos.x(), pos.y(), 100);
             }
         }
     }

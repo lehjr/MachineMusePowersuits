@@ -6,7 +6,6 @@ import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.render.IModelSpec;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.powersuits.common.config.ArmorConfig;
-import lehjr.powersuits.common.constants.MPSRegistryNames;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
@@ -38,7 +37,6 @@ public class PowerArmorCap implements ICapabilityProvider {
     final LazyOptional<IFluidHandlerItem> fluidHolder;
 
     int tier;
-    double maxHeat;
 
     public PowerArmorCap(@Nonnull ItemStack itemStackIn, ArmorItem.Type type, int tier) {
         this.itemStack = itemStackIn;
@@ -47,7 +45,7 @@ public class PowerArmorCap implements ICapabilityProvider {
         int size = getActualSize(this.tier, type);
         this.modularItem = new PowerArmorModularItemWrapper(itemStackIn, type, this.tier, size);
 
-        this.modularItemHolder = LazyOptional.of(()-> {
+        this.modularItemHolder = LazyOptional.of(() -> {
             modularItem.loadCapValues();
             return modularItem;
         });
@@ -59,24 +57,16 @@ public class PowerArmorCap implements ICapabilityProvider {
         });
 
         this.modelSpec = new PowerArmorRenderWrapper(itemStackIn);
-        this.modelSpecHolder = LazyOptional.of(()-> modelSpec);
+        this.modelSpecHolder = LazyOptional.of(() -> modelSpec);
 
         heatHolder = LazyOptional.of(() -> {
             modularItem.loadCapValues();
-
             final ModularItemHeatWrapper heatStorage = new PowerArmorHeatWrapper(itemStack, type, this.tier);
             heatStorage.loadCapValues();
             return heatStorage;
         });
 
-        this.fluidHolder = LazyOptional.of(()-> {
-            if (targetType == ArmorItem.Type.CHESTPLATE) {
-                modularItem.loadCapValues();
-                return modularItem.getOnlineModuleOrEmpty(MPSRegistryNames.FLUID_TANK_MODULE).getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).orElse(new EmptyFluidHandler());
-            } else {
-                return new EmptyFluidHandler();
-            }
-        });
+        this.fluidHolder = LazyOptional.of(() -> targetType == ArmorItem.Type.CHESTPLATE ? new PowerArmorFluidWrapper(itemStack) : new EmptyFluidHandler());
     }
 
     public static int getActualSize(int tier, ArmorItem.Type type) {
@@ -133,9 +123,8 @@ public class PowerArmorCap implements ICapabilityProvider {
             return heatCapability;
         }
 
-        // update item handler to gain access to the battery module if installed
         LazyOptional<T> energyCapability = ForgeCapabilities.ENERGY.orEmpty(cap, energyStorage);
-        if(energyCapability.isPresent()) {
+        if (energyCapability.isPresent()) {
             return energyCapability;
         }
 
@@ -144,16 +133,6 @@ public class PowerArmorCap implements ICapabilityProvider {
             return fluidCapability;
         }
 
-        // Why?
-//        // Try this and see if it works
-//        for (int i=0; i < modularItem.getSlots(); i++) {
-//            ItemStack module = modularItem.getStackInSlot(i);
-//            if (!module.isEmpty()) {
-//                if (module.getCapability(cap).isPresent()) {
-//                    return module.getCapability(cap);
-//                }
-//            }
-//        }
         return LazyOptional.empty();
     }
 

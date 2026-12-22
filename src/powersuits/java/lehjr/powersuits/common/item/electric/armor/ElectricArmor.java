@@ -117,13 +117,14 @@ public class ElectricArmor extends ArmorItem {
         IModularItem iModularItem = NuminaCapabilities.getModularItem(stack);
         if (iModularItem != null) {
             Pair<Integer, Integer> range = iModularItem.getRangeForCategory(ModuleCategory.ARMOR);
-            for (int x = range.getFirst(); x < range.getSecond(); x++) {
-                IPowerModule pm = iModularItem.getModuleCapability(iModularItem.getStackInSlot(x));
-                if (pm != null) {
-                    enerConsum += (int) pm.applyPropertyModifiers(MPSConstants.ARMOR_ENERGY_CONSUMPTION);
+            if(range != null) {
+                for (int x = range.getFirst(); x < range.getSecond(); x++) {
+                    IPowerModule pm = iModularItem.getModuleCapability(iModularItem.getStackInSlot(x));
+                    if (pm != null) {
+                        enerConsum += (int) pm.applyPropertyModifiers(MPSConstants.ARMOR_ENERGY_CONSUMPTION);
+                    }
                 }
             }
-
             // protects as long as there is energy to drain I guess
             if (enerConsum > 0 && entity != null) {
                 ElectricItemUtils.drainPlayerEnergy(entity, enerConsum, false);

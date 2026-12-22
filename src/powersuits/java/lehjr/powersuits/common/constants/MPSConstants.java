@@ -27,7 +27,6 @@
 package lehjr.powersuits.common.constants;
 
 import lehjr.numina.common.constants.ModuleProperties;
-import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.utils.StringUtils;
 import net.minecraft.resources.ResourceLocation;
 

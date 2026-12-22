@@ -42,13 +42,13 @@ public abstract class ToggleableModule extends PowerModule implements IToggleabl
 
     public ToggleableModule(ItemStack module, ModuleCategory category, ModuleTarget target) {
         super(module, category, target);
-        online = TagUtils.getModularItemBoolean(module, ModuleProperties.TAG_ONLINE);
+        online = TagUtils.getModuleBoolean(module, ModuleProperties.TAG_ONLINE);
     }
 
     @Override
     public void loadCapValues() {
-        final CompoundTag tag = TagUtils.getModuleTag(module);
-        if (tag.contains(ModuleProperties.TAG_ONLINE, Tag.TAG_BYTE)) {
+        final CompoundTag tag = TagUtils.getModuleTagReadOnly(module);
+        if (tag != null && tag.contains(ModuleProperties.TAG_ONLINE, Tag.TAG_BYTE)) {
             deserializeNBT((ByteTag) tag.get(ModuleProperties.TAG_ONLINE));
         }
     }

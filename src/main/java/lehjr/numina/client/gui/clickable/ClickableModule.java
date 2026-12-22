@@ -26,7 +26,6 @@
 
 package lehjr.numina.client.gui.clickable;
 
-import com.mojang.blaze3d.platform.Lighting;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.common.capabilities.module.externalitems.IOtherModItemsAsModules;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
@@ -34,8 +33,7 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.constants.NuminaIcons;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
-import lehjr.numina.common.utils.IconUtils;
-import lehjr.numina.common.utils.StringUtils;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -140,8 +138,8 @@ public class ClickableModule extends Clickable {
             if (!allowed) {
                 gfx.pose().pushPose();
                 gfx.pose().translate(0, 0, 250);
-                String string = StringUtils.wrapMultipleFormatTags("X", StringUtils.FormatCodes.Bold, StringUtils.FormatCodes.DarkRed);
-                StringUtils.drawShadowedString(gfx, string, centerX() + 3, centerY() + 1);
+                Component marker = Component.literal("X").withStyle(ChatFormatting.BOLD, ChatFormatting.DARK_RED);
+                gfx.drawString(Minecraft.getInstance().font, marker, (int) Math.round(centerX() + 3), (int) Math.round(centerY() + 1), 0xFFFFFFFF, true);
                 gfx.pose().popPose();
             } else if (installed) {
                 gfx.pose().pushPose();

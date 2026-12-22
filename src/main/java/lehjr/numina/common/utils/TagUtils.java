@@ -1,29 +1,3 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.numina.common.utils;
 
 import lehjr.numina.common.constants.ModuleProperties;
@@ -39,6 +13,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 public class TagUtils {
     /**
@@ -77,21 +52,59 @@ public class TagUtils {
         return properties;
     }
 
+
+    /**
+     * Gets or creates stack.getTag.getTag(TAG_ITEM_PREFIX)
+     *
+     * @param stack
+     * @return an CompoundTag, may be newly created. If stack is empty, returns null.
+     */
+    @Nullable
+    public static CompoundTag getMuseModularItemTagReadOnly(@Nonnull ItemStack stack) {
+        if (stack.isEmpty() || !stack.hasTag()) {
+            return null;
+        }
+        CompoundTag stackTag = stack.getTag();
+        return stackTag != null && stackTag.contains(ModuleProperties.TAG_ITEM_PREFIX, Tag.TAG_COMPOUND)
+                ? stackTag.getCompound(ModuleProperties.TAG_ITEM_PREFIX)
+                : null;
+    }
+
+    /**
+     * Gets or creates stack.getTag.getTag(TAG_MODULE_PREFIX)
+     *
+     * @param module
+     * @return an CompoundTag, may be newly created. If stack is empty, returns null.
+     */
+    @Nullable
+    public static CompoundTag getModuleTagReadOnly(@Nonnull ItemStack module) {
+        if (module.isEmpty() || !module.hasTag()) {
+            return null;
+        }
+        CompoundTag stackTag = module.getTag();
+        return stackTag != null && stackTag.contains(ModuleProperties.TAG_MODULE_PREFIX, Tag.TAG_COMPOUND)
+                ? stackTag.getCompound(ModuleProperties.TAG_MODULE_PREFIX)
+                : null;
+    }
+
     // Floats ---------------------------------------------------------------------------------------------------------
     /**
      * Bouncer for succinctness. Checks the itemStack's modular properties and
      * returns the getValue if it exists, otherwise 0.
      */
     public static float getModuleFloat(@Nonnull ItemStack stack, String string) {
-        return getFloatOrZero(getModuleTag(stack), string);
+        return getFloatOrZero(getModuleTagReadOnly(stack), string);
     }
 
     public static float getModularItemFloatOrZero(@Nonnull ItemStack stack, String string) {
-        return getFloatOrZero(getMuseModularItemTag(stack), string);
+        return getFloatOrZero(getMuseModularItemTagReadOnly(stack), string);
     }
 
-    public static float getFloatOrZero(CompoundTag nbt, String tagName) {
-        return (nbt.contains(tagName, Tag.TAG_FLOAT) ? nbt.getFloat(tagName) : 0);
+    public static float getFloatOrZero(@Nullable CompoundTag nbt, String tagName) {
+        if(nbt != null && nbt.contains(tagName)) {
+            return nbt.getFloat(tagName);
+        }
+        return 0;
     }
 
     /**
@@ -132,15 +145,18 @@ public class TagUtils {
      * returns the getValue if it exists, otherwise 0.
      */
     public static double getModuleDouble(@Nonnull ItemStack stack, String string) {
-        return getDoubleOrZero(getModuleTag(stack), string);
+        return getDouble(getModuleTagReadOnly(stack), string);
     }
 
     public static double getModularItemDouble(@Nonnull ItemStack stack, String string) {
-        return getDoubleOrZero(getMuseModularItemTag(stack), string);
+        return getDouble(getMuseModularItemTagReadOnly(stack), string);
     }
 
-    public static double getDoubleOrZero(CompoundTag nbt, String tagName) {
-        return (nbt.contains(tagName,Tag.TAG_DOUBLE) ? nbt.getDouble(tagName) : 0);
+    public static double getDouble(@Nullable CompoundTag nbt, String tagName) {
+        if(nbt != null && nbt.contains(tagName)) {
+            return nbt.getDouble(tagName);
+        }
+        return 0;
     }
 
     /**
@@ -175,15 +191,18 @@ public class TagUtils {
      * returns the getValue if it exists, otherwise 0.
      */
     public static int getModuleInt(@Nonnull ItemStack module, String string) {
-        return getIntOrZero(getModuleTag(module), string);
+        return getInt(getModuleTagReadOnly(module), string);
     }
 
     public static int getModularItemInt(@Nonnull ItemStack module, String string) {
-        return getIntOrZero(getMuseModularItemTag(module), string);
+        return getInt(getMuseModularItemTagReadOnly(module), string);
     }
 
-    static int getIntOrZero(CompoundTag nbt, String tagName) {
-        return (nbt.contains(tagName, Tag.TAG_INT) ? nbt.getInt(tagName) : 0);
+    static int getInt(@Nullable CompoundTag nbt, String tagName) {
+        if(nbt != null && nbt.contains(tagName)) {
+            return nbt.getInt(tagName);
+        }
+        return 0;
     }
 
     public static void setModuleInt(@Nonnull ItemStack stack, String tagName, int value) {
@@ -202,26 +221,19 @@ public class TagUtils {
     }
 
     // Boolean --------------------------------------------------------------------------------------------------------
-    public static boolean getModuleBooleanOrSetDefault(@Nonnull ItemStack module, String tagName, boolean defBool) {
-        CompoundTag moduleTag = getModuleTag(module);
-        if (moduleTag.contains(tagName, Tag.TAG_BYTE)) {
-            return getBoolean(moduleTag, tagName);
-        } else {
-            moduleTag.putBoolean(tagName, defBool);
-            return defBool;
-        }
-    }
-
     public static boolean getModuleBoolean(@Nonnull ItemStack module, String string) {
-        return getBoolean(getModuleTag(module), string);
+        return getBoolean(getModuleTagReadOnly(module), string);
     }
 
     public static boolean getModularItemBoolean(@Nonnull ItemStack itemStack, String string) {
-        return getBoolean(getMuseModularItemTag(itemStack), string);
+        return getBoolean(getMuseModularItemTagReadOnly(itemStack), string);
     }
 
-    static boolean getBoolean(CompoundTag nbt, String tagName) {
-        return (nbt.contains(tagName, Tag.TAG_BYTE) && nbt.getBoolean(tagName));
+    static boolean getBoolean(@Nullable CompoundTag nbt, String tagName) {
+        if(nbt != null && nbt.contains(tagName)) {
+            return nbt.getBoolean(tagName);
+        }
+        return false;
     }
 
     public static void setModuleBoolean(@Nonnull ItemStack module, String string, boolean value) {
@@ -256,6 +268,7 @@ public class TagUtils {
         HolderGetter<Block> blockGetter = level != null
                 ? level.holderLookup(Registries.BLOCK)
                 : BuiltInRegistries.BLOCK.asLookup();
-        return NbtUtils.readBlockState(blockGetter, getModuleTag(module).getCompound(ModuleProperties.BLOCKSTATE));
+        CompoundTag moduleTag = getModuleTagReadOnly(module);
+        return NbtUtils.readBlockState(blockGetter, moduleTag != null ? moduleTag.getCompound(ModuleProperties.BLOCKSTATE) : new CompoundTag());
     }
 }

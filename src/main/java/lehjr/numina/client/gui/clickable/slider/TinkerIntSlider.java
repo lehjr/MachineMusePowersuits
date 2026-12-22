@@ -13,12 +13,12 @@ public class TinkerIntSlider extends AbstractTinkerSlider {
 
     public TinkerIntSlider(MusePoint2D ul,
                            double width,
-                           CompoundTag moduleTag,
+                           @Nullable CompoundTag moduleTag,
                            String id,
                            Component label,
                            @Nullable IPowerModule.PropertyModifierIntLinearAdditive modifier) {
         super(ul, width, id, label);
-        this.moduleTagCopy = moduleTag.copy();
+        this.moduleTagCopy = moduleTag != null ? moduleTag.copy() : new CompoundTag();
         this.modifier = modifier;
     }
 
@@ -26,9 +26,11 @@ public class TinkerIntSlider extends AbstractTinkerSlider {
     public void setValueByMouse(double value) {
         super.setValueByMouse(value);
         moduleTagCopy.putDouble(id, getValue());
-        double scaledValue = modifier.getScaledDouble(moduleTagCopy, 0);
-        moduleTagCopy.putDouble(id, scaledValue);
-        setValue(scaledValue);
+        if (modifier != null) {
+            double scaledValue = modifier.getScaledDouble(moduleTagCopy, 0);
+            moduleTagCopy.putDouble(id, scaledValue);
+            setValue(scaledValue);
+        }
         checkIfUpdated();
     }
 }

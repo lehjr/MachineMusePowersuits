@@ -1,33 +1,6 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.powersuits.client.gui.cosmetic.colorpicker;
 
 import lehjr.numina.client.gui.clickable.Clickable;
-import lehjr.numina.client.gui.clickable.ClickableLabel;
 import lehjr.numina.client.gui.clickable.slider.VanillaFrameScrollBar;
 import lehjr.numina.client.gui.clickable.slider.VanillaSlider;
 import lehjr.numina.client.gui.frame.ModularItemSelectionFrame;
@@ -42,10 +15,10 @@ import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.packets.serverbound.ColorInfoPacketServerBound;
 import lehjr.numina.common.network.packets.serverbound.CosmeticInfoPacketServerBound;
 import lehjr.numina.common.registration.NuminaCapabilities;
-import lehjr.numina.common.utils.IconUtils;
 import lehjr.numina.common.utils.StringUtils;
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
@@ -70,7 +43,7 @@ public class ColorPickerFrame extends ScrollableFrame {
     static final List<String> slidersIds = new ArrayList<>(Arrays.asList( "red", "green", "blue", "alpha"));
     ColorBox colorBox;
     static final Component COLOR_PREFIX = Component.translatable(MPSConstants.GUI_COLOR_PREFIX);
-    public ClickableLabel colorLabel;
+    public Rect colorLabelRect;
     public Optional<VanillaSlider> selectedSlider;
     public int selectedColor;
     public int decrAbove;
@@ -92,18 +65,10 @@ public class ColorPickerFrame extends ScrollableFrame {
         this.totalSize += colorBox.height();
 
         /** label ( box 5 ) -------------------------------------------------------------------- */
-        this.colorLabel = new ClickableLabel(COLOR_PREFIX, new Rect(
-                left() + 2, top(), left() + width() -8, top() +  Math.max(StringUtils.getStringHeight(), 20)));
-//        colorLabel.setPosition(center());
-        colorLabel.setBelow(colorBox);
-
-        colorLabel.setOnPressed(pressed->{
-            if (colors().length > selectedColor) {
-                // todo: insert chat to player??? Maybe???
-                Minecraft.getInstance().keyboardHandler.setClipboard(new Color(selectedColor).rgbaHexColor());
-            }
-        });
-        this.totalSize += colorLabel.height();
+        this.colorLabelRect = new Rect(
+                left() + 2, top(), left() + width() - 8, top() + Math.max(Minecraft.getInstance().font.lineHeight, 20));
+        colorLabelRect.setBelow(colorBox);
+        this.totalSize += colorLabelRect.height();
 
         this.selectedSlider = Optional.empty();
         this.selectedColor = 0;
@@ -188,7 +153,10 @@ public class ColorPickerFrame extends ScrollableFrame {
                 return true;
             }
 
-            if (colorLabel.mouseClicked(mouseX, y, button)) {
+            if (colorLabelRect.containsPoint(mouseX, y)) {
+                if (colors().length > selectedColor) {
+                    Minecraft.getInstance().keyboardHandler.setClipboard(new Color(colors()[selectedColor]).rgbaHexColor());
+                }
                 return true;
             }
             if (colorBox.addColor(mouseX, y)) {
@@ -255,20 +223,29 @@ public class ColorPickerFrame extends ScrollableFrame {
         scrollBar.render(gfx, mouseX, mouseY, partialTick);
 
         if (this.isVisible() && this.isEnabled()) {
-            if (colors().length > selectedColor) {
-                colorLabel.setLabel(Component.empty().append(COLOR_PREFIX).append(" 0X").append(new Color(colors()[selectedColor]).rgbaHexColor()));
-            }
             super.preRender(gfx, mouseX, mouseY, partialTick);
             gfx.pose().pushPose();
             gfx.pose().translate(0.0, -this.currentScrollPixels, 0.0);
 
-            rects.stream().filter(VanillaSlider.class::isInstance).map(VanillaSlider.class::cast).forEach(slider->
+            rects.stream().filter(VanillaSlider.class::isInstance).map(VanillaSlider.class::cast).forEach(slider ->
                     slider.render(gfx, mouseX, (int) scrolledY, partialTick));
             this.colorBox.render(gfx, mouseX, (int) scrolledY, partialTick);
-            this.colorLabel.render(gfx, mouseX, (int) scrolledY, partialTick);
+
+            Font font = Minecraft.getInstance().font;
+            Component labelText = colors().length > selectedColor
+                    ? Component.empty().append(COLOR_PREFIX).append(" 0X").append(new Color(colors()[selectedColor]).rgbaHexColor())
+                    : COLOR_PREFIX;
+            gfx.drawCenteredString(
+                    font,
+                    labelText,
+                    (int) Math.round(colorLabelRect.centerX()),
+                    (int) Math.round(colorLabelRect.centerY() - font.lineHeight * 0.5F),
+                    0xFFFFFFFF
+            );
+
             gfx.pose().popPose();
             super.postRender(gfx, mouseX, mouseY, partialTick);
-        } else {
+        }else {
             super.preRender(gfx, mouseX, mouseY, partialTick);
             super.postRender(gfx, mouseX, mouseY, partialTick);
         }

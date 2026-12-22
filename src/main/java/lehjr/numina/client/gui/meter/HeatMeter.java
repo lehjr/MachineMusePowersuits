@@ -3,7 +3,6 @@ package lehjr.numina.client.gui.meter;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
 import lehjr.numina.client.config.IMeterConfig;
-import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.constants.NuminaIcons;
 import lehjr.numina.common.math.Color;
 import net.minecraft.client.Minecraft;
@@ -91,10 +90,12 @@ public class HeatMeter {
 
     public void drawGlass(GuiGraphics gfx, float left, float top) {
         Color glassColor = getConfig().getGlassColor();
+        int x = Math.round(left);
+        int y = Math.round(top);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         gfx.pose().pushPose();
-        gfx.pose().translate(left + xsize, top, 0.0F);
+        gfx.pose().translate(x + xsize, y, 0.0F);
         gfx.pose().mulPose(Axis.ZP.rotationDegrees(90.0F));
         gfx.setColor(glassColor.r, glassColor.g, glassColor.b, glassColor.a);
         gfx.blit(NuminaIcons.meterglass, 0, 0, 0, 0, ysize, xsize, ysize, xsize);

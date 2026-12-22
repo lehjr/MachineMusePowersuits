@@ -7,7 +7,6 @@ import lehjr.numina.client.gui.frame.AbstractGuiFrame;
 import lehjr.numina.client.gui.frame.ScrollableFrame;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.client.gui.geometry.Rect;
-import lehjr.numina.common.utils.IconUtils;
 import lehjr.powersuits.client.control.KeyMappingReaderWriter;
 import lehjr.powersuits.client.control.MPSKeyMapping;
 import lehjr.powersuits.client.overlay.MPSOverlay;
@@ -65,6 +64,12 @@ public class KeymapFrame extends ScrollableFrame {
         return GLFW.glfwGetKey(Minecraft.getInstance().getWindow().getWindow(), key) == GLFW.GLFW_PRESS;
     }
 
+    private boolean isSubFrameVisible(KeyBindSubFrame subframe) {
+        double viewTop = this.top() + this.currentScrollPixels;
+        double viewBottom = this.bottom() + this.currentScrollPixels;
+        return subframe.bottom() > viewTop && subframe.top() < viewBottom;
+    }
+
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
         super.render(gfx, mouseX, mouseY, partialTick);
@@ -74,7 +79,9 @@ public class KeymapFrame extends ScrollableFrame {
             gfx.pose().translate(0.0, -this.currentScrollPixels, 0.0);
 
             for (KeyBindSubFrame subframe : keyBindSubFrames) {
-                subframe.render(gfx, mouseX, (int) (currentScrollPixels + mouseY), partialTick);
+                if (isSubFrameVisible(subframe)) {
+                    subframe.render(gfx, mouseX, (int) (currentScrollPixels + mouseY), partialTick);
+                }
             }
             gfx.pose().popPose();
             super.postRender(gfx, mouseX, mouseY, partialTick);
@@ -165,7 +172,7 @@ public class KeymapFrame extends ScrollableFrame {
         @Override
         public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
             super.render(gfx, mouseX, mouseY, partialTick);
-            IconUtils.drawModuleAt(gfx, left() + 2, top() + 3, module, true);
+            gfx.renderItem(module, (int) Math.round(left() + 2), (int) Math.round(top() + 3));
             checkbox.render(gfx, mouseX, mouseY, partialTick);
             if (keybindingToRemap != null && keybindingToRemap == kb) {
                 button.setLabel((Component.literal("> ")).append(kb.getKey().getDisplayName().copy().withStyle(ChatFormatting.YELLOW)).append(" <").withStyle(ChatFormatting.YELLOW));

@@ -67,19 +67,15 @@ public interface IModeChangingItem extends IModularItem {
     default void drawModeChangeIcon(LocalPlayer player, int hotbarIndex, GuiGraphics gfx, int screenWidth, int screenHeight) {
         ItemStack module = getActiveModule();
         if (!module.isEmpty()) {
-            double currX;
-            double currY;
-
             int baroffset = 22;
             if (!player.isCreative()) {
                 baroffset += 16;
                 int totalArmorValue = player.getArmorValue();
-                baroffset += 8 * (int) Math.ceil((double) totalArmorValue / 20); // 20 points per row @ 2 armor points per icon
+                baroffset += 8 * (int) Math.ceil((double) totalArmorValue / 20);
             }
             baroffset = screenHeight - baroffset;
-            currX = screenWidth / 2.0 - 89.0 + 20.0 * hotbarIndex;
-            currY = baroffset - 18;
-            Color.WHITE.setShaderColor();
+            int currX = (int) Math.round(screenWidth / 2.0 - 89.0 + 20.0 * hotbarIndex);
+            int currY = baroffset - 18;
 
             IPowerModule pm = getModuleCapability(module);
             if (pm == null) {
@@ -87,16 +83,16 @@ public interface IModeChangingItem extends IModularItem {
             }
 
             ItemStack stackToRender;
-            if(pm instanceof IChameleon && !((IChameleon) pm).getStackToRender(player.clientLevel).isEmpty()) {
+            if (pm instanceof IChameleon && !((IChameleon) pm).getStackToRender(player.clientLevel).isEmpty()) {
                 stackToRender = ((IChameleon) pm).getStackToRender(player.clientLevel);
             } else {
                 stackToRender = module.copy();
             }
 
             if (pm.isModuleOnline()) {
-                gfx.renderItem(stackToRender, (int) currX, (int) currY);
+                gfx.renderItem(stackToRender, currX, currY);
             } else {
-                IconUtils.drawModuleAt(gfx, currX, currY, stackToRender, false);
+                IconUtils.renderDimmedItem(gfx, stackToRender, currX, currY, 0.35F);
             }
         }
     }

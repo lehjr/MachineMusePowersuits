@@ -146,7 +146,7 @@ public class RadialModeSelectionFrame extends AbstractGuiFrame<DrawableTile> {
         ClickableModule module = getSelectedModule();
         if (module != null) {
             MusePoint2D pos = module.center();
-            IconUtils.drawCircleAround(circle, gfx.pose(), pos.x(), pos.y(), 10, zLevel);
+            circle.draw(gfx, 10, pos.x(), pos.y(), zLevel);
         }
     }
 

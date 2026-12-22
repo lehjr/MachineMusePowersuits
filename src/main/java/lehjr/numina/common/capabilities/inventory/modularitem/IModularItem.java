@@ -27,6 +27,7 @@
 package lehjr.numina.common.capabilities.inventory.modularitem;
 
 import com.mojang.datafixers.util.Pair;
+import lehjr.numina.common.capabilities.CapabilityUpdate;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.registration.NuminaCapabilities;
@@ -49,7 +50,7 @@ import java.util.Map;
  * Important: changes made to a module do not automatically get applied, even with a codec. So
  * all changes require the module to be updated in the inventory
  */
-public interface IModularItem extends IItemHandlerModifiable, IItemHandler {
+public interface IModularItem extends IItemHandlerModifiable, IItemHandler, CapabilityUpdate {
     /**
      * This is the "Modular Item" (weapon, armor, shield?) that has the inventory for modules.
      * @return host item
@@ -103,6 +104,7 @@ public interface IModularItem extends IItemHandlerModifiable, IItemHandler {
      * @param category
      * @return
      */
+    @Nullable
     Pair<Integer, Integer> getRangeForCategory(ModuleCategory category);
 
     int getStackLimit(final int slot, final ItemStack module);
@@ -163,7 +165,13 @@ public interface IModularItem extends IItemHandlerModifiable, IItemHandler {
 
     double getModuleDouble(int index, String key);
 
+    boolean setModuleFloat(int index, String key, float value);
+
     void setModuleFloat(ResourceLocation moduleName, String key, float value);
+
+    float getModuleFloat(int index, String key);
+
+    float getModuleFloat(ResourceLocation moduleName, String key);
 
     void setModuleBlockState(ResourceLocation moduleName, BlockState state);
 

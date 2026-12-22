@@ -66,36 +66,34 @@ public class ModularItemTabToggleWidget extends Clickable {
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
         if (this.animationTime > 0.0F) {
-            float f = 1.0F + 0.1F * (float)Math.sin((double)(this.animationTime / 15.0F * (float)Math.PI));
+            float f = 1.0F + 0.1F * (float) Math.sin((double) (this.animationTime / 15.0F * (float) Math.PI));
             gfx.pose().pushPose();
-            gfx.pose().translate((float)(this.left() + 8), (float)(this.top() + 12), 0.0F);
+            gfx.pose().translate((float) (this.left() + 8), (float) (this.top() + 12), 0.0F);
             gfx.pose().scale(1.0F, f, 1.0F);
-            gfx.pose().translate((float)(-(this.left() + 8)), (float)(-(this.top() + 12)), 0.0F);
+            gfx.pose().translate((float) (-(this.left() + 8)), (float) (-(this.top() + 12)), 0.0F);
         }
 
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, this.resourceLocation);
-
-        RenderSystem.disableDepthTest();
-        float i = (float) this.xTexStart;
-        float j = (float) this.yTexStart;
+        int u = (int) Math.round(this.xTexStart);
+        int v = (int) Math.round(this.yTexStart);
         if (this.isStateActive) {
-            i += this.xDiffTex;
+            u += (int) Math.round(this.xDiffTex);
         }
 
         if (this.containsPoint(mouseX, mouseY)) {
-            j += this.yDiffTex;
+            v += (int) Math.round(this.yDiffTex);
         }
 
-        float k = (float) this.left();
+        int x = (int) Math.round(this.left());
         if (this.isStateActive) {
-            k -= 2;
+            x -= 2;
         }
+        int y = (int) Math.round(this.top());
+        int w = (int) Math.round(this.width());
+        int h = (int) Math.round(this.height());
 
-        IconUtils.blit(gfx.pose(), k, (float)this.top(), i, j, (float) this.width(), (float) this.height());
-        RenderSystem.enableDepthTest();
+        gfx.blit(this.resourceLocation, x, y, u, v, w, h);
         this.renderIcon(gfx);
+
         if (this.animationTime > 0.0F) {
             gfx.pose().popPose();
             this.animationTime -= partialTick;
@@ -107,17 +105,15 @@ public class ModularItemTabToggleWidget extends Clickable {
      */
     private void renderIcon(GuiGraphics gfx) {
         int offset = -2;
-        RenderSystem.disableDepthTest();
+        int x = (int) Math.round(left());
+        int y = (int) Math.round(top());
         if (this.icon.isEmpty()) {
             Pair<ResourceLocation, ResourceLocation> pair = NuminaSlotBackgrounds.getSlotBackground(type);
-            TextureAtlasSprite textureatlassprite = getMinecraft().getTextureAtlas(pair.getFirst()).apply(pair.getSecond());
-            RenderSystem.setShaderTexture(0, textureatlassprite.atlasLocation());
-            gfx.blit((int)left() + 10 + offset, (int)top() + 5, 0, 16, 16, textureatlassprite);
-
-            RenderSystem.enableDepthTest();
+            TextureAtlasSprite sprite = getMinecraft().getTextureAtlas(pair.getFirst()).apply(pair.getSecond());
+            gfx.blit(x + 10 + offset, y + 5, 0, 16, 16, sprite);
         } else {
-            gfx.renderItem(icon, (int)left() + 9 + offset, (int)top() + 6);
-            gfx.renderItemDecorations(Minecraft.getInstance().font, icon, (int)left() + 9 + offset, (int)top() + 6);
+            gfx.renderItem(icon, x + 9 + offset, y + 6);
+            gfx.renderItemDecorations(Minecraft.getInstance().font, icon, x + 9 + offset, y + 6);
         }
     }
 }

@@ -30,15 +30,11 @@ import lehjr.numina.client.gui.geometry.IDrawable;
 import lehjr.numina.client.gui.geometry.IDrawableRect;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.client.gui.geometry.Rect;
-import lehjr.numina.common.base.Numina;
 import lehjr.numina.common.constants.NuminaIcons;
-import lehjr.numina.common.math.Color;
-import lehjr.numina.common.utils.StringUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 
 public class Checkbox extends Clickable {
@@ -74,22 +70,25 @@ public class Checkbox extends Clickable {
         this.isChecked = checked;
         this.label = message;
         this.showLabel = true;
-    }
-
-    public Checkbox(double posX, double posY, double width, Component message, boolean checked, boolean showLabel) {
-        this(new MusePoint2D(posX, posY), message, checked, showLabel);
-        this.setWidth(width);
+        makeNewTile();
+        this.enableAndShow();
     }
 
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
         super.render(gfx, mouseX, mouseY, partialTick);
-
         if (this.isVisible()) {
             makeNewTile();
             this.tile.render(gfx, mouseX, mouseY, partialTick);
             if (showLabel) {
-                StringUtils.drawShadowedString(gfx, this.label, this.tile.centerX() + 10.0D, this.tile.centerY() - 4.0D, Color.WHITE);
+                gfx.drawString(
+                        Minecraft.getInstance().font,
+                        this.label,
+                        (int) Math.round(this.tile.centerX() + 10.0D),
+                        (int) Math.round(this.tile.centerY() - 4.0D),
+                        0xFFFFFFFF,
+                        true
+                );
             }
         }
     }
@@ -103,10 +102,15 @@ public class Checkbox extends Clickable {
         }
     }
 
+    @Override
     public boolean containsPoint(double x, double y) {
-        return this.isVisible() && this.isEnabled() ? this.tile.containsPoint(x, y) : false;
+        if (this.tile == null) {
+            makeNewTile();
+        }
+        return this.isVisible() && this.isEnabled() && this.tile.containsPoint(x, y);
     }
 
+    @Override
     public void setPosition(MusePoint2D position) {
         super.setPosition(position);
         if(tile == null) {
@@ -123,6 +127,7 @@ public class Checkbox extends Clickable {
         this.isChecked = checked;
     }
 
+    @Override
     public void onPressed() {
         if (this.isVisible() && this.isEnabled()) {
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
@@ -130,8 +135,6 @@ public class Checkbox extends Clickable {
         }
         super.onPressed();
     }
-
-
 
     class CheckboxTile extends Rect implements IDrawableRect {
         public CheckboxTile(MusePoint2D ul) {

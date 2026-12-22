@@ -95,11 +95,13 @@ public class ModularItemEnergyWrapper implements IEnergyStorage {
         List<IEnergyStorage> ret = new ArrayList<>();
         if (cap != null) {
             Pair<Integer, Integer> range = cap.getRangeForCategory(ModuleCategory.ENERGY_STORAGE);
-            for (int j = range.getFirst(); j < range.getSecond(); j++) {
-                ItemStack module = cap.getStackInSlot(j);
-                IEnergyStorage energyStorage = getInternalEnergyStorage(module);
-                if (energyStorage != null) {
-                    ret.add(energyStorage);
+            if(range != null) {
+                for (int j = range.getFirst(); j < range.getSecond(); j++) {
+                    ItemStack module = cap.getStackInSlot(j);
+                    IEnergyStorage energyStorage = getInternalEnergyStorage(module);
+                    if (energyStorage != null) {
+                        ret.add(energyStorage);
+                    }
                 }
             }
         }

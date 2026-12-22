@@ -33,8 +33,7 @@ import lehjr.numina.client.gui.geometry.Rect;
 import lehjr.numina.client.sound.Musique;
 import lehjr.numina.client.sound.SoundDictionary;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
-import lehjr.numina.common.math.Color;
-import lehjr.numina.common.utils.StringUtils;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -73,7 +72,14 @@ public class ModuleSelectionSubFrame {
         }
 
         refreshButtonPositions();
-        StringUtils.drawShadowedString(gfx, this.category.getTranslation().getString(), border.left(), border.top(), Color.WHITE);
+        gfx.drawString(
+                Minecraft.getInstance().font,
+                this.category.getTranslation(),
+                (int) Math.round(border.left()),
+                (int) Math.round(border.top()),
+                0xFFFFFFFF,
+                true
+        );
         for (ClickableModule clickie : moduleButtons) {
             clickie.render(gfx, min, max, partialTicks);
         }

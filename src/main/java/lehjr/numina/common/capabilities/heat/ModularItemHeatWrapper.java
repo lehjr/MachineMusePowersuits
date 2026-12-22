@@ -2,8 +2,8 @@ package lehjr.numina.common.capabilities.heat;
 
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
-import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.constants.ModuleProperties;
+import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.TagUtils;
 import net.minecraft.world.item.ItemStack;
@@ -23,14 +23,21 @@ public class ModularItemHeatWrapper extends HeatStorage {
     }
 
     @Override
+    public double getHeatStored() {
+        this.heat = TagUtils.getModularItemDouble(stack, ModuleProperties.HEAT);
+        return this.heat;
+    }
+
+    @Override
     public double receiveHeat(double maxReceive, boolean simulate) {
         if (!canReceive()) {
             return 0;
         }
 
-        double heatReceived = Math.min(getMaxHeatStored() - getHeatStored(), Math.min(getMaxHeatTransfer(), maxReceive));
-        if (!simulate && heatReceived !=0) {
-            heat += heatReceived;
+        double currentHeat = getHeatStored();
+        double heatReceived = Math.min(getMaxHeatTransfer(), maxReceive);
+        if (!simulate && heatReceived != 0) {
+            this.heat = currentHeat + heatReceived;
             onValueChanged();
         }
         return heatReceived;
@@ -38,13 +45,14 @@ public class ModularItemHeatWrapper extends HeatStorage {
 
     @Override
     public double extractHeat(double maxExtract, boolean simulate) {
-        if (!canExtract()) {
+        double currentHeat = getHeatStored();
+        if (currentHeat <= 0 || getMaxHeatTransfer() <= 0) {
             return 0;
         }
 
-        double heatExtracted = Math.min(heat, maxExtract);
+        double heatExtracted = Math.min(currentHeat, maxExtract);
         if (!simulate && heatExtracted != 0) {
-            heat -= heatExtracted;
+            this.heat = Math.max(0.0, currentHeat - heatExtracted);
             onValueChanged();
         }
         return heatExtracted;
@@ -62,7 +70,7 @@ public class ModularItemHeatWrapper extends HeatStorage {
 
     @Override
     public boolean canExtract() {
-        return this.heat > 0 && getMaxHeatTransfer() > 0;
+        return getHeatStored() > 0 && getMaxHeatTransfer() > 0;
     }
 
     @Override
@@ -72,7 +80,7 @@ public class ModularItemHeatWrapper extends HeatStorage {
 
     @Override
     public void loadCapValues() {
-        heat = Math.min(capacity, TagUtils.getModularItemDouble(stack, ModuleProperties.HEAT));
+        this.heat = TagUtils.getModularItemDouble(stack, ModuleProperties.HEAT);
     }
 
     @Override
