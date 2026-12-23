@@ -10,7 +10,7 @@ import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.data.event.GatherDataEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import numina.client.lang.NuminaLanguageProvider_EN_US;
+import numina.client.lang.*;
 import numina.client.model.block.NuminaBlockStateProvider;
 import numina.client.model.item.NuminaItemModelProvider;
 import numina.common.damage.HeatDamageDataGen;
@@ -33,7 +33,17 @@ public class NuminaDataGenerator {
         ExistingFileHelper helper = event.getExistingFileHelper();
 
         //Client side data generators
+        generator.addProvider(event.includeServer(), new NuminaLanguageProvider_DE_DE(output));
         generator.addProvider(event.includeServer(), new NuminaLanguageProvider_EN_US(output));
+        generator.addProvider(event.includeServer(), new NuminaLanguageProvider_FR_FR(output));
+        generator.addProvider(event.includeServer(), new NuminaLanguageProvider_FR_CA(output));
+        generator.addProvider(event.includeServer(), new NuminaLanguageProvider_HE_IL(output));
+        generator.addProvider(event.includeServer(), new NuminaLanguageProvider_PT_BR(output));
+        generator.addProvider(event.includeServer(), new NuminaLanguageProvider_PT_PT(output));
+        generator.addProvider(event.includeServer(), new NuminaLanguageProvider_RU_RU(output));
+        generator.addProvider(event.includeServer(), new NuminaLanguageProvider_ZH_CN(output));
+        generator.addProvider(event.includeServer(), new NuminaLanguageProvider_ZH_TW(output));
+
         generator.addProvider(event.includeClient(), new NuminaItemModelProvider(output, helper));
         generator.addProvider(event.includeClient(), new NuminaBlockStateProvider(output, helper));
 

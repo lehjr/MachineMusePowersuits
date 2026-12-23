@@ -10,7 +10,7 @@ import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.data.event.GatherDataEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import powersuits.client.lang.MPSLanguageProvider_EN_US;
+import powersuits.client.lang.*;
 import powersuits.client.model.block.MPSBlockModelProvider;
 import powersuits.client.model.block.MPSBlockStateProvider;
 import powersuits.client.model.item.MPSItemModelProvider;
@@ -34,6 +34,16 @@ public class PowersuitsDataGenerator {
 
         //Client side data generators
         generator.addProvider(event.includeClient(), new MPSLanguageProvider_EN_US(output));
+        generator.addProvider(event.includeClient(), new MPSLanguageProvider_DE_DE(output));
+        generator.addProvider(event.includeClient(), new MPSLanguageProvider_FR_CA(output));
+        generator.addProvider(event.includeClient(), new MPSLanguageProvider_FR_FR(output));
+        generator.addProvider(event.includeClient(), new MPSLanguageProvider_HE_IL(output));
+        generator.addProvider(event.includeClient(), new MPSLanguageProvider_PT_BR(output));
+        generator.addProvider(event.includeClient(), new MPSLanguageProvider_PT_PT(output));
+        generator.addProvider(event.includeClient(), new MPSLanguageProvider_RU_RU(output));
+        generator.addProvider(event.includeClient(), new MPSLanguageProvider_ZH_CN(output));
+        generator.addProvider(event.includeClient(), new MPSLanguageProvider_ZH_TW(output));
+
         generator.addProvider(event.includeClient(), new MPSItemModelProvider(output, helper));
         generator.addProvider(event.includeClient(), new MPSBlockModelProvider(output, helper));
         generator.addProvider(event.includeClient(), new MPSBlockStateProvider(output, helper));

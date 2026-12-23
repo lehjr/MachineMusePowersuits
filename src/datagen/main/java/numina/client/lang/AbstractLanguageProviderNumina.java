@@ -17,7 +17,9 @@ public abstract class AbstractLanguageProviderNumina extends AbstractLanguagePro
         addToolTips();
         addModules();
         addComponents();
+        addItemUpgrades();
         addModuleCategories();
+        addConfig();
     }
 
     @Override
@@ -39,6 +41,8 @@ public abstract class AbstractLanguageProviderNumina extends AbstractLanguagePro
     public abstract void addModules();
 
     public abstract void addComponents();
+
+    public abstract void addItemUpgrades();
 
     public abstract void addModuleCategories();
 
