@@ -42,8 +42,8 @@ public class NuminaLanguageProvider_DE_DE extends AbstractLanguageProviderNumina
 
     @Override
     public void addModuleTradeoffs() {
-        add(NuminaConstants.MAX_ENERGY, "Maximale Energie");
-        add(NuminaConstants.MAX_TRAMSFER, "Maximaler Transfer pro Tick");
+        addTradeoff(ModuleProperties.MAX_ENERGY, "Maximale Energie");
+        addTradeoff(ModuleProperties.MAX_TRAMSFER, "Maximaler Transfer pro Tick");
         addTradeoff(ModuleProperties.HARVEST_SPEED, "Abbaugeschwindigkeit");
         addTradeoff(ModuleProperties.ACTIVATION_PERCENT, "Aktivierungsprozentsatz");
         addTradeoff(ModuleProperties.ALPHA, "Alpha");
@@ -68,7 +68,10 @@ public class NuminaLanguageProvider_DE_DE extends AbstractLanguageProviderNumina
         addTradeoff(ModuleProperties.EFFICIENCY, "Effizienz");
         addTradeoff(ModuleProperties.ENCHANTMENT_LEVEL, "Verzauberungsstufe");
         addTradeoff(ModuleProperties.ENERGY_CONSUMPTION, "Energieverbrauch");
+        addTradeoff(ModuleProperties.ENERGY_GENERATED, "Erzeugte Energie");
         addTradeoff(ModuleProperties.ENERGY_GENERATION_PER_BLOCK, "Energie pro Block");
+        addTradeoff(ModuleProperties.ENERGY_GENERATION_DAY, "Energieerzeugung am Tag");
+        addTradeoff(ModuleProperties.ENERGY_GENERATION_NIGHT, "Energieerzeugung bei Nacht");
         addTradeoff(ModuleProperties.ENERGY_PER_TICK, "Energie pro Tick");
         addTradeoff(ModuleProperties.FIELD_OF_VIEW, "Sichtfeld-Multiplikator");
         addTradeoff(ModuleProperties.FOV, "Sichtfeld");
@@ -77,9 +80,12 @@ public class NuminaLanguageProvider_DE_DE extends AbstractLanguageProviderNumina
         addTradeoff(ModuleProperties.FORTUNE_ENCHANTMENT_LEVEL, "Glück-Stufe");
         addTradeoff(ModuleProperties.GREEN, "Grün");
         addTradeoff(ModuleProperties.GREEN_HUE, "Lux-Kondensator Grünton");
-        addTradeoff(NuminaConstants.MAXIMUM_HEAT, "Maximale Hitze");
+        addTradeoff(ModuleProperties.MAXIMUM_HEAT, "Maximale Hitze");
         addTradeoff(ModuleProperties.HEAT_EMISSION, "Wärmeabgabe");
         addTradeoff(ModuleProperties.HEAT_GENERATION, "Wärmeerzeugung");
+        addTradeoff(ModuleProperties.HEAT_GENERATION_DAY, "Wärmeerzeugung am Tag");
+        addTradeoff(ModuleProperties.HEAT_GENERATION_NIGHT, "Wärmeerzeugung bei Nacht");
+        addTradeoff(ModuleProperties.FLUID_TANK_SIZE, "Tankgröße");
         addTradeoff(ModuleProperties.IMPACT, "Aufprall");
         addTradeoff(ModuleProperties.JUMP_BOOST, "Sprungverstärkung");
         addTradeoff(ModuleProperties.JETBOOTS_THRUST, "Jetboots-Schub");
@@ -87,6 +93,7 @@ public class NuminaLanguageProvider_DE_DE extends AbstractLanguageProviderNumina
         addTradeoff(ModuleProperties.KNOCKBACK_RESISTANCE, "Standfestigkeit");
         addTradeoff(ModuleProperties.PUNCH_DAMAGE, "Nahkampfschaden");
         addTradeoff(ModuleProperties.PUNCH_KNOCKBACK, "Nahkampf-Rückstoß");
+        addTradeoff(ModuleProperties.MOVEMENT_RESISTANCE, "Bewegungswiderstand");
         addTradeoff(ModuleProperties.MULTIPLIER, "Multiplikator");
         addTradeoff(ModuleProperties.OPACITY, "Lux-Kondensator Deckkraft");
         addTradeoff(ModuleProperties.OVERCLOCK, "Übertaktung");
@@ -125,7 +132,7 @@ public class NuminaLanguageProvider_DE_DE extends AbstractLanguageProviderNumina
 
     @Override
     public void addToolTips() {
-        add(NuminaConstants.TOOLTIP_BATTERY_ENERGY, "%d/%d FE");
+        add(NuminaConstants.TOOLTIP_BATTERY_ENERGY, "%s/%s FE");
         add(NuminaConstants.TOOLTIP_PRESS_SHIFT, "Halte SHIFT für weitere Informationen gedrückt.");
         add(NuminaConstants.TOOLTIP_CHANGE_MODES, "Modus wechseln: Halte die Zahl des Schnellzugriffsplatzes der Energiefaust gedrückt.");
         add(NuminaConstants.TOOLTIP_ENERGY, "Energie: ");
@@ -153,86 +160,59 @@ public class NuminaLanguageProvider_DE_DE extends AbstractLanguageProviderNumina
     public void addComponents() {
         add(NuminaItems.ARTIFICIAL_MUSCLE.get(), "Künstlicher Muskel");
         addItemDescriptions(NuminaItems.ARTIFICIAL_MUSCLE.get(), "Ein elektrischer, künstlicher Muskel mit geringerem Bewegungsspielraum als ein menschlicher Muskel, aber um Größenordnungen stärker.");
-
         add(NuminaItems.CARBON_MYOFIBER.get(), "Karbon-Myofaser");
         addItemDescriptions(NuminaItems.CARBON_MYOFIBER.get(), "Ein kleines Bündel aus Kohlenstofffasern, veredelt für die Verwendung in künstlichen Muskeln.");
-
         add(NuminaItems.CAPACITOR_1.get(), "Kondensator Mk1");
         addItemDescriptions(NuminaItems.CAPACITOR_1.get(), "Ein sehr einfacher Kondensator.");
-
         add(NuminaItems.CAPACITOR_2.get(), "Kondensator Mk2");
         addItemDescriptions(NuminaItems.CAPACITOR_2.get(), "Ein leicht verbesserter Kondensator.");
-
         add(NuminaItems.CAPACITOR_3.get(), "Kondensator Mk3");
         addItemDescriptions(NuminaItems.CAPACITOR_3.get(), "Ein deutlich verbesserter Kondensator.");
-
         add(NuminaItems.CAPACITOR_4.get(), "Kondensator Mk4");
         addItemDescriptions(NuminaItems.CAPACITOR_4.get(), "Ein drastisch verbesserter, extrem leistungsstarker Kondensator.");
-
         add(NuminaItems.COMPUTER_CHIP.get(), "Computerchip");
         addItemDescriptions(NuminaItems.COMPUTER_CHIP.get(), "Ein aufgerüsteter Steuerschaltkreis mit einer CPU, die zu komplexeren Berechnungen fähig ist.");
-
         add(NuminaItems.CONTROL_CIRCUIT_1.get(), "Primitiver Steuerschaltkreis");
         addItemDescriptions(NuminaItems.CONTROL_CIRCUIT_1.get(), "Bist du sicher, dass das Ding wirklich funktioniert? Soll das so qualmen?");
-
         add(NuminaItems.CONTROL_CIRCUIT_2.get(), "Prototyp-Steuerschaltkreis");
         addItemDescriptions(NuminaItems.CONTROL_CIRCUIT_2.get(), "Oh, sieh mal. Jetzt funktioniert es irgendwie.");
-
         add(NuminaItems.CONTROL_CIRCUIT_3.get(), "Prototyp-Steuerschaltkreis Mk2");
         addItemDescriptions(NuminaItems.CONTROL_CIRCUIT_3.get(), "Ein einfacher netzwerkfähiger Mikrocontroller zur Koordination einer einzelnen Komponente.");
-
         add(NuminaItems.CONTROL_CIRCUIT_4.get(), "Steuerschaltkreis");
         addItemDescriptions(NuminaItems.CONTROL_CIRCUIT_4.get(), "Ein hochentwickelter netzwerkfähiger Mikrocontroller.");
-
         add(NuminaItems.FIELD_EMITTER.get(), "Kraftfeld-Emitter");
         addItemDescriptions(NuminaItems.FIELD_EMITTER.get(), "Ein fortschrittliches Gerät, das elektromagnetische und gravitative Felder in einem Bereich direkt manipuliert.");
-
         add(NuminaItems.GLIDER_WING.get(), "Gleitflügel");
         addItemDescriptions(NuminaItems.GLIDER_WING.get(), "Ein leichter aerodynamischer Flügel mit einem Elektromagneten zum schnellen Aus- und Einfahren.");
-
         add(NuminaItems.ION_THRUSTER.get(), "Ionentriebwerk");
         addItemDescriptions(NuminaItems.ION_THRUSTER.get(), "Im Grunde ein Miniatur-Teilchenbeschleuniger. Beschleunigt Ionen nahezu auf Lichtgeschwindigkeit, um Schub zu erzeugen.");
-
         add(NuminaItems.LASER_EMITTER.get(), "Hologramm-Emitter");
         addItemDescriptions(NuminaItems.LASER_EMITTER.get(), "Ein mehrfarbiges Laser-Array, das das Aussehen von Objekten kostengünstig verändern kann.");
-
         add(NuminaItems.MAGNET.get(), "Magnet");
         addItemDescriptions(NuminaItems.MAGNET.get(), "Ein metallisches Gerät, das ein Magnetfeld erzeugt und Gegenstände zum Spieler zieht.");
-
         add(NuminaItems.MYOFIBER_GEL.get(), "Myofaser-Gel");
         addItemDescriptions(NuminaItems.MYOFIBER_GEL.get(), "Eine dicke, leitfähige Paste, ideal als Zwischenschicht für Myofasern in einem künstlichen Muskel.");
-
         add(NuminaItems.PLATING_IRON.get(), "Eisenplatte");
         addItemDescriptions(NuminaItems.PLATING_IRON.get(), "Strukturelle Herstellungskomponente aus Eisen, die für bestimmte Module verwendet wird.");
-
         add(NuminaItems.PLATING_DIAMOND.get(), "Diamantplatte");
         addItemDescriptions(NuminaItems.PLATING_DIAMOND.get(), "Strukturelle Herstellungskomponente aus Diamant, die für bestimmte Module verwendet wird.");
-
         add(NuminaItems.PLATING_NETHERITE.get(), "Netheritplatte");
         addItemDescriptions(NuminaItems.PLATING_NETHERITE.get(), "Strukturelle Herstellungskomponente aus Netherit, die für bestimmte Module verwendet wird.");
-
         add(NuminaItems.PARACHUTE.get(), "Fallschirm");
         addItemDescriptions(NuminaItems.PARACHUTE.get(), "Ein einfacher wiederverwendbarer Fallschirm, der in der Luft geöffnet und wieder eingeholt werden kann.");
-
         add(NuminaItems.RUBBER_HOSE.get(), "Isolierter Gummischlauch");
         addItemDescriptions(NuminaItems.RUBBER_HOSE.get(), "Ein stark isolierter Gummischlauch, der extremer Hitze oder Kälte standhält.");
-
         add(NuminaItems.SERVO.get(), "Servomotor");
         addItemDescriptions(NuminaItems.SERVO.get(), "Ein spezieller Motortyp, der ein pulsmoduliertes Signal für sehr präzise Bewegungen nutzt.");
-
         add(NuminaItems.SOLAR_PANEL.get(), "Solarmodul");
         addItemDescriptions(NuminaItems.SOLAR_PANEL.get(), "Ein lichtempfindliches Gerät, das Strom aus Sonnenlicht erzeugt.");
-
         add(NuminaItems.SOLENOID.get(), "Magnetspule");
         addItemDescriptions(NuminaItems.SOLENOID.get(), "Um einen ferromagnetischen Kern gewickelte Drähte erzeugen einen einfachen Elektromagneten.");
-
         add(NuminaItems.WIRING_COPPER.get(), "Kupferverkabelung");
         addItemDescriptions(NuminaItems.WIRING_COPPER.get(), "Eine spezielle Verkabelung mit hoher Spannungskapazität und Präzision, notwendig für die empfindliche Elektronik von Energierüstungen.");
-
         add(NuminaItems.WIRING_GOLD.get(), "Goldverkabelung");
         addItemDescriptions(NuminaItems.WIRING_GOLD.get(), "Eine ganz besondere Verkabelung mit hoher Spannungskapazität und Präzision, notwendig für die empfindliche Elektronik von Energierüstungen.");
     }
-
     @Override
     public void addItemUpgrades() {
         add(NuminaItems.TIER_2_SMITHING_UPGRADE_TEMPLATE.get(), "Schmiedeaufwertung Stufe 2");

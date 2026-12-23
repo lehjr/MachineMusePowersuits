@@ -154,14 +154,6 @@ public class InstallSalvageMenu extends AbstractContainerMenu {
         };
     }
 
-    public int getMainInventoryStart() {
-        return mainInventoryStart;
-    }
-
-    public int getHotbarInventoryStart() {
-        return hotbarInventoryStart;
-    }
-
     @Override
     public void removed(Player player) {
         super.removed(player);

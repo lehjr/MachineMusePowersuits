@@ -42,8 +42,8 @@ public class NuminaLanguageProvider_ZH_CN extends AbstractLanguageProviderNumina
 
     @Override
     public void addModuleTradeoffs() {
-        add(NuminaConstants.MAX_ENERGY, "最大能量");
-        add(NuminaConstants.MAX_TRAMSFER, "每刻最大传输量");
+        addTradeoff(ModuleProperties.MAX_ENERGY, "最大能量");
+        addTradeoff(ModuleProperties.MAX_TRAMSFER, "每刻最大传输量");
         addTradeoff(ModuleProperties.HARVEST_SPEED, "挖掘速度");
         addTradeoff(ModuleProperties.ACTIVATION_PERCENT, "激活百分比");
         addTradeoff(ModuleProperties.ALPHA, "透明度");
@@ -68,7 +68,10 @@ public class NuminaLanguageProvider_ZH_CN extends AbstractLanguageProviderNumina
         addTradeoff(ModuleProperties.EFFICIENCY, "效率");
         addTradeoff(ModuleProperties.ENCHANTMENT_LEVEL, "附魔等级");
         addTradeoff(ModuleProperties.ENERGY_CONSUMPTION, "能量消耗");
+        addTradeoff(ModuleProperties.ENERGY_GENERATED, "产生能量");
         addTradeoff(ModuleProperties.ENERGY_GENERATION_PER_BLOCK, "每方块产能");
+        addTradeoff(ModuleProperties.ENERGY_GENERATION_DAY, "白天能量产生");
+        addTradeoff(ModuleProperties.ENERGY_GENERATION_NIGHT, "夜间能量产生");
         addTradeoff(ModuleProperties.ENERGY_PER_TICK, "每刻耗能");
         addTradeoff(ModuleProperties.FIELD_OF_VIEW, "视场角倍率");
         addTradeoff(ModuleProperties.FOV, "视场角");
@@ -77,9 +80,12 @@ public class NuminaLanguageProvider_ZH_CN extends AbstractLanguageProviderNumina
         addTradeoff(ModuleProperties.FORTUNE_ENCHANTMENT_LEVEL, "时运等级");
         addTradeoff(ModuleProperties.GREEN, "绿色");
         addTradeoff(ModuleProperties.GREEN_HUE, "流明电容器绿色色调");
-        addTradeoff(NuminaConstants.MAXIMUM_HEAT, "最大热量");
+        addTradeoff(ModuleProperties.MAXIMUM_HEAT, "最大热量");
         addTradeoff(ModuleProperties.HEAT_EMISSION, "热量散发");
         addTradeoff(ModuleProperties.HEAT_GENERATION, "热量产生");
+        addTradeoff(ModuleProperties.HEAT_GENERATION_DAY, "白天热量产生");
+        addTradeoff(ModuleProperties.HEAT_GENERATION_NIGHT, "夜间热量产生");
+        addTradeoff(ModuleProperties.FLUID_TANK_SIZE, "储罐容量");
         addTradeoff(ModuleProperties.IMPACT, "冲击力");
         addTradeoff(ModuleProperties.JUMP_BOOST, "跳跃增强");
         addTradeoff(ModuleProperties.JETBOOTS_THRUST, "喷气靴推力");
@@ -87,6 +93,7 @@ public class NuminaLanguageProvider_ZH_CN extends AbstractLanguageProviderNumina
         addTradeoff(ModuleProperties.KNOCKBACK_RESISTANCE, "击退抗性");
         addTradeoff(ModuleProperties.PUNCH_DAMAGE, "近战伤害");
         addTradeoff(ModuleProperties.PUNCH_KNOCKBACK, "近战击退");
+        addTradeoff(ModuleProperties.MOVEMENT_RESISTANCE, "移动阻力");
         addTradeoff(ModuleProperties.MULTIPLIER, "倍率");
         addTradeoff(ModuleProperties.OPACITY, "流明电容器不透明度");
         addTradeoff(ModuleProperties.OVERCLOCK, "超频");
@@ -125,7 +132,7 @@ public class NuminaLanguageProvider_ZH_CN extends AbstractLanguageProviderNumina
 
     @Override
     public void addToolTips() {
-        add(NuminaConstants.TOOLTIP_BATTERY_ENERGY, "%d/%d FE");
+        add(NuminaConstants.TOOLTIP_BATTERY_ENERGY, "%s/%s FE");
         add(NuminaConstants.TOOLTIP_PRESS_SHIFT, "按住 SHIFT 键查看更多信息。");
         add(NuminaConstants.TOOLTIP_CHANGE_MODES, "切换模式：按住动力拳所在快捷栏槽位对应的数字键。");
         add(NuminaConstants.TOOLTIP_ENERGY, "能量：");
@@ -189,62 +196,44 @@ public class NuminaLanguageProvider_ZH_CN extends AbstractLanguageProviderNumina
 
         add(NuminaItems.GLIDER_WING.get(), "滑翔翼");
         addItemDescriptions(NuminaItems.GLIDER_WING.get(), "轻量化空气动力学机翼，配有电磁铁以便快速展开和收回。");
-
         add(NuminaItems.ION_THRUSTER.get(), "离子推进器");
         addItemDescriptions(NuminaItems.ION_THRUSTER.get(), "本质上是一个微型粒子加速器。将离子加速至接近光速以产生推力。");
-
         add(NuminaItems.LASER_EMITTER.get(), "全息发射器");
         addItemDescriptions(NuminaItems.LASER_EMITTER.get(), "一套多色激光阵列，能够低成本地改变物体的外观。");
-
         add(NuminaItems.MAGNET.get(), "磁铁");
         addItemDescriptions(NuminaItems.MAGNET.get(), "一种金属装置，能产生将物品吸向玩家的磁场。");
-
         add(NuminaItems.MYOFIBER_GEL.get(), "肌纤维凝胶");
         addItemDescriptions(NuminaItems.MYOFIBER_GEL.get(), "一种浓稠的导电膏体，非常适合填充人造肌肉中肌纤维之间的空隙。");
-
         add(NuminaItems.PLATING_IRON.get(), "铁板");
         addItemDescriptions(NuminaItems.PLATING_IRON.get(), "由铁制成的结构合成组件，用于制作某些模块。");
-
         add(NuminaItems.PLATING_DIAMOND.get(), "钻石板");
         addItemDescriptions(NuminaItems.PLATING_DIAMOND.get(), "由钻石制成的结构合成组件，用于制作某些模块。");
-
         add(NuminaItems.PLATING_NETHERITE.get(), "下界合金板");
         addItemDescriptions(NuminaItems.PLATING_NETHERITE.get(), "由下界合金制成的结构合成组件，用于制作某些模块。");
-
         add(NuminaItems.PARACHUTE.get(), "降落伞");
         addItemDescriptions(NuminaItems.PARACHUTE.get(), "一种可在半空中展开和回收的简易可重复使用降落伞。");
-
         add(NuminaItems.RUBBER_HOSE.get(), "绝缘橡胶软管");
         addItemDescriptions(NuminaItems.RUBBER_HOSE.get(), "能够承受极端高温或严寒的重度绝缘橡胶软管。");
-
         add(NuminaItems.SERVO.get(), "伺服电机");
         addItemDescriptions(NuminaItems.SERVO.get(), "一种使用脉冲调制信号执行极高精度动作的特殊电机。");
-
         add(NuminaItems.SOLAR_PANEL.get(), "太阳能板");
         addItemDescriptions(NuminaItems.SOLAR_PANEL.get(), "一种利用阳光发电的光敏装置。");
-
         add(NuminaItems.SOLENOID.get(), "螺线管");
         addItemDescriptions(NuminaItems.SOLENOID.get(), "缠绕在铁磁芯上的导线构成了一个基础电磁铁。");
-
         add(NuminaItems.WIRING_COPPER.get(), "铜导线");
         addItemDescriptions(NuminaItems.WIRING_COPPER.get(), "一种具有高电压容量和高精度的特殊导线，为动力装甲的精密电子设备所必需。");
-
         add(NuminaItems.WIRING_GOLD.get(), "金导线");
         addItemDescriptions(NuminaItems.WIRING_GOLD.get(), "一种极其特殊的导线，具有高电压容量和高精度，为动力装甲的精密电子设备所必需。");
     }
-
     @Override
     public void addItemUpgrades() {
         add(NuminaItems.TIER_2_SMITHING_UPGRADE_TEMPLATE.get(), "2级锻造升级");
         addItemDescriptions(NuminaItems.TIER_2_SMITHING_UPGRADE_TEMPLATE.get(), "用于将某些模块和模块化物品从1级升级到2级。");
-
         add(NuminaItems.TIER_3_SMITHING_UPGRADE_TEMPLATE.get(), "3级锻造升级");
         addItemDescriptions(NuminaItems.TIER_3_SMITHING_UPGRADE_TEMPLATE.get(), "用于将某些模块和模块化物品从2级升级到3级。");
-
         add(NuminaItems.TIER_4_SMITHING_UPGRADE_TEMPLATE.get(), "4级锻造升级");
         addItemDescriptions(NuminaItems.TIER_4_SMITHING_UPGRADE_TEMPLATE.get(), "用于将某些模块和模块化物品从3级升级到4级。");
     }
-
     @Override
     public void addModuleCategories() {
         add(ModuleCategory.NONE.getTranslationKey(), "无");
@@ -267,7 +256,6 @@ public class NuminaLanguageProvider_ZH_CN extends AbstractLanguageProviderNumina
         add(ModuleCategory.MINING_ENHANCEMENT.getTranslationKey(), "采矿增强");
         add(ModuleCategory.MINING_ENCHANTMENT.getTranslationKey(), "采矿附魔");
     }
-
     @Override
     public void addConfig() {
         add(NuminaConstants.CONFIG_USE_FOV_FIX, "使用视场角修正");

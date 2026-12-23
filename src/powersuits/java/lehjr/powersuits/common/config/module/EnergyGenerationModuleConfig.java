@@ -7,14 +7,6 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class EnergyGenerationModuleConfig {
     // Combustion Generators ----------------------------------------------------------------------
-//    private static final ModConfigSpec.Builder COMBUSTION_ENERGY_GENERATOR_MODULE_1__BUILDER = new ModConfigSpec.Builder().push("Energy_Generation").push("Combustion_Generators").push("Combustion_Energy_Generator_Module_1");
-//    private static final ModConfigSpec.BooleanValue COMBUSTION_ENERGY_GENERATOR_MODULE_1__IS_ALLOWED = COMBUSTION_ENERGY_GENERATOR_MODULE_1__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-//
-//    private static final ModConfigSpec.Builder COMBUSTION_ENERGY_GENERATOR_MODULE_2__BUILDER = COMBUSTION_ENERGY_GENERATOR_MODULE_1__BUILDER.pop().push("Combustion_Energy_Generator_Module_2");
-//    private static final ModConfigSpec.BooleanValue COMBUSTION_ENERGY_GENERATOR_MODULE_2__IS_ALLOWED = COMBUSTION_ENERGY_GENERATOR_MODULE_2__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-
-
-    // Combustion Generators ----------------------------------------------------------------------
     private static final ModConfigSpec.Builder COMBUSTION_ENERGY_GENERATOR_MODULE__BUILDER = new ModConfigSpec.Builder()
         .push("Energy_Generation").push("Combustion_Generators").push("Combustion_Energy_Generator_Module");
     private static final ModConfigSpec.BooleanValue COMBUSTION_ENERGY_GENERATOR_MODULE__IS_ALLOWED = COMBUSTION_ENERGY_GENERATOR_MODULE__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
@@ -72,15 +64,13 @@ public class EnergyGenerationModuleConfig {
     private static final ModConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_4__STEAM_ELECTRIC_ENERGY_GENERATION_MULTIPLIER = THERMAL_ENERGY_GENERATOR_MODULE_4__BUILDER.defineInRange(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION + ModuleProperties.MULTIPLIER, 1550D, 0, 100000D);
 
     // Kinetic Generators -------------------------------------------------------------------------
-    private static final ModConfigSpec.Builder KINETIC_ENERGY_GENERATOR_MODULE_1__BUILDER = THERMAL_ENERGY_GENERATOR_MODULE_2__BUILDER
+    private static final ModConfigSpec.Builder KINETIC_ENERGY_GENERATOR_MODULE__BUILDER = THERMAL_ENERGY_GENERATOR_MODULE_2__BUILDER
         .pop(2).push("Kinetic_Generators").push("Kinetic_Energy_Generator_Module_1");
-    private static final ModConfigSpec.BooleanValue KINETIC_ENERGY_GENERATOR_MODULE_1__IS_ALLOWED = KINETIC_ENERGY_GENERATOR_MODULE_1__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
+    private static final ModConfigSpec.BooleanValue KINETIC_ENERGY_GENERATOR_MODULE__IS_ALLOWED = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
 
-    private static final ModConfigSpec.Builder KINETIC_ENERGY_GENERATOR_MODULE_2__BUILDER = KINETIC_ENERGY_GENERATOR_MODULE_1__BUILDER.pop().push("Kinetic_Energy_Generator_Module_2");
-    private static final ModConfigSpec.BooleanValue KINETIC_ENERGY_GENERATOR_MODULE_2__IS_ALLOWED = KINETIC_ENERGY_GENERATOR_MODULE_2__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
 
     // Solar Generators ---------------------------------------------------------------------------
-    private static final ModConfigSpec.Builder SOLAR_ENERGY_GENERATOR_MODULE_1__BUILDER = KINETIC_ENERGY_GENERATOR_MODULE_2__BUILDER.pop(2).push("Solar_Generators").push("Solar_Energy_Generator_Module_1");
+    private static final ModConfigSpec.Builder SOLAR_ENERGY_GENERATOR_MODULE_1__BUILDER = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.pop(2).push("Solar_Generators").push("Solar_Energy_Generator_Module_1");
     private static final ModConfigSpec.BooleanValue SOLAR_ENERGY_GENERATOR_MODULE_1__IS_ALLOWED = SOLAR_ENERGY_GENERATOR_MODULE_1__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
     private static final ModConfigSpec.DoubleValue SOLAR_ENERGY_GENERATOR_MODULE_1__ENERGY_GENERATION_DAY_BASE = SOLAR_ENERGY_GENERATOR_MODULE_1__BUILDER.defineInRange(ModuleProperties.ENERGY_GENERATION_DAY_BASE, 12500, 0, 100000.0D);
     private static final ModConfigSpec.DoubleValue SOLAR_ENERGY_GENERATOR_MODULE_1__ENERGY_GENERATION_NIGHT_BASE = SOLAR_ENERGY_GENERATOR_MODULE_1__BUILDER.defineInRange(ModuleProperties.ENERGY_GENERATION_NIGHT_BASE, 1500, 0, 100000.0D);

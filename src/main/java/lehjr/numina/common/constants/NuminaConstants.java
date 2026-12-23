@@ -88,8 +88,6 @@ public class NuminaConstants {
     public static final String TRANSLATION = "translation";
     public static final String TYPE = "type";
 
-
-
     /**
      * Smithing Upgrades --------------------------------------------------------------------------
      */
@@ -142,13 +140,7 @@ public class NuminaConstants {
         return "gui." + MOD_ID + "." + guiString;
     }
 
-
-
     public static Identifier getRegName(String regNameString) {
         return Identifier.fromNamespaceAndPath(MOD_ID, regNameString);
     }
-
-
-
-
 }

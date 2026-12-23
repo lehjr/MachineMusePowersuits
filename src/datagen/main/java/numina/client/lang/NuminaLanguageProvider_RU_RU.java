@@ -42,8 +42,8 @@ public class NuminaLanguageProvider_RU_RU extends AbstractLanguageProviderNumina
 
     @Override
     public void addModuleTradeoffs() {
-        add(NuminaConstants.MAX_ENERGY, "Максимальная энергия");
-        add(NuminaConstants.MAX_TRAMSFER, "Максимальная передача за тик");
+        addTradeoff(ModuleProperties.MAX_ENERGY, "Максимальная энергия");
+        addTradeoff(ModuleProperties.MAX_TRAMSFER, "Максимальная передача за тик");
         addTradeoff(ModuleProperties.HARVEST_SPEED, "Скорость добычи");
         addTradeoff(ModuleProperties.ACTIVATION_PERCENT, "Процент активации");
         addTradeoff(ModuleProperties.ALPHA, "Альфа");
@@ -68,7 +68,10 @@ public class NuminaLanguageProvider_RU_RU extends AbstractLanguageProviderNumina
         addTradeoff(ModuleProperties.EFFICIENCY, "Эффективность");
         addTradeoff(ModuleProperties.ENCHANTMENT_LEVEL, "Уровень зачарования");
         addTradeoff(ModuleProperties.ENERGY_CONSUMPTION, "Потребление энергии");
+        addTradeoff(ModuleProperties.ENERGY_GENERATED, "Выработанная энергия");
         addTradeoff(ModuleProperties.ENERGY_GENERATION_PER_BLOCK, "Энергия за блок");
+        addTradeoff(ModuleProperties.ENERGY_GENERATION_DAY, "Дневная выработка энергии");
+        addTradeoff(ModuleProperties.ENERGY_GENERATION_NIGHT, "Ночная выработка энергии");
         addTradeoff(ModuleProperties.ENERGY_PER_TICK, "Энергия за тик");
         addTradeoff(ModuleProperties.FIELD_OF_VIEW, "Множитель поля зрения");
         addTradeoff(ModuleProperties.FOV, "Поле зрения");
@@ -77,9 +80,12 @@ public class NuminaLanguageProvider_RU_RU extends AbstractLanguageProviderNumina
         addTradeoff(ModuleProperties.FORTUNE_ENCHANTMENT_LEVEL, "Уровень Удачи");
         addTradeoff(ModuleProperties.GREEN, "Зелёный");
         addTradeoff(ModuleProperties.GREEN_HUE, "Зелёный оттенок люкс-конденсатора");
-        addTradeoff(NuminaConstants.MAXIMUM_HEAT, "Максимальный нагрев");
+        addTradeoff(ModuleProperties.MAXIMUM_HEAT, "Максимальный нагрев");
         addTradeoff(ModuleProperties.HEAT_EMISSION, "Тепловыделение");
         addTradeoff(ModuleProperties.HEAT_GENERATION, "Генерация тепла");
+        addTradeoff(ModuleProperties.HEAT_GENERATION_DAY, "Дневная генерация тепла");
+        addTradeoff(ModuleProperties.HEAT_GENERATION_NIGHT, "Ночная генерация тепла");
+        addTradeoff(ModuleProperties.FLUID_TANK_SIZE, "Объём бака");
         addTradeoff(ModuleProperties.IMPACT, "Сила удара");
         addTradeoff(ModuleProperties.JUMP_BOOST, "Усиление прыжка");
         addTradeoff(ModuleProperties.JETBOOTS_THRUST, "Тяга реактивных ботинок");
@@ -87,6 +93,7 @@ public class NuminaLanguageProvider_RU_RU extends AbstractLanguageProviderNumina
         addTradeoff(ModuleProperties.KNOCKBACK_RESISTANCE, "Сопротивление отбрасыванию");
         addTradeoff(ModuleProperties.PUNCH_DAMAGE, "Урон в ближнем бою");
         addTradeoff(ModuleProperties.PUNCH_KNOCKBACK, "Отбрасывание в ближнем бою");
+        addTradeoff(ModuleProperties.MOVEMENT_RESISTANCE, "Сопротивление движению");
         addTradeoff(ModuleProperties.MULTIPLIER, "Множитель");
         addTradeoff(ModuleProperties.OPACITY, "Непрозрачность люкс-конденсатора");
         addTradeoff(ModuleProperties.OVERCLOCK, "Разгон");
@@ -125,7 +132,7 @@ public class NuminaLanguageProvider_RU_RU extends AbstractLanguageProviderNumina
 
     @Override
     public void addToolTips() {
-        add(NuminaConstants.TOOLTIP_BATTERY_ENERGY, "%d/%d FE");
+        add(NuminaConstants.TOOLTIP_BATTERY_ENERGY, "%s/%s FE");
         add(NuminaConstants.TOOLTIP_PRESS_SHIFT, "Удерживайте SHIFT для получения дополнительной информации.");
         add(NuminaConstants.TOOLTIP_CHANGE_MODES, "Смена режимов: нажмите и удерживайте цифру слота панели быстрого доступа, в котором находится Силовой кулак.");
         add(NuminaConstants.TOOLTIP_ENERGY, "Энергия: ");
@@ -148,91 +155,63 @@ public class NuminaLanguageProvider_RU_RU extends AbstractLanguageProviderNumina
         add(NuminaItems.BATTERY_4.get(), "Совершенная батарея");
         addItemDescriptions(NuminaItems.BATTERY_4.get(), "Экспериментальное высокотехнологичное хранилище энергии, теперь почти без шанса взорваться (мы так думаем). Несмотря на злые слухи, оно не основано на украденных инопланетных технологиях.");
     }
-
     @Override
     public void addComponents() {
         add(NuminaItems.ARTIFICIAL_MUSCLE.get(), "Искусственная мышца");
         addItemDescriptions(NuminaItems.ARTIFICIAL_MUSCLE.get(), "Электрическая искусственная мышца с меньшей амплитудой движения, чем у человеческой мышцы, но на порядки сильнее.");
-
         add(NuminaItems.CARBON_MYOFIBER.get(), "Углеродное миоволокно");
         addItemDescriptions(NuminaItems.CARBON_MYOFIBER.get(), "Небольшой пучок углеродных волокон, очищенный для использования в искусственных мышцах.");
-
         add(NuminaItems.CAPACITOR_1.get(), "Конденсатор Mk1");
         addItemDescriptions(NuminaItems.CAPACITOR_1.get(), "Очень простой конденсатор.");
-
         add(NuminaItems.CAPACITOR_2.get(), "Конденсатор Mk2");
         addItemDescriptions(NuminaItems.CAPACITOR_2.get(), "Слегка улучшенный конденсатор.");
-
         add(NuminaItems.CAPACITOR_3.get(), "Конденсатор Mk3");
         addItemDescriptions(NuminaItems.CAPACITOR_3.get(), "Значительно улучшенный конденсатор.");
-
         add(NuminaItems.CAPACITOR_4.get(), "Конденсатор Mk4");
         addItemDescriptions(NuminaItems.CAPACITOR_4.get(), "Радикально улучшенный, сверхмощный конденсатор.");
-
         add(NuminaItems.COMPUTER_CHIP.get(), "Компьютерный чип");
         addItemDescriptions(NuminaItems.COMPUTER_CHIP.get(), "Улучшенная схема управления с процессором, способным выполнять более сложные вычисления.");
-
         add(NuminaItems.CONTROL_CIRCUIT_1.get(), "Примитивная схема управления");
         addItemDescriptions(NuminaItems.CONTROL_CIRCUIT_1.get(), "Вы уверены, что эта штука вообще заработает? Она и должна так дымить?");
-
         add(NuminaItems.CONTROL_CIRCUIT_2.get(), "Прототип схемы управления");
         addItemDescriptions(NuminaItems.CONTROL_CIRCUIT_2.get(), "О, смотрите. Теперь она вроде как работает.");
-
         add(NuminaItems.CONTROL_CIRCUIT_3.get(), "Прототип схемы управления Mk2");
         addItemDescriptions(NuminaItems.CONTROL_CIRCUIT_3.get(), "Простой сетевой микроконтроллер для координации отдельного компонента.");
-
         add(NuminaItems.CONTROL_CIRCUIT_4.get(), "Схема управления");
         addItemDescriptions(NuminaItems.CONTROL_CIRCUIT_4.get(), "Высокотехнологичный сетевой микроконтроллер.");
-
         add(NuminaItems.FIELD_EMITTER.get(), "Излучатель силового поля");
         addItemDescriptions(NuminaItems.FIELD_EMITTER.get(), "Продвинутое устройство, напрямую управляющее электромагнитными и гравитационными полями в области.");
-
         add(NuminaItems.GLIDER_WING.get(), "Крыло планера");
         addItemDescriptions(NuminaItems.GLIDER_WING.get(), "Лёгкое аэродинамическое крыло с электромагнитом для быстрого раскрытия и складывания.");
-
         add(NuminaItems.ION_THRUSTER.get(), "Ионный двигатель");
         addItemDescriptions(NuminaItems.ION_THRUSTER.get(), "По сути, миниатюрный ускоритель частиц. Разгоняет ионы почти до скорости света для создания тяги.");
-
         add(NuminaItems.LASER_EMITTER.get(), "Голографический излучатель");
         addItemDescriptions(NuminaItems.LASER_EMITTER.get(), "Многоцветная лазерная матрица, способная дёшево изменять внешний вид объекта.");
-
         add(NuminaItems.MAGNET.get(), "Магнит");
         addItemDescriptions(NuminaItems.MAGNET.get(), "Металлическое устройство, создающее магнитное поле, притягивающее предметы к игроку.");
-
         add(NuminaItems.MYOFIBER_GEL.get(), "Миоволоконный гель");
         addItemDescriptions(NuminaItems.MYOFIBER_GEL.get(), "Густая токопроводящая паста, идеально подходящая для заполнения пространства между миоволокнами в искусственной мышце.");
-
         add(NuminaItems.PLATING_IRON.get(), "Железная пластина");
         addItemDescriptions(NuminaItems.PLATING_IRON.get(), "Конструкционный компонент из железа, используемый для создания некоторых модулей.");
-
         add(NuminaItems.PLATING_DIAMOND.get(), "Алмазная пластина");
         addItemDescriptions(NuminaItems.PLATING_DIAMOND.get(), "Конструкционный компонент из алмаза, используемый для создания некоторых модулей.");
-
         add(NuminaItems.PLATING_NETHERITE.get(), "Незеритовая пластина");
         addItemDescriptions(NuminaItems.PLATING_NETHERITE.get(), "Конструкционный компонент из незерита, используемый для создания некоторых модулей.");
-
         add(NuminaItems.PARACHUTE.get(), "Парашют");
         addItemDescriptions(NuminaItems.PARACHUTE.get(), "Простой многоразовый парашют, который можно раскрыть и убрать прямо в воздухе.");
-
         add(NuminaItems.RUBBER_HOSE.get(), "Изолированный резиновый шланг");
         addItemDescriptions(NuminaItems.RUBBER_HOSE.get(), "Хорошо изолированный резиновый шланг, способный выдерживать экстремальную жару или холод.");
-
         add(NuminaItems.SERVO.get(), "Сервопривод");
         addItemDescriptions(NuminaItems.SERVO.get(), "Особый тип двигателя, использующий импульсно-модулированный сигнал для выполнения очень точных движений.");
-
         add(NuminaItems.SOLAR_PANEL.get(), "Солнечная панель");
         addItemDescriptions(NuminaItems.SOLAR_PANEL.get(), "Светочувствительное устройство, вырабатывающее электричество от солнечного света.");
-
         add(NuminaItems.SOLENOID.get(), "Соленоид");
         addItemDescriptions(NuminaItems.SOLENOID.get(), "Провода, намотанные вокруг ферромагнитного сердечника, образуют простейший электромагнит.");
-
         add(NuminaItems.WIRING_COPPER.get(), "Медная проводка");
         addItemDescriptions(NuminaItems.WIRING_COPPER.get(), "Особый тип проводки с высокой вольтовой ёмкостью и точностью, необходимый для чувствительной электроники силовой брони.");
-
         add(NuminaItems.WIRING_GOLD.get(), "Золотая проводка");
         addItemDescriptions(NuminaItems.WIRING_GOLD.get(), "Совершенно особый тип проводки с высокой вольтовой ёмкостью и точностью, необходимый для чувствительной электроники силовой брони.");
     }
-
     @Override
     public void addItemUpgrades() {
         add(NuminaItems.TIER_2_SMITHING_UPGRADE_TEMPLATE.get(), "Кузнечное улучшение 2-го уровня");

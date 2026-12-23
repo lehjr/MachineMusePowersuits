@@ -6,10 +6,43 @@ public final class ModuleProperties {
     private ModuleProperties() {
     }
 
+    // Core NBT & Tradeoff Prefixes -----------------------------------------------------------------------------------
+    public static final String TAG_ITEM_PREFIX = "MMModItem"; // Machine Muse Mod
+    public static final String TAG_MODULE_PREFIX = "MMModModule"; // Machine Muse Mod Module
+    public static final String MODULE_TRADEOFF_PREFIX = "module.tradeoff.";
+    public static final String TAG_MODULE_SETTINGS = "Module Settings";
+    public static final String MODE = "Mode";
+    public static final String BLOCK = "block";
+    public static final String BLOCKSTATE = "blockState";
+
+    // Toggleable -----------------------------------------------------------------------------------------------------
+    public static final String TAG_ONLINE = "Active";
+
+    // Energy Storage -------------------------------------------------------------------------------------------------
+    public static final String ENERGY = "energy";
+    public static final String MAX_ENERGY = "maxEnergy";
+    public static final String MAX_TRAMSFER = "maxTransfer";
+
+    // Heat Storage ---------------------------------------------------------------------------------------------------
+    public static final String HEAT = "heat";
+    public static final String MAXIMUM_HEAT = "maxHeat";
+
+    // Model & Cosmetic Render Tags -----------------------------------------------------------------------------------
+    public static final String SPECLIST = "specList";
+    public static final String RENDER = "render";
+    public static final String COSMETIC_PRESET = "cosmeticPreset";
+    public static final String COLOR = "color"; // single color, like LuxCapacitor
+    public static final String COLORS = "colors";
+    public static final String MODEL = "model";
+    public static final String PART = "part";
+    public static final String GLOW = "glow";
+    public static final String COLOUR_INDEX = "colorindex";
+
     // Generic Modifiers & Suffixes -----------------------------------------------------------------------------------
     public static final String BASE = "Base";
     public static final String MULTIPLIER = "Multiplier";
     public static final String OVERCLOCK_MULTIPLIER = "Overclock" + MULTIPLIER;
+    public static final String CONFIG_INVENTORY_SLOTS = "inventorySlots";
 
     // General Energy, Speed & Resistance -----------------------------------------------------------------------------
     public static final String COMPENSATION = "compensation";
@@ -29,6 +62,7 @@ public final class ModuleProperties {
     public static final String RADIUS_MAX = "radiusMax";
     public static final String RADIUS_MULTIPLIER = RADIUS + "_" + MULTIPLIER;
     public static final String ENERGY_CONSUMPTION_RADIUS_MULTIPLIER = ENERGY_CONSUMPTION + "_" + RADIUS + "_" + MULTIPLIER;
+    public static final String ENERGY_CONSUMPTION_DIAMETER_MULTIPLIER = ENERGY_CONSUMPTION + StringUtils.capitalize(DIAMETER) + MULTIPLIER;
     public static final String DISTANCE_REDUCTION = "distanceReduction";
 
     public static final String HARVEST_SPEED = "harvestSpeed";
@@ -36,7 +70,9 @@ public final class ModuleProperties {
     public static final String HARVEST_SPEED_OVERCLOCK_MULTIPLIER = HARVEST_SPEED + OVERCLOCK_MULTIPLIER;
     public static final String MOVEMENT_RESISTANCE = "movementResistance";
 
+    public static final String ENERGY_CONSUMPTION_POWER_BASE = ENERGY_CONSUMPTION + StringUtils.capitalize(POWER) + BASE;
     public static final String ENERGY_CONSUMPTION_POWER_MULTIPLIER = ENERGY_CONSUMPTION + StringUtils.capitalize(POWER) + MULTIPLIER;
+    public static final String ENERGY_CONSUMPTION_COMPENSATION_BASE = ENERGY_CONSUMPTION + StringUtils.capitalize(COMPENSATION) + BASE;
     public static final String ENERGY_CONSUMPTION_COMPENSATION_MULTIPLIER = ENERGY_CONSUMPTION + StringUtils.capitalize(COMPENSATION) + MULTIPLIER;
 
     // Armor & Shielding ----------------------------------------------------------------------------------------------
@@ -62,11 +98,15 @@ public final class ModuleProperties {
     public static final String HEAT_EMISSION_VOLTAGE_MULTIPLIER = HEAT_EMISSION + "voltage" + MULTIPLIER;
 
     // Auto-Feeder ----------------------------------------------------------------------------------------------------
+    public static final String TAG_FOOD = "food";
+    public static final String TAG_SATURATION = "saturation";
     public static final String AUTO_FEEDER_EFFICIENCY = "autoFeederEfficiency";
     public static final String EFFICIENCY = "efficiency";
+    public static final String USE_OLD_AUTO_FEEDER = "useOldAutoFeeder";
 
     // Energy Generation ----------------------------------------------------------------------------------------------
     public static final String ENERGY_GENERATION_PER_BLOCK = "energyPerBlock";
+    public static final String ENERGY_GENERATION = ENERGY_GENERATION_PER_BLOCK;
     public static final String ENERGY_GENERATED = "energyGenerated";
     public static final String THERMOELECTRIC_ENERGY_GENERATION = "thermoelectricEnergyGeneration";
     public static final String STEAM_ELECTRIC_ENERGY_GENERATION = "steamEnergyGeneration";
@@ -111,7 +151,6 @@ public final class ModuleProperties {
     public static final String FLIGHT_VERTICALITY = "yLookRatio";
     public static final String JETBOOTS_THRUST = "jetbootsThrust";
     public static final String JETPACK_THRUST = "jetpackThrust";
-
     public static final String SPRINT_ENERGY_CONSUMPTION = "sprintEnergyCon";
     public static final String SPRINT_SPEED_MULTIPLIER = "sprintSpeedMult";
     public static final String SPRINT_ASSIST = "sprintAssist";
@@ -134,9 +173,13 @@ public final class ModuleProperties {
     public static final String BLUE = "blue";
     public static final String ALPHA = "alpha";
     public static final String RED_HUE = "redHue";
+    public static final String RED_HUE_MULTIPLIER = RED_HUE + MULTIPLIER;
     public static final String BLUE_HUE = "blueHue";
+    public static final String BLUE_HUE_MULTIPLIER = BLUE_HUE + MULTIPLIER;
     public static final String GREEN_HUE = "greenHue";
+    public static final String GREEN_HUE_MULTIPLIER = GREEN_HUE + MULTIPLIER;
     public static final String OPACITY = "opacity";
+    public static final String OPACITY_MULTIPLIER = OPACITY + MULTIPLIER;
 
     // Weapons --------------------------------------------------------------------------------------------------------
     public static final String BLADE_DAMAGE = "spinBladeDam";

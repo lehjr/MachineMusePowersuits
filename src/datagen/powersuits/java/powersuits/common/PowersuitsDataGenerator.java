@@ -11,12 +11,14 @@ import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 import powersuits.client.lang.MPSLanguageProvider_DE_DE;
 import powersuits.client.lang.MPSLanguageProvider_EN_US;
+import powersuits.client.lang.MPSLanguageProvider_FR_CA;
 import powersuits.client.lang.MPSLanguageProvider_FR_FR;
 import powersuits.client.lang.MPSLanguageProvider_HE_IL;
 import powersuits.client.lang.MPSLanguageProvider_PT_BR;
 import powersuits.client.lang.MPSLanguageProvider_PT_PT;
 import powersuits.client.lang.MPSLanguageProvider_RU_RU;
 import powersuits.client.lang.MPSLanguageProvider_ZH_CN;
+import powersuits.client.lang.MPSLanguageProvider_ZH_TW;
 import powersuits.client.model.MPSModelProvider;
 import powersuits.common.loot.MPSBlockLoot;
 import powersuits.common.loot.MPSBlockTagProvider;
@@ -32,12 +34,14 @@ public class PowersuitsDataGenerator {
     public static void gatherClientData(GatherDataEvent.Client event) {
         event.createProvider(MPSLanguageProvider_EN_US::new);
         event.createProvider(MPSLanguageProvider_DE_DE::new);
+        event.createProvider(MPSLanguageProvider_FR_CA::new);
         event.createProvider(MPSLanguageProvider_FR_FR::new);
         event.createProvider(MPSLanguageProvider_HE_IL::new);
         event.createProvider(MPSLanguageProvider_PT_BR::new);
         event.createProvider(MPSLanguageProvider_PT_PT::new);
         event.createProvider(MPSLanguageProvider_RU_RU::new);
         event.createProvider(MPSLanguageProvider_ZH_CN::new);
+        event.createProvider(MPSLanguageProvider_ZH_TW::new);
         event.createProvider(MPSModelProvider::new);
         event.createProvider(MPSBlockTagProvider::new);
     }

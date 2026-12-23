@@ -42,8 +42,8 @@ public class NuminaLanguageProvider_HE_IL extends AbstractLanguageProviderNumina
 
     @Override
     public void addModuleTradeoffs() {
-        add(NuminaConstants.MAX_ENERGY, "אנרגיה מרבית");
-        add(NuminaConstants.MAX_TRAMSFER, "העברה מרבית לטיק");
+        addTradeoff(ModuleProperties.MAX_ENERGY, "אנרגיה מרבית");
+        addTradeoff(ModuleProperties.MAX_TRAMSFER, "העברה מרבית לטיק");
         addTradeoff(ModuleProperties.HARVEST_SPEED, "מהירות כרייה");
         addTradeoff(ModuleProperties.ACTIVATION_PERCENT, "אחוז הפעלה");
         addTradeoff(ModuleProperties.ALPHA, "אלפא");
@@ -68,7 +68,10 @@ public class NuminaLanguageProvider_HE_IL extends AbstractLanguageProviderNumina
         addTradeoff(ModuleProperties.EFFICIENCY, "יעילות");
         addTradeoff(ModuleProperties.ENCHANTMENT_LEVEL, "רמת כישוף");
         addTradeoff(ModuleProperties.ENERGY_CONSUMPTION, "צריכת אנרגיה");
+        addTradeoff(ModuleProperties.ENERGY_GENERATED, "אנרגיה מיוצרת");
         addTradeoff(ModuleProperties.ENERGY_GENERATION_PER_BLOCK, "אנרגיה לבלוק");
+        addTradeoff(ModuleProperties.ENERGY_GENERATION_DAY, "ייצור אנרגיה ביום");
+        addTradeoff(ModuleProperties.ENERGY_GENERATION_NIGHT, "ייצור אנרגיה בלילה");
         addTradeoff(ModuleProperties.ENERGY_PER_TICK, "אנרגיה לטיק");
         addTradeoff(ModuleProperties.FIELD_OF_VIEW, "מכפיל שדה ראייה");
         addTradeoff(ModuleProperties.FOV, "שדה ראייה");
@@ -77,9 +80,12 @@ public class NuminaLanguageProvider_HE_IL extends AbstractLanguageProviderNumina
         addTradeoff(ModuleProperties.FORTUNE_ENCHANTMENT_LEVEL, "רמת מזל");
         addTradeoff(ModuleProperties.GREEN, "ירוק");
         addTradeoff(ModuleProperties.GREEN_HUE, "גוון ירוק קבל לוקס");
-        addTradeoff(NuminaConstants.MAXIMUM_HEAT, "חום מרבי");
+        addTradeoff(ModuleProperties.MAXIMUM_HEAT, "חום מרבי");
         addTradeoff(ModuleProperties.HEAT_EMISSION, "פליטת חום");
         addTradeoff(ModuleProperties.HEAT_GENERATION, "ייצור חום");
+        addTradeoff(ModuleProperties.HEAT_GENERATION_DAY, "ייצור חום ביום");
+        addTradeoff(ModuleProperties.HEAT_GENERATION_NIGHT, "ייצור חום בלילה");
+        addTradeoff(ModuleProperties.FLUID_TANK_SIZE, "גודל מיכל");
         addTradeoff(ModuleProperties.IMPACT, "פגיעה");
         addTradeoff(ModuleProperties.JUMP_BOOST, "הגברת קפיצה");
         addTradeoff(ModuleProperties.JETBOOTS_THRUST, "דחף מגפי סילון");
@@ -87,6 +93,7 @@ public class NuminaLanguageProvider_HE_IL extends AbstractLanguageProviderNumina
         addTradeoff(ModuleProperties.KNOCKBACK_RESISTANCE, "עמידות להדף");
         addTradeoff(ModuleProperties.PUNCH_DAMAGE, "נזק קפא\"פ");
         addTradeoff(ModuleProperties.PUNCH_KNOCKBACK, "הדף קפא\"פ");
+        addTradeoff(ModuleProperties.MOVEMENT_RESISTANCE, "התנגדות לתנועה");
         addTradeoff(ModuleProperties.MULTIPLIER, "מכפיל");
         addTradeoff(ModuleProperties.OPACITY, "אטימות קבל לוקס");
         addTradeoff(ModuleProperties.OVERCLOCK, "המהרה");
@@ -125,7 +132,7 @@ public class NuminaLanguageProvider_HE_IL extends AbstractLanguageProviderNumina
 
     @Override
     public void addToolTips() {
-        add(NuminaConstants.TOOLTIP_BATTERY_ENERGY, "%d/%d FE");
+        add(NuminaConstants.TOOLTIP_BATTERY_ENERGY, "%s/%s FE");
         add(NuminaConstants.TOOLTIP_PRESS_SHIFT, "החזק SHIFT למידע נוסף.");
         add(NuminaConstants.TOOLTIP_CHANGE_MODES, "שינוי מצבים: לחץ והחזק את מספר המשבצת בסרגל המהיר שבה נמצא אגרוף הכוח.");
         add(NuminaConstants.TOOLTIP_ENERGY, "אנרגיה: ");
@@ -165,86 +172,60 @@ public class NuminaLanguageProvider_HE_IL extends AbstractLanguageProviderNumina
 
         add(NuminaItems.CAPACITOR_3.get(), "קבל Mk3");
         addItemDescriptions(NuminaItems.CAPACITOR_3.get(), "קבל משופר משמעותית.");
-
         add(NuminaItems.CAPACITOR_4.get(), "קבל Mk4");
         addItemDescriptions(NuminaItems.CAPACITOR_4.get(), "קבל משופר באופן קיצוני וחזק במיוחד.");
-
         add(NuminaItems.COMPUTER_CHIP.get(), "שבב מחשב");
         addItemDescriptions(NuminaItems.COMPUTER_CHIP.get(), "מעגל בקרה משודרג המכיל מעבד המסוגל לחישובים מתקדמים יותר.");
-
         add(NuminaItems.CONTROL_CIRCUIT_1.get(), "מעגל בקרה פרימיטיבי");
         addItemDescriptions(NuminaItems.CONTROL_CIRCUIT_1.get(), "אתה בטוח שהדבר הזה באמת יעבוד? זה אמור לעשן ככה?");
-
         add(NuminaItems.CONTROL_CIRCUIT_2.get(), "מעגל בקרה אב-טיפוס");
         addItemDescriptions(NuminaItems.CONTROL_CIRCUIT_2.get(), "הו, תראה. עכשיו זה בערך עובד.");
-
         add(NuminaItems.CONTROL_CIRCUIT_3.get(), "מעגל בקרה אב-טיפוס Mk2");
         addItemDescriptions(NuminaItems.CONTROL_CIRCUIT_3.get(), "מיקרו-בקר פשוט הניתן לחיבור לרשת לתיאום רכיב בודד.");
-
         add(NuminaItems.CONTROL_CIRCUIT_4.get(), "מעגל בקרה");
         addItemDescriptions(NuminaItems.CONTROL_CIRCUIT_4.get(), "מיקרו-בקר מתקדם ביותר הניתן לחיבור לרשת.");
-
         add(NuminaItems.FIELD_EMITTER.get(), "פולט שדה כוח");
         addItemDescriptions(NuminaItems.FIELD_EMITTER.get(), "מכשיר מתקדם המתמרן ישירות שדות אלקטרומגנטיים וכבידתיים באזור.");
-
         add(NuminaItems.GLIDER_WING.get(), "כנף דאון");
         addItemDescriptions(NuminaItems.GLIDER_WING.get(), "כנף אווירודינמית קלת משקל עם אלקטרומגנט לפריסה וקיפול מהירים.");
-
         add(NuminaItems.ION_THRUSTER.get(), "מנוע יונים");
         addItemDescriptions(NuminaItems.ION_THRUSTER.get(), "למעשה מאיץ חלקיקים זעיר. מאיץ יונים לכמעט מהירות האור כדי ליצור דחף.");
-
         add(NuminaItems.LASER_EMITTER.get(), "פולט הולוגרמה");
         addItemDescriptions(NuminaItems.LASER_EMITTER.get(), "מערך לייזר רב-צבעי שיכול לשנות בזול את המראה של חפצים.");
-
         add(NuminaItems.MAGNET.get(), "מגנט");
         addItemDescriptions(NuminaItems.MAGNET.get(), "מכשיר מתכתי היוצר שדה מגנטי המושך פריטים לעבר השחקן.");
-
         add(NuminaItems.MYOFIBER_GEL.get(), "ג'ל מיובסיבים");
         addItemDescriptions(NuminaItems.MYOFIBER_GEL.get(), "משחה מוליכה סמיכה, מושלמת למילוי בין מיובסיבים בשריר מלאכותי.");
-
         add(NuminaItems.PLATING_IRON.get(), "לוח ברזל");
         addItemDescriptions(NuminaItems.PLATING_IRON.get(), "רכיב יצירה מבני העשוי ברזל ומשמש ליצירת מודולים מסוימים.");
-
         add(NuminaItems.PLATING_DIAMOND.get(), "לוח יהלום");
         addItemDescriptions(NuminaItems.PLATING_DIAMOND.get(), "רכיב יצירה מבני העשוי יהלום ומשמש ליצירת מודולים מסוימים.");
-
         add(NuminaItems.PLATING_NETHERITE.get(), "לוח נדרייט");
         addItemDescriptions(NuminaItems.PLATING_NETHERITE.get(), "רכיב יצירה מבני העשוי נדרייט ומשמש ליצירת מודולים מסוימים.");
-
         add(NuminaItems.PARACHUTE.get(), "מצנח");
         addItemDescriptions(NuminaItems.PARACHUTE.get(), "מצנח פשוט לשימוש חוזר הניתן לפריסה ולאיסוף באוויר.");
-
         add(NuminaItems.RUBBER_HOSE.get(), "צינור גומי מבודד");
         addItemDescriptions(NuminaItems.RUBBER_HOSE.get(), "צינור גומי מבודד היטב המסוגל לעמוד בחום או קור קיצוניים.");
-
         add(NuminaItems.SERVO.get(), "מנוע סרוו");
         addItemDescriptions(NuminaItems.SERVO.get(), "סוג מיוחד של מנוע המשתמש באות מאופנן-דופק לביצוע תנועות מדויקות ביותר.");
-
         add(NuminaItems.SOLAR_PANEL.get(), "פאנל סולארי");
         addItemDescriptions(NuminaItems.SOLAR_PANEL.get(), "מכשיר רגיש לאור המפיק חשמל מהשמש.");
-
         add(NuminaItems.SOLENOID.get(), "סולנואיד");
         addItemDescriptions(NuminaItems.SOLENOID.get(), "חוטים המלופפים סביב ליבה פרומגנטית יוצרים אלקטרומגנט בסיסי.");
-
         add(NuminaItems.WIRING_COPPER.get(), "חיווט נחושת");
         addItemDescriptions(NuminaItems.WIRING_COPPER.get(), "חיווט מיוחד בעל קיבולת מתח גבוהה ודיוק רב, הנחוץ לאלקטרוניקה הרגישה בשריון כוח.");
-
         add(NuminaItems.WIRING_GOLD.get(), "חיווט זהב");
         addItemDescriptions(NuminaItems.WIRING_GOLD.get(), "חיווט מיוחד במינו בעל קיבולת מתח גבוהה ודיוק רב, הנחוץ לאלקטרוניקה הרגישה בשריון כוח.");
     }
-
     @Override
     public void addItemUpgrades() {
         add(NuminaItems.TIER_2_SMITHING_UPGRADE_TEMPLATE.get(), "שדרוג נפחות דרגה 2");
         addItemDescriptions(NuminaItems.TIER_2_SMITHING_UPGRADE_TEMPLATE.get(), "משמש לשדרוג מודולים ופריטים מודולריים מסוימים מדרגה 1 לדרגה 2.");
-
         add(NuminaItems.TIER_3_SMITHING_UPGRADE_TEMPLATE.get(), "שדרוג נפחות דרגה 3");
         addItemDescriptions(NuminaItems.TIER_3_SMITHING_UPGRADE_TEMPLATE.get(), "משמש לשדרוג מודולים ופריטים מודולריים מסוימים מדרגה 2 לדרגה 3.");
-
         add(NuminaItems.TIER_4_SMITHING_UPGRADE_TEMPLATE.get(), "שדרוג נפחות דרגה 4");
         addItemDescriptions(NuminaItems.TIER_4_SMITHING_UPGRADE_TEMPLATE.get(), "משמש לשדרוג מודולים ופריטים מודולריים מסוימים מדרגה 3 לדרגה 4.");
     }
-
     @Override
     public void addModuleCategories() {
         add(ModuleCategory.NONE.getTranslationKey(), "ללא");
