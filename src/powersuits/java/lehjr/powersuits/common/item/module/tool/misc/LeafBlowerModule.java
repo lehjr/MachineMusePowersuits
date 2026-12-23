@@ -33,6 +33,7 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.rightclick.IRightClickModule;
 import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.powersuits.client.sound.MPSSoundDictionary;
@@ -95,11 +96,11 @@ public class LeafBlowerModule extends AbstractPowerModule {
         public static class Ticker extends PlayerTickModule implements IRightClickModule {
             public Ticker(ItemStack module) {
                 super(module, ModuleCategory.TOOL, ModuleTarget.TOOLONLY);
-                addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, ToolModuleConfig.leafBlowerModuleEnergyConsumptionBase, "FE");
-                addTradeoffProperty(MPSConstants.RADIUS, MPSConstants.ENERGY_CONSUMPTION, ToolModuleConfig.leafBlowerModuleEnergyConsumptionRadiusMultipler);
+                addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, ToolModuleConfig.leafBlowerModuleEnergyConsumptionBase, "FE");
+                addTradeoffProperty(ModuleProperties.RADIUS, ModuleProperties.ENERGY_CONSUMPTION, ToolModuleConfig.leafBlowerModuleEnergyConsumptionRadiusMultipler);
 
-                addBaseProperty(MPSConstants.RADIUS, 1, "m"); // no config value here since 1 is as low as a single block radius can be
-                addIntTradeoffProperty(MPSConstants.RADIUS, MPSConstants.RADIUS, ToolModuleConfig.leafBlowerModuleRadiusMax -1, "m", 1, 1);
+                addBaseProperty(ModuleProperties.RADIUS, 1, "m"); // no config value here since 1 is as low as a single block radius can be
+                addIntTradeoffProperty(ModuleProperties.RADIUS, ModuleProperties.RADIUS, ToolModuleConfig.leafBlowerModuleRadiusMax -1, "m", 1, 1);
             }
 
             @Override
@@ -158,7 +159,7 @@ public class LeafBlowerModule extends AbstractPowerModule {
             private void useBlower(Player player, Level level, double fovDegrees) {
                 double playerEnergy = ElectricItemUtils.getPlayerEnergy(player);
                 if(playerEnergy >= getEnergyUsage()) {
-                    int radius = (int) applyPropertyModifiers(MPSConstants.RADIUS);
+                    int radius = (int) applyPropertyModifiers(ModuleProperties.RADIUS);
 
                     if (NuminaClientConfig.useSounds) {
                         Musique.playerSound(player, MPSSoundDictionary.SOUND_EVENT_LEAF_BLOWER.get(), SoundSource.PLAYERS, 1, 1F, true);
@@ -220,7 +221,7 @@ public class LeafBlowerModule extends AbstractPowerModule {
 
             @Override
             public double getEnergyUsage() {
-                return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+                return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
             }
         }
 

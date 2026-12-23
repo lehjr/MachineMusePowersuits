@@ -26,6 +26,7 @@
 
 package lehjr.powersuits.common.config;
 
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.eventbus.api.SubscribeEvent;

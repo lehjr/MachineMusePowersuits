@@ -4,11 +4,11 @@ import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.HeatUtils;
 import lehjr.powersuits.common.config.module.EnergyGenerationModuleConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -64,36 +64,35 @@ public class ThermalGeneratorModule extends AbstractPowerModule {
                 this.tier = tier;
                 switch(tier) {
                     case 1 -> {
-                        addBaseProperty(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_thermoelectricEnergyGeneration);
-
-                        addBaseProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_steamElectricEnergyGenerationBase, "FE");
-                        addBaseProperty(MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_steamElectricWaterConsumptionBase, "mb");
-                        addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_steamElectricEnergyGenerationMultiplier);
-                        addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_steamElectricWaterConsumptionMultiplier);
+                        addBaseProperty(ModuleProperties.THERMOELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_thermoelectricEnergyGeneration);
+                        addBaseProperty(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_steamElectricEnergyGenerationBase, "FE");
+                        addBaseProperty(ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_steamElectricWaterConsumptionBase, "mb");
+                        addTradeoffProperty(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION, ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_steamElectricEnergyGenerationMultiplier);
+                        addTradeoffProperty(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION, ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_1_steamElectricWaterConsumptionMultiplier);
                     }
                     case 2 -> {
-                        addBaseProperty(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_thermoelectricEnergyGeneration);
+                        addBaseProperty(ModuleProperties.THERMOELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_thermoelectricEnergyGeneration);
 
-                        addBaseProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_steamElectricEnergyGenerationBase, "FE");
-                        addBaseProperty(MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_steamElectricWaterConsumptionBase, "mb");
-                        addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_steamElectricEnergyGenerationMultiplier);
-                        addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_steamElectricWaterConsumptionMultiplier);
+                        addBaseProperty(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_steamElectricEnergyGenerationBase, "FE");
+                        addBaseProperty(ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_steamElectricWaterConsumptionBase, "mb");
+                        addTradeoffProperty(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION, ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_steamElectricEnergyGenerationMultiplier);
+                        addTradeoffProperty(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION, ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_2_steamElectricWaterConsumptionMultiplier);
                     }
                     case 3 -> {
-                        addBaseProperty(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_thermoelectricEnergyGeneration);
+                        addBaseProperty(ModuleProperties.THERMOELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_thermoelectricEnergyGeneration);
 
-                        addBaseProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_steamElectricEnergyGenerationBase, "FE");
-                        addBaseProperty(MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_steamElectricWaterConsumptionBase, "mb");
-                        addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_steamElectricEnergyGenerationMultiplier);
-                        addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_steamElectricWaterConsumptionMultiplier);
+                        addBaseProperty(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_steamElectricEnergyGenerationBase, "FE");
+                        addBaseProperty(ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_steamElectricWaterConsumptionBase, "mb");
+                        addTradeoffProperty(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION, ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_steamElectricEnergyGenerationMultiplier);
+                        addTradeoffProperty(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION, ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_3_steamElectricWaterConsumptionMultiplier);
                     }
                     case 4 -> {
-                        addBaseProperty(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_thermoelectricEnergyGeneration);
+                        addBaseProperty(ModuleProperties.THERMOELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_thermoelectricEnergyGeneration);
 
-                        addBaseProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_steamElectricEnergyGenerationBase, "FE");
-                        addBaseProperty(MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_steamElectricWaterConsumptionBase, "mb");
-                        addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_steamElectricEnergyGenerationMultiplier);
-                        addTradeoffProperty(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION, MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_steamElectricWaterConsumptionMultiplier);
+                        addBaseProperty(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_steamElectricEnergyGenerationBase, "FE");
+                        addBaseProperty(ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_steamElectricWaterConsumptionBase, "mb");
+                        addTradeoffProperty(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION, ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_steamElectricEnergyGenerationMultiplier);
+                        addTradeoffProperty(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION, ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION, EnergyGenerationModuleConfig.thermalEnergyGenerator_4_steamElectricWaterConsumptionMultiplier);
                     }
                 }
             }
@@ -128,7 +127,7 @@ public class ThermalGeneratorModule extends AbstractPowerModule {
                         if (fluidStack.getFluid() == Fluids.WATER && fluidStack.getAmount() > 0) {
                             waterAmount = fluidStack.getAmount();
                         }
-                        waterConsumption = ticksPerAction * applyPropertyModifiers(MPSConstants.STEAM_ELECTRIC_WATER_CONSUMPTION);
+                        waterConsumption = ticksPerAction * applyPropertyModifiers(ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION);
                     }
 
                     // fixme: water consumption is 0???????!!!!!!!
@@ -142,7 +141,7 @@ public class ThermalGeneratorModule extends AbstractPowerModule {
 //                    NuminaLogger.logDebug("steam power percent: " +  steamPowerPercent);
 
 
-                        generationAmount = ElectricItemUtils.givePlayerEnergy(player, (int) (ticksPerAction * steamPowerPercent * applyPropertyModifiers(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION)), true);
+                        generationAmount = ElectricItemUtils.givePlayerEnergy(player, (int) (ticksPerAction * steamPowerPercent * applyPropertyModifiers(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION)), true);
 //                    NuminaLogger.logDebug("generation amount first calc: " + generationAmount);
 //                    NuminaLogger.logDebug("steamPowerPercent * waterConsumption: " + (steamPowerPercent * waterConsumption));
 
@@ -151,7 +150,7 @@ public class ThermalGeneratorModule extends AbstractPowerModule {
                     } else {
                         coolingFactor = currentHeat/maxHeat;
                         efficiency = coolingFactor;
-                        generationAmount = ElectricItemUtils.givePlayerEnergy(player, (int) (ticksPerAction *  applyPropertyModifiers(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION)),
+                        generationAmount = ElectricItemUtils.givePlayerEnergy(player, (int) (ticksPerAction *  applyPropertyModifiers(ModuleProperties.THERMOELECTRIC_ENERGY_GENERATION)),
                                 true);
 
 //                    if (player.isOnFire()) {

@@ -6,6 +6,7 @@ import lehjr.numina.client.gui.frame.ScrollableFrame;
 import lehjr.numina.client.gui.geometry.Rect;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.StringUtils;
@@ -47,8 +48,8 @@ public class DetailedSummaryFrame extends ScrollableFrame {
                             for (int i = range.getFirst(); i <= range.getSecond(); i++) {
                                 iModularItem.getStackInSlot(i).getCapability(NuminaCapabilities.Module.POWER_MODULE).ifPresent(pm -> {
                                     if (pm.isModuleOnline()) {
-                                        armor += pm.applyPropertyModifiers(MPSConstants.ARMOR_VALUE_PHYSICAL);
-                                        armor += pm.applyPropertyModifiers(MPSConstants.ARMOR_VALUE_ENERGY);
+                                        armor += pm.applyPropertyModifiers(ModuleProperties.ARMOR_VALUE_PHYSICAL);
+                                        armor += pm.applyPropertyModifiers(ModuleProperties.ARMOR_VALUE_ENERGY);
                                     }
                                 });
                             }

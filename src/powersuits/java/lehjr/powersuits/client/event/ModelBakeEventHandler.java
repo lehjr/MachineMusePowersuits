@@ -34,6 +34,7 @@ import lehjr.powersuits.client.model.helper.LuxCapHelper;
 import lehjr.powersuits.client.model.item.PowerFistModelWrapper;
 import lehjr.powersuits.client.render.item.MPSBEWLR;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
@@ -57,10 +58,10 @@ public enum ModelBakeEventHandler {
 
     public MPSBEWLR MPSBERINSTANCE = new MPSBEWLR();
 
-    public static final ModelResourceLocation powerFistIconLocation1 = new ModelResourceLocation(MPSConstants.POWER_FIST_1, "inventory");
-    public static final ModelResourceLocation powerFistIconLocation2 = new ModelResourceLocation(MPSConstants.POWER_FIST_2, "inventory");
-    public static final ModelResourceLocation powerFistIconLocation3 = new ModelResourceLocation(MPSConstants.POWER_FIST_3, "inventory");
-    public static final ModelResourceLocation powerFistIconLocation4 = new ModelResourceLocation(MPSConstants.POWER_FIST_4, "inventory");
+    public static final ModelResourceLocation powerFistIconLocation1 = new ModelResourceLocation(MPSRegistryNames.POWER_FIST_1, "inventory");
+    public static final ModelResourceLocation powerFistIconLocation2 = new ModelResourceLocation(MPSRegistryNames.POWER_FIST_2, "inventory");
+    public static final ModelResourceLocation powerFistIconLocation3 = new ModelResourceLocation(MPSRegistryNames.POWER_FIST_3, "inventory");
+    public static final ModelResourceLocation powerFistIconLocation4 = new ModelResourceLocation(MPSRegistryNames.POWER_FIST_4, "inventory");
 
 
     RandomSource rand = RandomSource.create();

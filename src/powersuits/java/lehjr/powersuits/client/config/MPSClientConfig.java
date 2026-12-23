@@ -27,6 +27,7 @@
 package lehjr.powersuits.client.config;
 
 import lehjr.numina.client.config.IMeterConfig;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.utils.MathUtils;

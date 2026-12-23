@@ -206,6 +206,10 @@ public class MPSItemModelProvider extends AbstractItemModelProvider {
         this.basicItem(MPSItems.TRANSPARENT_ARMOR_MODULE.get(), "item/module/cosmetic/transparent_armor");
 
         // Energy Generation --------------------------------------------------------------------------
+        // Combustion
+        this.basicItem(MPSItems.COMBUSTION_GENERATOR_MODULE.get(), "item/module/energy/generation/generator.coal");
+
+        // Kinetic
         this.basicItem(MPSItems.KINETIC_GENERATOR_MODULE.get(), "item/module/energy/generation/generator.kinetic");
 
         // Thermal
@@ -301,9 +305,8 @@ public class MPSItemModelProvider extends AbstractItemModelProvider {
         this.basicItem(MPSItems.MELEE_ASSIST_MODULE.get(), "item/module/weapon/melee_assist");
         this.basicItem(MPSItems.PLASMA_CANNON_MODULE.get(), "item/module/weapon/plasma_cannon");
         this.basicItem(MPSItems.RAILGUN_MODULE.get(), "item/module/weapon/railgun");
+        this.basicItem(MPSItems.SONIC_WEAPON_MODULE.get(), "item/module/weapon/sonicweapn");
     }
-
-
 
     protected void powerFist(Item item, String texture) {
         blockItemEntity(item,  Objects.requireNonNull(mcLoc("item/generated")))

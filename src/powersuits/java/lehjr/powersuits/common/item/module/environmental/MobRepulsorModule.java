@@ -30,10 +30,10 @@ import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.powersuits.common.config.module.EnvironmentalModuleConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -84,7 +84,7 @@ public class MobRepulsorModule extends AbstractPowerModule {
         static class Ticker extends PlayerTickModule {
             public Ticker(ItemStack module) {
                 super(module, ModuleCategory.ENVIRONMENTAL, ModuleTarget.TORSOONLY);
-                addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.mobReulsorModuleEnergyConsumptionBase, "FE");
+                addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.mobReulsorModuleEnergyConsumptionBase, "FE");
             }
 
             @Override
@@ -104,7 +104,7 @@ public class MobRepulsorModule extends AbstractPowerModule {
 
             @Override
             public boolean onPlayerTickActive(Player player, Level level, ItemStack item, int moduleIndex) {
-                int energyConsumption = (int) applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+                int energyConsumption = (int) applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
                 if (ElectricItemUtils.getPlayerEnergy(player) > energyConsumption) {
                     if (level.getGameTime() % 20 == 0) {
                         ElectricItemUtils.drainPlayerEnergy(player, energyConsumption, false);

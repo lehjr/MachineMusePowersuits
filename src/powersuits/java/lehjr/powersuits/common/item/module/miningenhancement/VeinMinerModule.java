@@ -92,12 +92,12 @@ public class VeinMinerModule extends AbstractPowerModule {
 
             public Enhancement(@Nonnull ItemStack module) {
                 super(module, ModuleCategory.MINING_ENHANCEMENT, ModuleTarget.TOOLONLY);
-                addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, MiningEnhancementModuleConfig.veinMinerModuleEnergyConsumptionBase, "FE");
+                addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, MiningEnhancementModuleConfig.veinMinerModuleEnergyConsumptionBase, "FE");
                 addBaseProperty(ModuleProperties.HARVEST_SPEED, MiningEnhancementModuleConfig.veinMinerModuleHarvestSpeedBase, "x");
-                addTradeoffProperty(MPSConstants.OVERCLOCK, MPSConstants.ENERGY_CONSUMPTION, MiningEnhancementModuleConfig.veinMinerModuleEnergyConsumptionOverclockMultiplier);
-                addTradeoffProperty(MPSConstants.OVERCLOCK, ModuleProperties.HARVEST_SPEED, MiningEnhancementModuleConfig.veinMinerModuleHarvestSpeedOverclockMultiplier);
-                addBaseProperty(MPSConstants.SELECTIVE_MINER_LIMIT, 1);
-                addIntTradeoffProperty(MPSConstants.SELECTIVE_MINER_LIMIT, MPSConstants.SELECTIVE_MINER_LIMIT, MiningEnhancementModuleConfig.veinMinerModuleBlockLimit, "Blocks", 1, 0);
+                addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.ENERGY_CONSUMPTION, MiningEnhancementModuleConfig.veinMinerModuleEnergyConsumptionOverclockMultiplier);
+                addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.HARVEST_SPEED, MiningEnhancementModuleConfig.veinMinerModuleHarvestSpeedOverclockMultiplier);
+                addBaseProperty(ModuleProperties.SELECTIVE_MINER_LIMIT, 1);
+                addIntTradeoffProperty(ModuleProperties.SELECTIVE_MINER_LIMIT, ModuleProperties.SELECTIVE_MINER_LIMIT, MiningEnhancementModuleConfig.veinMinerModuleBlockLimit, "Blocks", 1, 0);
             }
 
             @Override
@@ -117,7 +117,7 @@ public class VeinMinerModule extends AbstractPowerModule {
 
             @Override
             public double getEnergyUsage() {
-                return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+                return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
             }
 
             @Override

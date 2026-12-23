@@ -3,11 +3,13 @@ package lehjr.powersuits.client.overlay;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.render.hud.IHudModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.StringUtils;
 import lehjr.powersuits.client.config.MPSClientConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -48,8 +50,8 @@ public class MPSHUD {
             int textX = Math.round(left + 17.0F);
             int textY = iconY + 4;
 
-            if (Objects.equals(ItemUtils.getRegistryName(module), MPSConstants.AUTO_FEEDER_MODULE)) {
-                int foodLevel = (int) iModularItem.getModuleFloat(i, MPSConstants.TAG_FOOD);
+            if (Objects.equals(ItemUtils.getRegistryName(module), MPSRegistryNames.AUTO_FEEDER_MODULE)) {
+                int foodLevel = (int) iModularItem.getModuleFloat(i, ModuleProperties.TAG_FOOD);
                 String num = StringUtils.formatNumberShort(foodLevel);
                 gfx.drawString(font, num, textX, textY, 0xFFFFFFFF, true);
                 gfx.renderItem(FOOD_ICON, iconX, iconY);

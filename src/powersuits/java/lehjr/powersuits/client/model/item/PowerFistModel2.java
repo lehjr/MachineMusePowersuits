@@ -119,32 +119,6 @@ public class PowerFistModel2 extends Model implements IJavaModelNBTParser {
         this.isRightHand = isRightHand;
 
         mainarm = root.getChild("mainarm");
-//        armorright = root.getChild("armorright");
-//        armorleft = root.getChild("armorleft");
-//        wristtopright = root.getChild("wristtopright");
-//        wristtopleft = root.getChild("wristtopleft");
-//        wristbottomright = root.getChild("wristbottomright");
-//        wristbottomleft = root.getChild("wristbottomleft");
-//        fingerguard = root.getChild("fingerguard");
-//        crystalholder = root.getChild("crystalholder");
-//        crystal = root.getChild("crystal");
-//
-//        supportright1 = root.getChild("supportright1");
-//        supportright2 = root.getChild("supportright2");
-//        supportright3 = root.getChild("supportright3");
-//        supportright4 = root.getChild("supportright4");
-//        supportright5 = root.getChild("supportright5");
-//        supportbaseright = root.getChild("supportbaseright");
-//
-//        supportbaseleft = root.getChild("supportbaseleft");
-//        supportleftfront = root.getChild("supportleftfront");
-//        supportrightfront = root.getChild("supportrightfront");
-//        supportleft1 = root.getChild("supportleft1");
-//        supportleft2 = root.getChild("supportleft2");
-//        supportleft3 = root.getChild("supportleft3");
-//        supportleft4 = root.getChild("supportleft4");
-//        supportleft5 = root.getChild("supportleft5");
-
         palm = root.getChild("palm");
 
         index1 = palm.getChild("index1");
@@ -162,10 +136,6 @@ public class PowerFistModel2 extends Model implements IJavaModelNBTParser {
         thumb1 = palm.getChild("thumb1");
         thumb2 = thumb1.getChild("thumb2");
     }
-
-    // warning no error handling
-
-
 
     public static LayerDefinition createLayer(boolean isRightHand) {
         MeshDefinition meshdefinition = new MeshDefinition();
@@ -229,10 +199,6 @@ public class PowerFistModel2 extends Model implements IJavaModelNBTParser {
         return LayerDefinition.create(meshdefinition, 64, 32);
     }
 
-    public void renderPart(String part, PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, float red, float green, float blue, float alpha) {
-//        partlMap.getOrDefault(part, mainarm).render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
-    }
-
     @Override // public void render(PoseStack pPoseStack, VertexConsumer pVertexConsumer, int pPackedLight, int pPackedOverlay, float pRed, float pGreen, float pBlue, float pAlpha)
     public void renderToBuffer(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, float red, float green, float blue, float alpha) {
         this.mainarm.visible = true;
@@ -240,6 +206,11 @@ public class PowerFistModel2 extends Model implements IJavaModelNBTParser {
             part.visible = true;
             part.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
         });
+    }
+
+    public void resetAllPartsVisible() {
+        this.mainarm.visible = true;
+        this.root.children.values().forEach(part-> part.visible = true);
     }
 
     private void setRotation(ModelPart model, float x, float y, float z) {
@@ -260,29 +231,6 @@ public class PowerFistModel2 extends Model implements IJavaModelNBTParser {
         // fixme left and right hand
         thumb1.yRot = isRightHand? -thumbOpen : thumbOpen;
         thumb2.yRot = isRightHand? -thumbFlex : thumbFlex;
-    }
-
-    // FIXME
-    public void setPoseForPlayer(Player player) {
-        if (player.isUsingItem() && player.getUseItem() != ItemStack.EMPTY) {
-            player.getUseItem().getCapability(ForgeCapabilities.ITEM_HANDLER)
-                    .filter(IModeChangingItem.class::isInstance)
-                    .map(IModeChangingItem.class::cast)
-                    .ifPresent(iItemHandler -> {
-                        if (iItemHandler.hasActiveModule(MPSRegistryNames.PLASMA_CANNON_MODULE)) {
-                            setPose(1.5f, -1, 1.5f, -1, 1.5f, -1);
-                            this.boltSize = player.getUseItemRemainingTicks() > 50 ? 50 : player.getUseItemRemainingTicks();
-                        }
-                    });
-        } else {
-            setPose(0.5f, -1, 0.5f, -1, 0.5f, -1);
-            this.boltSize = 0;
-        }
-    }
-
-    public void setFiringBoltPose(int boltSize) {
-        this.boltSize = boltSize;
-        setFiringPose(boltSize);
     }
 
     public void setFiringPose(float chargePercent) {
@@ -306,9 +254,4 @@ public class PowerFistModel2 extends Model implements IJavaModelNBTParser {
     public List<String> ignore() {
         return List.of(MorphTarget.RightHand.name(), MorphTarget.Lefthand.name());
     }
-
-
-//    public PowerFistModel2(Function<ResourceLocation, RenderType> renderTypeIn) {
-//        super(RenderType::getEntitySolid);
-//    }
 }

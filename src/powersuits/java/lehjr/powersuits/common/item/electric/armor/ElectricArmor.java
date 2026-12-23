@@ -33,6 +33,7 @@ import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.toggleable.IToggleableModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.AdditionalInfo;
@@ -40,6 +41,7 @@ import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.powersuits.common.capability.armor.PowerArmorCap;
 import lehjr.powersuits.common.config.ArmorConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -89,7 +91,7 @@ public class ElectricArmor extends ArmorItem {
     public boolean canElytraFly(ItemStack stack, LivingEntity entity) {
         IModularItem iModularItem =  stack.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM).resolve().orElse(null);
         if(iModularItem != null) {
-            return iModularItem.isModuleOnline(MPSConstants.GLIDER_MODULE);
+            return iModularItem.isModuleOnline(MPSRegistryNames.GLIDER_MODULE);
         }
         return false;
     }
@@ -121,7 +123,7 @@ public class ElectricArmor extends ArmorItem {
                 for (int x = range.getFirst(); x < range.getSecond(); x++) {
                     IPowerModule pm = iModularItem.getModuleCapability(iModularItem.getStackInSlot(x));
                     if (pm != null) {
-                        enerConsum += (int) pm.applyPropertyModifiers(MPSConstants.ARMOR_ENERGY_CONSUMPTION);
+                        enerConsum += (int) pm.applyPropertyModifiers(ModuleProperties.ARMOR_ENERGY_CONSUMPTION);
                     }
                 }
             }
@@ -160,22 +162,22 @@ public class ElectricArmor extends ArmorItem {
                     if(iModularItem.isSlotValid(i)) {
                         IPowerModule pm = iModularItem.getModuleCapability(iModularItem.getStackInSlot(i));
                         if(pm != null && pm.isAllowed() && pm.isModuleOnline()) {
-                            armorVal += pm.applyPropertyModifiers(MPSConstants.ARMOR_VALUE_PHYSICAL);
+                            armorVal += pm.applyPropertyModifiers(ModuleProperties.ARMOR_VALUE_PHYSICAL);
                             if (pm instanceof IToggleableModule && pm.isModuleOnline()) {
-                                armorVal += pm.applyPropertyModifiers(MPSConstants.ARMOR_VALUE_ENERGY);
+                                armorVal += pm.applyPropertyModifiers(ModuleProperties.ARMOR_VALUE_ENERGY);
                             }
-                            knockbackResistance += pm.applyPropertyModifiers(MPSConstants.KNOCKBACK_RESISTANCE);
-                            toughnessVal += pm.applyPropertyModifiers(MPSConstants.ARMOR_TOUGHNESS);
+                            knockbackResistance += pm.applyPropertyModifiers(ModuleProperties.KNOCKBACK_RESISTANCE);
+                            toughnessVal += pm.applyPropertyModifiers(ModuleProperties.ARMOR_TOUGHNESS);
                         }
                     }
                 }
             }
             if (slot == EquipmentSlot.LEGS) {
-                int climbIndex = iModularItem.findInstalledModule(MPSConstants.CLIMB_ASSIST_MODULE);
+                int climbIndex = iModularItem.findInstalledModule(MPSRegistryNames.CLIMB_ASSIST_MODULE);
                 if (iModularItem.isSlotValid(climbIndex)) {
                     IPowerModule pm = iModularItem.getModuleCapability(iModularItem.getStackInSlot(climbIndex));
                     if (pm != null && pm.isAllowed() && pm.isModuleOnline()) {
-                        stepHeight = (float) pm.applyPropertyModifiers(MPSConstants.STEP_HEIGHT);
+                        stepHeight = (float) pm.applyPropertyModifiers(ModuleProperties.STEP_HEIGHT);
                     } else {
                         stepHeight = 0.0F;
                     }
@@ -183,11 +185,11 @@ public class ElectricArmor extends ArmorItem {
                     stepHeight = 0.0F;
                 }
 
-                int sprintIndex = iModularItem.findInstalledModule(MPSConstants.SPRINT_ASSIST_MODULE);
+                int sprintIndex = iModularItem.findInstalledModule(MPSRegistryNames.SPRINT_ASSIST_MODULE);
                 if (iModularItem.isSlotValid(sprintIndex)) {
                     IPowerModule pm = iModularItem.getModuleCapability(iModularItem.getStackInSlot(sprintIndex));
                     if (pm != null && pm.isAllowed() && pm.isModuleOnline()) {
-                        speed = iModularItem.getModuleDouble(sprintIndex, MPSConstants.MOVEMENT_SPEED);
+                        speed = iModularItem.getModuleDouble(sprintIndex, ModuleProperties.MOVEMENT_SPEED);
                     }
                 }
             }
@@ -230,7 +232,7 @@ public class ElectricArmor extends ArmorItem {
     public boolean makesPiglinsNeutral(ItemStack stack, LivingEntity wearer) {
         IModularItem iModularItem = stack.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM).resolve().orElse(null);
         if(iModularItem != null) {
-            return iModularItem.isModuleOnline(MPSConstants.PIGLIN_PACIFICATION_MODULE);
+            return iModularItem.isModuleOnline(MPSRegistryNames.PIGLIN_PACIFICATION_MODULE);
         }
         return false;
     }

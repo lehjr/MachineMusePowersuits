@@ -98,7 +98,7 @@ public class ShearsModule extends AbstractPowerModule {
         public static class BlockBreaker extends ToggleableModule implements IBlockBreakingModule, IRightClickModule {
             public BlockBreaker(ItemStack module) {
                 super(module, ModuleCategory.TOOL, ModuleTarget.TOOLONLY);
-                addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, ToolModuleConfig.shearsModuleEnergyConsumptionBase, "FE");
+                addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, ToolModuleConfig.shearsModuleEnergyConsumptionBase, "FE");
                 addBaseProperty(ModuleProperties.HARVEST_SPEED, ToolModuleConfig.shearsModuleEnergyHarvestSpeedBase, "x");
             }
 
@@ -138,7 +138,7 @@ public class ShearsModule extends AbstractPowerModule {
 
             @Override
             public double getEnergyUsage() {
-                return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+                return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
             }
 
             @Override
@@ -154,7 +154,7 @@ public class ShearsModule extends AbstractPowerModule {
                 }
 
                 double playerEnergy = ElectricItemUtils.getPlayerEnergy(player);
-                double energyUsage = applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+                double energyUsage = applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
 
                 if (energyUsage > playerEnergy) {
                     return InteractionResult.PASS;

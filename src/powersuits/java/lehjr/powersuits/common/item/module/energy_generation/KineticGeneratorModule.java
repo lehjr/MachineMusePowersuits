@@ -46,10 +46,10 @@ public class KineticGeneratorModule extends AbstractPowerModule {
         class Ticker extends PlayerTickModule {
             public Ticker(ItemStack module) {
                 super(module, ModuleCategory.ENERGY_GENERATION, ModuleTarget.LEGSONLY);
-                addBaseProperty(MPSConstants.ENERGY_GENERATION, EnergyGenerationModuleConfig.kineticGeneratorModuleEnergyGenerationBase);
-                addTradeoffProperty(MPSConstants.ENERGY_GENERATED, MPSConstants.ENERGY_GENERATION, EnergyGenerationModuleConfig.kineticGeneratorModuleEnergyGenerationMultiplier, "FE");
+                addBaseProperty(ModuleProperties.ENERGY_GENERATION, EnergyGenerationModuleConfig.kineticGeneratorModuleEnergyGenerationBase);
+                addTradeoffProperty(ModuleProperties.ENERGY_GENERATED, ModuleProperties.ENERGY_GENERATION, EnergyGenerationModuleConfig.kineticGeneratorModuleEnergyGenerationMultiplier, "FE");
                 addBaseProperty(ModuleProperties.MOVEMENT_RESISTANCE, EnergyGenerationModuleConfig.kineticGeneratorModuleMovementResistanceBase);
-                addTradeoffProperty(MPSConstants.ENERGY_GENERATED, ModuleProperties.MOVEMENT_RESISTANCE, EnergyGenerationModuleConfig.kineticGeneratorModuleMovementResistanceMultiplier, "%");
+                addTradeoffProperty(ModuleProperties.ENERGY_GENERATED, ModuleProperties.MOVEMENT_RESISTANCE, EnergyGenerationModuleConfig.kineticGeneratorModuleMovementResistanceMultiplier, "%");
             }
 
             @Override
@@ -61,7 +61,7 @@ public class KineticGeneratorModule extends AbstractPowerModule {
                 if ((level.getGameTime() % 20) == 0 && ElectricItemUtils.getPlayerEnergy(player) < ElectricItemUtils.getMaxPlayerEnergy(player)) {
                     double distance = Math.hypot(player.getX() - player.xo, player.getZ() - player.zo);
                     if (distance > 0.001 && distance <= 2.0) {
-                        ElectricItemUtils.givePlayerEnergy(player, (int) (distance * 20 * applyPropertyModifiers(MPSConstants.ENERGY_GENERATION)), false);
+                        ElectricItemUtils.givePlayerEnergy(player, (int) (distance * 20 * applyPropertyModifiers(ModuleProperties.ENERGY_GENERATION)), false);
                     }
                 }
                 return false;

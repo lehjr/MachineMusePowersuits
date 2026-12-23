@@ -1,5 +1,6 @@
 package lehjr.powersuits.common.config.module;
 
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraftforge.common.ForgeConfigSpec;
@@ -9,34 +10,34 @@ public class PickaxeModuleConfig {
     // Stone Pickaxe ----------------------------------------------------------
     private static final ForgeConfigSpec.Builder STONE_PICKAXE_MODULE_BUILDER = new ForgeConfigSpec.Builder().push("PickAxes").push("Stone_PickAxe_Module");
     private static final ForgeConfigSpec.BooleanValue STONE_PICKAXE_MODULE__IS_ALLOWED = STONE_PICKAXE_MODULE_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ForgeConfigSpec.DoubleValue STONE_PICKAXE_MODULE__ENERGY_CONSUMPTION_BASE = STONE_PICKAXE_MODULE_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 600, 0, 100000.0D);
-    private static final ForgeConfigSpec.DoubleValue STONE_PICKAXE_MODULE__ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER = STONE_PICKAXE_MODULE_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION__OVERCLOCK_MULTIPLIER, 1000, 0, 100000.0D);
-    private static final ForgeConfigSpec.DoubleValue STONE_PICKAXE_MODULE__HARVEST_SPEED_BASE = STONE_PICKAXE_MODULE_BUILDER.defineInRange(MPSConstants.HARVEST_SPEED_BASE, 1, 0, 100.0D);
-    private static final ForgeConfigSpec.DoubleValue STONE_PICKAXE_MODULE__HARVEST_SPEED_OVERCLOCK_MULTIPLIER = STONE_PICKAXE_MODULE_BUILDER.defineInRange(MPSConstants.HARVEST_SPEED_OVERCLOCK_MULTIPLIER, 6, 0, 100.0D);
+    private static final ForgeConfigSpec.DoubleValue STONE_PICKAXE_MODULE__ENERGY_CONSUMPTION_BASE = STONE_PICKAXE_MODULE_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 600, 0, 100000.0D);
+    private static final ForgeConfigSpec.DoubleValue STONE_PICKAXE_MODULE__ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER = STONE_PICKAXE_MODULE_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER, 1000, 0, 100000.0D);
+    private static final ForgeConfigSpec.DoubleValue STONE_PICKAXE_MODULE__HARVEST_SPEED_BASE = STONE_PICKAXE_MODULE_BUILDER.defineInRange(ModuleProperties.HARVEST_SPEED_BASE, 1, 0, 100.0D);
+    private static final ForgeConfigSpec.DoubleValue STONE_PICKAXE_MODULE__HARVEST_SPEED_OVERCLOCK_MULTIPLIER = STONE_PICKAXE_MODULE_BUILDER.defineInRange(ModuleProperties.HARVEST_SPEED_OVERCLOCK_MULTIPLIER, 6, 0, 100.0D);
 
     // Iron Pickaxe -----------------------------------------------------------
     private static final ForgeConfigSpec.Builder IRON_PICKAXE_MODULE_BUILDER = STONE_PICKAXE_MODULE_BUILDER.pop().push("Iron_PickAxe_Module");
     private static final ForgeConfigSpec.BooleanValue IRON_PICKAXE_MODULE__IS_ALLOWED = IRON_PICKAXE_MODULE_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ForgeConfigSpec.DoubleValue IRON_PICKAXE_MODULE__ENERGY_CONSUMPTION_BASE = IRON_PICKAXE_MODULE_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 600, 0, 100000.0D);
-    private static final ForgeConfigSpec.DoubleValue IRON_PICKAXE_MODULE__ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER = IRON_PICKAXE_MODULE_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION__OVERCLOCK_MULTIPLIER, 1000, 0, 100000.0D);
-    private static final ForgeConfigSpec.DoubleValue IRON_PICKAXE_MODULE__HARVEST_SPEED_BASE = IRON_PICKAXE_MODULE_BUILDER.defineInRange(MPSConstants.HARVEST_SPEED_BASE, 1, 0, 100.0D);
-    private static final ForgeConfigSpec.DoubleValue IRON_PICKAXE_MODULE__HARVEST_SPEED_OVERCLOCK_MULTIPLIER = IRON_PICKAXE_MODULE_BUILDER.defineInRange(MPSConstants.HARVEST_SPEED_OVERCLOCK_MULTIPLIER, 6, 0, 100.0D);
+    private static final ForgeConfigSpec.DoubleValue IRON_PICKAXE_MODULE__ENERGY_CONSUMPTION_BASE = IRON_PICKAXE_MODULE_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 600, 0, 100000.0D);
+    private static final ForgeConfigSpec.DoubleValue IRON_PICKAXE_MODULE__ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER = IRON_PICKAXE_MODULE_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER, 1000, 0, 100000.0D);
+    private static final ForgeConfigSpec.DoubleValue IRON_PICKAXE_MODULE__HARVEST_SPEED_BASE = IRON_PICKAXE_MODULE_BUILDER.defineInRange(ModuleProperties.HARVEST_SPEED_BASE, 1, 0, 100.0D);
+    private static final ForgeConfigSpec.DoubleValue IRON_PICKAXE_MODULE__HARVEST_SPEED_OVERCLOCK_MULTIPLIER = IRON_PICKAXE_MODULE_BUILDER.defineInRange(ModuleProperties.HARVEST_SPEED_OVERCLOCK_MULTIPLIER, 6, 0, 100.0D);
 
     // Diamond Pickaxe --------------------------------------------------------
     private static final ForgeConfigSpec.Builder DIAMOND_PICKAXE_MODULE_BUILDER = IRON_PICKAXE_MODULE_BUILDER.pop().push("Diamond_Pickaxe_Module");
     private static final ForgeConfigSpec.BooleanValue DIAMOND_PICKAXE_MODULE__IS_ALLOWED = DIAMOND_PICKAXE_MODULE_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ForgeConfigSpec.DoubleValue DIAMOND_PICKAXE_MODULE__ENERGY_CONSUMPTION_BASE = DIAMOND_PICKAXE_MODULE_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 600, 0, 100000.0D);
-    private static final ForgeConfigSpec.DoubleValue DIAMOND_PICKAXE_MODULE__ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER = DIAMOND_PICKAXE_MODULE_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION__OVERCLOCK_MULTIPLIER, 1000, 0, 100000.0D);
-    private static final ForgeConfigSpec.DoubleValue DIAMOND_PICKAXE_MODULE__HARVEST_SPEED_BASE = DIAMOND_PICKAXE_MODULE_BUILDER.defineInRange(MPSConstants.HARVEST_SPEED_BASE, 1, 0, 100.0D);
-    private static final ForgeConfigSpec.DoubleValue DIAMOND_PICKAXE_MODULE__HARVEST_SPEED_OVERCLOCK_MULTIPLIER = DIAMOND_PICKAXE_MODULE_BUILDER.defineInRange(MPSConstants.HARVEST_SPEED_OVERCLOCK_MULTIPLIER, 9, 0, 100.0D);
+    private static final ForgeConfigSpec.DoubleValue DIAMOND_PICKAXE_MODULE__ENERGY_CONSUMPTION_BASE = DIAMOND_PICKAXE_MODULE_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 600, 0, 100000.0D);
+    private static final ForgeConfigSpec.DoubleValue DIAMOND_PICKAXE_MODULE__ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER = DIAMOND_PICKAXE_MODULE_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER, 1000, 0, 100000.0D);
+    private static final ForgeConfigSpec.DoubleValue DIAMOND_PICKAXE_MODULE__HARVEST_SPEED_BASE = DIAMOND_PICKAXE_MODULE_BUILDER.defineInRange(ModuleProperties.HARVEST_SPEED_BASE, 1, 0, 100.0D);
+    private static final ForgeConfigSpec.DoubleValue DIAMOND_PICKAXE_MODULE__HARVEST_SPEED_OVERCLOCK_MULTIPLIER = DIAMOND_PICKAXE_MODULE_BUILDER.defineInRange(ModuleProperties.HARVEST_SPEED_OVERCLOCK_MULTIPLIER, 9, 0, 100.0D);
 
     // Netherite Pickaxe ------------------------------------------------------
     private static final ForgeConfigSpec.Builder NETHERITE_PICKAXE_MODULE_BUILDER = DIAMOND_PICKAXE_MODULE_BUILDER.pop().push("Netherite Pickaxe");
     private static final ForgeConfigSpec.BooleanValue NETHERITE_PICKAXE_MODULE__IS_ALLOWED = NETHERITE_PICKAXE_MODULE_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ForgeConfigSpec.DoubleValue NETHERITE_PICKAXE_MODULE__ENERGY_CONSUMPTION_BASE = NETHERITE_PICKAXE_MODULE_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 600, 0, 100000.0D);
-    private static final ForgeConfigSpec.DoubleValue NETHERITE_PICKAXE_MODULE__ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER = NETHERITE_PICKAXE_MODULE_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION__OVERCLOCK_MULTIPLIER, 1000, 0, 100000.0D);
-    private static final ForgeConfigSpec.DoubleValue NETHERITE_PICKAXE_MODULE__HARVEST_SPEED_BASE = NETHERITE_PICKAXE_MODULE_BUILDER.defineInRange(MPSConstants.HARVEST_SPEED_BASE, 1, 0, 100.0D);
-    private static final ForgeConfigSpec.DoubleValue NETHERITE_PICKAXE_MODULE__HARVEST_SPEED_OVERCLOCK_MULTIPLIER = NETHERITE_PICKAXE_MODULE_BUILDER.defineInRange(MPSConstants.HARVEST_SPEED_OVERCLOCK_MULTIPLIER, 9, 0, 100.0D);
+    private static final ForgeConfigSpec.DoubleValue NETHERITE_PICKAXE_MODULE__ENERGY_CONSUMPTION_BASE = NETHERITE_PICKAXE_MODULE_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 600, 0, 100000.0D);
+    private static final ForgeConfigSpec.DoubleValue NETHERITE_PICKAXE_MODULE__ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER = NETHERITE_PICKAXE_MODULE_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER, 1000, 0, 100000.0D);
+    private static final ForgeConfigSpec.DoubleValue NETHERITE_PICKAXE_MODULE__HARVEST_SPEED_BASE = NETHERITE_PICKAXE_MODULE_BUILDER.defineInRange(ModuleProperties.HARVEST_SPEED_BASE, 1, 0, 100.0D);
+    private static final ForgeConfigSpec.DoubleValue NETHERITE_PICKAXE_MODULE__HARVEST_SPEED_OVERCLOCK_MULTIPLIER = NETHERITE_PICKAXE_MODULE_BUILDER.defineInRange(ModuleProperties.HARVEST_SPEED_OVERCLOCK_MULTIPLIER, 9, 0, 100.0D);
 
     // Stone Pickaxe
     public static boolean stonePickAxeModuleIsAllowed;

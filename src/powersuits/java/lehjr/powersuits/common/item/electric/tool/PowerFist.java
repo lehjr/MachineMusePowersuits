@@ -30,12 +30,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.rightclick.IRightClickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.ItemUtils;
 import lehjr.powersuits.client.event.ModelBakeEventHandler;
 import lehjr.powersuits.client.render.item.MPSBEWLR;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.core.BlockPos;
@@ -244,15 +246,15 @@ public class PowerFist extends AbstractElectricTool {
         if (attacker instanceof Player player) {
             IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(itemStack);
             if(mci != null) {
-                int index = mci.findInstalledModule(MPSConstants.MELEE_ASSIST_MODULE);
+                int index = mci.findInstalledModule(MPSRegistryNames.MELEE_ASSIST_MODULE);
                 if(mci.isSlotValid(index)) {
                     IPowerModule pm = mci.getModuleCapability(mci.getStackInSlot(index));
                     if(pm != null) {
-                        double drain = pm.applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+                        double drain = pm.applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
                         if (ElectricItemUtils.getPlayerEnergy(player) > drain) {
                             ElectricItemUtils.drainPlayerEnergy(player, (int) drain, false);
-                            double damage = pm.applyPropertyModifiers(MPSConstants.PUNCH_DAMAGE);
-                            double knockback = pm.applyPropertyModifiers(MPSConstants.PUNCH_KNOCKBACK);
+                            double damage = pm.applyPropertyModifiers(ModuleProperties.PUNCH_DAMAGE);
+                            double knockback = pm.applyPropertyModifiers(ModuleProperties.PUNCH_KNOCKBACK);
                             DamageSource damageSource = attacker.damageSources().playerAttack(player);
                             if (target.hurt(damageSource, (float) (int) damage)) {
                                 Vec3 lookVec = player.getLookAngle();

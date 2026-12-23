@@ -104,50 +104,50 @@ public class HoeModule extends AbstractPowerModule {
                 this.tier = tier;
                 switch (tier) {
                     case 1:{
-                        addBaseProperty(MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.stoneRototillerModuleEnergyConsumptionBase, "FE"); // 500
-//                addTradeoffProperty(MPSConstants.RADIUS, MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.stoneRototillerModuleEnergyConsumptionRadiusMultiplier); // 9500
-                        addIntTradeoffProperty(MPSConstants.RADIUS, MPSConstants.RADIUS, HoeModuleConfig.stoneRototillerModuleRadiusMultiplier,  "m", 1, 1); // 4
+                        addBaseProperty(ModuleProperties.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.stoneRototillerModuleEnergyConsumptionBase, "FE"); // 500
+//                addTradeoffProperty(ModuleProperties.RADIUS, ModuleProperties.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.stoneRototillerModuleEnergyConsumptionRadiusMultiplier); // 9500
+                        addIntTradeoffProperty(ModuleProperties.RADIUS, ModuleProperties.RADIUS, HoeModuleConfig.stoneRototillerModuleRadiusMultiplier,  "m", 1, 1); // 4
 
-                        addBaseProperty(MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.stoneRototillerModuleEnergyConsumptionBase, "FE");
+                        addBaseProperty(ModuleProperties.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.stoneRototillerModuleEnergyConsumptionBase, "FE");
                         addBaseProperty(ModuleProperties.HARVEST_SPEED, HoeModuleConfig.stoneRototillerModuleHarvestSpeedBase, "x"); // 4, 8 , who knows :P
-                        addTradeoffProperty(MPSConstants.OVERCLOCK, MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.stoneRototillerModuleEnergyConsumptionOverclockMultiplier); // 9500
-                        addTradeoffProperty(MPSConstants.OVERCLOCK, ModuleProperties.HARVEST_SPEED, HoeModuleConfig.stoneRototillerModuleHarvestSpeedOverclockMultiplier); // 22
+                        addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.stoneRototillerModuleEnergyConsumptionOverclockMultiplier); // 9500
+                        addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.HARVEST_SPEED, HoeModuleConfig.stoneRototillerModuleHarvestSpeedOverclockMultiplier); // 22
                         break;
                     }
 
                     case 2: {
-                        addBaseProperty(MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.ironRototillerModuleEnergyConsumptionBase, "FE"); // 500
-//                addTradeoffProperty(MPSConstants.RADIUS, MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.ironRototillerModuleEnergyConsumptionRadiusMultiplier); // 9500
-                        addIntTradeoffProperty(MPSConstants.RADIUS, MPSConstants.RADIUS, HoeModuleConfig.ironRototillerModuleRadiusMultiplier,  "m", 1, 1); // 4
+                        addBaseProperty(ModuleProperties.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.ironRototillerModuleEnergyConsumptionBase, "FE"); // 500
+//                addTradeoffProperty(ModuleProperties.RADIUS, ModuleProperties.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.ironRototillerModuleEnergyConsumptionRadiusMultiplier); // 9500
+                        addIntTradeoffProperty(ModuleProperties.RADIUS, ModuleProperties.RADIUS, HoeModuleConfig.ironRototillerModuleRadiusMultiplier,  "m", 1, 1); // 4
 
-                        addBaseProperty(MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.ironRototillerModuleEnergyConsumptionBase, "FE");
+                        addBaseProperty(ModuleProperties.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.ironRototillerModuleEnergyConsumptionBase, "FE");
                         addBaseProperty(ModuleProperties.HARVEST_SPEED, HoeModuleConfig.ironRototillerModuleHarvestSpeedBase, "x"); // 4, 8 , who knows :P
-                        addTradeoffProperty(MPSConstants.OVERCLOCK, MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.ironRototillerModuleEnergyConsumptionOverclockMultiplier); // 9500
-                        addTradeoffProperty(MPSConstants.OVERCLOCK, ModuleProperties.HARVEST_SPEED, HoeModuleConfig.ironRototillerModuleHarvestSpeedOverclockMultiplier); // 22
+                        addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.ironRototillerModuleEnergyConsumptionOverclockMultiplier); // 9500
+                        addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.HARVEST_SPEED, HoeModuleConfig.ironRototillerModuleHarvestSpeedOverclockMultiplier); // 22
                         break;
                     }
 
                     case 3: {
-                        addBaseProperty(MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.diamondRototillerModuleEnergyConsumptionBase, "FE"); // 500
-//                addTradeoffProperty(MPSConstants.RADIUS, MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.diamondRototillerModuleEnergyConsumptionRadiusMultiplier); // 9500
-                        addIntTradeoffProperty(MPSConstants.RADIUS, MPSConstants.RADIUS, HoeModuleConfig.diamondRototillerModuleRadiusMultiplier,  "m", 1, 1); // 4
+                        addBaseProperty(ModuleProperties.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.diamondRototillerModuleEnergyConsumptionBase, "FE"); // 500
+//                addTradeoffProperty(ModuleProperties.RADIUS, ModuleProperties.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.diamondRototillerModuleEnergyConsumptionRadiusMultiplier); // 9500
+                        addIntTradeoffProperty(ModuleProperties.RADIUS, ModuleProperties.RADIUS, HoeModuleConfig.diamondRototillerModuleRadiusMultiplier,  "m", 1, 1); // 4
 
-                        addBaseProperty(MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.diamondRototillerModuleEnergyConsumptionBase, "FE");
+                        addBaseProperty(ModuleProperties.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.diamondRototillerModuleEnergyConsumptionBase, "FE");
                         addBaseProperty(ModuleProperties.HARVEST_SPEED, HoeModuleConfig.diamondRototillerModuleHarvestSpeedBase, "x"); // 4, 8 , who knows :P
-                        addTradeoffProperty(MPSConstants.OVERCLOCK, MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.diamondRototillerModuleEnergyConsumptionOverclockMultiplier); // 9500
-                        addTradeoffProperty(MPSConstants.OVERCLOCK, ModuleProperties.HARVEST_SPEED, HoeModuleConfig.diamondRototillerModuleHarvestSpeedOverclockMultiplier); // 22
+                        addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.diamondRototillerModuleEnergyConsumptionOverclockMultiplier); // 9500
+                        addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.HARVEST_SPEED, HoeModuleConfig.diamondRototillerModuleHarvestSpeedOverclockMultiplier); // 22
                         break;
                     }
 
                     case 4: {
-                        addBaseProperty(MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.netheriteRototillerModuleEnergyConsumptionBase, "FE"); // 500
-//                addTradeoffProperty(MPSConstants.RADIUS, MPSConstants.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.netheriteRototillerModuleEnergyConsumptionRadiusMultiplier); // 9500
-                        addIntTradeoffProperty(MPSConstants.RADIUS, MPSConstants.RADIUS, HoeModuleConfig.netheriteRototillerModuleRadiusMultiplier,  "m", 1, 1); // 4
+                        addBaseProperty(ModuleProperties.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.netheriteRototillerModuleEnergyConsumptionBase, "FE"); // 500
+//                addTradeoffProperty(ModuleProperties.RADIUS, ModuleProperties.ON_USE_ENERGY_CONSUMPTION, HoeModuleConfig.netheriteRototillerModuleEnergyConsumptionRadiusMultiplier); // 9500
+                        addIntTradeoffProperty(ModuleProperties.RADIUS, ModuleProperties.RADIUS, HoeModuleConfig.netheriteRototillerModuleRadiusMultiplier,  "m", 1, 1); // 4
 
-                        addBaseProperty(MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.netheriteRototillerModuleEnergyConsumptionBase, "FE");
+                        addBaseProperty(ModuleProperties.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.netheriteRototillerModuleEnergyConsumptionBase, "FE");
                         addBaseProperty(ModuleProperties.HARVEST_SPEED, HoeModuleConfig.netheriteRototillerModuleHarvestSpeedBase, "x"); // 4, 8 , who knows :P
-                        addTradeoffProperty(MPSConstants.OVERCLOCK, MPSConstants.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.netheriteRototillerModuleEnergyConsumptionOverclockMultiplier); // 9500
-                        addTradeoffProperty(MPSConstants.OVERCLOCK, ModuleProperties.HARVEST_SPEED, HoeModuleConfig.netheriteRototillerModuleHarvestSpeedOverclockMultiplier); // 22
+                        addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.HARVEST_ENERGY_CONSUMPTION, HoeModuleConfig.netheriteRototillerModuleEnergyConsumptionOverclockMultiplier); // 9500
+                        addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.HARVEST_SPEED, HoeModuleConfig.netheriteRototillerModuleHarvestSpeedOverclockMultiplier); // 22
                         break;
                     }
                 }
@@ -161,7 +161,7 @@ public class HoeModule extends AbstractPowerModule {
                 if(player == null) {
                     return InteractionResult.PASS;
                 }
-                int energyConsumed = (int)applyPropertyModifiers(MPSConstants.ON_USE_ENERGY_CONSUMPTION, 0);
+                int energyConsumed = (int)applyPropertyModifiers(ModuleProperties.ON_USE_ENERGY_CONSUMPTION, 0);
 
                 Level level = context.getLevel();
                 BlockPos blockPos = context.getClickedPos();
@@ -170,7 +170,7 @@ public class HoeModule extends AbstractPowerModule {
                 BlockState toolModifiedState1;
 
                 if (player.mayUseItemAt(blockPos, facing, itemStack)) {
-                    int radius = (int)applyPropertyModifiers(MPSConstants.RADIUS);
+                    int radius = (int)applyPropertyModifiers(ModuleProperties.RADIUS);
                     for (int i = -Math.abs(radius); i < radius; i++) {
                         for (int j = -Math.abs(radius); j < radius; j++) {
                             if (i * i + j * j < radius * radius) {
@@ -227,7 +227,7 @@ public class HoeModule extends AbstractPowerModule {
 
             @Override
             public double getEnergyUsage() {
-                return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+                return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
             }
 
             @Override

@@ -30,6 +30,7 @@ package lehjr.powersuits.common.item.module.weapon;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.rightclick.RightClickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.HeatUtils;
@@ -80,8 +81,8 @@ public class LightningModule extends AbstractPowerModule {
         public static class RightClickie extends RightClickModule {
             public RightClickie(ItemStack module) {
                 super(module, ModuleCategory.WEAPON, ModuleTarget.TOOLONLY);
-                addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, WeaponModuleConfig.lightningSummonerEnergyConsumption, "FE");
-                addBaseProperty(MPSConstants.HEAT_EMISSION, WeaponModuleConfig.lightningSummonerHeatEmission, "");
+                addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, WeaponModuleConfig.lightningSummonerEnergyConsumption, "FE");
+                addBaseProperty(ModuleProperties.HEAT_EMISSION, WeaponModuleConfig.lightningSummonerHeatEmission, "");
             }
 
             @Override
@@ -97,7 +98,7 @@ public class LightningModule extends AbstractPowerModule {
                                 BlockPos targetPos = new BlockPos((int)raytraceResult.getLocation().x, (int)raytraceResult.getLocation().y, (int)raytraceResult.getLocation().z);
                                 if (level.canSeeSky(targetPos)) {
                                     ElectricItemUtils.drainPlayerEnergy(playerIn, energyConsumption, false);
-                                    HeatUtils.heatPlayer(playerIn, applyPropertyModifiers(MPSConstants.HEAT_EMISSION));
+                                    HeatUtils.heatPlayer(playerIn, applyPropertyModifiers(ModuleProperties.HEAT_EMISSION));
                                     LightningBolt sparkie = EntityType.LIGHTNING_BOLT.create(level);
 
                                     if (sparkie != null) {
@@ -127,7 +128,7 @@ public class LightningModule extends AbstractPowerModule {
 
             @Override
             public double getEnergyUsage() {
-                return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+                return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
             }
 
             @Override

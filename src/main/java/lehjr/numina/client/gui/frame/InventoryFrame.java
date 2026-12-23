@@ -26,7 +26,6 @@
 
 package lehjr.numina.client.gui.frame;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import lehjr.numina.client.gui.IContainerULOffSet;
 import lehjr.numina.client.gui.geometry.IDrawable;
 import lehjr.numina.client.gui.geometry.IDrawableRect;
@@ -34,12 +33,10 @@ import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.client.gui.geometry.Rect;
 import lehjr.numina.common.constants.NuminaSlotBackgrounds;
 import lehjr.numina.common.container.slot.IHideableSlot;
-import lehjr.numina.common.utils.IconUtils;
 import lehjr.numina.common.utils.MathUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;

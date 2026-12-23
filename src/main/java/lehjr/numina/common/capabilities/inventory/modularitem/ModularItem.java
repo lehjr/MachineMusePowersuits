@@ -538,8 +538,8 @@ public class ModularItem extends ItemStackHandler implements IModularItem {
     @Override
     protected void onContentsChanged(final int slot) {
         super.onContentsChanged(slot);
-//        modularItem.addTagElement(ModuleProperties.TAG_MODULE_SETTINGS, serializeNBT());
-        modularItem.addTagElement(ModuleProperties.TAG_ITEM_PREFIX, serializeNBT());
+        CompoundTag itemTag = TagUtils.getMuseModularItemTag(modularItem);
+        itemTag.merge(serializeNBT());
     }
 
     @Override

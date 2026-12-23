@@ -30,6 +30,7 @@ import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.toggleable.ToggleableModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.powersuits.common.config.module.MovementModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
@@ -95,7 +96,7 @@ public class ClimbAssistModule extends AbstractPowerModule {
         public static class ClimbAssistCap extends ToggleableModule {
             public ClimbAssistCap(@Nonnull ItemStack module) {
                 super(module, ModuleCategory.MOVEMENT, ModuleTarget.LEGSONLY);
-                addBaseProperty(MPSConstants.STEP_HEIGHT, 1.01); // not adjustable for a reason
+                addBaseProperty(ModuleProperties.STEP_HEIGHT, 1.01); // not adjustable for a reason
             }
 
             @Override

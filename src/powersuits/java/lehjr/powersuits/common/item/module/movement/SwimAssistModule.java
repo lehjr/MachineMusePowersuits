@@ -33,6 +33,7 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.thruster.IThruster;
 import lehjr.numina.common.capabilities.module.toggleable.ToggleableModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.powersuits.client.sound.MPSSoundDictionary;
 import lehjr.powersuits.common.config.module.MovementModuleConfig;
@@ -76,8 +77,8 @@ public class SwimAssistModule extends AbstractPowerModule {
         public static class Toggler extends ToggleableModule implements IThruster {
             public Toggler(ItemStack module) {
                 super(module, ModuleCategory.MOVEMENT, ModuleTarget.LEGSONLY);
-                addTradeoffProperty(MPSConstants.THRUST, MPSConstants.ENERGY_CONSUMPTION, MovementModuleConfig.swimAssistModuleEnergyConsumptionThrustMultiplier, "FE");
-                addTradeoffProperty(MPSConstants.THRUST, MPSConstants.SWIM_BOOST_AMOUNT, MovementModuleConfig.swimAssistModuleThrustBoostMultiplier, "m/s");
+                addTradeoffProperty(ModuleProperties.THRUST, ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.swimAssistModuleEnergyConsumptionThrustMultiplier, "FE");
+                addTradeoffProperty(ModuleProperties.THRUST, ModuleProperties.SWIM_BOOST_AMOUNT, MovementModuleConfig.swimAssistModuleThrustBoostMultiplier, "m/s");
             }
 
             @Override
@@ -98,12 +99,12 @@ public class SwimAssistModule extends AbstractPowerModule {
 
             @Override
             public double getEnergyUsage() {
-                return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+                return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
             }
 
             @Override
             public double getDesiredThrust() {
-                return applyPropertyModifiers(MPSConstants.SWIM_BOOST_AMOUNT);
+                return applyPropertyModifiers(ModuleProperties.SWIM_BOOST_AMOUNT);
             }
 
             @Override

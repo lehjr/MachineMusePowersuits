@@ -167,10 +167,10 @@ public class LuxCapacitorModelWrapper extends BakedModelWrapper<OBJBakedComposit
                 // this is for the active icon
             } else {
                 color = stack.getCapability(NuminaCapabilities.Module.POWER_MODULE).map(pm -> {
-                    float red = (float) pm.applyPropertyModifiers(MPSConstants.RED_HUE);
-                    float green = (float) pm.applyPropertyModifiers(MPSConstants.GREEN_HUE);
-                    float blue = (float) pm.applyPropertyModifiers(MPSConstants.BLUE_HUE);
-                    float alpha = (float) pm.applyPropertyModifiers(MPSConstants.OPACITY);
+                    float red = (float) pm.applyPropertyModifiers(ModuleProperties.RED_HUE);
+                    float green = (float) pm.applyPropertyModifiers(ModuleProperties.GREEN_HUE);
+                    float blue = (float) pm.applyPropertyModifiers(ModuleProperties.BLUE_HUE);
+                    float alpha = (float) pm.applyPropertyModifiers(ModuleProperties.OPACITY);
                     return new Color(red, green, blue, alpha);
                 }).orElse(LuxCapacitorBlock.defaultColor);
             }

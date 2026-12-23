@@ -17,8 +17,6 @@ public abstract class AbstractLanguageProvider extends LanguageProvider {
 
     public abstract void addBlocks();
 
-    public abstract void addModuleTradeoffs();
-
     public void addItemDescriptions(Item key, String description) {
         add(key.getDescriptionId() + ".desc", description);
     }

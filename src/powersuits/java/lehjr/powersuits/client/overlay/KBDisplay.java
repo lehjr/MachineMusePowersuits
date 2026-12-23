@@ -7,7 +7,7 @@ import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
-import lehjr.numina.common.utils.IconUtils;
+import lehjr.numina.client.render.helper.OfflineModuleRenderer;
 import lehjr.powersuits.client.control.MPSKeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -135,7 +135,7 @@ public class KBDisplay extends DrawableRect {
             if (active) {
                 gfx.renderItem(module, x, y);
             } else {
-                IconUtils.renderDimmedItem(gfx, module, x, y, 0.35F);
+                OfflineModuleRenderer.renderDimmedItem(gfx, module, x, y, 0.35F);
             }
             x += 18;
         }

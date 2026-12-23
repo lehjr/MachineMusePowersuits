@@ -4,6 +4,7 @@ import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
@@ -48,11 +49,11 @@ public class EnergyShieldModule extends AbstractPowerModule {
         public static class EnergyShieldCapabilityWrapper extends PlayerTickModule {
             public EnergyShieldCapabilityWrapper(ItemStack module) {
                 super(module, ModuleCategory.ARMOR, ModuleTarget.ARMORONLY);
-                addTradeoffProperty(MPSConstants.MODULE_FIELD_STRENGTH, MPSConstants.ARMOR_VALUE_ENERGY, ArmorModuleConfig.energyShieldFieldStrengthMultiplier, "pts");
-                addTradeoffProperty(MPSConstants.MODULE_FIELD_STRENGTH, MPSConstants.ENERGY_CONSUMPTION, ArmorModuleConfig.energyShieldEnergyConsumptionMultiplier, "FE");
-                addTradeoffProperty(MPSConstants.MODULE_FIELD_STRENGTH, NuminaConstants.MAXIMUM_HEAT, ArmorModuleConfig.energyShieldMaxHeatMultiplier);
-                addTradeoffProperty(MPSConstants.MODULE_FIELD_STRENGTH, MPSConstants.ARMOR_TOUGHNESS, ArmorModuleConfig.energyShieldToughnessMultiplier);
-                addTradeoffProperty(MPSConstants.MODULE_FIELD_STRENGTH, MPSConstants.KNOCKBACK_RESISTANCE, ArmorModuleConfig.energyShieldKnockBackResistanceMultiplier);
+                addTradeoffProperty(ModuleProperties.MODULE_FIELD_STRENGTH, ModuleProperties.ARMOR_VALUE_ENERGY, ArmorModuleConfig.energyShieldFieldStrengthMultiplier, "pts");
+                addTradeoffProperty(ModuleProperties.MODULE_FIELD_STRENGTH, ModuleProperties.ENERGY_CONSUMPTION, ArmorModuleConfig.energyShieldEnergyConsumptionMultiplier, "FE");
+                addTradeoffProperty(ModuleProperties.MODULE_FIELD_STRENGTH, NuminaConstants.MAXIMUM_HEAT, ArmorModuleConfig.energyShieldMaxHeatMultiplier);
+                addTradeoffProperty(ModuleProperties.MODULE_FIELD_STRENGTH, ModuleProperties.ARMOR_TOUGHNESS, ArmorModuleConfig.energyShieldToughnessMultiplier);
+                addTradeoffProperty(ModuleProperties.MODULE_FIELD_STRENGTH, ModuleProperties.KNOCKBACK_RESISTANCE, ArmorModuleConfig.energyShieldKnockBackResistanceMultiplier);
             }
 
             @Override
@@ -84,7 +85,7 @@ public class EnergyShieldModule extends AbstractPowerModule {
 
             @Override
             public double getEnergyUsage() {
-                return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+                return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
             }
         }
 

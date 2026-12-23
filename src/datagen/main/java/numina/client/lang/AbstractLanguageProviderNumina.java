@@ -28,7 +28,6 @@ public abstract class AbstractLanguageProviderNumina extends AbstractLanguagePro
 
     public abstract void addArmorStand();
 
-    @Override
     public abstract void addModuleTradeoffs();
 
     @Override
@@ -42,4 +41,6 @@ public abstract class AbstractLanguageProviderNumina extends AbstractLanguagePro
     public abstract void addComponents();
 
     public abstract void addModuleCategories();
+
+    public abstract void addConfig();
 }

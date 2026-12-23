@@ -1,5 +1,6 @@
 package lehjr.powersuits.common.config.module;
 
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraftforge.common.ForgeConfigSpec;
@@ -9,29 +10,29 @@ public class MiningEnhancementModuleConfig {
     // Selective Miner
     private static final ForgeConfigSpec.Builder SELECTIVE_MINER_MODULE__SETTINGS_BUILDER = new ForgeConfigSpec.Builder().push("Mining_Enhancement").push("Selective_Miner");
     private static final ForgeConfigSpec.BooleanValue SELECTIVE_MINER_MODULE__IS_ALLOWED = SELECTIVE_MINER_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ForgeConfigSpec.DoubleValue SELECTIVE_MINER_MODULE__ENERGY_CONSUMPTION_BASE = SELECTIVE_MINER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 500, 0, 100000.0D);
-    private static final ForgeConfigSpec.DoubleValue SELECTIVE_MINER_MODULE__ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER = SELECTIVE_MINER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION__OVERCLOCK_MULTIPLIER, 1000, 0, 100000.0D);
-    private static final ForgeConfigSpec.DoubleValue SELECTIVE_MINER_MODULE__HARVEST_SPEED_BASE = SELECTIVE_MINER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.HARVEST_SPEED_BASE, 1, 0, 100.0D);
-    private static final ForgeConfigSpec.DoubleValue SELECTIVE_MINER_MODULE__HARVEST_SPEED_OVERCLOCK_MULTIPLIER = SELECTIVE_MINER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.HARVEST_SPEED_OVERCLOCK_MULTIPLIER, 3, 0, 100.0D);
-    private static final ForgeConfigSpec.IntValue SELECTIVE_MINER_MODULE__BLOCK_LIMIT = SELECTIVE_MINER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 64, 1, 1000);
+    private static final ForgeConfigSpec.DoubleValue SELECTIVE_MINER_MODULE__ENERGY_CONSUMPTION_BASE = SELECTIVE_MINER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 500, 0, 100000.0D);
+    private static final ForgeConfigSpec.DoubleValue SELECTIVE_MINER_MODULE__ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER = SELECTIVE_MINER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER, 1000, 0, 100000.0D);
+    private static final ForgeConfigSpec.DoubleValue SELECTIVE_MINER_MODULE__HARVEST_SPEED_BASE = SELECTIVE_MINER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.HARVEST_SPEED_BASE, 1, 0, 100.0D);
+    private static final ForgeConfigSpec.DoubleValue SELECTIVE_MINER_MODULE__HARVEST_SPEED_OVERCLOCK_MULTIPLIER = SELECTIVE_MINER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.HARVEST_SPEED_OVERCLOCK_MULTIPLIER, 3, 0, 100.0D);
+    private static final ForgeConfigSpec.IntValue SELECTIVE_MINER_MODULE__BLOCK_LIMIT = SELECTIVE_MINER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 64, 1, 1000);
 
     // Tunnel Bore
     private static final ForgeConfigSpec.Builder TUNNEL_BORE_MODULE__SETTINGS_BUILDER = SELECTIVE_MINER_MODULE__SETTINGS_BUILDER.pop().push("Tunnel_Bore");
     private static final ForgeConfigSpec.BooleanValue TUNNEL_BORE_MODULE__IS_ALLOWED = TUNNEL_BORE_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ForgeConfigSpec.DoubleValue TUNNEL_BORE_MODULE__ENERGY_CONSUMPTION_BASE = TUNNEL_BORE_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 500, 0, 100000.0D);
-    private static final ForgeConfigSpec.DoubleValue TUNNEL_BORE_MODULE__ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER = TUNNEL_BORE_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION__OVERCLOCK_MULTIPLIER, 1000, 0, 100000.0D);
-    private static final ForgeConfigSpec.DoubleValue TUNNEL_BORE_MODULE__HARVEST_SPEED_BASE = TUNNEL_BORE_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.HARVEST_SPEED_BASE, 1, 0, 100.0D);
-    private static final ForgeConfigSpec.DoubleValue TUNNEL_BORE_MODULE__HARVEST_SPEED_OVERCLOCK_MULTIPLIER = TUNNEL_BORE_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.HARVEST_SPEED_OVERCLOCK_MULTIPLIER, 3, 0, 100.0D);
-    private static final ForgeConfigSpec.IntValue TUNNEL_BORE_MODULE__MAX_DIAMETER = TUNNEL_BORE_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.MINING_DIAMETER_MAX, 7, 3, 21);
+    private static final ForgeConfigSpec.DoubleValue TUNNEL_BORE_MODULE__ENERGY_CONSUMPTION_BASE = TUNNEL_BORE_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 500, 0, 100000.0D);
+    private static final ForgeConfigSpec.DoubleValue TUNNEL_BORE_MODULE__ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER = TUNNEL_BORE_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER, 1000, 0, 100000.0D);
+    private static final ForgeConfigSpec.DoubleValue TUNNEL_BORE_MODULE__HARVEST_SPEED_BASE = TUNNEL_BORE_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.HARVEST_SPEED_BASE, 1, 0, 100.0D);
+    private static final ForgeConfigSpec.DoubleValue TUNNEL_BORE_MODULE__HARVEST_SPEED_OVERCLOCK_MULTIPLIER = TUNNEL_BORE_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.HARVEST_SPEED_OVERCLOCK_MULTIPLIER, 3, 0, 100.0D);
+    private static final ForgeConfigSpec.IntValue TUNNEL_BORE_MODULE__MAX_DIAMETER = TUNNEL_BORE_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.MINING_DIAMETER_MAX, 7, 3, 21);
 
     // Vein Miner
     private static final ForgeConfigSpec.Builder VEIN_MINER_MODULE__SETTINGS_BUILDER = TUNNEL_BORE_MODULE__SETTINGS_BUILDER.pop().push("Vein_Miner");
     private static final ForgeConfigSpec.BooleanValue VEIN_MINER_MODULE__IS_ALLOWED = VEIN_MINER_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ForgeConfigSpec.DoubleValue VEIN_MINER_MODULE__ENERGY_CONSUMPTION_BASE = VEIN_MINER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 500, 0, 100000.0D);
-    private static final ForgeConfigSpec.DoubleValue VEIN_MINER_MODULE__ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER = VEIN_MINER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION__OVERCLOCK_MULTIPLIER, 1000, 0, 100000.0D);
-    private static final ForgeConfigSpec.DoubleValue VEIN_MINER_MODULE__HARVEST_SPEED_BASE = VEIN_MINER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.HARVEST_SPEED_BASE, 1, 0, 100.0D);
-    private static final ForgeConfigSpec.DoubleValue VEIN_MINER_MODULE__HARVEST_SPEED_OVERCLOCK_MULTIPLIER = VEIN_MINER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.HARVEST_SPEED_OVERCLOCK_MULTIPLIER, 3, 0, 100.0D);
-    private static final ForgeConfigSpec.IntValue VEIN_MINER_MODULE__BLOCK_LIMIT = VEIN_MINER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 64, 1, 1000);
+    private static final ForgeConfigSpec.DoubleValue VEIN_MINER_MODULE__ENERGY_CONSUMPTION_BASE = VEIN_MINER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 500, 0, 100000.0D);
+    private static final ForgeConfigSpec.DoubleValue VEIN_MINER_MODULE__ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER = VEIN_MINER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_OVERCLOCK_MULTIPLIER, 1000, 0, 100000.0D);
+    private static final ForgeConfigSpec.DoubleValue VEIN_MINER_MODULE__HARVEST_SPEED_BASE = VEIN_MINER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.HARVEST_SPEED_BASE, 1, 0, 100.0D);
+    private static final ForgeConfigSpec.DoubleValue VEIN_MINER_MODULE__HARVEST_SPEED_OVERCLOCK_MULTIPLIER = VEIN_MINER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.HARVEST_SPEED_OVERCLOCK_MULTIPLIER, 3, 0, 100.0D);
+    private static final ForgeConfigSpec.IntValue VEIN_MINER_MODULE__BLOCK_LIMIT = VEIN_MINER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 64, 1, 1000);
 
 
     // Selective Miner

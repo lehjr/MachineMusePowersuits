@@ -1,4 +1,4 @@
-package lehjr.numina.common.utils;
+package lehjr.numina.client.render.helper;
 
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -13,8 +13,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.model.pipeline.VertexConsumerWrapper;
 import org.joml.Matrix4f;
 
-public final class IconUtils {
-    private IconUtils() {}
+public final class OfflineModuleRenderer {
+    private OfflineModuleRenderer() {}
 
     public static void renderDimmedItem(GuiGraphics gfx, ItemStack stack, int x, int y, float brightness) {
         Minecraft mc = Minecraft.getInstance();

@@ -1,5 +1,6 @@
 package lehjr.powersuits.common.config.module;
 
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.utils.StringUtils;
 import lehjr.powersuits.common.constants.MPSConstants;
@@ -10,10 +11,10 @@ public class MovementModuleConfig {
     // Blink Drive
     private static final ForgeConfigSpec.Builder BLINK_DRIVE_MODULE__SETTINGS_BUILDER = new ForgeConfigSpec.Builder().push("Movement_Modules").push("Blink_Drive");
     private static final ForgeConfigSpec.BooleanValue BLINK_DRIVE_MODULE__IS_ALLOWED = BLINK_DRIVE_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ForgeConfigSpec.DoubleValue BLINK_DRIVE_MODULE__ENERGY_CONSUMPTION_BASE = BLINK_DRIVE_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 10000, 0, 400000.0D);
-    private static final ForgeConfigSpec.DoubleValue BLINK_DRIVE_MODULE__RANGE_BASE = BLINK_DRIVE_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.RANGE_BASE, 5, 0, 1000D);
-    private static final ForgeConfigSpec.DoubleValue BLINK_DRIVE_MODULE__ENERGY_CONSUMPTION_RANGE_MULTIPLIER = BLINK_DRIVE_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_RANGE_MULTIPLIER, 140000, 0, 1000000.0D);
-    private static final ForgeConfigSpec.DoubleValue BLINK_DRIVE_MODULE__RANGE_MULTIPLIER = BLINK_DRIVE_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.RANGE_MULTIPLIER, 95, 0, 10000.0D);
+    private static final ForgeConfigSpec.DoubleValue BLINK_DRIVE_MODULE__ENERGY_CONSUMPTION_BASE = BLINK_DRIVE_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 10000, 0, 400000.0D);
+    private static final ForgeConfigSpec.DoubleValue BLINK_DRIVE_MODULE__RANGE_BASE = BLINK_DRIVE_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.RANGE_BASE, 5, 0, 1000D);
+    private static final ForgeConfigSpec.DoubleValue BLINK_DRIVE_MODULE__ENERGY_CONSUMPTION_RANGE_MULTIPLIER = BLINK_DRIVE_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_RANGE_MULTIPLIER, 140000, 0, 1000000.0D);
+    private static final ForgeConfigSpec.DoubleValue BLINK_DRIVE_MODULE__RANGE_MULTIPLIER = BLINK_DRIVE_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.RANGE_MULTIPLIER, 95, 0, 10000.0D);
 
     // Climb Assist
     private static final ForgeConfigSpec.Builder CLIMB_ASSIST_MODULE__SETTINGS_BUILDER =  BLINK_DRIVE_MODULE__SETTINGS_BUILDER.pop().push("Climb_Assist");
@@ -22,8 +23,8 @@ public class MovementModuleConfig {
     // Dimensional Rift Module
     private static final ForgeConfigSpec.Builder DIMENSIONAL_RIFT_MODULE__SETTINGS_BUILDER = CLIMB_ASSIST_MODULE__SETTINGS_BUILDER.pop().push("Dimensional_Rift");
     private static final ForgeConfigSpec.BooleanValue DIMENSIONAL_RIFT_MODULE__IS_ALLOWED = DIMENSIONAL_RIFT_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ForgeConfigSpec.DoubleValue DIMENSIONAL_RIFT_MODULE__HEAT_GENERATION_BASE = DIMENSIONAL_RIFT_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.RANGE_MULTIPLIER, 55, 0, 10000.0D);
-    private static final ForgeConfigSpec.DoubleValue DIMENSIONAL_RIFT_MODULE__ENERGY_CONSUMPTION_BASE = DIMENSIONAL_RIFT_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 200000, 0, 1000000.0D);
+    private static final ForgeConfigSpec.DoubleValue DIMENSIONAL_RIFT_MODULE__HEAT_GENERATION_BASE = DIMENSIONAL_RIFT_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.RANGE_MULTIPLIER, 55, 0, 10000.0D);
+    private static final ForgeConfigSpec.DoubleValue DIMENSIONAL_RIFT_MODULE__ENERGY_CONSUMPTION_BASE = DIMENSIONAL_RIFT_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 200000, 0, 1000000.0D);
 
     // Flight Control
     private static final ForgeConfigSpec.Builder FLIGHT_CONTROL_MODULE__SETTINGS_BUILDER = DIMENSIONAL_RIFT_MODULE__SETTINGS_BUILDER.pop().push("Flight_Control");
@@ -36,31 +37,29 @@ public class MovementModuleConfig {
     // JetBoots
     private static final ForgeConfigSpec.Builder JETBOOTS_MODULE__SETTINGS_BUILDER = GLIDER_MODULE__SETTINGS_BUILDER.pop().push("JetBoots");
     private static final ForgeConfigSpec.BooleanValue JETBOOTS_MODULE__IS_ALLOWED = JETBOOTS_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ForgeConfigSpec.DoubleValue JETBOOTS_MODULE__ENERGY_CONSUMPTION_BASE = JETBOOTS_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 0, 0, 10000000.0D);
-    private static final ForgeConfigSpec.DoubleValue JETBOOTS_MODULE__THRUST_BASE = JETBOOTS_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.THRUST, 0, 0, 0.01);
-    private static final ForgeConfigSpec.DoubleValue JETBOOTS_MODULE__ENERGY_CONSUMPTION_THRUST_MULTIPLIER = JETBOOTS_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_THRUST_MULTIPLIER, 750, 0, 10000000.0D);
-    private static final ForgeConfigSpec.DoubleValue JETBOOTS_MODULE__THRUST_MULTIPLIER = JETBOOTS_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.THRUST_MULTIPLIER, 0.06, 0, 0.4);
+    private static final ForgeConfigSpec.DoubleValue JETBOOTS_MODULE__ENERGY_CONSUMPTION_BASE = JETBOOTS_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 0, 0, 10000000.0D);
+    private static final ForgeConfigSpec.DoubleValue JETBOOTS_MODULE__THRUST_BASE = JETBOOTS_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.THRUST, 0, 0, 0.01);
+    private static final ForgeConfigSpec.DoubleValue JETBOOTS_MODULE__ENERGY_CONSUMPTION_THRUST_MULTIPLIER = JETBOOTS_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_THRUST_MULTIPLIER, 750, 0, 10000000.0D);
+    private static final ForgeConfigSpec.DoubleValue JETBOOTS_MODULE__THRUST_MULTIPLIER = JETBOOTS_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.THRUST_MULTIPLIER, 0.06, 0, 0.4);
 
     // JetPack
     private static final ForgeConfigSpec.Builder JETPACK_MODULE__SETTINGS_BUILDER = JETBOOTS_MODULE__SETTINGS_BUILDER.pop().push("JetPack");
     private static final ForgeConfigSpec.BooleanValue JETPACK_MODULE__IS_ALLOWED = JETPACK_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ForgeConfigSpec.DoubleValue JETPACK_MODULE__ENERGY_CONSUMPTION_BASE = JETPACK_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 0, 0, 10000000.0D);
-    private static final ForgeConfigSpec.DoubleValue JETPACK_MODULE__THRUST_BASE = JETPACK_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.THRUST, 0, 0, 0.01);
-    private static final ForgeConfigSpec.DoubleValue JETPACK_MODULE__ENERGY_CONSUMPTION_THRUST_MULTIPLIER = JETPACK_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_THRUST_MULTIPLIER, 15000, 0, 10000000.0D);
-    private static final ForgeConfigSpec.DoubleValue JETPACK_MODULE__THRUST_MULTIPLIER = JETPACK_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.THRUST_MULTIPLIER, 0.08, 0, 0.16);
+    private static final ForgeConfigSpec.DoubleValue JETPACK_MODULE__ENERGY_CONSUMPTION_BASE = JETPACK_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 0, 0, 10000000.0D);
+    private static final ForgeConfigSpec.DoubleValue JETPACK_MODULE__THRUST_BASE = JETPACK_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.THRUST, 0, 0, 0.01);
+    private static final ForgeConfigSpec.DoubleValue JETPACK_MODULE__ENERGY_CONSUMPTION_THRUST_MULTIPLIER = JETPACK_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_THRUST_MULTIPLIER, 15000, 0, 10000000.0D);
+    private static final ForgeConfigSpec.DoubleValue JETPACK_MODULE__THRUST_MULTIPLIER = JETPACK_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.THRUST_MULTIPLIER, 0.08, 0, 0.16);
 
     // Jump Assist
     private static final ForgeConfigSpec.Builder JUMP_ASSIST_MODULE__SETTINGS_BUILDER = JETPACK_MODULE__SETTINGS_BUILDER.pop().push("Jump_Assist");
     private static final ForgeConfigSpec.BooleanValue JUMP_ASSIST_MODULE__IS_ALLOWED = JUMP_ASSIST_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ForgeConfigSpec.DoubleValue JUMP_ASSIST_MODULE__ENERGY_CONSUMPTION_BASE = JUMP_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_BASE, 0, 0, 10000000.0D);
-    private static final ForgeConfigSpec.DoubleValue JUMP_ASSIST_MODULE__ENERGY_CONSUMPTION_POWER_MULTIPLIER = JUMP_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_POWER_MULTIPLIER, 250, 0, 10000000.0D);
-    private static final ForgeConfigSpec.DoubleValue JUMP_ASSIST_MODULE__JUMP_BOOST_BASE = JUMP_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.JUMP_BOOST_BASE, 0, 0, 10000000.0D);
-    private static final ForgeConfigSpec.DoubleValue JUMP_ASSIST_MODULE__JUMP_BOOST_POWER_MULTIPLIER = JUMP_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.JUMP_BOOST + StringUtils.capitalize(MPSConstants.POWER) + MPSConstants.MULTIPLIER, 4, 0, 10000000.0D);
-    private static final ForgeConfigSpec.DoubleValue JUMP_ASSIST_MODULE__ENERGY_CONSUMPTION_COMPENSATION_MULTIPLIER = JUMP_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_COMPENSATION_MULTIPLIER, 50, 0, 10000000.0D);
-    private static final ForgeConfigSpec.DoubleValue JUMP_ASSIST_MODULE__EXHAUSTION_COMPENSATION_BASE = JUMP_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.EXHAUSTION_COMPENSATION
-        + MPSConstants.BASE, 0, 0, 10000000.0D);
-    private static final ForgeConfigSpec.DoubleValue JUMP_ASSIST_MODULE__EXHAUSTION_COMPENSATION_COMPENSATION_MULTIPLIER = JUMP_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.EXHAUSTION_COMPENSATION
-        + StringUtils.capitalize(MPSConstants.COMPENSATION) + MPSConstants.MULTIPLIER, 1, 0, 10000000.0D);
+    private static final ForgeConfigSpec.DoubleValue JUMP_ASSIST_MODULE__ENERGY_CONSUMPTION_BASE = JUMP_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_BASE, 0, 0, 10000000.0D);
+    private static final ForgeConfigSpec.DoubleValue JUMP_ASSIST_MODULE__ENERGY_CONSUMPTION_POWER_MULTIPLIER = JUMP_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_POWER_MULTIPLIER, 250, 0, 10000000.0D);
+    private static final ForgeConfigSpec.DoubleValue JUMP_ASSIST_MODULE__JUMP_BOOST_BASE = JUMP_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.JUMP_BOOST_BASE, 0, 0, 10000000.0D);
+    private static final ForgeConfigSpec.DoubleValue JUMP_ASSIST_MODULE__JUMP_BOOST_POWER_MULTIPLIER = JUMP_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.JUMP_BOOST + StringUtils.capitalize(ModuleProperties.POWER) + ModuleProperties.MULTIPLIER, 4, 0, 10000000.0D);
+    private static final ForgeConfigSpec.DoubleValue JUMP_ASSIST_MODULE__ENERGY_CONSUMPTION_COMPENSATION_MULTIPLIER = JUMP_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_COMPENSATION_MULTIPLIER, 50, 0, 10000000.0D);
+    private static final ForgeConfigSpec.DoubleValue JUMP_ASSIST_MODULE__EXHAUSTION_COMPENSATION_BASE = JUMP_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.EXHAUSTION_COMPENSATION + ModuleProperties.BASE, 0, 0, 10000000.0D);
+    private static final ForgeConfigSpec.DoubleValue JUMP_ASSIST_MODULE__EXHAUSTION_COMPENSATION_COMPENSATION_MULTIPLIER = JUMP_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.EXHAUSTION_COMPENSATION + StringUtils.capitalize(ModuleProperties.COMPENSATION) + ModuleProperties.MULTIPLIER, 1, 0, 10000000.0D);
 
     // Pararachute
     private static final ForgeConfigSpec.Builder PARACHUTE_MODULE__SETTINGS_BUILDER = JUMP_ASSIST_MODULE__SETTINGS_BUILDER.pop().push("Parachute");
@@ -69,31 +68,31 @@ public class MovementModuleConfig {
     // Shock Absorber
     private static final ForgeConfigSpec.Builder SHOCK_ABSORBER_MODULE__SETTINGS_BUILDER = PARACHUTE_MODULE__SETTINGS_BUILDER.pop().push("Shock_Absorber");
     private static final ForgeConfigSpec.BooleanValue SHOCK_ABSORBER_MODULE__IS_ALLOWED = SHOCK_ABSORBER_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ForgeConfigSpec.DoubleValue SHOCK_ABSORBER_MODULE__ENERGY_CONSUMPTION_BASE = SHOCK_ABSORBER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION + MPSConstants.BASE, 0, 0, 10000000.0D);
-    private static final ForgeConfigSpec.DoubleValue SHOCK_ABSORBER_MODULE__ENERGY_CONSUMPTION_POWER_MULTIPLIER = SHOCK_ABSORBER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_POWER_MULTIPLIER, 100, 0, 10000000.0D);
-    private static final ForgeConfigSpec.DoubleValue SHOCK_ABSORBER_MODULE__DISTANCE_REDUCTION_BASE = SHOCK_ABSORBER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.DISTANCE_REDUCTION + MPSConstants.BASE, 0, 0, 10000000.0D);
-    private static final ForgeConfigSpec.DoubleValue SHOCK_ABSORBER_MODULE__DISTANCE_REDUCTION_POWER_MULTIPLIER = SHOCK_ABSORBER_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.DISTANCE_REDUCTION + StringUtils.capitalize(MPSConstants.POWER) + MPSConstants.MULTIPLIER, 10, 0, 10000000.0D);
+    private static final ForgeConfigSpec.DoubleValue SHOCK_ABSORBER_MODULE__ENERGY_CONSUMPTION_BASE = SHOCK_ABSORBER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION + ModuleProperties.BASE, 0, 0, 10000000.0D);
+    private static final ForgeConfigSpec.DoubleValue SHOCK_ABSORBER_MODULE__ENERGY_CONSUMPTION_POWER_MULTIPLIER = SHOCK_ABSORBER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_POWER_MULTIPLIER, 100, 0, 10000000.0D);
+    private static final ForgeConfigSpec.DoubleValue SHOCK_ABSORBER_MODULE__DISTANCE_REDUCTION_BASE = SHOCK_ABSORBER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.DISTANCE_REDUCTION + ModuleProperties.BASE, 0, 0, 10000000.0D);
+    private static final ForgeConfigSpec.DoubleValue SHOCK_ABSORBER_MODULE__DISTANCE_REDUCTION_POWER_MULTIPLIER = SHOCK_ABSORBER_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.DISTANCE_REDUCTION + StringUtils.capitalize(ModuleProperties.POWER) + ModuleProperties.BASE, 10, 0, 10000000.0D);
 
     // Sprint Assist
     private static final ForgeConfigSpec.Builder SPRINT_ASSIST_MODULE__SETTINGS_BUILDER = SHOCK_ABSORBER_MODULE__SETTINGS_BUILDER.pop().push("Sprint_Assist");
     private static final ForgeConfigSpec.BooleanValue SPRINT_ASSIST_MODULE__IS_ALLOWED = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__SPRINT_ENERGY_CONSUMPTION_BASE = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.SPRINT_ENERGY_CONSUMPTION + MPSConstants.BASE, 0, 0, 10000000.0D);
-    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__SPRINT_ENERGY_CONSUMPTION_ASSIST_MULTIPLIER = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.SPRINT_ENERGY_CONSUMPTION + MPSConstants.SPRINT_ASSIST + MPSConstants.MULTIPLIER, 100, 0, 10000000.0D);
-    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__SPRINT_SPEED_BASE = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.SPRINT_SPEED_MULTIPLIER + MPSConstants.BASE, 0.01, 0, 100.0D);
-    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__SPRINT_SPEED_ASSIST_MULTIPLIER = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.SPRINT_SPEED_MULTIPLIER + MPSConstants.SPRINT_ASSIST + MPSConstants.MULTIPLIER, 2.49, 0, 10000.0D);
-    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__EXHAUSTION_COMPENSATION_BASE = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.EXHAUSTION_COMPENSATION + MPSConstants.BASE, 0, 0, 10000000.0D);
-    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__EXHAUSTION_COMPENSATION_ENERGY_CONSUMPTION_MULTIPLIER = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.EXHAUSTION_COMPENSATION + MPSConstants.ENERGY_CONSUMPTION + MPSConstants.MULTIPLIER, 20, 0, 100000.0D);
-    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__EXHAUSTION_COMPENSATION_COMPENSATION_MULTIPLIER = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.EXHAUSTION_COMPENSATION + StringUtils.capitalize(MPSConstants.COMPENSATION) + MPSConstants.MULTIPLIER, 1, 0, 10000.0D);
-    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__WALKING_ENERGY_CONSUMPTION_BASE = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.WALKING_ENERGY_CONSUMPTION + MPSConstants.BASE, 0, 0, 10000.0D);
-    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__WALKING_ENERGY_CONSUMPTION_WALKING_ASSISTANCE_MULTIPLIER = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.WALKING_ENERGY_CONSUMPTION + MPSConstants.WALKING_ASSISTANCE + MPSConstants.MULTIPLIER, 100, 0, 10000000.0D);
-    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__WALKING_SPEED_MULTIPLIER_BASE = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.WALKING_SPEED_MULTIPLIER + MPSConstants.BASE, 0.01, 0, 100000.0D);
-    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__WALKING_SPEED_MULTIPLIER_WALKING_ASSISTANCE_MULTIPLIER = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.WALKING_SPEED_MULTIPLIER + MPSConstants.WALKING_ASSISTANCE + MPSConstants.MULTIPLIER, 1.99, 0, 10000.0D);
+    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__SPRINT_ENERGY_CONSUMPTION_BASE = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.SPRINT_ENERGY_CONSUMPTION + ModuleProperties.BASE, 0, 0, 10000000.0D);
+    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__SPRINT_ENERGY_CONSUMPTION_ASSIST_MULTIPLIER = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.SPRINT_ENERGY_CONSUMPTION + ModuleProperties.SPRINT_ASSIST + ModuleProperties.BASE, 100, 0, 10000000.0D);
+    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__SPRINT_SPEED_BASE = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.SPRINT_SPEED_MULTIPLIER + ModuleProperties.BASE, 0.01, 0, 100.0D);
+    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__SPRINT_SPEED_ASSIST_MULTIPLIER = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.SPRINT_SPEED_MULTIPLIER + ModuleProperties.SPRINT_ASSIST + ModuleProperties.BASE, 2.49, 0, 10000.0D);
+    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__EXHAUSTION_COMPENSATION_BASE = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.EXHAUSTION_COMPENSATION + ModuleProperties.BASE, 0, 0, 10000000.0D);
+    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__EXHAUSTION_COMPENSATION_ENERGY_CONSUMPTION_MULTIPLIER = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.EXHAUSTION_COMPENSATION + ModuleProperties.ENERGY_CONSUMPTION + ModuleProperties.BASE, 20, 0, 100000.0D);
+    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__EXHAUSTION_COMPENSATION_COMPENSATION_MULTIPLIER = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.EXHAUSTION_COMPENSATION + StringUtils.capitalize(ModuleProperties.COMPENSATION) + ModuleProperties.BASE, 1, 0, 10000.0D);
+    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__WALKING_ENERGY_CONSUMPTION_BASE = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.WALKING_ENERGY_CONSUMPTION + ModuleProperties.BASE, 0, 0, 10000.0D);
+    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__WALKING_ENERGY_CONSUMPTION_WALKING_ASSISTANCE_MULTIPLIER = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.WALKING_ENERGY_CONSUMPTION + ModuleProperties.WALKING_ASSISTANCE + ModuleProperties.BASE, 100, 0, 10000000.0D);
+    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__WALKING_SPEED_MULTIPLIER_BASE = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.WALKING_SPEED_MULTIPLIER + ModuleProperties.BASE, 0.01, 0, 100000.0D);
+    private static final ForgeConfigSpec.DoubleValue SPRINT_ASSIST_MODULE__WALKING_SPEED_MULTIPLIER_WALKING_ASSISTANCE_MULTIPLIER = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.WALKING_SPEED_MULTIPLIER + ModuleProperties.WALKING_ASSISTANCE + ModuleProperties.MULTIPLIER, 1.99, 0, 10000.0D);
 
     // Swim Assist
     private static final ForgeConfigSpec.Builder SWIM_ASSIST_MODULE__SETTINGS_BUILDER = SPRINT_ASSIST_MODULE__SETTINGS_BUILDER.pop().push("Swim_Assist");
     private static final ForgeConfigSpec.BooleanValue SWIM_ASSIST_MODULE__IS_ALLOWED = SWIM_ASSIST_MODULE__SETTINGS_BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ForgeConfigSpec.DoubleValue SWIM_ASSIST_MODULE__ENERGY_CONSUMPTION_RANGE_MULTIPLIER = SWIM_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.ENERGY_CONSUMPTION_THRUST_MULTIPLIER, 1000, 0, 1000000.0D);
-    private static final ForgeConfigSpec.DoubleValue SWIM_ASSIST_MODULE__THRUST_BOOST_MULTIPLIER = SWIM_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(MPSConstants.THRUST.toUpperCase() + MPSConstants.SWIM_BOOST_AMOUNT + MPSConstants.MULTIPLIER, 1, 0, 100.0D);
+    private static final ForgeConfigSpec.DoubleValue SWIM_ASSIST_MODULE__ENERGY_CONSUMPTION_RANGE_MULTIPLIER = SWIM_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.ENERGY_CONSUMPTION_THRUST_MULTIPLIER, 1000, 0, 1000000.0D);
+    private static final ForgeConfigSpec.DoubleValue SWIM_ASSIST_MODULE__THRUST_BOOST_MULTIPLIER = SWIM_ASSIST_MODULE__SETTINGS_BUILDER.defineInRange(ModuleProperties.THRUST.toUpperCase() + ModuleProperties.SWIM_BOOST_AMOUNT + ModuleProperties.MULTIPLIER, 1, 0, 100.0D);
 
     // Bink Drive
     public static boolean blinkDriveModuleIsAllowed;

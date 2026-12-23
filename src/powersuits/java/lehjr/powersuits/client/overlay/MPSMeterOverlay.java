@@ -12,6 +12,7 @@ import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.StringUtils;
 import lehjr.powersuits.client.config.MPSClientConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -88,7 +89,7 @@ public class MPSMeterOverlay {
                 int maxDuration = modeChanging.getModularItemStack().getUseDuration();
                 if (!module.isEmpty()) {
                     int actualCount = maxDuration - player.getUseItemRemainingTicks();
-                    if (Objects.equals(ItemUtils.getRegistryName(module), MPSConstants.PLASMA_CANNON_MODULE)) {
+                    if (Objects.equals(ItemUtils.getRegistryName(module), MPSRegistryNames.PLASMA_CANNON_MODULE)) {
                         currentPlasma = Math.min(actualCount, 50) * 2.0F;
                         maxPlasma = 100.0F;
                     } else {

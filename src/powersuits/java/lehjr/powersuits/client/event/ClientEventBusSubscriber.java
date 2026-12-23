@@ -9,6 +9,7 @@ import lehjr.numina.common.capabilities.module.blockbreaking.IBlockBreakingModul
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.player.keystates.IPlayerKeyStates;
 import lehjr.numina.common.capabilities.render.highlight.IHighlight;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.packets.serverbound.PlayerUpdatePacketServerBound;
@@ -19,6 +20,7 @@ import lehjr.powersuits.client.control.KeyMappingReaderWriter;
 import lehjr.powersuits.client.control.KeymappingKeyHandler;
 import lehjr.powersuits.client.gui.module.install_salvage.InstallSalvageGui;
 import lehjr.powersuits.client.overlay.MPSOverlay;
+import lehjr.powersuits.client.render.SonicBeamRenderer;
 import lehjr.powersuits.client.render.blockentity.TinkerTableBER;
 import lehjr.powersuits.client.render.entity.LuxCapacitorEntityRenderer;
 import lehjr.powersuits.client.render.entity.PlasmaBoltEntityRenderer;
@@ -72,6 +74,7 @@ public class ClientEventBusSubscriber {
         MinecraftForge.EVENT_BUS.addListener(ClientEventBusSubscriber::onPlayerLogout);
         MinecraftForge.EVENT_BUS.addListener(ClientEventBusSubscriber::onScreenInitPost);
         event.enqueueWork(ClientEventBusSubscriber::registerScreen);
+        MinecraftForge.EVENT_BUS.addListener(SonicBeamRenderer::onRenderLevelStage);
     }
 
     @SubscribeEvent
@@ -187,11 +190,11 @@ public class ClientEventBusSubscriber {
     public static void onFOVUpdate(ComputeFovModifierEvent e) {
         IModularItem cap = ItemUtils.getItemFromEntitySlot(e.getPlayer(), EquipmentSlot.HEAD).getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM).resolve().orElse(null);
         if(cap != null) {
-            ItemStack binoculars = cap.getOnlineModuleOrEmpty(MPSConstants.BINOCULARS_MODULE);
+            ItemStack binoculars = cap.getOnlineModuleOrEmpty(MPSRegistryNames.BINOCULARS_MODULE);
             if (!binoculars.isEmpty()) {
                 IPowerModule pm = cap.getModuleCapability(binoculars);
                 if (pm != null) {
-                    e.setNewFovModifier((float) (e.getFovModifier() / pm.applyPropertyModifiers(MPSConstants.FOV)));
+                    e.setNewFovModifier((float) (e.getFovModifier() / pm.applyPropertyModifiers(ModuleProperties.FOV)));
                 }
             }
         }

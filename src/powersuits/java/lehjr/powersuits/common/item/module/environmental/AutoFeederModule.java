@@ -5,6 +5,7 @@ import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.TagUtils;
@@ -67,10 +68,10 @@ public class AutoFeederModule extends AbstractPowerModule {
         static class Ticker extends PlayerTickModule {
             public Ticker(ItemStack module) {
                 super(module, ModuleCategory.ENVIRONMENTAL, ModuleTarget.HEADONLY);
-                addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.autoFeederModuleEnergyConsumptionBase);
-                addBaseProperty(MPSConstants.AUTO_FEEDER_EFFICIENCY, EnvironmentalModuleConfig.autoFeederModuleEatingEfficiencyBase);
-                addTradeoffProperty(MPSConstants.EFFICIENCY, MPSConstants.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.autoFeederModuleEfficiencyEnergyConsumptionMultiplier, "FE");
-                addTradeoffProperty(MPSConstants.EFFICIENCY, MPSConstants.AUTO_FEEDER_EFFICIENCY, EnvironmentalModuleConfig.autoFeederModuleEfficiencyEatingEfficiencyMultiplier);
+                addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.autoFeederModuleEnergyConsumptionBase);
+                addBaseProperty(ModuleProperties.AUTO_FEEDER_EFFICIENCY, EnvironmentalModuleConfig.autoFeederModuleEatingEfficiencyBase);
+                addTradeoffProperty(ModuleProperties.EFFICIENCY, ModuleProperties.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.autoFeederModuleEfficiencyEnergyConsumptionMultiplier, "FE");
+                addTradeoffProperty(ModuleProperties.EFFICIENCY, ModuleProperties.AUTO_FEEDER_EFFICIENCY, EnvironmentalModuleConfig.autoFeederModuleEfficiencyEatingEfficiencyMultiplier);
             }
 
             @Override
@@ -99,14 +100,14 @@ public class AutoFeederModule extends AbstractPowerModule {
                     return false;
                 }
 
-                float initialFood = modularItem.getModuleFloat(moduleIndex, MPSConstants.TAG_FOOD);
-                float initialSaturation = modularItem.getModuleFloat(moduleIndex, MPSConstants.TAG_SATURATION);
+                float initialFood = modularItem.getModuleFloat(moduleIndex, ModuleProperties.TAG_FOOD);
+                float initialSaturation = modularItem.getModuleFloat(moduleIndex, ModuleProperties.TAG_SATURATION);
                 float foodLevel = initialFood;
                 float saturationLevel = initialSaturation;
 
                 Inventory inv = player.getInventory();
-                double eatingEnergyConsumption = applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
-                double efficiency = applyPropertyModifiers(MPSConstants.AUTO_FEEDER_EFFICIENCY);
+                double eatingEnergyConsumption = applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
+                double efficiency = applyPropertyModifiers(ModuleProperties.AUTO_FEEDER_EFFICIENCY);
 
                 FoodData foodStats = player.getFoodData();
                 int foodNeeded = 20 - foodStats.getFoodLevel();
@@ -176,10 +177,10 @@ public class AutoFeederModule extends AbstractPowerModule {
 
                 // Only persist NBT when buffer values actually changed
                 if (Math.abs(foodLevel - initialFood) > 1e-4F) {
-                    modularItem.setModuleFloat(moduleIndex, MPSConstants.TAG_FOOD, foodLevel);
+                    modularItem.setModuleFloat(moduleIndex, ModuleProperties.TAG_FOOD, foodLevel);
                 }
                 if (Math.abs(saturationLevel - initialSaturation) > 1e-4F) {
-                    modularItem.setModuleFloat(moduleIndex, MPSConstants.TAG_SATURATION, saturationLevel);
+                    modularItem.setModuleFloat(moduleIndex, ModuleProperties.TAG_SATURATION, saturationLevel);
                 }
                 return false;
             }
