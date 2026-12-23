@@ -97,11 +97,6 @@ public class NightVisionModule extends AbstractPowerModule {
             }
 
             @Override
-            public String getModuleGroup() {
-                return "";
-            }
-
-            @Override
             public boolean isAllowed() {
                 return VisionModuleConfig.nightVisionModuleIsAllowed;
             }

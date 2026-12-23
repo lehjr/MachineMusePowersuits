@@ -1,32 +1,5 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.powersuits.common.item.module.miningenhancement;
 
-import com.google.common.util.concurrent.AtomicDouble;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.module.blockbreaking.IBlockBreakingModule;
 import lehjr.numina.common.capabilities.module.enhancement.MiningEnhancement;
@@ -39,7 +12,6 @@ import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.block.CheckOreBlocksFrom;
 import lehjr.powersuits.common.config.module.MiningEnhancementModuleConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -58,11 +30,13 @@ import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.LazyOptional;
-import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Map;
+import java.util.stream.IntStream;
 
 public class VeinMinerModule extends AbstractPowerModule {
     @Nullable
@@ -71,25 +45,20 @@ public class VeinMinerModule extends AbstractPowerModule {
         return new CapProvider(stack);
     }
 
-    public class CapProvider implements ICapabilityProvider {
-        ItemStack module;
+    public static class CapProvider implements ICapabilityProvider {
+        static final TagKey<Block> ORE_TAG = Tags.Blocks.ORES;
         private final Enhancement miningEnhancement;
         private final LazyOptional<IPowerModule> powerModuleHolder;
 
         public CapProvider(@Nonnull ItemStack module) {
-            this.module = module;
             this.miningEnhancement = new Enhancement(module);
-
-            powerModuleHolder = LazyOptional.of(() -> {
+            this.powerModuleHolder = LazyOptional.of(() -> {
                 miningEnhancement.loadCapValues();
                 return miningEnhancement;
             });
         }
 
-        static final TagKey<Block> ORE_TAG = Tags.Blocks.ORES;
-
         public static class Enhancement extends MiningEnhancement implements IHighlight {
-
             public Enhancement(@Nonnull ItemStack module) {
                 super(module, ModuleCategory.MINING_ENHANCEMENT, ModuleTarget.TOOLONLY);
                 addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, MiningEnhancementModuleConfig.veinMinerModuleEnergyConsumptionBase, "FE");
@@ -106,11 +75,6 @@ public class VeinMinerModule extends AbstractPowerModule {
             }
 
             @Override
-            public String getModuleGroup() {
-                return "";
-            }
-
-            @Override
             public boolean isAllowed() {
                 return MiningEnhancementModuleConfig.veinMinerModuleIsAllowed;
             }
@@ -122,152 +86,138 @@ public class VeinMinerModule extends AbstractPowerModule {
 
             @Override
             public boolean onBlockStartBreak(ItemStack itemStack, BlockHitResult hitResult, Player player, Level level) {
-                // Don't cancel if this isn't online...
                 if (!isModuleOnline()) {
                     return false;
                 }
 
-                BlockPos pos = hitResult.getBlockPos();
+                BlockPos originPos = hitResult.getBlockPos();
+                BlockState originState = level.getBlockState(originPos);
 
-                BlockState state = level.getBlockState(pos);
-                Block block = state.getBlock();
-
-                // abort if block is not set
-                if (state.isAir() || (!player.isCreative() && block == Blocks.BEDROCK) || !block.defaultBlockState().is(ORE_TAG)) {
+                if (originState.isAir() || !originState.is(ORE_TAG)) {
+                    return false;
+                }
+                if (!player.isCreative() && originState.is(Blocks.BEDROCK)) {
                     return false;
                 }
 
                 IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(itemStack);
-                if (mci != null) {
-                    NonNullList<IBlockBreakingModule> modules = NonNullList.create();
+                if (mci == null) {
+                    return false;
+                }
 
-                    for (int i = 0; i < mci.getSlots(); i++) {
-                        ItemStack module = mci.getStackInSlot(i);
-                        IPowerModule pm = mci.getModuleCapability(module);
-                        if (pm instanceof IBlockBreakingModule bm) {
-                            modules.add(bm);
-                        }
+                NonNullList<IBlockBreakingModule> modules = NonNullList.create();
+                IntStream.range(0, mci.getSlots()).forEach(i -> {
+                    IPowerModule pm = mci.getModuleCapability(mci.getStackInSlot(i));
+                    if (pm instanceof IBlockBreakingModule bm && bm.isModuleOnline()) {
+                        modules.add(bm);
+                    }
+                });
+
+                double playerEnergy = ElectricItemUtils.getPlayerEnergy(player);
+                double totalEnergyUsage = 0.0;
+                final double moduleEnergyUsage = getEnergyUsage();
+                boolean brokeAny = false;
+
+                HashMap<BlockPostionData, Integer> posMap = getBlockPositions(itemStack, hitResult, player, level, modules, playerEnergy);
+                for (Map.Entry<BlockPostionData, Integer> entry : posMap.entrySet()) {
+                    BlockPostionData blockPosData = entry.getKey();
+                    int miningLevel = entry.getValue();
+                    if (!blockPosData.canHarvest()) {
+                        continue;
                     }
 
-                    double playerEnergy = ElectricItemUtils.getPlayerEnergy(player);
+                    BlockPos blockPos = blockPosData.pos().immutable();
+                    BlockState blockState = level.getBlockState(blockPos);
+                    if (blockState.isAir() || (!player.isCreative() && blockState.is(Blocks.BEDROCK))) {
+                        continue;
+                    }
 
-                    AtomicDouble energyUsage = new AtomicDouble(0);
+                    if (!player.isCreative()) {
+                        BlockEntity blockEntity = level.getBlockEntity(blockPos);
+                        Block.dropResources(blockState, level, blockPos, blockEntity, player, itemStack);
+                    }
+                    level.destroyBlock(blockPos, false, player, 512);
+                    brokeAny = true;
 
-                    HashMap<BlockPostionData, Integer> posMap = getBlockPositions(itemStack, hitResult, player, level, modules, playerEnergy);
-
-                    final double moduleEnergyUsage = getEnergyUsage();
-
-                    posMap.forEach((blockPostionData, miningLevel) -> {
-                        if (blockPostionData.canHarvest()) {
-                            BlockPos blockPos = blockPostionData.pos().immutable();
-                            BlockEntity blockEntity = level.getBlockEntity(blockPos);
-                            // setup drops checking for enchantments
-                            Block.dropResources(state, level, blockPos, blockEntity, player, itemStack);
-                            // destroy block but don't drop default drops because they're already set above
-                            level.destroyBlock(blockPos, false, player, 512);
-
-                            // if creative then bbm will be null
-                            if (!player.isCreative() && state.requiresCorrectToolForDrops() && blockPostionData.bbm() != null) {
-                                IBlockBreakingModule bbm = blockPostionData.bbm();
-                                if(miningLevel > 0) {
-                                    energyUsage.getAndAdd(bbm.getEnergyUsage());
-                                }
-                                if(miningLevel > 1) {
-                                    energyUsage.getAndAdd(moduleEnergyUsage);
-                                }
-                            }
+                    if (!player.isCreative() && blockPosData.bbm() != null) {
+                        if (miningLevel > 0) {
+                            totalEnergyUsage += blockPosData.bbm().getEnergyUsage();
                         }
-                    });
-                    ElectricItemUtils.drainPlayerEnergy(player, energyUsage.get(), false);
+                        if (miningLevel > 1) {
+                            totalEnergyUsage += moduleEnergyUsage;
+                        }
+                    }
                 }
-                return false;
+
+                if (totalEnergyUsage > 0) {
+                    ElectricItemUtils.drainPlayerEnergy(player, totalEnergyUsage, false);
+                }
+                return brokeAny;
             }
 
             @Override
-            public HashMap<BlockPostionData, Integer> getBlockPositions(@NotNull ItemStack tool,
-                                                                        @NotNull BlockHitResult result,
-                                                                        @NotNull Player player,
-                                                                        @NotNull Level level,
+            public HashMap<BlockPostionData, Integer> getBlockPositions(@Nonnull ItemStack tool,
+                                                                        @Nonnull BlockHitResult result,
+                                                                        @Nonnull Player player,
+                                                                        @Nonnull Level level,
                                                                         NonNullList<IBlockBreakingModule> modules,
                                                                         double playerEnergy) {
-
                 HashMap<BlockPostionData, Integer> retMap = new HashMap<>();
-                // FIXME
-
                 if (modules.isEmpty()) {
                     return retMap;
                 }
 
+                int blockLimit = (int) applyPropertyModifiers(ModuleProperties.SELECTIVE_MINER_LIMIT);
                 double playerEnergyRemaining = playerEnergy;
 
                 BlockPos pos = result.getBlockPos();
                 BlockState state = level.getBlockState(pos);
-                Block block = state.getBlock();
 
-                if (state.isAir() || (!player.isCreative() && block == Blocks.BEDROCK) || !block.defaultBlockState().is(ORE_TAG)) {
+                if (state.isAir() || (!player.isCreative() && state.is(Blocks.BEDROCK)) || !state.is(ORE_TAG)) {
                     return retMap;
                 }
 
-                // Only one BBM is needed since the state is the same for each block
                 IBlockBreakingModule bbm = null;
-
-                // check for effective tool first
                 for (IBlockBreakingModule module : modules) {
                     if (module.canHarvestBlock(ItemStack.EMPTY, state, player, pos, playerEnergyRemaining)) {
                         bbm = module;
+                        break;
                     }
                 }
 
-                double energyUsage = 0;
-
-                // simulate the vanilla block breaking mechanic, draining power instead of draining durability
-                // this would be for things like glass.
-                if(bbm == null && !state.requiresCorrectToolForDrops()) {
-                    // Just go with the module that uses the least amount of energy
-                    double toolEnergyTest = playerEnergyRemaining;
-                    for (IBlockBreakingModule module : modules) {
-                        //                    if(module.isToolEffective(level, pos)) {
-                        energyUsage = module.getEnergyUsage();
-                        if (module.getEnergyUsage() < toolEnergyTest) {
-                            toolEnergyTest = energyUsage;
-                            bbm = module;
-                        }
-                    }
+                if (bbm == null && !state.requiresCorrectToolForDrops()) {
+                    bbm = modules.stream()
+                            .filter(module -> module.getEnergyUsage() <= playerEnergy)
+                            .min(Comparator.comparingDouble(IBlockBreakingModule::getEnergyUsage))
+                            .orElse(null);
                 }
 
-                if(bbm == null) {
+                if (bbm == null) {
                     return retMap;
                 }
 
-                energyUsage = bbm.getEnergyUsage() + getEnergyUsage();
+                double energyUsage = bbm.getEnergyUsage() + getEnergyUsage();
 
-                CheckOreBlocksFrom bcf = new CheckOreBlocksFrom(pos, 65);
+                CheckOreBlocksFrom bcf = new CheckOreBlocksFrom(pos, blockLimit);
                 NonNullList<BlockPos> matches = bcf.startCheck(level);
 
-                for(BlockPos posCheck : matches) {
+                for (BlockPos posCheck : matches) {
                     if (player.isCreative()) {
                         retMap.put(new BlockPostionData(posCheck, true, null), 2);
-                        break;
+                    } else if (playerEnergyRemaining >= energyUsage) {
+                        retMap.put(new BlockPostionData(posCheck, true, bbm), 2);
+                        playerEnergyRemaining -= energyUsage;
                     } else {
-                        if(playerEnergyRemaining >= energyUsage) { // just need to know if there is enough energy left to break the block
-                            retMap.put(new BlockPostionData(posCheck, true, bbm), 1);
-                            playerEnergyRemaining -= energyUsage;
-                            // ran out of energy?
-                        } else {
-                            break;
-                        }
+                        break;
                     }
                 }
-
                 return retMap;
             }
         }
-
-        /** ICapabilityProvider ----------------------------------------------------------------------- */
         @Override
         @Nonnull
-        public <T> LazyOptional<T> getCapability(@Nonnull final Capability<T> capability, final @Nullable Direction side) {
-            final LazyOptional<T> powerModuleCapability = NuminaCapabilities.Module.POWER_MODULE.orEmpty(capability, powerModuleHolder);
+        public  LazyOptional getCapability(@Nonnull final Capability capability, final @Nullable Direction side) {
+            final LazyOptional powerModuleCapability = NuminaCapabilities.Module.POWER_MODULE.orEmpty(capability, powerModuleHolder);
             if (powerModuleCapability.isPresent()) {
                 return powerModuleCapability;
             }

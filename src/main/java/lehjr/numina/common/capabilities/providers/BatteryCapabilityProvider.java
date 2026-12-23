@@ -7,6 +7,7 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.powermodule.PowerModule;
 import lehjr.numina.common.config.NuminaCommonConfig;
 import lehjr.numina.common.constants.ModuleProperties;
+import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.TagUtils;
 import net.minecraft.core.Direction;
@@ -48,7 +49,7 @@ public class BatteryCapabilityProvider implements ICapabilityProvider {
 
             @Override
             public String getModuleGroup() {
-                return "batteries";
+                return NuminaConstants.MOD_ID + ":battery";
             }
 
             @Override

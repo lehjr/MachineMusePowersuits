@@ -225,7 +225,7 @@ public class AxeModule extends AbstractPowerModule {
 
             @Override
             public String getModuleGroup() {
-                return "Axe";
+                return MPSConstants.MOD_ID + ":axe";
             }
 
             @Override

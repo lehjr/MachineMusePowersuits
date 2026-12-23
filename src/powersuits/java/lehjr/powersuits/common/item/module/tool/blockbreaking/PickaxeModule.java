@@ -165,7 +165,7 @@ public class PickaxeModule extends AbstractPowerModule {
 
             @Override
             public String getModuleGroup() {
-                return "Pickaxe";
+                return MPSConstants.MOD_ID + ":pickaxe";
             }
 
             @Override

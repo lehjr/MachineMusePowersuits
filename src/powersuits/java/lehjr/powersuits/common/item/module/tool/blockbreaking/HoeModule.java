@@ -237,7 +237,7 @@ public class HoeModule extends AbstractPowerModule {
 
             @Override
             public String getModuleGroup() {
-                return "hoe";
+                return MPSConstants.MOD_ID + ":rototiller";
             }
 
             @Override

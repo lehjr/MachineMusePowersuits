@@ -80,11 +80,6 @@ public class AutoFeederModule extends AbstractPowerModule {
             }
 
             @Override
-            public String getModuleGroup() {
-                return "";
-            }
-
-            @Override
             public boolean isAllowed() {
                 return EnvironmentalModuleConfig.autoFeederModuleIsAllowed;
             }

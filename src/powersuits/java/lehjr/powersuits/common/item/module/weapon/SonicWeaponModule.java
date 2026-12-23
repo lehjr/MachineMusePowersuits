@@ -279,19 +279,18 @@ public class SonicWeaponModule extends AbstractPowerModule {
             public int getTier() {
                 return 3;
             }
-            @Override
-            public String getModuleGroup() {
-                return "";
-            }
+
             @Override
             public boolean isAllowed() {
                 return WeaponModuleConfig.sonicWeaponIsAllowed;
             }
+
             @Override
             public double getEnergyUsage() {
                 return applyPropertyModifiers(ModuleProperties.ENERGY_PER_TICK);
             }
         }
+
         @Override
         @Nonnull
         public  LazyOptional getCapability(@Nonnull final Capability capability, final @Nullable Direction side) {

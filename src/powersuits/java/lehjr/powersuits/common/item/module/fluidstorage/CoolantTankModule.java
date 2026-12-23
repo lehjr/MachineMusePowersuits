@@ -125,7 +125,7 @@ public class CoolantTankModule extends AbstractPowerModule {
 
             @Override
             public String getModuleGroup() {
-                return "";
+                return MPSConstants.MOD_ID + ":coolant_tank";
             }
 
             @Override

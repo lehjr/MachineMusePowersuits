@@ -57,12 +57,12 @@ public class AquaAffinityModule extends AbstractPowerModule {
         return new CapProvider(stack);
     }
 
-    public class CapProvider implements ICapabilityProvider {
+    public static class CapProvider implements ICapabilityProvider {
         ItemStack module;
         private final EnchantmentModule enchantmentModule;
         private final LazyOptional<IPowerModule> powerModuleHolder;
 
-        public CapProvider(@Nonnull ItemStack module) {
+        public CapProvider(ItemStack module) {
             this.module = module;
             this.enchantmentModule = new TickingEnchantment(module);
 
@@ -73,7 +73,7 @@ public class AquaAffinityModule extends AbstractPowerModule {
         }
 
         public static class TickingEnchantment extends EnchantmentModule {
-            public TickingEnchantment(@Nonnull ItemStack module) {
+            public TickingEnchantment(ItemStack module) {
                 super(module, ModuleCategory.MINING_ENCHANTMENT, ModuleTarget.TOOLONLY);
                 addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, MiningEnchantmentModuleConfig.aquaAffinityModuleEnergyConsumptionBase, "FE");
             }
@@ -91,11 +91,6 @@ public class AquaAffinityModule extends AbstractPowerModule {
             @Override
             public int getTier() {
                 return 2;
-            }
-
-            @Override
-            public String getModuleGroup() {
-                return "";
             }
 
             @Override

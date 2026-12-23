@@ -156,11 +156,6 @@ public class LuxCapacitorModule extends AbstractPowerModule {
             }
 
             @Override
-            public String getModuleGroup() {
-                return "";
-            }
-
-            @Override
             public boolean isAllowed() {
                 return ToolModuleConfig.luxCapacitorModuleIsAllowed;
             }

@@ -67,32 +67,6 @@ public class ClimbAssistModule extends AbstractPowerModule {
             });
         }
 
-
-
-
-
-
-//        class Ticker extends PlayerTickModule {
-//            public Ticker(@Nonnull ItemStack module, ModuleCategory category, ModuleTarget target, Callable<IConfig> config) {
-//                super(module, category, target, config, true);
-//            }
-//
-//            @Override
-//            public void onPlayerTickActive(Player player, ItemStack item) {
-//////                ForgeMod#STEP_HEIGHT
-////                player.getAttribute()
-////                player.setMaxUpStep().maxUpStep = 1.001F;
-//            }
-//
-//            @Override
-//            public void onPlayerTickInactive(Player player, ItemStack item) {
-////                if (player.maxUpStep == 1.001F) {
-////                    player.maxUpStep = 0.5001F;
-////                }
-//            }
-//        }
-
-
         public static class ClimbAssistCap extends ToggleableModule {
             public ClimbAssistCap(@Nonnull ItemStack module) {
                 super(module, ModuleCategory.MOVEMENT, ModuleTarget.LEGSONLY);
@@ -102,11 +76,6 @@ public class ClimbAssistModule extends AbstractPowerModule {
             @Override
             public int getTier() {
                 return 1;
-            }
-
-            @Override
-            public String getModuleGroup() {
-                return "";
             }
 
             @Override

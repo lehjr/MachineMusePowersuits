@@ -105,11 +105,6 @@ public class SprintAssistModule extends AbstractPowerModule {
             }
 
             @Override
-            public String getModuleGroup() {
-                return "";
-            }
-
-            @Override
             public boolean isAllowed() {
                 return MovementModuleConfig.sprintAssistModuleIsAllowed;
             }

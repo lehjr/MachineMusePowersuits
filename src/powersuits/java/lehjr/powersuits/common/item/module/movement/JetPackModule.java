@@ -90,11 +90,6 @@ public class JetPackModule extends AbstractPowerModule {
             }
 
             @Override
-            public String getModuleGroup() {
-                return "";
-            }
-
-            @Override
             public boolean isAllowed() {
                 return MovementModuleConfig.jetPackModuleIsAllowed;
             }

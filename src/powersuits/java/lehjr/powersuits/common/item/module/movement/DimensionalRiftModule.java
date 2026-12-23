@@ -1,29 +1,3 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.powersuits.common.item.module.movement;
 
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
@@ -35,11 +9,11 @@ import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.HeatUtils;
 import lehjr.powersuits.common.config.module.MovementModuleConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -48,22 +22,22 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.ITeleporter;
 import net.minecraftforge.common.util.LazyOptional;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 
-/**
- * Created by Eximius88 on 2/3/14.
- */
 public class DimensionalRiftModule extends AbstractPowerModule {
     @Nullable
     @Override
@@ -71,19 +45,16 @@ public class DimensionalRiftModule extends AbstractPowerModule {
         return new CapProvider(stack);
     }
 
-    public class CapProvider implements ICapabilityProvider {
-        ItemStack module;
+    public static class CapProvider implements ICapabilityProvider {
         private final RightClickie rightClickie;
         private final LazyOptional<IPowerModule> powerModuleHolder;
 
         public CapProvider(ItemStack module) {
-            this.module = module;
             this.rightClickie = new RightClickie(module);
-
-            powerModuleHolder = LazyOptional.of(() -> rightClickie);
+            this.powerModuleHolder = LazyOptional.of(() -> rightClickie);
         }
 
-        class RightClickie extends RightClickModule {
+        static class RightClickie extends RightClickModule {
             public RightClickie(ItemStack module) {
                 super(module, ModuleCategory.MOVEMENT, ModuleTarget.TOOLONLY);
                 addBaseProperty(ModuleProperties.HEAT_GENERATION, MovementModuleConfig.dimensionalRiftModuleHeatGenerationBase);
@@ -93,11 +64,6 @@ public class DimensionalRiftModule extends AbstractPowerModule {
             @Override
             public int getTier() {
                 return 1;
-            }
-
-            @Override
-            public String getModuleGroup() {
-                return "";
             }
 
             @Override
@@ -112,29 +78,43 @@ public class DimensionalRiftModule extends AbstractPowerModule {
 
             @Override
             public InteractionResultHolder<ItemStack> use(ItemStack itemStackIn, Level worldIn, Player playerIn, InteractionHand hand) {
-                if (!playerIn.isPassenger() && !playerIn.isVehicle() && playerIn.canChangeDimensions() && !playerIn.level().isClientSide()) {
-                    ServerLevel level ;
-                    if (worldIn.dimension().location().equals(Level.NETHER.location())) {
-                        level = Objects.requireNonNull(playerIn.getServer()).getLevel(Level.OVERWORLD);
-                    } else if (worldIn.dimension().location().equals(Level.OVERWORLD.location())) {
-                        level = Objects.requireNonNull(playerIn.getServer()).getLevel(Level.NETHER);
-                    } else {
-                        level = null;
+                if (!isModuleOnline()) {
+                    return InteractionResultHolder.pass(itemStackIn);
+                }
+
+                if (!playerIn.isPassenger() && !playerIn.isVehicle() && playerIn.canChangeDimensions() && !worldIn.isClientSide()) {
+                    MinecraftServer server = playerIn.getServer();
+                    if (server == null) {
+                        return InteractionResultHolder.fail(itemStackIn);
                     }
 
-                    if (level != null) {
-                        BlockPos coords = playerIn.blockPosition();
-                        double energyConsumption = (int) applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
+                    ServerLevel targetLevel;
+                    if (worldIn.dimension().equals(Level.NETHER)) {
+                        targetLevel = server.getLevel(Level.OVERWORLD);
+                    } else if (worldIn.dimension().equals(Level.OVERWORLD)) {
+                        targetLevel = server.getLevel(Level.NETHER);
+                    } else {
+                        targetLevel = null;
+                    }
+
+                    if (targetLevel != null) {
+                        double coordScale = DimensionType.getTeleportationScale(worldIn.dimensionType(), targetLevel.dimensionType());
+                        WorldBorder border = targetLevel.getWorldBorder();
+                        BlockPos scaledPos = border.clampToBounds(
+                                playerIn.getX() * coordScale,
+                                playerIn.getY(),
+                                playerIn.getZ() * coordScale
+                        );
+
+                        double energyConsumption = getEnergyUsage();
                         double playerEnergy = ElectricItemUtils.getPlayerEnergy(playerIn);
                         if (playerEnergy >= energyConsumption) {
-                            Optional<BlockPos> targetPos = findSafeLocation(coords, Direction.Axis.X, level, playerIn);
+                            Optional<BlockPos> targetPos = findSafeLocation(scaledPos, targetLevel, playerIn);
                             if (targetPos.isPresent()) {
-
-                                playerIn.changeDimension((ServerLevel) level, new CommandTeleporter(targetPos.get()));
-                                ElectricItemUtils.drainPlayerEnergy(playerIn, getEnergyUsage(), false);
+                                playerIn.changeDimension(targetLevel, new CommandTeleporter(targetPos.get()));
+                                ElectricItemUtils.drainPlayerEnergy(playerIn, energyConsumption, false);
                                 HeatUtils.heatPlayer(playerIn, applyPropertyModifiers(ModuleProperties.HEAT_GENERATION));
                                 return InteractionResultHolder.success(itemStackIn);
-
                             }
                         }
                     }
@@ -149,9 +129,9 @@ public class DimensionalRiftModule extends AbstractPowerModule {
             }
         }
 
-        /** ICapabilityProvider ----------------------------------------------------------------------- */
         @Override
-        public <T> LazyOptional<T> getCapability(final Capability<T> capability, final @Nullable Direction side) {
+        @Nonnull
+        public <T> LazyOptional<T> getCapability(@Nonnull final Capability<T> capability, final @Nullable Direction side) {
             final LazyOptional<T> powerModuleCapability = NuminaCapabilities.Module.POWER_MODULE.orEmpty(capability, powerModuleHolder);
             if (powerModuleCapability.isPresent()) {
                 return powerModuleCapability;
@@ -170,7 +150,7 @@ public class DimensionalRiftModule extends AbstractPowerModule {
         @Override
         public Entity placeEntity(Entity entity, ServerLevel currentWorld, ServerLevel destWorld, float yaw, Function<Boolean, Entity> repositionEntity) {
             entity = repositionEntity.apply(false);
-            entity.teleportTo(targetPos.getX(), targetPos.getY(), targetPos.getZ());
+            entity.teleportTo(targetPos.getX() + 0.5, targetPos.getY(), targetPos.getZ() + 0.5);
             return entity;
         }
     }
@@ -179,67 +159,69 @@ public class DimensionalRiftModule extends AbstractPowerModule {
         if (world == null || pos == null) {
             return true;
         }
-        return pos.getY() <= 0 || pos.getY() >= world.getHeight();
+        return pos.getY() <= world.getMinBuildHeight() || pos.getY() >= world.getMaxBuildHeight() - 1;
     }
 
-    public Optional<BlockPos> findSafeLocation(BlockPos targetPos, Direction.Axis axis, ServerLevel level, Player entity) {
-        Direction direction = Direction.get(Direction.AxisDirection.POSITIVE, axis);
-        double d0 = -1.0D;
-        BlockPos destination = null;
-        double d1 = -1.0D;
-        BlockPos blockpos1 = null;
+    public static Optional<BlockPos> findSafeLocation(BlockPos targetPos, ServerLevel level, Player entity) {
         WorldBorder worldborder = level.getWorldBorder();
-        final int ceilingLimit = Math.min(level.getMaxBuildHeight(), level.getMinBuildHeight() + level.getLogicalHeight()) - 1;
+        final int minY = level.getMinBuildHeight() + 1;
+        final int ceilingLimit = Math.min(level.getMaxBuildHeight(), level.getMinBuildHeight() + level.getLogicalHeight()) - 2;
 
-        for(BlockPos.MutableBlockPos mutablePos : BlockPos.spiralAround(targetPos, 16, Direction.EAST, Direction.SOUTH)) {
-            int j = Math.min(ceilingLimit, level.getHeight(Heightmap.Types.MOTION_BLOCKING, mutablePos.getX(), mutablePos.getZ()));
-            int k = 1;
-            if (worldborder.isWithinBounds(mutablePos) && worldborder.isWithinBounds(mutablePos.move(direction, k))) {
-                mutablePos.move(direction.getOpposite(), k);
-
-                for(int l = j; l >= 0; --l) {
-                    mutablePos.setY(l);
-                    if (level.isEmptyBlock(mutablePos)) {
-                        int i1;
-                        /* what exactly is the logic behind this? */
-                        for(i1 = l; l > 0 && level.isEmptyBlock(mutablePos.move(Direction.DOWN)); --l) {
-                        }
-
-                        if (l + 4 <= ceilingLimit) {
-                            int j1 = i1 - l;
-                            if (j1 <= 0 || j1 >= 3) {
-                                mutablePos.setY(l);
-
-                                if(canTeleportTo(level, mutablePos, entity)) {
-                                    return Optional.of(mutablePos);
-                                }
-                            }
+        for (BlockPos.MutableBlockPos mutablePos : BlockPos.spiralAround(targetPos, 16, Direction.EAST, Direction.SOUTH)) {
+            if (!worldborder.isWithinBounds(mutablePos)) {
+                continue;
+            }
+            int topY = Math.min(ceilingLimit, level.getHeight(Heightmap.Types.MOTION_BLOCKING, mutablePos.getX(), mutablePos.getZ()));
+            for (int y = topY; y >= minY; --y) {
+                mutablePos.setY(y);
+                if (level.isEmptyBlock(mutablePos)) {
+                    int airTop = y;
+                    while (y > minY && level.isEmptyBlock(mutablePos.move(Direction.DOWN))) {
+                        --y;
+                    }
+                    int airHeight = airTop - y;
+                    if (airHeight >= 2 && y + 2 <= ceilingLimit) {
+                        mutablePos.setY(y);
+                        if (canTeleportTo(level, mutablePos, entity)) {
+                            return Optional.of(mutablePos.immutable());
                         }
                     }
                 }
             }
         }
 
-        if (d0 == -1.0D && d1 != -1.0D) {
-            destination = blockpos1;
-            d0 = d1;
+        // Safe fallback: carve a 1x2 pocket with a solid floor if no open cavern was found
+        BlockPos fallback = new BlockPos(
+                targetPos.getX(),
+                Mth.clamp(targetPos.getY(), minY + 1, ceilingLimit - 2),
+                targetPos.getZ()
+        );
+        if (!worldborder.isWithinBounds(fallback)) {
+            return Optional.empty();
+        }
+        if (level.getBlockState(fallback).is(Blocks.BEDROCK) || level.getBlockState(fallback.above()).is(Blocks.BEDROCK)) {
+            return Optional.empty();
         }
 
-        if (d0 == -1.0D) {
-            destination = (new BlockPos(targetPos.getX(), Mth.clamp(targetPos.getY(), 70, level.getHeight() - 10), targetPos.getZ())).immutable();
-            if (!worldborder.isWithinBounds(destination)) {
-                return Optional.empty();
-            }
+        BlockPos floorPos = fallback.below();
+        BlockState floorState = level.getBlockState(floorPos);
+        if (!floorState.blocksMotion() && !floorState.is(Blocks.BEDROCK)) {
+            level.setBlockAndUpdate(floorPos, Blocks.NETHERRACK.defaultBlockState());
         }
-        return Optional.of(destination);
+        level.removeBlock(fallback, false);
+        level.removeBlock(fallback.above(), false);
+        return Optional.of(fallback);
     }
 
     private static boolean canTeleportTo(Level world, BlockPos pos, Player playerEntity) {
-        if (!isOutsideWorldBounds(world, pos)) {
-            BlockState state = world.getBlockState(pos.below());
-            BlockPos blockpos = pos.subtract(playerEntity.blockPosition());
-            return state.blocksMotion() && state.isSolidRender(world, pos.below()) && world.noCollision(playerEntity, playerEntity.getBoundingBox().move(blockpos));
+        if (isOutsideWorldBounds(world, pos)) {
+            return false;
         }
-        return false;
+        BlockState belowState = world.getBlockState(pos.below());
+        if (!belowState.blocksMotion() || !belowState.isSolidRender(world, pos.below())) {
+            return false;
+        }
+        AABB targetBox = playerEntity.getDimensions(playerEntity.getPose()).makeBoundingBox(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        return world.noCollision(playerEntity, targetBox);
     }
 }

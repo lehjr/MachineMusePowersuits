@@ -136,7 +136,7 @@ public class ShovelModule extends AbstractPowerModule {
 
             @Override
             public String getModuleGroup() {
-                return "Shovel";
+                return MPSConstants.MOD_ID + ":shovel";
             }
 
             @Override

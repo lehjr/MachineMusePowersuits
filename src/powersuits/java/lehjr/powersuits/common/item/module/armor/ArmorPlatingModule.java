@@ -75,7 +75,7 @@ public class ArmorPlatingModule extends AbstractPowerModule {
 
             @Override
             public String getModuleGroup() {
-                return "Armor";
+                return MPSConstants.MOD_ID + ":armor";
             }
 
             @Override

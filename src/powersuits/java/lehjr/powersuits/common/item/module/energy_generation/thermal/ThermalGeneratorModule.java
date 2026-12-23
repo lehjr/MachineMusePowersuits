@@ -9,6 +9,7 @@ import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.HeatUtils;
 import lehjr.powersuits.common.config.module.EnergyGenerationModuleConfig;
+import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -101,103 +102,64 @@ public class ThermalGeneratorModule extends AbstractPowerModule {
 
             @Override
             public boolean onPlayerTickActive(Player player, Level level, ItemStack item, int moduleIndex) {
-                if(level.isClientSide) {
+                if (level.isClientSide() || level.getGameTime() % ticksPerAction != 0) {
                     return false;
                 }
 
-                double currentHeat = HeatUtils.getPlayerHeat(player).currentHeat();
-                double maxHeat = HeatUtils.getPlayerHeat(player).maxHeat();
-                double steamPowerPercent = 1;
-                double coolingAmount = 0;
-                double coolingFactor = 1;
-                double generationAmount = 0;
-                if (level.getGameTime() % ticksPerAction == 0) {
-                    int waterAmount = 0;
-                    double waterConsumption = 0;
-                    HeatUtils.PlayerHeat heat = HeatUtils.getPlayerHeat(player);
-                    if(heat.currentHeat() == 0) {
-                        return false;
+                HeatUtils.PlayerHeat heat = HeatUtils.getPlayerHeat(player);
+                double currentHeat = heat.currentHeat();
+                double maxHeat = heat.maxHeat();
+                if (currentHeat <= 0 || maxHeat <= 0) {
+                    return false;
+                }
+
+                double heatRatio = Math.min(1.0D, currentHeat / maxHeat);
+                double steamPowerPercent = 1.0D;
+                double coolingFactor = 1.0D;
+                double generationAmount;
+                int toDrain = 0;
+
+                IFluidHandlerItem fluidHandler = item.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve().orElse(null);
+
+                int waterAmount = 0;
+                double waterConsumption = 0;
+                if (fluidHandler != null && fluidHandler.getTanks() > 0) {
+                    FluidStack fluidStack = fluidHandler.getFluidInTank(0);
+                    if (fluidStack.getFluid() == Fluids.WATER && fluidStack.getAmount() > 0) {
+                        waterAmount = fluidStack.getAmount();
                     }
-                    double efficiency = heat.currentHeat() / heat.maxHeat();
+                    waterConsumption = ticksPerAction * applyPropertyModifiers(ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION);
+                }
 
-                    // Steam electric
-                    IFluidHandlerItem fluidHander = item.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve().orElse(null) ;
-                    if (fluidHander != null) {
-                        FluidStack fluidStack = fluidHander.getFluidInTank(0);
-                        if (fluidStack.getFluid() == Fluids.WATER && fluidStack.getAmount() > 0) {
-                            waterAmount = fluidStack.getAmount();
-                        }
-                        waterConsumption = ticksPerAction * applyPropertyModifiers(ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION);
-                    }
-
-                    // fixme: water consumption is 0???????!!!!!!!
-
-                    if(waterAmount > 0 && waterConsumption > 0) {
-//                    NuminaLogger.logDebug("using steam power");
-
-                        if(waterConsumption > waterAmount){
-                            steamPowerPercent = waterAmount/waterConsumption;
-                        }
-//                    NuminaLogger.logDebug("steam power percent: " +  steamPowerPercent);
-
-
-                        generationAmount = ElectricItemUtils.givePlayerEnergy(player, (int) (ticksPerAction * steamPowerPercent * applyPropertyModifiers(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION)), true);
-//                    NuminaLogger.logDebug("generation amount first calc: " + generationAmount);
-//                    NuminaLogger.logDebug("steamPowerPercent * waterConsumption: " + (steamPowerPercent * waterConsumption));
-
-                        fluidHander.drain((int)(steamPowerPercent * waterConsumption), IFluidHandler.FluidAction.EXECUTE);
-
-                    } else {
-                        coolingFactor = currentHeat/maxHeat;
-                        efficiency = coolingFactor;
-                        generationAmount = ElectricItemUtils.givePlayerEnergy(player, (int) (ticksPerAction *  applyPropertyModifiers(ModuleProperties.THERMOELECTRIC_ENERGY_GENERATION)),
-                                true);
-
-//                    if (player.isOnFire()) {
-//                        generationAmount = ElectricItemUtils.givePlayerEnergy(player, (int) ( ticksPerAction * 4 * applyPropertyModifiers(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION)),
-//                            true);
-//                        NuminaLogger.logDebug("cooling on fire");
-//                        coolingFactor = 0.5;
-//                    } else if (currentHeat > maxHeat) {
-//                        generationAmount = ElectricItemUtils.givePlayerEnergy(player, (int) (ticksPerAction* 4 * applyPropertyModifiers(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION)),
-//                            true);
-//                    } else if(currentHeat > maxHeat * 0.75) {
-//
-//                    }
-//
-//
-//
-//
-//                        currentHeat >= 200) {
-//                        generationAmount = ElectricItemUtils.givePlayerEnergy(player, (int) (ticksPerAction* 2 * applyPropertyModifiers(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION)),
-//                            true);
-//
-//                        NuminaLogger.logDebug("cooling heat over 200");
-//                        coolingFactor = 0.6;
-//                    } else if ((currentHeat / maxHeat) >= 0.5) {
-//                        NuminaLogger.logDebug("cooling on fire");
-//
-//                        generationAmount = ElectricItemUtils.givePlayerEnergy(player,
-//                            (int) (ticksPerAction * applyPropertyModifiers(MPSConstants.THERMOELECTRIC_ENERGY_GENERATION)), true);
-//                        coolingFactor = 0.3;
-//                    }
+                if (fluidHandler != null && waterAmount > 0 && waterConsumption > 0) {
+                    if (waterConsumption > waterAmount) {
+                        steamPowerPercent = waterAmount / waterConsumption;
                     }
 
-                    coolingAmount = Math.min(generationAmount, currentHeat) * coolingFactor;
-                    generationAmount = generationAmount * efficiency;
-
-//                NuminaLogger.logDebug("generation: " + generationAmount);
-//                NuminaLogger.logDebug("cooling: " + coolingAmount);
-
-                    if(coolingAmount > 0 && generationAmount > 0) {
-                        double gaveEnergy = ElectricItemUtils.givePlayerEnergy(player, generationAmount, false);
-//                    NuminaLogger.logDebug("gave energy: " + gaveEnergy);
-
-                        HeatUtils.coolPlayer(player, coolingAmount);
+                    double maxPossibleGen = ticksPerAction * steamPowerPercent * applyPropertyModifiers(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION);
+                    generationAmount = ElectricItemUtils.givePlayerEnergy(player, maxPossibleGen, true) * heatRatio;
+                    if (maxPossibleGen > 0 && generationAmount > 0) {
+                        double acceptedRatio = Math.min(1.0D, generationAmount / maxPossibleGen);
+                        toDrain = (int) Math.floor(steamPowerPercent * waterConsumption * acceptedRatio);
                     }
+                } else {
+                    coolingFactor = heatRatio;
+                    double maxPossibleGen = ticksPerAction * applyPropertyModifiers(ModuleProperties.THERMOELECTRIC_ENERGY_GENERATION);
+                    generationAmount = ElectricItemUtils.givePlayerEnergy(player, maxPossibleGen, true) * heatRatio;
+                }
+
+                double coolingAmount = Math.min(generationAmount, currentHeat) * coolingFactor;
+
+                if (coolingAmount > 0 && generationAmount > 0) {
+                    if (toDrain > 0 && fluidHandler != null) {
+                        fluidHandler.drain(new FluidStack(Fluids.WATER, toDrain), IFluidHandler.FluidAction.EXECUTE);
+                    }
+                    ElectricItemUtils.givePlayerEnergy(player, generationAmount, false);
+                    HeatUtils.coolPlayer(player, coolingAmount);
                 }
                 return false;
             }
+
 
             @Override
             public int getTier() {
@@ -206,7 +168,7 @@ public class ThermalGeneratorModule extends AbstractPowerModule {
 
             @Override
             public String getModuleGroup() {
-                return "thermal generators";
+                return MPSConstants.MOD_ID + ":thermal_generator";
             }
 
             @Override
