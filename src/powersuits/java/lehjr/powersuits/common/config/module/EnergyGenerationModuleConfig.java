@@ -16,23 +16,27 @@ public class EnergyGenerationModuleConfig {
     private static final ForgeConfigSpec.DoubleValue COMBUSTION_ENERGY_GENERATOR_MODULE__HEAT_GENERATION_MULTIPLIER = COMBUSTION_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(ModuleProperties.HEAT_GENERATION + ModuleProperties.MULTIPLIER, 4.0D, 0, 100000D);
 
     // Thermal Generators ----------------------------------------------------------------------------
+    private static final ForgeConfigSpec.Builder THERMAL_ENERGY_GENERATOR_MODULE_1__BUILDER = COMBUSTION_ENERGY_GENERATOR_MODULE__BUILDER
+            .pop(2).push("Thermal_Generators").push("Thermal_Energy_Generator_Module_1");
+
     // Tier 1
-    private static final ForgeConfigSpec.BooleanValue THERMAL_ENERGY_GENERATOR_MODULE_1__IS_ALLOWED = COMBUSTION_ENERGY_GENERATOR_MODULE__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
+    private static final ForgeConfigSpec.BooleanValue THERMAL_ENERGY_GENERATOR_MODULE_1__IS_ALLOWED = THERMAL_ENERGY_GENERATOR_MODULE_1__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
     // Thermoelectric
-    private static final ForgeConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_1__THERMOELECTRIC_ENERGY_GENERATION = COMBUSTION_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(ModuleProperties.THERMOELECTRIC_ENERGY_GENERATION, 250D, 0, 100000D);
+    private static final ForgeConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_1__THERMOELECTRIC_ENERGY_GENERATION = THERMAL_ENERGY_GENERATOR_MODULE_1__BUILDER.defineInRange(ModuleProperties.THERMOELECTRIC_ENERGY_GENERATION, 250D, 0, 100000D);
     // Steam Electric
-    private static final ForgeConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_1__STEAM_ELECTRIC_WATER_CONSUMPTION_BASE = COMBUSTION_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION + ModuleProperties.BASE, 150D, 1D, 100000D);
-    private static final ForgeConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_1__STEAM_ELECTRIC_WATER_CONSUMPTION_MULTIPLIER = COMBUSTION_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION + ModuleProperties.MULTIPLIER, 150D, 1D, 100000D);
-    private static final ForgeConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_1__STEAM_ELECTRIC_ENERGY_GENERATION_BASE = COMBUSTION_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION + ModuleProperties.BASE, 10D, 1D, 100000D);
-    private static final ForgeConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_1__STEAM_ELECTRIC_ENERGY_GENERATION_MULTIPLIER = COMBUSTION_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION + ModuleProperties.MULTIPLIER, 490D, 0, 100000D);
+    private static final ForgeConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_1__STEAM_ELECTRIC_WATER_CONSUMPTION_BASE = THERMAL_ENERGY_GENERATOR_MODULE_1__BUILDER.defineInRange(ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION + ModuleProperties.BASE, 150D, 1D, 100000D);
+    private static final ForgeConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_1__STEAM_ELECTRIC_WATER_CONSUMPTION_MULTIPLIER = THERMAL_ENERGY_GENERATOR_MODULE_1__BUILDER.defineInRange(ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION + ModuleProperties.MULTIPLIER, 150D, 1D, 100000D);
+    private static final ForgeConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_1__STEAM_ELECTRIC_ENERGY_GENERATION_BASE = THERMAL_ENERGY_GENERATOR_MODULE_1__BUILDER.defineInRange(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION + ModuleProperties.BASE, 10D, 1D, 100000D);
+    private static final ForgeConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_1__STEAM_ELECTRIC_ENERGY_GENERATION_MULTIPLIER = THERMAL_ENERGY_GENERATOR_MODULE_1__BUILDER.defineInRange(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION + ModuleProperties.MULTIPLIER, 490D, 0, 100000D);
 
     // Tier 2
-    private static final ForgeConfigSpec.Builder THERMAL_ENERGY_GENERATOR_MODULE_2__BUILDER = COMBUSTION_ENERGY_GENERATOR_MODULE__BUILDER.pop().push("Thermal_Energy_Generator_Module_2");
+    private static final ForgeConfigSpec.Builder THERMAL_ENERGY_GENERATOR_MODULE_2__BUILDER = THERMAL_ENERGY_GENERATOR_MODULE_1__BUILDER.pop().push("Thermal_Energy_Generator_Module_2");
     private static final ForgeConfigSpec.BooleanValue THERMAL_ENERGY_GENERATOR_MODULE_2__IS_ALLOWED = THERMAL_ENERGY_GENERATOR_MODULE_2__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
     // Thermoelectric
     private static final ForgeConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_2__THERMOELECTRIC_ENERGY_GENERATION = THERMAL_ENERGY_GENERATOR_MODULE_2__BUILDER.defineInRange(ModuleProperties.THERMOELECTRIC_ENERGY_GENERATION, 500D, 0, 100000D);
     // Steam Electric
-    private static final ForgeConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_2__STEAM_ELECTRIC_WATER_CONSUMPTION_BASE = THERMAL_ENERGY_GENERATOR_MODULE_2__BUILDER.defineInRange(ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION + ModuleProperties.BASE, 150D, 10D, 100000D);
+    private static final ForgeConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_2__STEAM_ELECTRIC_WATER_CONSUMPTION_BASE = THERMAL_ENERGY_GENERATOR_MODULE_2__BUILDER.defineInRange(
+            ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION + ModuleProperties.BASE, 150D, 10D, 100000D);
     private static final ForgeConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_2__STEAM_ELECTRIC_WATER_CONSUMPTION_MULTIPLIER = THERMAL_ENERGY_GENERATOR_MODULE_2__BUILDER.defineInRange(ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION + ModuleProperties.MULTIPLIER, 300D, 10D, 100000D);
     private static final ForgeConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_2__STEAM_ELECTRIC_ENERGY_GENERATION_BASE = THERMAL_ENERGY_GENERATOR_MODULE_2__BUILDER.defineInRange(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION + ModuleProperties.BASE, 50D, 10D, 100000D);
     private static final ForgeConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_2__STEAM_ELECTRIC_ENERGY_GENERATION_MULTIPLIER = THERMAL_ENERGY_GENERATOR_MODULE_2__BUILDER.defineInRange(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION + ModuleProperties.MULTIPLIER, 950D, 0, 100000D);
@@ -59,14 +63,11 @@ public class EnergyGenerationModuleConfig {
     private static final ForgeConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_4__STEAM_ELECTRIC_ENERGY_GENERATION_BASE = THERMAL_ENERGY_GENERATOR_MODULE_4__BUILDER.defineInRange(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION + ModuleProperties.BASE, 450D, 10D, 100000D);
     private static final ForgeConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_4__STEAM_ELECTRIC_ENERGY_GENERATION_MULTIPLIER = THERMAL_ENERGY_GENERATOR_MODULE_4__BUILDER.defineInRange(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION + ModuleProperties.MULTIPLIER, 1550D, 0, 100000D);
 
-    // Kinetic Generator -------------------------------------------------------------------------
-    private static final ForgeConfigSpec.Builder KINETIC_ENERGY_GENERATOR_MODULE__BUILDER = THERMAL_ENERGY_GENERATOR_MODULE_4__BUILDER
+    // Kinetic Generators -------------------------------------------------------------------------
+    private static final ForgeConfigSpec.Builder KINETIC_ENERGY_GENERATOR_MODULE__BUILDER = THERMAL_ENERGY_GENERATOR_MODULE_2__BUILDER
             .pop(2).push("Kinetic_Generators").push("Kinetic_Energy_Generator_Module_1");
     private static final ForgeConfigSpec.BooleanValue KINETIC_ENERGY_GENERATOR_MODULE__IS_ALLOWED = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-    private static final ForgeConfigSpec.DoubleValue KINETIC_ENERGY_GENERATOR_MODULE__ENERGY_GENERATION_BASE = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(ModuleProperties.ENERGY_GENERATION + ModuleProperties.BASE, 2000D, 0, 100000D);
-    private static final ForgeConfigSpec.DoubleValue KINETIC_ENERGY_GENERATOR_MODULE__ENERGY_GENERATION_MULTIPLIER = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(ModuleProperties.ENERGY_GENERATION + ModuleProperties.MULTIPLIER, 6000D, 0, 100000D);
-    private static final ForgeConfigSpec.DoubleValue KINETIC_ENERGY_GENERATOR_MODULE__MOVEMENT_RESISTANCE_BASE = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(ModuleProperties.MOVEMENT_RESISTANCE + ModuleProperties.BASE, 0.01D, 0, 1.0D);
-    private static final ForgeConfigSpec.DoubleValue KINETIC_ENERGY_GENERATOR_MODULE__MOVEMENT_RESISTANCE_MULTIPLIER = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(ModuleProperties.MOVEMENT_RESISTANCE + ModuleProperties.BASE, 0.49D, 0, 1.0D);
+
 
     // Solar Generators ---------------------------------------------------------------------------
     private static final ForgeConfigSpec.Builder SOLAR_ENERGY_GENERATOR_MODULE_1__BUILDER = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.pop(2).push("Solar_Generators").push("Solar_Energy_Generator_Module_1");
@@ -135,13 +136,7 @@ public class EnergyGenerationModuleConfig {
     public static double thermalEnergyGenerator_4_steamElectricWaterConsumptionMultiplier;
     public static double thermalEnergyGenerator_4_steamElectricEnergyGenerationBase;
     public static double thermalEnergyGenerator_4_steamElectricEnergyGenerationMultiplier;
-
     // Kinetic Generators
-    public static boolean kineticGeneratorModuleIsAllowed;
-    public static double kineticGeneratorModuleEnergyGenerationBase;
-    public static double kineticGeneratorModuleEnergyGenerationMultiplier;
-    public static double kineticGeneratorModuleMovementResistanceBase;
-    public static double kineticGeneratorModuleMovementResistanceMultiplier;
 
     // Solar Generators
     public static boolean solarGeneratorModule_1_IsAllowed;
@@ -206,12 +201,6 @@ public class EnergyGenerationModuleConfig {
             thermalEnergyGenerator_4_steamElectricEnergyGenerationBase = THERMAL_ENERGY_GENERATOR_MODULE_4__STEAM_ELECTRIC_ENERGY_GENERATION_BASE.get();
             thermalEnergyGenerator_4_steamElectricEnergyGenerationMultiplier = THERMAL_ENERGY_GENERATOR_MODULE_4__STEAM_ELECTRIC_ENERGY_GENERATION_MULTIPLIER.get();
 
-            // Kinetic Generators -----------------------------------------------------------------------------------------------
-            kineticGeneratorModuleIsAllowed = KINETIC_ENERGY_GENERATOR_MODULE__IS_ALLOWED.get();
-            kineticGeneratorModuleEnergyGenerationBase = KINETIC_ENERGY_GENERATOR_MODULE__ENERGY_GENERATION_BASE.get();
-            kineticGeneratorModuleEnergyGenerationMultiplier = KINETIC_ENERGY_GENERATOR_MODULE__ENERGY_GENERATION_MULTIPLIER.get();
-            kineticGeneratorModuleMovementResistanceBase = KINETIC_ENERGY_GENERATOR_MODULE__MOVEMENT_RESISTANCE_BASE.get();
-            kineticGeneratorModuleMovementResistanceMultiplier = KINETIC_ENERGY_GENERATOR_MODULE__MOVEMENT_RESISTANCE_MULTIPLIER.get();
 
             // Solar Generators -------------------------------------------------------------------------------------------------
             solarGeneratorModule_1_IsAllowed = SOLAR_ENERGY_GENERATOR_MODULE_1__IS_ALLOWED.get();

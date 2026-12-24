@@ -65,22 +65,7 @@ public class ModularPowersuits {
 
         MinecraftForge.EVENT_BUS.register(PlayerEventHandler.class);
 
-
-        // Config
-//        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, MPSSettings.CLIENT_SPEC, ConfigHelper.setupConfigFile("mps-client-only.toml", MPSConstants.MOD_ID).getAbsolutePath());
-//        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, MPSSettings.SERVER_SPEC); // note config file location for dedicated server is stored in the world config
-
-
-
-
-
-
-
-
-        // Register the doClientStuff method for modloading
-//        modEventBus.addListener(this::setupClient);
-//
-//        // Register ourselves for server and other game events we are interested in
+        // Register ourselves for server and other game events we are interested in
         MinecraftForge.EVENT_BUS.register(this);
 
         MinecraftForge.EVENT_BUS.addListener(EntityDamageEvent::handleEntityDamageEvent); // FIXME: does nothing
