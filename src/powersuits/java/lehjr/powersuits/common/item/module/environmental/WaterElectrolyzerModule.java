@@ -82,7 +82,7 @@ public class WaterElectrolyzerModule extends AbstractPowerModule {
 
             @Override
             public int getTier() {
-                return -1;
+                return 1;
             }
 
             @Override

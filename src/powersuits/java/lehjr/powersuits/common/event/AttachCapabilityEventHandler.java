@@ -111,11 +111,6 @@ public class AttachCapabilityEventHandler {
                 }
 
                 @Override
-                public String getModuleGroup() {
-                    return "";
-                }
-
-                @Override
                 public boolean isAllowed() {
                     return true;
                 }

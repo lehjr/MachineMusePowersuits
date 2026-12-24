@@ -107,7 +107,7 @@ public class TinkerTableItem extends BlockItem {
             }
 
             public int getTier() {
-                return -1;
+                return 1;
             }
 
             @Override

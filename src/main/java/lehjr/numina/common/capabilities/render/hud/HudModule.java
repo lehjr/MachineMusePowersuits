@@ -17,11 +17,6 @@ public class HudModule extends ToggleableModule implements IHudModule {
     }
 
     @Override
-    public String getModuleGroup() {
-        return "";
-    }
-
-    @Override
     public boolean isAllowed() {
         return true;
     }
