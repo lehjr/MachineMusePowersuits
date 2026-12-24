@@ -5,6 +5,7 @@ import lehjr.numina.common.network.serverbound.BlockPositionPacketServerBound;
 import lehjr.numina.common.network.serverbound.BlockStateClearPacketServerBound;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nonnull;
@@ -14,11 +15,10 @@ import javax.annotation.Nonnull;
  */
 public interface IChameleon {
 
-    BlockState getTargetBlockState();
+    BlockState getTargetBlockState(Level level);
 
-    @Nonnull
-    default ItemStack getStackToRender() {
-        return new ItemStack(getTargetBlockState().getBlock());
+    default ItemStack getStackToRender(Level level) {
+        return new ItemStack(getTargetBlockState(level).getBlock());
     }
 
     default void setTargetBlockStateByPos(BlockPos pos) {

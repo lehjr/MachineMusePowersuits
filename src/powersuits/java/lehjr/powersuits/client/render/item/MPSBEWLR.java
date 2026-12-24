@@ -12,6 +12,7 @@ import lehjr.numina.common.utils.ItemUtils;
 import lehjr.powersuits.client.model.block.TinkerTableModel;
 import lehjr.powersuits.client.model.item.PowerFistModel2;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import lehjr.powersuits.common.item.electric.tool.PowerFist;
 import lehjr.powersuits.common.registration.MPSItems;
 import net.minecraft.client.Minecraft;
@@ -84,7 +85,7 @@ public class MPSBEWLR extends BlockEntityWithoutLevelRenderer {
                             actualCount = (maxDuration - player.getUseItemRemainingTicks());
 
                             // Plasma Cannon
-                            if (Objects.equals(ItemUtils.getRegistryName(module), MPSConstants.PLASMA_CANNON_MODULE)) {
+                            if (Objects.equals(ItemUtils.getRegistryName(module), MPSRegistryNames.PLASMA_CANNON_MODULE)) {
                                 currentPlasma = (actualCount > 50F ? 50F : actualCount) * 2F;
 
                                 // Ore Scanner or whatever

@@ -45,7 +45,7 @@ public class VanillaButton extends Clickable {
     public VanillaButton(MusePoint2D ul, Component label, boolean enabled) {
         super(ul, MusePoint2D.ZERO, false);
         this.label = label;
-        this.setWH(new MusePoint2D(StringUtils.getStringWidth(label.getString()) + 20, 20));
+        this.setWH(new MusePoint2D(Minecraft.getInstance().font.width(label.getString()) + 20, 20));
         this.setEnabled(enabled);
     }
 
@@ -101,7 +101,7 @@ public class VanillaButton extends Clickable {
         gfx.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         int i = getFGColor();
 
-        gfx.drawCenteredString(StringUtils.getFontRenderer(), this.getLabel(), (int) (this.left() + this.width() / 2), (int) (this.top() + (this.height() - 8) / 2), i | Mth.ceil(this.alpha * 255.0F) << 24);
+        gfx.drawCenteredString(Minecraft.getInstance().font, this.getLabel(), (int) (this.left() + this.width() / 2), (int) (this.top() + (this.height() - 8) / 2), i | Mth.ceil(this.alpha * 255.0F) << 24);
     }
 
     protected void renderBg(GuiGraphics gfx, int pMouseX, int pMouseY, float frameTime) {

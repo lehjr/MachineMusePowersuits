@@ -3,6 +3,7 @@ package lehjr.powersuits.common.item.module.fluidstorage;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCodecs;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.HeatUtils;
@@ -66,28 +67,28 @@ public class CoolantTankModule extends AbstractPowerModule {
             this.tier = tier;
             switch (tier) {
                 case 1 -> {
-                    addBaseProperty(MPSConstants.HEAT_ACTIVATION_PERCENT, FluidStorageConfig.coolantTankModuleHeatActivationPercentBase1);
-                    addTradeoffProperty(MPSConstants.ACTIVATION_PERCENT, MPSConstants.HEAT_ACTIVATION_PERCENT, FluidStorageConfig.coolantTankModuleHeatActivationPercentMultiplier1, "%");
-                    addTradeoffProperty(MPSConstants.ENERGY_CONSUMPTION, MPSConstants.COOLING_BONUS, FluidStorageConfig.coolantTankModuleEnergyConsumptionCoolingBonusMultiplier1, "%");
-                    addTradeoffProperty(MPSConstants.ENERGY_CONSUMPTION, MPSConstants.ENERGY_CONSUMPTION, FluidStorageConfig.coolantTankModuleEnergyConsumptionMultiplier1, "RF/t");
+                    addBaseProperty(ModuleProperties.HEAT_ACTIVATION_PERCENT, FluidStorageConfig.coolantTankModuleHeatActivationPercentBase1);
+                    addTradeoffProperty(ModuleProperties.ACTIVATION_PERCENT, ModuleProperties.HEAT_ACTIVATION_PERCENT, FluidStorageConfig.coolantTankModuleHeatActivationPercentMultiplier1, "%");
+                    addTradeoffProperty(ModuleProperties.ENERGY_CONSUMPTION, ModuleProperties.COOLING_BONUS, FluidStorageConfig.coolantTankModuleEnergyConsumptionCoolingBonusMultiplier1, "%");
+                    addTradeoffProperty(ModuleProperties.ENERGY_CONSUMPTION, ModuleProperties.ENERGY_CONSUMPTION, FluidStorageConfig.coolantTankModuleEnergyConsumptionMultiplier1, "RF/t");
                 }
                 case 2 -> {
-                    addBaseProperty(MPSConstants.HEAT_ACTIVATION_PERCENT, FluidStorageConfig.coolantTankModuleHeatActivationPercentBase2);
-                    addTradeoffProperty(MPSConstants.ACTIVATION_PERCENT, MPSConstants.HEAT_ACTIVATION_PERCENT, FluidStorageConfig.coolantTankModuleHeatActivationPercentMultiplier2, "%");
-                    addTradeoffProperty(MPSConstants.ENERGY_CONSUMPTION, MPSConstants.COOLING_BONUS, FluidStorageConfig.coolantTankModuleEnergyConsumptionCoolingBonusMultiplier2, "%");
-                    addTradeoffProperty(MPSConstants.ENERGY_CONSUMPTION, MPSConstants.ENERGY_CONSUMPTION, FluidStorageConfig.coolantTankModuleEnergyConsumptionMultiplier2, "RF/t");
+                    addBaseProperty(ModuleProperties.HEAT_ACTIVATION_PERCENT, FluidStorageConfig.coolantTankModuleHeatActivationPercentBase2);
+                    addTradeoffProperty(ModuleProperties.ACTIVATION_PERCENT, ModuleProperties.HEAT_ACTIVATION_PERCENT, FluidStorageConfig.coolantTankModuleHeatActivationPercentMultiplier2, "%");
+                    addTradeoffProperty(ModuleProperties.ENERGY_CONSUMPTION, ModuleProperties.COOLING_BONUS, FluidStorageConfig.coolantTankModuleEnergyConsumptionCoolingBonusMultiplier2, "%");
+                    addTradeoffProperty(ModuleProperties.ENERGY_CONSUMPTION, ModuleProperties.ENERGY_CONSUMPTION, FluidStorageConfig.coolantTankModuleEnergyConsumptionMultiplier2, "RF/t");
                 }
                 case 3 -> {
-                    addBaseProperty(MPSConstants.HEAT_ACTIVATION_PERCENT, FluidStorageConfig.coolantTankModuleHeatActivationPercentBase3);
-                    addTradeoffProperty(MPSConstants.ACTIVATION_PERCENT, MPSConstants.HEAT_ACTIVATION_PERCENT, FluidStorageConfig.coolantTankModuleHeatActivationPercentMultiplier3, "%");
-                    addTradeoffProperty(MPSConstants.ENERGY_CONSUMPTION, MPSConstants.COOLING_BONUS, FluidStorageConfig.coolantTankModuleEnergyConsumptionCoolingBonusMultiplier3, "%");
-                    addTradeoffProperty(MPSConstants.ENERGY_CONSUMPTION, MPSConstants.ENERGY_CONSUMPTION, FluidStorageConfig.coolantTankModuleEnergyConsumptionMultiplier3, "RF/t");
+                    addBaseProperty(ModuleProperties.HEAT_ACTIVATION_PERCENT, FluidStorageConfig.coolantTankModuleHeatActivationPercentBase3);
+                    addTradeoffProperty(ModuleProperties.ACTIVATION_PERCENT, ModuleProperties.HEAT_ACTIVATION_PERCENT, FluidStorageConfig.coolantTankModuleHeatActivationPercentMultiplier3, "%");
+                    addTradeoffProperty(ModuleProperties.ENERGY_CONSUMPTION, ModuleProperties.COOLING_BONUS, FluidStorageConfig.coolantTankModuleEnergyConsumptionCoolingBonusMultiplier3, "%");
+                    addTradeoffProperty(ModuleProperties.ENERGY_CONSUMPTION, ModuleProperties.ENERGY_CONSUMPTION, FluidStorageConfig.coolantTankModuleEnergyConsumptionMultiplier3, "RF/t");
                 }
                 case 4 -> {
-                    addBaseProperty(MPSConstants.HEAT_ACTIVATION_PERCENT, FluidStorageConfig.coolantTankModuleHeatActivationPercentBase4);
-                    addTradeoffProperty(MPSConstants.ACTIVATION_PERCENT, MPSConstants.HEAT_ACTIVATION_PERCENT, FluidStorageConfig.coolantTankModuleHeatActivationPercentMultiplier4, "%");
-                    addTradeoffProperty(MPSConstants.ENERGY_CONSUMPTION, MPSConstants.COOLING_BONUS, FluidStorageConfig.coolantTankModuleEnergyConsumptionCoolingBonusMultiplier4, "%");
-                    addTradeoffProperty(MPSConstants.ENERGY_CONSUMPTION, MPSConstants.ENERGY_CONSUMPTION, FluidStorageConfig.coolantTankModuleEnergyConsumptionMultiplier4, "RF/t");
+                    addBaseProperty(ModuleProperties.HEAT_ACTIVATION_PERCENT, FluidStorageConfig.coolantTankModuleHeatActivationPercentBase4);
+                    addTradeoffProperty(ModuleProperties.ACTIVATION_PERCENT, ModuleProperties.HEAT_ACTIVATION_PERCENT, FluidStorageConfig.coolantTankModuleHeatActivationPercentMultiplier4, "%");
+                    addTradeoffProperty(ModuleProperties.ENERGY_CONSUMPTION, ModuleProperties.COOLING_BONUS, FluidStorageConfig.coolantTankModuleEnergyConsumptionCoolingBonusMultiplier4, "%");
+                    addTradeoffProperty(ModuleProperties.ENERGY_CONSUMPTION, ModuleProperties.ENERGY_CONSUMPTION, FluidStorageConfig.coolantTankModuleEnergyConsumptionMultiplier4, "RF/t");
                 }
             }
         }
@@ -99,7 +100,7 @@ public class CoolantTankModule extends AbstractPowerModule {
 
         @Override
         public String getModuleGroup() {
-            return "";
+            return MPSConstants.MOD_ID + ":coolant_tank";
         }
 
         @Override
@@ -161,13 +162,13 @@ public class CoolantTankModule extends AbstractPowerModule {
             // Apply cooling
             double currentHeat = HeatUtils.getPlayerHeat(player).currentHeat();
             double maxHeat = HeatUtils.getPlayerHeat(player).maxHeat();
-            if ((currentHeat / maxHeat) >= applyPropertyModifiers(MPSConstants.HEAT_ACTIVATION_PERCENT)) {
+            if ((currentHeat / maxHeat) >= applyPropertyModifiers(ModuleProperties.HEAT_ACTIVATION_PERCENT)) {
 
                 // cool from electric system first
-                double coolAmount = Math.min(applyPropertyModifiers(MPSConstants.COOLING_BONUS), currentHeat);
-                double energyUsage = coolAmount * applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+                double coolAmount = Math.min(applyPropertyModifiers(ModuleProperties.COOLING_BONUS), currentHeat);
+                double energyUsage = coolAmount * applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
                 if (ElectricItemUtils.getPlayerEnergy(player) >= energyUsage) {
-                    HeatUtils.coolPlayer(player, /*0.1 * */ applyPropertyModifiers(MPSConstants.COOLING_BONUS));
+                    HeatUtils.coolPlayer(player, /*0.1 * */ applyPropertyModifiers(ModuleProperties.COOLING_BONUS));
                     currentHeat = HeatUtils.getPlayerHeat(player).currentHeat();
                     ElectricItemUtils.drainPlayerEnergy(player, (int) (energyUsage), false);
 

@@ -30,6 +30,7 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.rightclick.IRightClickModule;
 import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.HeatUtils;
@@ -50,11 +51,11 @@ public class LuxCapacitorModule extends AbstractPowerModule {
     public static class RightClickie extends PlayerTickModule implements IRightClickModule {
         public RightClickie(ItemStack module) {
             super(module, ModuleCategory.TOOL, ModuleTarget.TOOLONLY);
-            addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, ToolModuleConfig.luxCapacitorEnergyConsumptionBase, "FE");
-            addTradeoffProperty(MPSConstants.RED, MPSConstants.RED_HUE, 1.0, "%");
-            addTradeoffProperty(MPSConstants.GREEN, MPSConstants.GREEN_HUE, 1.0, "%");
-            addTradeoffProperty(MPSConstants.BLUE, MPSConstants.BLUE_HUE, 1.0, "%");
-            addTradeoffProperty(MPSConstants.ALPHA, MPSConstants.OPACITY, 1.0, "%");
+            addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, ToolModuleConfig.luxCapacitorEnergyConsumptionBase, "FE");
+            addTradeoffProperty(ModuleProperties.RED, ModuleProperties.RED_HUE, 1.0, "%");
+            addTradeoffProperty(ModuleProperties.GREEN, ModuleProperties.GREEN_HUE, 1.0, "%");
+            addTradeoffProperty(ModuleProperties.BLUE, ModuleProperties.BLUE_HUE, 1.0, "%");
+            addTradeoffProperty(ModuleProperties.ALPHA, ModuleProperties.OPACITY, 1.0, "%");
         }
 
         @Override
@@ -64,9 +65,9 @@ public class LuxCapacitorModule extends AbstractPowerModule {
 
         @Override
         public boolean onPlayerTickInactive(Player player, Level level, ItemStack itemStackIn,  int moduleIndex) {
-            double timer = TagUtils.getModularItemDouble(itemStackIn, MPSConstants.COOLDOWN_TIMER);
+            double timer = TagUtils.getModularItemDouble(itemStackIn, ModuleProperties.COOLDOWN_TIMER);
             if (timer > 0) {
-                TagUtils.setModularItemDouble(itemStackIn, MPSConstants.COOLDOWN_TIMER, timer - 1 > 0 ? timer - 1 : 0);
+                TagUtils.setModularItemDouble(itemStackIn, ModuleProperties.COOLDOWN_TIMER, timer - 1 > 0 ? timer - 1 : 0);
                 return true;
             }
             return false;
@@ -85,15 +86,15 @@ public class LuxCapacitorModule extends AbstractPowerModule {
         @Override
         public InteractionResultHolder<ItemStack> use(ItemStack itemStackIn, Level level, Player playerIn, InteractionHand hand) {
             double energyConsumption = getEnergyUsage();
-            double timer = TagUtils.getModularItemDouble(itemStackIn, MPSConstants.COOLDOWN_TIMER);
+            double timer = TagUtils.getModularItemDouble(itemStackIn, ModuleProperties.COOLDOWN_TIMER);
 
             if (ElectricItemUtils.getPlayerEnergy(playerIn) > energyConsumption && timer == 0) {
                 if (!level.isClientSide) {
-                    TagUtils.setModularItemDouble(itemStackIn, MPSConstants.COOLDOWN_TIMER, 15);
-                    float red = (float) applyPropertyModifiers(MPSConstants.RED_HUE);
-                    float green = (float) applyPropertyModifiers(MPSConstants.GREEN_HUE);
-                    float blue = (float) applyPropertyModifiers(MPSConstants.BLUE_HUE);
-                    float alpha = (float) applyPropertyModifiers(MPSConstants.OPACITY);
+                    TagUtils.setModularItemDouble(itemStackIn, ModuleProperties.COOLDOWN_TIMER, 15);
+                    float red = (float) applyPropertyModifiers(ModuleProperties.RED_HUE);
+                    float green = (float) applyPropertyModifiers(ModuleProperties.GREEN_HUE);
+                    float blue = (float) applyPropertyModifiers(ModuleProperties.BLUE_HUE);
+                    float alpha = (float) applyPropertyModifiers(ModuleProperties.OPACITY);
 
                     Objects.requireNonNull(level.getServer()).execute(()-> {
                         LuxCapacitorEntity luxCapacitor = new LuxCapacitorEntity(level, playerIn, new Color(red, green, blue, alpha));
@@ -116,7 +117,7 @@ public class LuxCapacitorModule extends AbstractPowerModule {
 
         @Override
         public double getEnergyUsage() {
-            return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+            return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
         }
 
         @Override

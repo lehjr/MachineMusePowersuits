@@ -4,6 +4,7 @@ import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.ItemUtils;
@@ -23,20 +24,15 @@ public class AutoFeederModule extends AbstractPowerModule {
     public static class Ticker extends PlayerTickModule {
         public Ticker(ItemStack module) {
             super(module, ModuleCategory.ENVIRONMENTAL, ModuleTarget.HEADONLY);
-            addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.autoFeederModuleEnergyConsumptionBase);
-            addBaseProperty(MPSConstants.AUTO_FEEDER_EFFICIENCY, EnvironmentalModuleConfig.autoFeederModuleEatingEfficiencyBase);
-            addTradeoffProperty(MPSConstants.EFFICIENCY, MPSConstants.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.magnetModuleEnergyConsumptionRadiusMultiplier, "FE");
-            addTradeoffProperty(MPSConstants.EFFICIENCY, MPSConstants.AUTO_FEEDER_EFFICIENCY, EnvironmentalModuleConfig.autoFeederModuleEfficiencyEatingEfficiencyMultiplier);
+            addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.autoFeederModuleEnergyConsumptionBase);
+            addBaseProperty(ModuleProperties.AUTO_FEEDER_EFFICIENCY, EnvironmentalModuleConfig.autoFeederModuleEatingEfficiencyBase);
+            addTradeoffProperty(ModuleProperties.EFFICIENCY, ModuleProperties.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.magnetModuleEnergyConsumptionRadiusMultiplier, "FE");
+            addTradeoffProperty(ModuleProperties.EFFICIENCY, ModuleProperties.AUTO_FEEDER_EFFICIENCY, EnvironmentalModuleConfig.autoFeederModuleEfficiencyEatingEfficiencyMultiplier);
         }
 
         @Override
         public int getTier() {
             return 1;
-        }
-
-        @Override
-        public String getModuleGroup() {
-            return "";
         }
 
         @Override
@@ -49,8 +45,8 @@ public class AutoFeederModule extends AbstractPowerModule {
             float foodLevel = getFoodLevel(getModule());
             float saturationLevel = getSaturationLevel(getModule());
             Inventory inv = player.getInventory();
-            double eatingEnergyConsumption = applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
-            double efficiency = applyPropertyModifiers(MPSConstants.AUTO_FEEDER_EFFICIENCY);
+            double eatingEnergyConsumption = applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
+            double efficiency = applyPropertyModifiers(ModuleProperties.AUTO_FEEDER_EFFICIENCY);
 
             FoodData foodStats = player.getFoodData();
             int foodNeeded = 20 - foodStats.getFoodLevel();
@@ -162,7 +158,7 @@ public class AutoFeederModule extends AbstractPowerModule {
             if(!level.isClientSide()) {
                 IModularItem modularItem = NuminaCapabilities.getModularItem(stack);
                 if (modularItem != null) {
-                    modularItem.setModuleFloat(ItemUtils.getRegistryName(getModule()), MPSConstants.TAG_FOOD, food);
+                    modularItem.setModuleFloat(ItemUtils.getRegistryName(getModule()), ModuleProperties.TAG_FOOD, food);
                 }
             }
         }
@@ -171,17 +167,17 @@ public class AutoFeederModule extends AbstractPowerModule {
             if (!level.isClientSide()) {
                 IModularItem modularItem = NuminaCapabilities.getModularItem(stack);
                 if (modularItem != null) {
-                    modularItem.setModuleFloat(ItemUtils.getRegistryName(getModule()), MPSConstants.TAG_SATURATION, saturation);
+                    modularItem.setModuleFloat(ItemUtils.getRegistryName(getModule()), ModuleProperties.TAG_SATURATION, saturation);
                 }
             }
         }
     }
 
     public static float getFoodLevel(ItemStack stack) {
-        return TagUtils.getModuleFloat(stack, MPSConstants.TAG_FOOD);
+        return TagUtils.getModuleFloat(stack, ModuleProperties.TAG_FOOD);
     }
 
     public static float getSaturationLevel(ItemStack stack) {
-        return TagUtils.getModuleFloat(stack, MPSConstants.TAG_SATURATION);
+        return TagUtils.getModuleFloat(stack, ModuleProperties.TAG_SATURATION);
     }
 }

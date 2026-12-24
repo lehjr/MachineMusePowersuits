@@ -5,7 +5,7 @@ import lehjr.numina.common.capabilities.module.blockbreaking.IBlockBreakingModul
 import lehjr.numina.common.capabilities.module.enhancement.IMiningEnhancementModule;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.render.highlight.IHighlight;
-import lehjr.numina.common.constants.NuminaConstants;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import net.minecraft.core.BlockPos;
@@ -15,9 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -28,10 +26,12 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 public class HarvestEventHandler {
     @SubscribeEvent
@@ -40,25 +40,26 @@ public class HarvestEventHandler {
         BlockState state = event.getTargetBlock();
 
         IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(player.getMainHandItem());
-        if (mci != null) {
-            if (!state.requiresCorrectToolForDrops()) {
+        if (mci == null) {
+            return;
+        }
+
+        if (!state.requiresCorrectToolForDrops()) {
+            event.setCanHarvest(true);
+            return;
+        }
+
+        HitResult rayTraceResult = pick(player, 1.0F);
+        if (!(rayTraceResult instanceof BlockHitResult blockHitResult)) {
+            return;
+        }
+
+        BlockPos pos = blockHitResult.getBlockPos();
+        double playerEnergy = ElectricItemUtils.getPlayerEnergy(player);
+        for (IBlockBreakingModule bbm : getOnlineBlockBreakingModules(mci)) {
+            if (bbm.canHarvestBlock(mci.getModularItemStack(), state, player, pos, playerEnergy)) {
                 event.setCanHarvest(true);
                 return;
-            }
-
-            HitResult rayTraceResult = pick(player, 1F);
-            //            HitResult rayTraceResult = rayTrace(player.level(), player, ClipContext.Fluid.SOURCE_ONLY);
-            if (!(rayTraceResult instanceof BlockHitResult)) {
-                return;
-            }
-            BlockPos pos = ((BlockHitResult) rayTraceResult).getBlockPos();
-            double playerEnergy = ElectricItemUtils.getPlayerEnergy(player);
-            for (int i = 0; i < mci.getSlots(); i++) {
-                IPowerModule pm = mci.getModuleCapability(mci.getStackInSlot(i));
-                if (pm instanceof IBlockBreakingModule bbm && bbm.isModuleOnline() && bbm.canHarvestBlock(mci.getModularItemStack(), state, player, pos, playerEnergy)) {
-                    event.setCanHarvest(true);
-                    return;
-                }
             }
         }
     }
@@ -69,30 +70,97 @@ public class HarvestEventHandler {
         ItemStack tool = player.getMainHandItem();
         IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(tool);
         if (mci != null) {
-            HitResult rayTraceResult = pick(player, 1F);
-            if (rayTraceResult instanceof BlockHitResult blockHitResult) {
-                event.setCanceled(mci.onBlockStartBreak(tool, blockHitResult, player, player.level()));
+            BlockHitResult blockHitResult = resolveBlockHit(player, event.getPos());
+            event.setCanceled(mci.onBlockStartBreak(tool, blockHitResult, player, player.level()));
+        }
+    }
+
+    @SubscribeEvent
+    public static void handleBreakSpeed(PlayerEvent.BreakSpeed event) {
+        Player player = event.getEntity();
+        Level level = player.level();
+        ItemStack tool = player.getInventory().getSelected();
+        IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(tool);
+        if (mci == null) {
+            return;
+        }
+
+        double playerEnergy = ElectricItemUtils.getPlayerEnergy(player);
+        NonNullList<IBlockBreakingModule> modules = getOnlineBlockBreakingModules(mci);
+        BlockState state = event.getState();
+        BlockHitResult blockHitResult = resolveBlockHit(player, event.getPosition().orElse(null));
+        BlockPos pos = blockHitResult.getBlockPos().immutable();
+
+        ItemStack activeModule = mci.getActiveModule();
+        IPowerModule moduleCap = mci.getModuleCapability(activeModule);
+        if (moduleCap instanceof IMiningEnhancementModule me && me.isModuleOnline()) {
+            HashMap<IHighlight.BlockPostionData, Integer> blockPositionsMap = me.getBlockPositions(
+                tool,
+                blockHitResult,
+                player,
+                level,
+                modules,
+                playerEnergy
+            );
+
+            if (!blockPositionsMap.isEmpty()) {
+                List<Double> toolSpeeds = new ArrayList<>();
+                for (Map.Entry<IHighlight.BlockPostionData, Integer> entry : blockPositionsMap.entrySet()) {
+                    IHighlight.BlockPostionData data = entry.getKey();
+                    if (data.canHarvest() && data.bbm() != null) {
+                        toolSpeeds.add(data.bbm().applyPropertyModifiers(ModuleProperties.HARVEST_SPEED));
+                    }
+                }
+
+                double avgToolSpeed = toolSpeeds.stream().mapToDouble(Double::doubleValue).average().orElse(1.0);
+                double enhancementMultiplier = me.applyPropertyModifiers(ModuleProperties.HARVEST_SPEED);
+                event.setNewSpeed((float) (avgToolSpeed * enhancementMultiplier));
+                return;
+            }
+        }
+
+        boolean handled = false;
+        for (IBlockBreakingModule bbm : modules) {
+            if (bbm.canHarvestBlock(tool, state, player, pos, playerEnergy)) {
+                if (event.getNewSpeed() == 0) {
+                    event.setNewSpeed(1);
+                }
+                handled = true;
+                bbm.handleBreakSpeed(event);
+                break;
+            }
+        }
+        if (!handled) {
+            if (state.requiresCorrectToolForDrops()) {
+                event.setNewSpeed(0);
+            } else {
+                event.setNewSpeed(1.0F);
             }
         }
     }
 
-    // copied from vanilla item
-    protected static HitResult rayTrace(LevelAccessor level, Player player, ClipContext.Fluid fluidMode) {
-        float pitch = player.xRotO;
-        float yaw = player.getYRot();
-        Vec3 vec3d = player.getEyePosition(1.0F);
-        float f2 = Mth.cos(-yaw * ((float) Math.PI / 180F) - (float) Math.PI);
-        float f3 = Mth.sin(-yaw * ((float) Math.PI / 180F) - (float) Math.PI);
-        float f4 = -Mth.cos(-pitch * ((float) Math.PI / 180F));
-        float f5 = Mth.sin(-pitch * ((float) Math.PI / 180F));
-        float f6 = f3 * f4;
-        float f7 = f2 * f4;
-        double d0 = player.blockInteractionRange();//.getAttribute(NeoForgeMod.ENTITY_REACH.get()).getValue();
-        Vec3 vec3d1 = vec3d.add((double) f6 * d0, (double) f5 * d0, (double) f7 * d0);
-        return level.clip(new ClipContext(vec3d, vec3d1, ClipContext.Block.OUTLINE, fluidMode, player));
+    private static NonNullList<IBlockBreakingModule> getOnlineBlockBreakingModules(IModeChangingItem mci) {
+        NonNullList<IBlockBreakingModule> modules = NonNullList.create();
+        IntStream.range(0, mci.getSlots()).forEach(i -> {
+            IPowerModule pm = mci.getModuleCapability(mci.getStackInSlot(i));
+            if (pm instanceof IBlockBreakingModule bbm && bbm.isModuleOnline()) {
+                modules.add(bbm);
+            }
+        });
+        return modules;
     }
 
-    // Adapted from Minecraft's level renderer so that the highlighted block display matches what's actually being harvested
+    private static BlockHitResult resolveBlockHit(Player player, @Nullable BlockPos fallbackPos) {
+        HitResult rayTraceResult = pick(player, 1.0F);
+        if (rayTraceResult instanceof BlockHitResult hit && (fallbackPos == null || hit.getBlockPos().equals(fallbackPos))) {
+            return hit;
+        }
+        BlockPos pos = fallbackPos != null ? fallbackPos : BlockPos.containing(player.getEyePosition(1.0F).add(player.getViewVector(1.0F).scale(player.blockInteractionRange())));
+        Vec3 look = player.getViewVector(1.0F);
+        Direction face = Direction.getNearest(look.x, look.y, look.z).getOpposite();
+        return new BlockHitResult(Vec3.atCenterOf(pos), face, pos, false);
+    }
+
     private static HitResult pick(Player player, float partialTick) {
         double blockInteractionRange = player.blockInteractionRange();
         double entityInteractionRange = player.entityInteractionRange();
@@ -109,131 +177,27 @@ public class HarvestEventHandler {
 
         Vec3 vec31 = player.getViewVector(partialTick);
         Vec3 vec32 = eyePosition.add(vec31.x * max, vec31.y * max, vec31.z * max);
-        float f = 1.0F;
         AABB aabb = player.getBoundingBox().expandTowards(vec31.scale(max)).inflate(1.0, 1.0, 1.0);
         EntityHitResult entityhitresult = ProjectileUtil.getEntityHitResult(
-            player, eyePosition, vec32, aabb, p_234237_ -> !p_234237_.isSpectator() && p_234237_.isPickable(), maxSquared
+            player,
+            eyePosition,
+            vec32,
+            aabb,
+            entity -> !entity.isSpectator() && entity.isPickable(),
+            maxSquared
         );
-        return entityhitresult != null && entityhitresult.getLocation().distanceToSqr(eyePosition) < distanceToEyeSqr
-            ? filterHitResult(entityhitresult, eyePosition, entityInteractionRange)
-            : filterHitResult(hitresult, eyePosition, blockInteractionRange);
+        if (entityhitresult != null && entityhitresult.getLocation().distanceToSqr(eyePosition) - distanceToEyeSqr <= 0) {
+            return filterHitResult(entityhitresult, eyePosition, entityInteractionRange);
+        }
+        return filterHitResult(hitresult, eyePosition, blockInteractionRange);
     }
 
-    private static HitResult filterHitResult(HitResult pHitResult, Vec3 pPos, double blockInteractionRange) {
-        Vec3 vec3 = pHitResult.getLocation();
-        if (!vec3.closerThan(pPos, blockInteractionRange)) {
-            Vec3 vec31 = pHitResult.getLocation();
-            Direction direction = Direction.getNearest(vec31.x - pPos.x, vec31.y - pPos.y, vec31.z - pPos.z);
-            return BlockHitResult.miss(vec31, direction, BlockPos.containing(vec31));
-        } else {
-            return pHitResult;
+    private static HitResult filterHitResult(HitResult hitResult, Vec3 pos, double interactionRange) {
+        Vec3 loc = hitResult.getLocation();
+        if (!loc.closerThan(pos, interactionRange)) {
+            Direction direction = Direction.getNearest(loc.x - pos.x, loc.y - pos.y, loc.z - pos.z);
+            return BlockHitResult.miss(loc, direction, BlockPos.containing(loc));
         }
-    }
-
-    /**
-     * checks if a mining enhancement module is being used and does a speed adjustment based on a rough average for each
-     * if no mining enhancement is used, then the speed adjustment falls back on the module that will break the block
-     * <p>
-     * TODO: overclock for mining enhancements?
-     *
-     * @param event
-     */
-    @SubscribeEvent
-    public static void handleBreakSpeed(PlayerEvent.BreakSpeed event) {
-        // Note: here we can actually get the position if needed. we can't easily om the harvest check.
-        Player player = event.getEntity();
-        Level level = player.level();
-        ItemStack tool = player.getInventory().getSelected();
-        IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(tool);
-        double playerEnergy = ElectricItemUtils.getPlayerEnergy(player);
-        NonNullList<IBlockBreakingModule> modules = NonNullList.create();
-        float newSpeed = event.getNewSpeed();
-
-        if (mci != null) {
-            HitResult rayTraceResult = rayTrace(level, player, ClipContext.Fluid.SOURCE_ONLY);
-            if (rayTraceResult instanceof BlockHitResult blockHitResult) {
-                BlockState state = event.getState();
-                BlockPos pos = event.getPosition().orElse(blockHitResult.getBlockPos()).immutable();
-
-                // Reuse this list instead of making a new one
-                for (int i = 0; i < mci.getSlots(); i++) {
-                    IPowerModule pm = mci.getModuleCapability(mci.getStackInSlot(i));
-                    if (pm instanceof IBlockBreakingModule bbm && bbm.isModuleOnline()) {
-                        modules.add(bbm);
-                    }
-                }
-
-                // If using a MingingEnhancement, account for multiple block breaking at once
-                ItemStack module = mci.getActiveModule();
-
-                IPowerModule moduleCap = mci.getModuleCapability(module);
-                if (moduleCap instanceof IMiningEnhancementModule me && me.isModuleOnline()) {
-                    HashMap<IHighlight.BlockPostionData, Integer> blockPositionsMap = me.getBlockPositions(tool,
-                        blockHitResult,
-                        player,
-                        player.level(),
-                        modules,
-                        playerEnergy
-                    );
-
-                    if(!blockPositionsMap.isEmpty()) {
-                        double overclock = me.applyPropertyModifiers(NuminaConstants.HARVEST_SPEED);
-                        Map<IBlockBreakingModule, List<BlockPos>> speedMap = new HashMap<>();
-                        List<Double> correctedSpeeds = new ArrayList<>();
-
-                        for (Map.Entry<IHighlight.BlockPostionData, Integer> entry : blockPositionsMap.entrySet()) {
-                            IHighlight.BlockPostionData blockPostionData = entry.getKey();
-                            int harvestLevel = entry.getValue();
-                            if (blockPostionData.bbm() != null) {
-                                if (blockPostionData.canHarvest()) {
-                                    double harvestSpeed = blockPostionData.bbm().applyPropertyModifiers(NuminaConstants.HARVEST_SPEED);
-                                    if (harvestLevel == 2) {
-                                        harvestSpeed = harvestLevel * overclock;
-                                    }
-                                    correctedSpeeds.add(harvestSpeed);
-                                    List<BlockPos> tmpList = speedMap.getOrDefault(blockPostionData.bbm(), new ArrayList<>());
-                                    tmpList.add(blockPostionData.pos());
-                                    speedMap.put(blockPostionData.bbm(), tmpList);
-                                }
-                            }
-                        }
-
-                        double finalSpeed = (correctedSpeeds.stream().mapToDouble(Double::doubleValue).average().orElse(1.0) * 1.2); // slight boost
-
-                        // Speed not changed yet, just debugging to see what new values look like
-//                        NuminaLogger.logDebug(
-//                            "event old speed: " + event.getOriginalSpeed() + ", newSpeed: " + event.getNewSpeed() + ", speed to set: " + finalSpeed
-//                                + ", finalSpeeds: " + correctedSpeeds);
-//                        NuminaLogger.logDebug("mining enhancement speed adjustment: " + moduleCap.applyPropertyModifiers(NuminaConstants.HARVEST_SPEED));
-                        //                        event.setNewSpeed((float) finalSpeed);
-                        // Fixme testing
-                        event.setNewSpeed((float) (finalSpeed * moduleCap.applyPropertyModifiers(NuminaConstants.HARVEST_SPEED)));
-                        return;
-                    }
-                }
-
-                boolean handled = false;
-
-                // FIME: Pickaxe setting speed way too high
-                for (IBlockBreakingModule bbm : modules) {
-                    // should require this check?
-                    if (bbm.canHarvestBlock(tool, state, player, pos, playerEnergy)) {
-                        if (event.getNewSpeed() == 0) {
-                            event.setNewSpeed(1);
-                        }
-                        handled = true;
-                        bbm.handleBreakSpeed(event);
-                        break;
-                    }
-                }
-                if (!handled) {
-                    if (state.requiresCorrectToolForDrops()) {
-                        event.setNewSpeed(0);
-                    } else {
-                        event.setNewSpeed(1.0F);
-                    }
-                }
-            }
-        }
+        return hitResult;
     }
 }

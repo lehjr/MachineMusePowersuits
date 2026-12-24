@@ -10,7 +10,6 @@ import lehjr.numina.client.gui.geometry.SwirlyMuseCircle;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
-import lehjr.numina.common.utils.IconUtils;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -177,7 +176,7 @@ public class ModuleSelectionFrame extends ScrollableFrame {
         if (selectedModule != null) {
             MusePoint2D pos = selectedModule.center();
             if (pos.y() > this.currentScrollPixels + top() + 4 && pos.y() < this.currentScrollPixels + top() + height() - 4) {
-                IconUtils.drawCircleAround(circle, gfx.pose(), pos.x(), pos.y(), 10, 100);
+                circle.draw(gfx, 10, pos.x(), pos.y(), 100);
             }
         }
     }
@@ -199,7 +198,6 @@ public class ModuleSelectionFrame extends ScrollableFrame {
         }
         return null;
     }
-
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double dWheel) {
         boolean retVal = super.mouseScrolled(mouseX, mouseY, dWheel);
@@ -262,7 +260,7 @@ public class ModuleSelectionFrame extends ScrollableFrame {
     @Override
     public List<Component> getToolTip(int x, int y) {
         if (containsPoint(x, y)) {
-            y += (int)currentScrollPixels;
+            y += currentScrollPixels;
             if (!categories.isEmpty()) {
                 for (ModuleSelectionSubFrame category : categories.values()) {
                     List<Component> tooltip = category.getToolTip(x, y);
@@ -277,6 +275,7 @@ public class ModuleSelectionFrame extends ScrollableFrame {
 
     /**
      * Sets code to be executed when a new item is selected
+     * @param doThisIn
      */
     OnSelectNewModule doThis;
     public void setDoOnNewSelect(OnSelectNewModule doThisIn) {
@@ -288,7 +287,6 @@ public class ModuleSelectionFrame extends ScrollableFrame {
      */
     void onSelected() {
         if(this.doThis != null) {
-//            NuminaLogger.logDebug("onSelected running");
             this.doThis.onSelected(this);
         }
     }

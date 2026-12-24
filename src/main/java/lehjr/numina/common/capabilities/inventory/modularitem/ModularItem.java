@@ -6,7 +6,7 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.thruster.IThruster;
 import lehjr.numina.common.capabilities.module.tickable.IPlayerTickModule;
 import lehjr.numina.common.capabilities.module.toggleable.IToggleableModule;
-import lehjr.numina.common.constants.NuminaConstants;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.TagUtils;
 import net.minecraft.core.component.DataComponents;
@@ -25,6 +25,7 @@ import net.neoforged.neoforge.items.ComponentItemHandler;
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 public class ModularItem extends ComponentItemHandler implements IModularItem {
     final boolean isTool;
@@ -63,43 +64,36 @@ public class ModularItem extends ComponentItemHandler implements IModularItem {
     }
 
     @Override
-    public boolean isModuleValid (IPowerModule pm) {
-        // follow tier requirements
-        if(pm.isAllowed() && pm.getTier() <= getTier()) {
-            // check module target against item stack type
+    public boolean isModuleValid(IPowerModule pm) {
+        if (pm.isAllowed() && pm.getTier() <= getTier()) {
             switch (pm.getTarget()) {
-                case ALLITEMS-> {
-                    return true;
-                }
-                case TOOLONLY-> {
-                    return isTool();
-                }
-                // this was meant for a shield but never quite got there
-                case HANDHELD -> {
-                    return isHandHeld();
-                }
-                case ARMORONLY-> {
-                    return getModularItemStack().getItem() instanceof ArmorItem;
-                }
-                case HEADONLY-> {
-                    return getModularItemStack().getItem() instanceof ArmorItem
-                        && ItemUtils.getEquipmentSlotForItem(getModularItemStack()) == EquipmentSlot.HEAD;
-                }
-                case TORSOONLY-> {
-                    return getModularItemStack().getItem() instanceof ArmorItem
-                        && ItemUtils.getEquipmentSlotForItem(getModularItemStack()) == EquipmentSlot.CHEST;
-                }
-                case LEGSONLY-> {
-                    return getModularItemStack().getItem() instanceof ArmorItem
-                        && ItemUtils.getEquipmentSlotForItem(getModularItemStack()) == EquipmentSlot.LEGS;
-                }
-                case FEETONLY-> {
-                    return getModularItemStack().getItem() instanceof ArmorItem
-                        && ItemUtils.getEquipmentSlotForItem(getModularItemStack()) == EquipmentSlot.FEET;
-                }
-                default-> {
-                    return false;
-                }
+            case ALLITEMS -> {
+                return true;
+            }
+            case TOOLONLY -> {
+                return isTool();
+            }
+            case HANDHELD -> {
+                return isHandHeld();
+            }
+            case ARMORONLY -> {
+                return getModularItemStack().getItem() instanceof ArmorItem;
+            }
+            case HEADONLY -> {
+                return getModularItemStack().getItem() instanceof ArmorItem && ItemUtils.getEquipmentSlotForItem(getModularItemStack()) == EquipmentSlot.HEAD;
+            }
+            case TORSOONLY -> {
+                return getModularItemStack().getItem() instanceof ArmorItem && ItemUtils.getEquipmentSlotForItem(getModularItemStack()) == EquipmentSlot.CHEST;
+            }
+            case LEGSONLY -> {
+                return getModularItemStack().getItem() instanceof ArmorItem && ItemUtils.getEquipmentSlotForItem(getModularItemStack()) == EquipmentSlot.LEGS;
+            }
+            case FEETONLY -> {
+                return getModularItemStack().getItem() instanceof ArmorItem && ItemUtils.getEquipmentSlotForItem(getModularItemStack()) == EquipmentSlot.FEET;
+            }
+            default -> {
+                return false;
+            }
             }
         }
         return false;
@@ -107,124 +101,95 @@ public class ModularItem extends ComponentItemHandler implements IModularItem {
 
     @Override
     public boolean isModuleValid(ItemStack module) {
-        // filter out empty or damaged items
         if (module.isEmpty() || module.isDamaged()) {
             return false;
         }
-
         IPowerModule cap = getModuleCapability(module);
-        if (cap == null) {
-            return false;
-        }
-        return isModuleValid(cap);
+        return cap != null && isModuleValid(cap);
     }
 
-    /**
-     * Returns a range of slots (partition) for a given module category, or null if there is none
-     * @param category
-     * @return
-     */
     @Nullable
     @Override
     public Pair<Integer, Integer> getRangeForCategory(ModuleCategory category) {
-        RangedRecord rarangedRecord = getRangedWrappers().get(category);
-        if (rarangedRecord != null){
-            return rarangedRecord.toPair();
-        }
-        return null;
+        RangedRecord rangedRecord = getRangedWrappers().get(category);
+        return rangedRecord != null ? rangedRecord.toPair() : null;
     }
 
     @Override
     public int getStackLimit(final int slot, final ItemStack module) {
-        // allow empty slots, else empty slots will crash on opening container
         if (module.isEmpty()) {
             return 1;
         }
 
-//        NuminaLogger.logDebug("checking stack limit 1");
-
         if (isModuleValid(module)) {
-            //  Check if the module is already in this slot instead of just blindly
-            // checking if module is already installed somewhere. This is because this method will be called
-            // on loading to check if the module is valid for the given slot.
             int isInstalled = findInstalledModule(module);
             if (isSlotValid(isInstalled) && isInstalled != slot) {
-//                NuminaLogger.logDebug("module already installed in slot: " + isInstalled);
                 return 0;
             }
 
-            // get the module category... CATEGORY_NONE) is actually just a fallback
             IPowerModule pm = getModuleCapability(module);
             ModuleCategory category = pm == null ? ModuleCategory.NONE : pm.getCategory();
 
-            // Specfic module type for limited modules
             RangedRecord wrapper = getRangedWrappers().get(category);
-//            NuminaLogger.logDebug("wrapper: " + wrapper);
-            // fallback on generic type if null
             if (wrapper == null) {
                 wrapper = getRangedWrappers().get(ModuleCategory.NONE);
             }
 
-            // Note, not using the actual wrapper mechanics, just slot ranges
             if (wrapper != null && wrapper.containsSlot(slot)) {
                 if (getStackInSlot(slot).is(module.getItem())) {
                     return 1;
                 }
-                return getStackInSlot(slot).isEmpty() ? 1: 0;
+                return getStackInSlot(slot).isEmpty() ? 1 : 0;
             }
-//            NuminaLogger.logDebug("checking stack limit 2");
         }
         return 0;
     }
 
-    /**
-     * An alternative to isItemValid since the requirements are different WILL cause issues
-     * @param slot
-     * @param module
-     * @return
-     */
     @Override
     public boolean isModuleValidForPlacement(int slot, ItemStack module) {
-        if (!isModuleValid(module)) {
-            IPowerModule cap = getModuleCapability(module);
-            if (cap == null) {
-//                NuminaLogger.logDebug("no capability for module");
-                return false;
-            }
-        }
-//        NuminaLogger.logDebug("==================================================================");
-//        NuminaLogger.logDebug("isValidForPlacement: <slot, module: <" + slot +", " +module +">"  );
-//        NuminaLogger.logDebug("isSlotEmpty: " + getStackInSlot(slot).isEmpty());
-//        NuminaLogger.logDebug("slotLimit: " + getStackLimit(slot, module));
-//        NuminaLogger.logDebug("isItemValid: " + isItemValid(slot, module));
-//        NuminaLogger.logDebug("------------------------------------------------------------------");
         return getStackInSlot(slot).isEmpty() && getStackLimit(slot, module) != 0 && isItemValid(slot, module);
     }
 
     @Override
     public boolean isModuleOnline(int slot) {
-        if(isSlotValid(slot)) {
-            return isModuleOnline(getStackInSlot(slot));
-        }
-        return false;
+        return isSlotValid(slot) && isModuleOnline(getStackInSlot(slot));
     }
 
     @Override
     public boolean isModuleOnline(ResourceLocation moduleName) {
         int slot = findInstalledModule(moduleName);
-        if (isSlotValid(slot)) {
-            return isModuleOnline(getStackInSlot(slot));
-        }
-        return false;
+        return isSlotValid(slot) && isModuleOnline(getStackInSlot(slot));
     }
 
     @Override
     public boolean isModuleOnline(ItemStack module) {
         IPowerModule pm = getModuleCapability(module);
-        if(pm != null) {
-            return pm.isModuleOnline() && pm.isAllowed();
+        return pm != null && pm.isModuleOnline() && pm.isAllowed();
+    }
+
+    @Override
+    public int findInstalledModuleByGroup(String moduleGroup) {
+        if (moduleGroup != null && !moduleGroup.isEmpty()) {
+            for (int i : IntStream.range(0, getSlots()).toArray()) {
+                IPowerModule pm = getModuleCapability(getStackInSlot(i));
+                if (pm != null && pm.isGroup(moduleGroup)) {
+                    return i;
+                }
+            }
         }
-        return false;
+        return -1;
+    }
+
+    @Override
+    public boolean isModuleGroupOnline(String moduleGroup) {
+        int slot = findInstalledModuleByGroup(moduleGroup);
+        return isSlotValid(slot) && isModuleOnline(getStackInSlot(slot));
+    }
+
+    @Override
+    public void toggleModuleByGroup(String moduleGroup, boolean online) {
+        int slot = findInstalledModuleByGroup(moduleGroup);
+        toggleModule(online, slot);
     }
 
     @Override
@@ -232,7 +197,7 @@ public class ModularItem extends ComponentItemHandler implements IModularItem {
         int i = findInstalledModule(moduleName);
         if (isSlotValid(i)) {
             ItemStack module = getStackInSlot(i);
-            if(isModuleOnline(module)) {
+            if (isModuleOnline(module)) {
                 return module;
             }
         }
@@ -240,21 +205,23 @@ public class ModularItem extends ComponentItemHandler implements IModularItem {
     }
 
     @Override
-    public void toggleModule(boolean online, int moduleIndex) {
+    public boolean toggleModule(boolean online, int moduleIndex) {
         if (isSlotValid(moduleIndex)) {
             ItemStack module = getStackInSlot(moduleIndex);
             IPowerModule pm = getModuleCapability(module);
-            if (pm instanceof IToggleableModule tm) {
+            if (pm instanceof IToggleableModule tm && tm.isModuleOnline() != online) {
                 ItemStack newModule = tm.toggleModule(online);
                 updateModuleInSlot(moduleIndex, newModule);
+                return true;
             }
         }
+        return false;
     }
 
     @Override
-    public void toggleModule(ResourceLocation moduleName, boolean online) {
+    public boolean toggleModule(ResourceLocation moduleName, boolean online) {
         int slot = findInstalledModule(moduleName);
-        toggleModule(online, slot);
+        return toggleModule(online, slot);
     }
 
     @Override
@@ -272,12 +239,12 @@ public class ModularItem extends ComponentItemHandler implements IModularItem {
 
     @Override
     public boolean setModuleDouble(int index, String key, double value) {
-        if(isSlotValid(index)) {
+        if (isSlotValid(index)) {
             ItemStack module = getStackInSlot(index);
             IPowerModule pm = getModuleCapability(module);
             if (pm != null) {
                 double testValue = TagUtils.getModuleDouble(module, key);
-                if(value != testValue) {
+                if (Double.compare(value, testValue) != 0) {
                     ItemStack newModule = TagUtils.setModuleDouble(module, key, value);
                     updateModuleInSlot(index, newModule);
                     return true;
@@ -287,14 +254,6 @@ public class ModularItem extends ComponentItemHandler implements IModularItem {
         return false;
     }
 
-    /**
-     * TODO: WIP!! Still assessing what changes actually need to be made for things to work
-     *
-     * @param moduleName
-     * @param key
-     * @param value
-     * @return
-     */
     @Override
     public boolean setModuleDouble(ResourceLocation moduleName, String key, double value) {
         return setModuleDouble(findInstalledModule(moduleName), key, value);
@@ -302,10 +261,12 @@ public class ModularItem extends ComponentItemHandler implements IModularItem {
 
     @Override
     public double getModuleDouble(int index, String key) {
-        ItemStack module = getStackInSlot(index);
-        IPowerModule pm = getModuleCapability(module);
-        if (pm != null) {
-            return TagUtils.getModuleDouble(module, key);
+        if (isSlotValid(index)) {
+            ItemStack module = getStackInSlot(index);
+            IPowerModule pm = getModuleCapability(module);
+            if (pm != null) {
+                return TagUtils.getModuleDouble(module, key);
+            }
         }
         return 0;
     }
@@ -316,26 +277,52 @@ public class ModularItem extends ComponentItemHandler implements IModularItem {
     }
 
     @Override
-    public void setModuleFloat(ResourceLocation moduleName, String key, float value) {
-        int i = findInstalledModule(moduleName);
-        if(isSlotValid(i)) {
-            ItemStack module = getStackInSlot(i);
+    public boolean setModuleFloat(int index, String key, float value) {
+        if (isSlotValid(index)) {
+            ItemStack module = getStackInSlot(index);
             IPowerModule pm = getModuleCapability(module);
             if (pm != null) {
-                ItemStack newModule = TagUtils.setModuleFloat(module, key, value);
-                updateModuleInSlot(i, newModule);
+                float testValue = TagUtils.getModuleFloat(module, key);
+                if (Float.compare(value, testValue) != 0) {
+                    ItemStack newModule = TagUtils.setModuleFloat(module, key, value);
+                    updateModuleInSlot(index, newModule);
+                    return true;
+                }
             }
         }
+        return false;
+    }
+
+    @Override
+    public void setModuleFloat(ResourceLocation moduleName, String key, float value) {
+        setModuleFloat(findInstalledModule(moduleName), key, value);
+    }
+
+    @Override
+    public float getModuleFloat(int index, String key) {
+        if (isSlotValid(index)) {
+            ItemStack module = getStackInSlot(index);
+            IPowerModule pm = getModuleCapability(module);
+            if (pm != null) {
+                return TagUtils.getModuleFloat(module, key);
+            }
+        }
+        return 0.0F;
+    }
+
+    @Override
+    public float getModuleFloat(ResourceLocation moduleName, String key) {
+        return getModuleFloat(findInstalledModule(moduleName), key);
     }
 
     @Override
     public void setModuleBlockState(ResourceLocation moduleName, BlockState state) {
         int i = findInstalledModule(moduleName);
-        if(isSlotValid(i)) {
+        if (isSlotValid(i)) {
             ItemStack module = getStackInSlot(i);
             IPowerModule pm = getModuleCapability(module);
             if (pm != null) {
-                ItemStack newModule = TagUtils.setModuleBlockState(module,state);
+                ItemStack newModule = TagUtils.setModuleBlockState(module, state);
                 updateModuleInSlot(i, newModule);
             }
         }
@@ -344,7 +331,7 @@ public class ModularItem extends ComponentItemHandler implements IModularItem {
     @Override
     public void setModuleString(ResourceLocation moduleName, String key, String value) {
         int i = findInstalledModule(moduleName);
-        if(isSlotValid(i)) {
+        if (isSlotValid(i)) {
             ItemStack module = getStackInSlot(i);
             IPowerModule pm = getModuleCapability(module);
             if (pm != null) {
@@ -369,31 +356,21 @@ public class ModularItem extends ComponentItemHandler implements IModularItem {
         return findInstalledModule(item) > -1;
     }
 
-    /**
-     * returns the module capability only if the module is present and online
-     * @param moduleName
-     * @return
-     */
     @Nullable
     @Override
     public IPowerModule getModuleCapabilityOnlineOrNull(ResourceLocation moduleName) {
         IPowerModule pm = getModuleCapability(moduleName);
-        if(pm != null && pm.isModuleOnline()) {
+        if (pm != null && pm.isModuleOnline()) {
             return pm;
         }
         return null;
     }
 
-    /**
-     * returns the module capability if the module is present even if offline
-     * @param moduleName
-     * @return
-     */
     @Nullable
     @Override
-    public  IPowerModule getModuleCapability(ResourceLocation moduleName) {
+    public IPowerModule getModuleCapability(ResourceLocation moduleName) {
         int slot = findInstalledModule(moduleName);
-        if(isSlotValid(slot)) {
+        if (isSlotValid(slot)) {
             IPowerModule pm = getModuleCapability(getStackInSlot(slot));
             if (pm != null && pm.isAllowed()) {
                 return pm;
@@ -404,9 +381,9 @@ public class ModularItem extends ComponentItemHandler implements IModularItem {
 
     @Override
     public int findInstalledModule(Item item) {
-        if(item != Items.AIR) {
-            for (int i = 0; i < getSlots(); i++) {
-                if(getStackInSlot(i).is(item)) {
+        if (item != Items.AIR) {
+            for (int i : IntStream.range(0, getSlots()).toArray()) {
+                if (getStackInSlot(i).is(item)) {
                     return i;
                 }
             }
@@ -419,35 +396,36 @@ public class ModularItem extends ComponentItemHandler implements IModularItem {
         return findInstalledModule(module.getItem());
     }
 
-
     @Override
     public int findInstalledModule(ResourceLocation registryName) {
         return findInstalledModule(BuiltInRegistries.ITEM.get(registryName));
     }
 
     @Override
-    public void tick(Player player, Level level, ItemStack host) {
-        for (int i = 0; i < getSlots(); i++) {
+    public boolean tick(Player player, Level level, ItemStack host) {
+        boolean updated = false;
+        for (int i : IntStream.range(0, getSlots()).toArray()) {
             IPowerModule pm = getModuleCapability(getStackInSlot(i));
-            if(pm instanceof IPlayerTickModule ticker) {
-                if(ticker.isAllowed() && ticker.isModuleOnline()) {
-                    if(ticker.onPlayerTickActive(player, level, this.getModularItemStack(), i)) {
+            if (pm instanceof IPlayerTickModule ticker) {
+                if (ticker.isAllowed() && ticker.isModuleOnline()) {
+                    if (ticker.onPlayerTickActive(player, level, this.getModularItemStack(), i)) {
                         updateModuleInSlot(i, ticker.getModule());
+                        updated = true;
                     }
                 } else {
-                    if(ticker.onPlayerTickInactive(player, level, this.getModularItemStack(), i)) {
+                    if (ticker.onPlayerTickInactive(player, level, this.getModularItemStack(), i)) {
                         updateModuleInSlot(i, ticker.getModule());
+                        updated = true;
                     }
                 }
             }
-
-            if(pm instanceof IThruster thruster && !pm.isModuleOnline()) {
+            if (pm instanceof IThruster thruster && !pm.isModuleOnline()) {
                 thruster.stopSound(player, level);
             }
         }
+        return updated;
     }
 
-    // call server side only
     @Override
     public void updateModuleInSlot(int slot, ItemStack module) {
         this.updateContents(getContents(), module, slot);
@@ -456,10 +434,10 @@ public class ModularItem extends ComponentItemHandler implements IModularItem {
     @Override
     public double getMovementResistance() {
         double movementResistance = 0;
-        for(int i = 0; i < getSlots(); i++) {
+        for (int i : IntStream.range(0, getSlots()).toArray()) {
             IPowerModule pm = getModuleCapability(getStackInSlot(i));
-            if(pm != null && pm.isAllowed() && pm.isModuleOnline()) {
-                movementResistance += pm.applyPropertyModifiers(NuminaConstants.MOVEMENT_RESISTANCE);
+            if (pm != null && pm.isAllowed() && pm.isModuleOnline()) {
+                movementResistance += pm.applyPropertyModifiers(ModuleProperties.MOVEMENT_RESISTANCE);
             }
         }
         return movementResistance;

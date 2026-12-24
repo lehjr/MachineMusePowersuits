@@ -4,8 +4,6 @@ import lehjr.numina.client.gui.frame.IGuiFrame;
 import lehjr.numina.client.gui.geometry.IRect;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.common.container.slot.IHideableSlot;
-import lehjr.numina.common.container.slot.IIConProvider;
-import lehjr.numina.common.math.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -53,22 +51,8 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
             if (slot.isActive()) {
                 super.renderSlot(gfx, slot);
             }
-//            else {
-//                NuminaLogger.logDebug("index: "+ menu.slots.indexOf(slot));
-//            }
         } else {
             super.renderSlot(gfx, slot);
-
-
-//            NuminaLogger.logDebug("index: "+ menu.slots.indexOf(slot) +", class: " + slot.getClass());
-        }
-
-        if (slot instanceof IIConProvider && slot.getItem().isEmpty() && slot.isActive() ) {
-//            NuminaLogger.logDebug("rendering");
-            gfx.pose().pushPose();
-            gfx.pose().translate(0,0,100);
-            ((IIConProvider) slot).drawIconAt(gfx.pose(), slot.x, slot.y, Color.WHITE);
-            gfx.pose().popPose();
         }
     }
 
@@ -76,11 +60,8 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
     public void init() {
         super.init();
         frames.clear();
-//        minecraft.keyboardHandler.m_90926_(true);
         creationTime = System.currentTimeMillis();
     }
-
-
 
     /**
      * Adds a frame to this gui's draw list.
@@ -170,9 +151,9 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
 
     // FIXME: Temporary method for rendering tooltips for slots until I fix the GUI's using workarounds, or until I forget
     public void superRenderTooltip(GuiGraphics gfx, int mouseX, int mouseY) {
-            if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-                ItemStack itemstack = this.hoveredSlot.getItem();
-                gfx.renderTooltip(this.font, this.getTooltipFromContainerItem(itemstack), itemstack.getTooltipImage(), itemstack, mouseX, mouseY);
+        if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
+            ItemStack itemstack = this.hoveredSlot.getItem();
+            gfx.renderTooltip(this.font, this.getTooltipFromContainerItem(itemstack), itemstack.getTooltipImage(), itemstack, mouseX, mouseY);
 
         }
     }
@@ -188,62 +169,8 @@ public class ExtendedContainerScreen<T extends AbstractContainerMenu> extends Ab
         return null;
     }
 
-    public void setXSize(int xSize) {
-        this.imageWidth = xSize;
-        this.leftPos = (this.width - getXSize()) / 2;
-    }
-
-    public void setYSize(int ySize) {
-        this.imageHeight = ySize;
-        this.topPos = (this.height - getYSize()) / 2;
-    }
-
     public MusePoint2D center() {
         return new MusePoint2D(getGuiLeft(), getGuiTop()).plus(getXSize() * 0.5, getYSize() * 0.5);
-    }
-
-    /**
-     * Returns absolute screen coordinates (int 0 to width) from a relative
-     * coordinate (float -1.0F to +1.0F)
-     *
-     * @param relx Relative X coordinate
-     * @return Absolute X coordinate
-     */
-    public int absX(double relx) {
-        int absx = (int) ((relx + 1) * getXSize() / 2);
-        int xpadding = (width - getXSize()) / 2;
-        return absx + xpadding;
-    }
-
-    /**
-     * Returns relative coordinate (float -1.0F to +1.0F) from absolute
-     * coordinates (int 0 to width)
-     */
-    public int relX(double absx) {
-        int padding = (width - getXSize()) / 2;
-        return (int) ((absx - padding) * 2 / getXSize() - 1);
-    }
-
-    /**
-     * Returns absolute screen coordinates (int 0 to width) from a relative
-     * coordinate (float -1.0F to +1.0F)
-     *
-     * @param rely Relative Y coordinate
-     * @return Absolute Y coordinate
-     */
-    public int absY(double rely) {
-        int absy = (int) ((rely + 1) * getYSize() / 2);
-        int ypadding = (height - getYSize()) / 2;
-        return absy + ypadding;
-    }
-
-    /**
-     * Returns relative coordinate (float -1.0F to +1.0F) from absolute
-     * coordinates (int 0 to width)
-     */
-    public int relY(float absy) {
-        int padding = (height - getYSize()) / 2;
-        return (int) ((absy - padding) * 2 / getYSize() - 1);
     }
 
     @Override

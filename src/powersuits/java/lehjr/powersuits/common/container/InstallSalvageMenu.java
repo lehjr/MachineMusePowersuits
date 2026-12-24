@@ -96,16 +96,8 @@ public class InstallSalvageMenu extends AbstractContainerMenu {
             if (MathUtils.isIntInRange(cap.getRangeForCategory(ModuleCategory.ARMOR), modularItemInvIndex)) {
                 // OFFHAND
                 addSlot(new EquipmentIconSlotItemHandler(cap, parentSlot, modularItemInvIndex, 178 + innercol * 18, 14 + innerrow * 18, EquipmentSlot.OFFHAND) {
-                    @OnlyIn(Dist.CLIENT)
-                    @Override
-                    public void drawIconAt(PoseStack matrixStack, double posX, double posY, Color color) {
-
-                    }
-
-                    @Override
+                         @Override
                     public boolean mayPlace(ItemStack stack) {
-//                        NuminaLogger.logDebug("may place <" + stack +"> " + cap.isModuleValidForPlacement(finalModularItemInvIndex, stack));
-
                         return cap.isModuleValidForPlacement(finalModularItemInvIndex, stack);
                     }
                 });

@@ -47,13 +47,11 @@ public class MPSConfigurations {
         // Armor
         registerCommon(modContainer, ArmorModuleConfig.ARMOR_MODULE_CONFIG_SPEC, "common/items/modules/armor.toml");
 
-        // Cosmetic
-        registerCommon(modContainer, CosmeticModuleConfig.COSMETIC_MODULE_CONFIG_SPEC, "common/items/modules/cosmetic.toml");
-        // Energy Generation
-        // TODO!!
-
         // Tool - Axe
         registerCommon(modContainer, AxeModuleConfig.MPS_AXE_MODULE_SPEC, "common/items/modules/tool_axe.toml");
+
+        // Cosmetic
+        registerCommon(modContainer, CosmeticModuleConfig.COSMETIC_MODULE_CONFIG_SPEC, "common/items/modules/cosmetic.toml");
 
         // Energy Generation
         registerCommon(modContainer, EnergyGenerationModuleConfig.MPS_GENERATOR_MODULE_SPEC, "common/items/modules/energy_generation.toml");
@@ -75,14 +73,19 @@ public class MPSConfigurations {
 
         // Movement
         registerCommon(modContainer, MovementModuleConfig.MPS_MOVEMENGT_MODULE_SPEC, "common/items/modules/movement.toml");
+
         // Tool - Pickaxe
         registerCommon(modContainer, PickaxeModuleConfig.MPS_PICKAXE_MODULE_SPEC, "common/items/modules/tool_pickaxe.toml");
+
         // Tool - Shovel
         registerCommon(modContainer, ShovelModuleConfig.MPS_SHOVEL_MODULE_SPEC, "common/items/modules/tool_shovels.toml");
+
         // Tool -Misc
         registerCommon(modContainer, ToolModuleConfig.MPS_TOOL_MODULE_SPEC, "common/items/modules/tool.toml");
+
         // Vision
         registerCommon(modContainer, VisionModuleConfig.MPS_VISION_MODULE_SPEC, "common/items/modules/vision.toml");
+
         // Weapon
         registerCommon(modContainer, WeaponModuleConfig.MPS_WEAPON_MODULE_SPEC, "common/items/modules/weapon.toml");
     }
@@ -106,27 +109,18 @@ public class MPSConfigurations {
 
         // Modules
         ArmorModuleConfig.onLoad(event);
-
-        CosmeticModuleConfig.onLoad(event);
-
-        EnergyGenerationModuleConfig.onLoad(event);
-
-        EnvironmentalModuleConfig.onLoad(event);
-
-        FluidStorageConfig.onLoad(event);
-
-        MiningEnchantmentModuleConfig.onLoad(event);
-
-        MiningEnhancementModuleConfig.onLoad(event);
-
-        MovementModuleConfig.onLoad(event);
-
         AxeModuleConfig.onLoad(event);
+        CosmeticModuleConfig.onLoad(event);
+        EnergyGenerationModuleConfig.onLoad(event);
+        EnvironmentalModuleConfig.onLoad(event);
+        FluidStorageConfig.onLoad(event);
         HoeModuleConfig.onLoad(event);
+        MiningEnchantmentModuleConfig.onLoad(event);
+        MiningEnhancementModuleConfig.onLoad(event);
+        MovementModuleConfig.onLoad(event);
         PickaxeModuleConfig.onLoad(event);
         ShovelModuleConfig.onLoad(event);
         ToolModuleConfig.onLoad(event);
-
         VisionModuleConfig.onLoad(event);
         WeaponModuleConfig.onLoad(event);
     }

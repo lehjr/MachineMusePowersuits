@@ -30,6 +30,7 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.rightclick.IRightClickModule;
 import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.HeatUtils;
 import lehjr.numina.common.utils.TagUtils;
@@ -63,12 +64,12 @@ public class RailgunModule extends AbstractPowerModule {
 
         public Ticker(ItemStack module) {
             super(module, ModuleCategory.WEAPON, ModuleTarget.TOOLONLY);
-            addBaseProperty(MPSConstants.TOTAL_IMPULSE, WeaponModuleConfig.railgunTotalImpulseBase, "Ns");
-            addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, WeaponModuleConfig.railgunEnergyConsumptionBase, "FE");
-            addBaseProperty(MPSConstants.HEAT_EMISSION, WeaponModuleConfig.railgunHeatEmissionBase, "");
-            addTradeoffProperty(MPSConstants.VOLTAGE, MPSConstants.TOTAL_IMPULSE, WeaponModuleConfig.railgunTotalImpulseVoltageMultiplier);
-            addTradeoffProperty(MPSConstants.VOLTAGE, MPSConstants.ENERGY_CONSUMPTION, WeaponModuleConfig.railgunEnergyConsumptionVoltageMultiplier);
-            addTradeoffProperty(MPSConstants.VOLTAGE, MPSConstants.HEAT_EMISSION, WeaponModuleConfig.railgunHeatEmissionVoltageMultiplier);
+            addBaseProperty(ModuleProperties.TOTAL_IMPULSE, WeaponModuleConfig.railgunTotalImpulseBase, "Ns");
+            addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, WeaponModuleConfig.railgunEnergyConsumptionBase, "FE");
+            addBaseProperty(ModuleProperties.HEAT_EMISSION, WeaponModuleConfig.railgunHeatEmissionBase, "");
+            addTradeoffProperty(ModuleProperties.VOLTAGE, ModuleProperties.TOTAL_IMPULSE, WeaponModuleConfig.railgunTotalImpulseVoltageMultiplier);
+            addTradeoffProperty(ModuleProperties.VOLTAGE, ModuleProperties.ENERGY_CONSUMPTION, WeaponModuleConfig.railgunEnergyConsumptionVoltageMultiplier);
+            addTradeoffProperty(ModuleProperties.VOLTAGE, ModuleProperties.HEAT_EMISSION, WeaponModuleConfig.railgunHeatEmissionVoltageMultiplier);
         }
 
         @Override
@@ -78,9 +79,9 @@ public class RailgunModule extends AbstractPowerModule {
 
         @Override
         public boolean onPlayerTickInactive(Player player, Level level, @NotNull ItemStack itemStackIn, int moduleIndex) {
-            double timer = TagUtils.getModularItemDouble(itemStackIn, MPSConstants.COOLDOWN_TIMER);
+            double timer = TagUtils.getModularItemDouble(itemStackIn, ModuleProperties.COOLDOWN_TIMER);
             if (timer > 0) {
-                TagUtils.setModularItemDouble(itemStackIn, MPSConstants.COOLDOWN_TIMER, timer - 1 > 0 ? timer - 1 : 0);
+                TagUtils.setModularItemDouble(itemStackIn, ModuleProperties.COOLDOWN_TIMER, timer - 1 > 0 ? timer - 1 : 0);
                 return true;
             }
             return false;
@@ -90,15 +91,15 @@ public class RailgunModule extends AbstractPowerModule {
         public InteractionResultHolder<ItemStack> use(ItemStack itemStack, Level level, Player player, InteractionHand hand) {
             if (hand == InteractionHand.MAIN_HAND) {
                 double range = 200;
-                double timer = TagUtils.getModularItemDouble(itemStack, MPSConstants.COOLDOWN_TIMER);
+                double timer = TagUtils.getModularItemDouble(itemStack, ModuleProperties.COOLDOWN_TIMER);
                 double energyConsumption = getEnergyUsage();
                 if (ElectricItemUtils.getPlayerEnergy(player) > energyConsumption && timer == 0) {
                     ElectricItemUtils.drainPlayerEnergy(player, (int) energyConsumption, false);
-                    TagUtils.setModularItemDouble(itemStack, MPSConstants.COOLDOWN_TIMER, 15);
-                    HeatUtils.heatPlayer(player, applyPropertyModifiers(MPSConstants.HEAT_EMISSION));
+                    TagUtils.setModularItemDouble(itemStack, ModuleProperties.COOLDOWN_TIMER, 15);
+                    HeatUtils.heatPlayer(player, applyPropertyModifiers(ModuleProperties.HEAT_EMISSION));
                     HitResult hitResult = rayTrace(player, range);
                     if (hitResult != null) {
-                        float damage = (float) (applyPropertyModifiers(MPSConstants.TOTAL_IMPULSE) / 100.0);
+                        float damage = (float) (applyPropertyModifiers(ModuleProperties.TOTAL_IMPULSE) / 100.0);
                         double knockback = damage / 20.0;
                         Vec3 lookVec = player.getLookAngle();
 
@@ -158,7 +159,7 @@ public class RailgunModule extends AbstractPowerModule {
 
         @Override
         public double getEnergyUsage() {
-            return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+            return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
         }
 
         @Nullable

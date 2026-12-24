@@ -29,6 +29,7 @@ package lehjr.powersuits.client.model.block;
 import com.mojang.blaze3d.vertex.PoseStack;
 import lehjr.numina.client.model.obj.OBJBakedCompositeModel;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.TagUtils;
@@ -157,10 +158,10 @@ public class LuxCapacitorModelWrapper extends BakedModelWrapper<OBJBakedComposit
         public BakedModel resolve(BakedModel model, ItemStack stack, @Nullable ClientLevel worldIn, @Nullable LivingEntity entityIn,  int pSeed) {
             IPowerModule pm = stack.getCapability(NuminaCapabilities.Module.POWER_MODULE);
             if (pm != null) {
-                float red = (float) pm.applyPropertyModifiers(MPSConstants.RED_HUE);
-                float green = (float) pm.applyPropertyModifiers(MPSConstants.GREEN_HUE);
-                float blue = (float) pm.applyPropertyModifiers(MPSConstants.BLUE_HUE);
-                float alpha = (float) pm.applyPropertyModifiers(MPSConstants.OPACITY);
+                float red = (float) pm.applyPropertyModifiers(ModuleProperties.RED_HUE);
+                float green = (float) pm.applyPropertyModifiers(ModuleProperties.GREEN_HUE);
+                float blue = (float) pm.applyPropertyModifiers(ModuleProperties.BLUE_HUE);
+                float alpha = (float) pm.applyPropertyModifiers(ModuleProperties.OPACITY);
                 color = new Color(red, green, blue, alpha);
             } else {
                 color = TagUtils.getColorOrDefault(stack, LuxCapacitorBlock.defaultColor);

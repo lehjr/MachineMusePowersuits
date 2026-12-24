@@ -1,29 +1,3 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.powersuits.client.gui.module.tweak;
 
 import com.mojang.datafixers.util.Pair;
@@ -33,17 +7,17 @@ import lehjr.numina.client.gui.geometry.Rect;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.StringUtils;
 import lehjr.powersuits.common.constants.MPSConstants;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
-
-import java.util.Objects;
 
 public class DetailedSummaryFrame extends ScrollableFrame {
     protected int energy = 0;
@@ -61,27 +35,32 @@ public class DetailedSummaryFrame extends ScrollableFrame {
     public void update(double mousex, double mousey) {
         energy = 0;
         armor = 0;
+        if (getMinecraft().player == null) {
+            return;
+        }
 
         for (EquipmentSlot type : EquipmentSlot.values()) {
-            IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(ItemUtils.getItemFromEntitySlot(Objects.requireNonNull(getMinecraft().player), type));
+            IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(
+                ItemUtils.getItemFromEntitySlot(getMinecraft().player, type)
+            );
             if (iModularItem != null) {
                 Pair<Integer, Integer> range = iModularItem.getRangeForCategory(ModuleCategory.ARMOR);
                 if (range != null) {
-                    for (int i = range.getFirst(); i < range.getSecond(); i++) {
+                    for (int i = range.getFirst(); i <= range.getSecond(); i++) {
                         IPowerModule pm = iModularItem.getModuleCapability(iModularItem.getStackInSlot(i));
-                        if(pm != null) {
-                            armor += pm.applyPropertyModifiers(MPSConstants.ARMOR_VALUE_PHYSICAL);
-                            armor += pm.applyPropertyModifiers(MPSConstants.ARMOR_VALUE_ENERGY);
+                        if (pm != null && pm.isModuleOnline()) {
+                            armor += pm.applyPropertyModifiers(ModuleProperties.ARMOR_VALUE_PHYSICAL);
+                            armor += pm.applyPropertyModifiers(ModuleProperties.ARMOR_VALUE_ENERGY);
                         }
                     }
                 }
 
-                range =  iModularItem.getRangeForCategory(ModuleCategory.ENERGY_STORAGE);
+                range = iModularItem.getRangeForCategory(ModuleCategory.ENERGY_STORAGE);
                 if (range != null) {
-                    for (int i = range.getFirst(); i < range.getSecond(); i++) {
-                        IEnergyStorage energyStorage  = iModularItem.getStackInSlot(i).getCapability(Capabilities.EnergyStorage.ITEM);
-                        if(energyStorage != null) {
-                            energy = energyStorage.getEnergyStored();
+                    for (int i = range.getFirst(); i <= range.getSecond(); i++) {
+                        IEnergyStorage energyStorage = iModularItem.getStackInSlot(i).getCapability(Capabilities.EnergyStorage.ITEM);
+                        if (energyStorage != null) {
+                            energy += energyStorage.getEnergyStored();
                         }
                     }
                 }
@@ -89,24 +68,26 @@ public class DetailedSummaryFrame extends ScrollableFrame {
         }
     }
 
-
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick)  {
+    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
         if (getMinecraft().player != null) {
             super.render(gfx, mouseX, mouseY, partialTick);
+            Font font = getMinecraft().font;
             int margin = 4;
-            int nexty = (int) top() + margin + 4;
+            int leftX = (int) Math.round(left() + margin);
+            int rightX = (int) Math.round(right() - margin);
+            int nexty = (int) Math.round(top() + margin + 4);
 
             // Max Energy
             String formattedValue = StringUtils.formatNumberFromUnits(energy, "FE");
-            StringUtils.drawShadowedString(gfx, energyText, left() + margin, nexty);
-            StringUtils.drawRightAlignedShadowedString(gfx, formattedValue, right() - margin, nexty);
+            gfx.drawString(font, energyText, leftX, nexty, 0xFFFFFFFF, true);
+            gfx.drawString(font, formattedValue, rightX - font.width(formattedValue), nexty, 0xFFFFFFFF, true);
             nexty += 10;
 
             // Armor points
             formattedValue = StringUtils.formatNumberFromUnits(armor, "pts");
-            StringUtils.drawShadowedString(gfx, armorText, left() + margin, nexty);
-            StringUtils.drawRightAlignedShadowedString(gfx, formattedValue, right() - margin, nexty);
+            gfx.drawString(font, armorText, leftX, nexty, 0xFFFFFFFF, true);
+            gfx.drawString(font, formattedValue, rightX - font.width(formattedValue), nexty, 0xFFFFFFFF, true);
         }
     }
 }

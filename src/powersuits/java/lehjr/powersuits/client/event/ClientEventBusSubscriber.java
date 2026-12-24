@@ -9,6 +9,7 @@ import lehjr.numina.common.capabilities.module.blockbreaking.IBlockBreakingModul
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.player.keystates.IPlayerKeyStates;
 import lehjr.numina.common.capabilities.render.highlight.IHighlight;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.serverbound.PlayerUpdatePacketServerBound;
@@ -25,6 +26,7 @@ import lehjr.powersuits.client.render.entity.PlasmaBoltEntityRenderer;
 import lehjr.powersuits.client.render.entity.SpinningBladeEntityRenderer;
 import lehjr.powersuits.client.render.item.MPSBEWLR;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import lehjr.powersuits.common.registration.MPSBlocks;
 import lehjr.powersuits.common.registration.MPSEntities;
 import lehjr.powersuits.common.registration.MPSItems;
@@ -148,11 +150,11 @@ public class ClientEventBusSubscriber {
     public static void onFOVUpdate(ComputeFovModifierEvent e) {
         IModularItem cap = ItemUtils.getItemFromEntitySlot(e.getPlayer(), EquipmentSlot.HEAD).getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM);
         if(cap != null) {
-            ItemStack binoculars = cap.getOnlineModuleOrEmpty(MPSConstants.BINOCULARS_MODULE);
+            ItemStack binoculars = cap.getOnlineModuleOrEmpty(MPSRegistryNames.BINOCULARS_MODULE);
             if (!binoculars.isEmpty()) {
                 IPowerModule pm = cap.getModuleCapability(binoculars);
                 if (pm != null) {
-                    e.setNewFovModifier((float) (e.getFovModifier() / pm.applyPropertyModifiers(MPSConstants.FOV)));
+                    e.setNewFovModifier((float) (e.getFovModifier() / pm.applyPropertyModifiers(ModuleProperties.FOV)));
                 }
             }
         }

@@ -20,10 +20,6 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class ItemUtils {
-    /**
-     * ItemStacks are now more like items with a single instance for all. Data storage is now a separate concept
-     * So remember to keep this in mind when working with tags
-     */
     public static ResourceLocation getRegistryName(Item item) {
         return BuiltInRegistries.ITEM.getKey(item);
     }
@@ -33,12 +29,15 @@ public class ItemUtils {
     }
 
     @Nonnull
-    public static ItemStack getItemFromEntitySlot(LivingEntity entity, EquipmentSlot slot) {
+    public static ItemStack getItemFromEntitySlot(@Nullable LivingEntity entity, EquipmentSlot slot) {
+        if (entity == null) {
+            return ItemStack.EMPTY;
+        }
         return entity.getItemBySlot(slot);
     }
 
     @Nonnull
-    public static ItemStack getItemFromEntityHand(LivingEntity entity, InteractionHand hand) {
+    public static ItemStack getItemFromEntityHand(@Nullable LivingEntity entity, InteractionHand hand) {
         if (hand == InteractionHand.MAIN_HAND) {
             return getItemFromEntitySlot(entity, EquipmentSlot.MAINHAND);
         }
@@ -57,7 +56,6 @@ public class ItemUtils {
                     return equipmentslot;
                 }
             }
-
             return EquipmentSlot.MAINHAND;
         }
     }
@@ -79,10 +77,10 @@ public class ItemUtils {
         @Nullable
         IOtherModItemsAsModules foreignModuleCap = itemStack.getCapability(NuminaCapabilities.Module.EXTERNAL_MOD_ITEMS_AS_MODULES);
         IModeChangingItem mcmi = NuminaCapabilities.getModeChangingModularItemOrStored(itemStack, provider);
-        // held item is item from another mod
 
+        // held item is item from another mod
         if (foreignModuleCap != null) {
-            host = foreignModuleCap.retrieveHostStack(NuminaCapabilities.getProvider(level));
+            host = foreignModuleCap.retrieveHostStack(provider);
             mcmi = NuminaCapabilities.getModeChangingModularItemOrStored(host, provider);
             if (mcmi != null) {
                 if (mcmi.returnForeignModuleToModularItem(itemStack)) {
@@ -90,7 +88,7 @@ public class ItemUtils {
                     newModule = mcmi.getActiveModule();
                     IOtherModItemsAsModules foreignModuleCap1 = newModule.getCapability(NuminaCapabilities.Module.EXTERNAL_MOD_ITEMS_AS_MODULES);
                     if (foreignModuleCap1 != null) {
-                        foreignModuleCap1.storeHostStack(NuminaCapabilities.getProvider(level), host.copy());
+                        foreignModuleCap1.storeHostStack(provider, host.copy());
                         stackToSet = newModule.copy();
                     } else {
                         stackToSet = host;
@@ -103,14 +101,14 @@ public class ItemUtils {
             newModule = mcmi.getActiveModule();
             IOtherModItemsAsModules foreignModuleCap1 = newModule.getCapability(NuminaCapabilities.Module.EXTERNAL_MOD_ITEMS_AS_MODULES);
             if (foreignModuleCap1 != null) {
-                foreignModuleCap1.storeHostStack(NuminaCapabilities.getProvider(level), itemStack.copy());
+                foreignModuleCap1.storeHostStack(provider, itemStack.copy());
                 stackToSet = newModule;
             } else {
                 stackToSet = mcmi.getModularItemStack();
             }
             updated = true;
         }
-        if (updated && !level.isClientSide) {
+        if (updated && !level.isClientSide()) {
             player.getInventory().setItem(selected, stackToSet);
             player.containerMenu.broadcastChanges();
         }
@@ -121,21 +119,18 @@ public class ItemUtils {
         EquipmentSlot slot = getEquipmentSlotForItem(stack);
         if (slot.isArmor()) {
             switch (slot) {
-                case HEAD -> {
-                    return ArmorItem.Type.HELMET;
-                }
-
-                case CHEST -> {
-                    return ArmorItem.Type.CHESTPLATE;
-                }
-
-                case LEGS -> {
-                    return ArmorItem.Type.LEGGINGS;
-                }
-
-                case FEET -> {
-                    return ArmorItem.Type.BOOTS;
-                }
+            case HEAD -> {
+                return ArmorItem.Type.HELMET;
+            }
+            case CHEST -> {
+                return ArmorItem.Type.CHESTPLATE;
+            }
+            case LEGS -> {
+                return ArmorItem.Type.LEGGINGS;
+            }
+            case FEET -> {
+                return ArmorItem.Type.BOOTS;
+            }
             }
         }
         throw new RuntimeException("Invalid ItemStack for armor capability");

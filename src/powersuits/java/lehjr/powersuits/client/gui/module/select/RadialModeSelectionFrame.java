@@ -12,7 +12,6 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.serverbound.ModeChangeRequestPacketServerBound;
 import lehjr.numina.common.registration.NuminaCapabilities;
-import lehjr.numina.common.utils.IconUtils;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -59,9 +58,10 @@ public class RadialModeSelectionFrame extends AbstractGuiFrame<DrawableTile> {
 
         //Switch to selected mode if mode changed
         if (mcmi != null && selectedModuleNew != null) {
-            // update to detect mode changes
             selectedModule = selectedModuleNew;
-            NuminaPackets.sendToServer(new ModeChangeRequestPacketServerBound(getSelectedModule().getInventorySlot()));
+            int newSlot = getSelectedModule().getInventorySlot();
+            mcmi.setActiveMode(newSlot);
+            NuminaPackets.sendToServer(new ModeChangeRequestPacketServerBound(newSlot));
             selectedModuleNew = null;
         }
     }
@@ -125,7 +125,7 @@ public class RadialModeSelectionFrame extends AbstractGuiFrame<DrawableTile> {
         ClickableModule module = getSelectedModule();
         if (module != null) {
             MusePoint2D pos = module.center();
-            IconUtils.drawCircleAround(circle, gfx.pose(), pos.x(), pos.y(), 10, zLevel);
+            circle.draw(gfx, 10, pos.x(), pos.y(), zLevel);
         }
     }
 

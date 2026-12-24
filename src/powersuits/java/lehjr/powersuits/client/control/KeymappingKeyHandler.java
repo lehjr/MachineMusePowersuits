@@ -1,8 +1,10 @@
 package lehjr.powersuits.client.control;
 
-import lehjr.numina.common.base.NuminaLogger;
+import com.mojang.blaze3d.platform.InputConstants;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.module.externalitems.IOtherModItemsAsModules;
+import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
+import lehjr.numina.common.capabilities.module.toggleable.IToggleableModule;
 import lehjr.numina.common.capabilities.player.keystates.IPlayerKeyStates;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.serverbound.PlayerUpdatePacketServerBound;
@@ -11,10 +13,10 @@ import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.MathUtils;
 import lehjr.powersuits.client.gui.module.select.GuiModeSelector;
 import lehjr.powersuits.common.constants.MPSConstants;
-import lehjr.powersuits.common.registration.MPSCapabilities;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -26,201 +28,180 @@ import net.minecraft.world.level.ItemLike;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.settings.KeyModifier;
 import org.lwjgl.glfw.GLFW;
 
 import javax.annotation.Nullable;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @OnlyIn(Dist.CLIENT)
 public class KeymappingKeyHandler {
-    Minecraft minecraft;
-    public static final KeyMapping goDownKey = new KeyMapping(Component.translatable("keybinding.powersuits.goDownKey").getString(), GLFW.GLFW_KEY_Z, MPSConstants.MPS_ITEM_GROUP);
-    public static final KeyMapping cycleToolBackward = new KeyMapping(Component.translatable("keybinding.powersuits.cycleToolBackward").getString(), GLFW.GLFW_KEY_UNKNOWN, MPSConstants.MPS_ITEM_GROUP);
-    public static final KeyMapping cycleToolForward = new KeyMapping(Component.translatable("keybinding.powersuits.cycleToolForward").getString(), GLFW.GLFW_KEY_UNKNOWN, MPSConstants.MPS_ITEM_GROUP);
-    public static final KeyMapping openKeybindGUI = new KeyMapping(Component.translatable("keybinding.powersuits.openKeybindGui").getString()/*"Open MPS Keybind GUI"*/, GLFW.GLFW_KEY_UNKNOWN, MPSConstants.MPS_ITEM_GROUP);
-    public static final KeyMapping openCosmeticGUI = new KeyMapping(Component.translatable("keybinding.powersuits.openCosmeticGUI").getString() /*Cosmetic GUI (MPS)"*/, GLFW.GLFW_KEY_UNKNOWN, MPSConstants.MPS_ITEM_GROUP);
-    public static final KeyMapping openModuleTweakGUI = new KeyMapping(Component.translatable("keybinding.powersuits.openModuleTweakGUI").getString() /*Open MPS Keybind GUI"*/, GLFW.GLFW_KEY_UNKNOWN, MPSConstants.MPS_ITEM_GROUP);
-    public static final KeyMapping openInstallSalvageGUI = new KeyMapping(Component.translatable("keybinding.powersuits.openInstallSalvageGUI").getString() /*Cosmetic GUI (MPS)"*/, GLFW.GLFW_KEY_UNKNOWN, MPSConstants.MPS_ITEM_GROUP);
-    public static final KeyMapping[] keybindArray = new KeyMapping[]{goDownKey, cycleToolBackward, cycleToolForward, openKeybindGUI, openCosmeticGUI, openModuleTweakGUI, openInstallSalvageGUI};
+    public static final String MPS_CATEGORY = MPSConstants.MPS_ITEM_GROUP;
+
+    public static final KeyMapping goDownKey = new KeyMapping("keybinding.powersuits.goDownKey", GLFW.GLFW_KEY_Z, MPS_CATEGORY);
+    public static final KeyMapping cycleToolBackward = new KeyMapping("keybinding.powersuits.cycleToolBackward", GLFW.GLFW_KEY_UNKNOWN, MPS_CATEGORY);
+    public static final KeyMapping cycleToolForward = new KeyMapping("keybinding.powersuits.cycleToolForward", GLFW.GLFW_KEY_UNKNOWN, MPS_CATEGORY);
+    public static final KeyMapping openKeybindGUI = new KeyMapping("keybinding.powersuits.openKeybindGui", GLFW.GLFW_KEY_UNKNOWN, MPS_CATEGORY);
+    public static final KeyMapping openCosmeticGUI = new KeyMapping("keybinding.powersuits.openCosmeticGUI", GLFW.GLFW_KEY_UNKNOWN, MPS_CATEGORY);
+    public static final KeyMapping openModuleTweakGUI = new KeyMapping("keybinding.powersuits.openModuleTweakGUI", GLFW.GLFW_KEY_UNKNOWN, MPS_CATEGORY);
+    public static final KeyMapping openInstallSalvageGUI = new KeyMapping("keybinding.powersuits.openInstallSalvageGUI", GLFW.GLFW_KEY_UNKNOWN, MPS_CATEGORY);
+
+    public static final KeyMapping[] keybindArray = new KeyMapping[]{
+        goDownKey,
+        cycleToolBackward,
+        cycleToolForward,
+        openKeybindGUI,
+        openCosmeticGUI,
+        openModuleTweakGUI,
+        openInstallSalvageGUI
+    };
+
+    public static final Map<String, MPSKeyMapping> keyMappings = new HashMap<>();
 
     public static boolean isKeyPressed(int key) {
         return GLFW.glfwGetKey(Minecraft.getInstance().getWindow().getWindow(), key) == GLFW.GLFW_PRESS;
     }
 
-    public KeymappingKeyHandler() {
-        minecraft = Minecraft.getInstance();
-    }
-
-    void updatePlayerValues(LocalPlayer clientPlayer) {
-        IPlayerKeyStates keyStates = clientPlayer.getCapability(NuminaCapabilities.PLAYER_KEYSTATES);
-        if (keyStates != null) {
-            minecraft = Minecraft.getInstance();
-            boolean markForSync = false;
-
-            // minecraft.player.input
-            boolean forwardKeyState = minecraft.options.keyUp.isDown();
-            boolean reverseKeyState = minecraft.options.keyDown.isDown();
-            boolean strafeLeftKeyState = minecraft.options.keyLeft.isDown();
-            boolean strafeRightKeyState = minecraft.options.keyRight.isDown();
+    void updatePlayerValues(LocalPlayer clientPlayer, Minecraft mc) {
+        IPlayerKeyStates playerCap = clientPlayer.getCapability(NuminaCapabilities.PLAYER_KEYSTATES);
+        if (playerCap != null) {
+            boolean forwardKeyState = mc.options.keyUp.isDown();
+            boolean reverseKeyState = mc.options.keyDown.isDown();
+            boolean strafeLeftKeyState = mc.options.keyLeft.isDown();
+            boolean strafeRightKeyState = mc.options.keyRight.isDown();
             boolean downKeyState = goDownKey.isDown();
-            boolean jumpKeyState = minecraft.options.keyJump.isDown();
+            boolean jumpKeyState = mc.options.keyJump.isDown();
 
-
-            if (keyStates.getForwardKeyState() != forwardKeyState) {
-                keyStates.setForwardKeyState(forwardKeyState);
-                markForSync = true;
-            }
-
-            if (keyStates.getReverseKeyState() != reverseKeyState) {
-                keyStates.setReverseKeyState(reverseKeyState);
-                markForSync = true;
-            }
-
-            if (keyStates.getLeftStrafeKeyState() != strafeLeftKeyState) {
-                keyStates.setLeftStrafeKeyState(strafeLeftKeyState);
-                markForSync = true;
-            }
-
-            if (keyStates.getRightStrafeKeyState() != strafeRightKeyState) {
-                keyStates.setRightStrafeKeyState(strafeRightKeyState);
-                markForSync = true;
-            }
-
-            if (keyStates.getDownKeyState() != downKeyState) {
-                keyStates.setDownKeyState(downKeyState);
-                markForSync = true;
-            }
-
-            if (keyStates.getJumpKeyState() != jumpKeyState) {
-                keyStates.setJumpKeyState(jumpKeyState);
-                markForSync = true;
-            }
-
-            boolean[] boolArray = new boolean[]{
-                forwardKeyState,
-                reverseKeyState,
-                strafeLeftKeyState,
-                strafeRightKeyState,
-                downKeyState,
-                jumpKeyState,
-                false,
-                false
-            };
-            byte byteOut = MathUtils.boolArrayToByte(boolArray);
+            boolean markForSync =
+                playerCap.getForwardKeyState() != forwardKeyState ||
+                    playerCap.getReverseKeyState() != reverseKeyState ||
+                    playerCap.getLeftStrafeKeyState() != strafeLeftKeyState ||
+                    playerCap.getRightStrafeKeyState() != strafeRightKeyState ||
+                    playerCap.getDownKeyState() != downKeyState ||
+                    playerCap.getJumpKeyState() != jumpKeyState;
 
             if (markForSync) {
+                playerCap.setForwardKeyState(forwardKeyState);
+                playerCap.setReverseKeyState(reverseKeyState);
+                playerCap.setLeftStrafeKeyState(strafeLeftKeyState);
+                playerCap.setRightStrafeKeyState(strafeRightKeyState);
+                playerCap.setDownKeyState(downKeyState);
+                playerCap.setJumpKeyState(jumpKeyState);
+
+                byte byteOut = MathUtils.boolArrayToByte(new boolean[]{
+                    forwardKeyState,
+                    reverseKeyState,
+                    strafeLeftKeyState,
+                    strafeRightKeyState,
+                    downKeyState,
+                    jumpKeyState,
+                    false,
+                    false
+                });
                 NuminaPackets.sendToServer(new PlayerUpdatePacketServerBound(byteOut));
             }
         }
     }
 
     @SubscribeEvent
-    public void onKeyInput(InputEvent.Key e) {
-        LocalPlayer player = minecraft.player;
-        if (player == null) {
+    public void onClientTick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || !mc.isWindowActive() || mc.screen != null) {
             return;
         }
-        minecraft = Minecraft.getInstance();
 
-        if(minecraft.isWindowActive()) {
-            updatePlayerValues(player);
+        updatePlayerValues(player, mc);
 
-            for(MPSKeyMapping keyMapping : getMPSKeyMappings()) {
-                if(keyMapping.isDown()) {
-                    keyMapping.toggleModules();
-                }
+        for (MPSKeyMapping keyMapping : getMPSKeyMappings()) {
+            while (keyMapping.consumeClick()) {
+                keyMapping.toggleModules();
+            }
+        }
+
+        IModeChangingItem mci = getModeChangingItem(player);
+        if (mci != null) {
+            Inventory inventory = player.getInventory();
+            KeyMapping[] hotbarKeys = mc.options.keyHotbarSlots;
+
+            if (hotbarKeys[inventory.selected].isDown() && !(mc.screen instanceof GuiModeSelector)) {
+                mc.setScreen(new GuiModeSelector(player, Component.literal("modeChanging")));
             }
 
-            KeyMapping[] hotbarKeys = minecraft.options.keyHotbarSlots;
-            IModeChangingItem mci = getModeChangingItem(player);
-            if (mci != null) {
-                Inventory inventory = player.getInventory();
-
-                // Mode changinging GUI
-                if (hotbarKeys[inventory.selected].isDown()) {
-                    if (!(minecraft.screen instanceof GuiModeSelector)) {
-                        minecraft.tell(() -> minecraft.setScreen(new GuiModeSelector(player, Component.literal("modeChanging"))));
-                    }
-                }
-
-                /* cycleToolBackward/cycleToolForward */
-                if (cycleToolBackward.isDown()) {
-                    assert minecraft.gameMode != null;
-                    minecraft.gameMode.tick();
-                    mci.cycleMode(player, 1);
-                }
-
-                if (cycleToolForward.isDown()) {
-                    assert minecraft.gameMode != null;
-                    minecraft.gameMode.tick();
-                    mci.cycleMode(player, -1);
-                }
+            while (cycleToolBackward.consumeClick()) {
+                mci.cycleMode(player, 1);
             }
 
-                /**  TODO: server config option to disable these and enforce tinker table requirement */
-        /*
-        if (openKeybindGUI.isDown()) {
-            Musique.playClientSound(SoundDictionary.SOUND_EVENT_GUI_SELECT.get(), 1);
-            Minecraft.getInstance().tell(() -> Minecraft.getInstance().setScreen(new TinkerKeymapGui(player, Component.translatable("gui.powersuits.tab.keybinds.toggle"))));
-        }
-
-        if (openCosmeticGUI.isDown()) {
-            Musique.playClientSound(SoundDictionary.SOUND_EVENT_GUI_SELECT.get(), 1);
-            Minecraft.getInstance().tell(() -> Minecraft.getInstance().setScreen(new CosmeticGui(player.getInventory(), Component.translatable("gui.tinkertable"))));
-        }
-
-        if (openModuleTweakGUI.isDown()) {
-            Musique.playClientSound(SoundDictionary.SOUND_EVENT_GUI_SELECT.get(), 1);
-            Minecraft.getInstance().tell(() -> Minecraft.getInstance().setScreen(new ModuleTweakGui(Component.translatable("gui.tinkertable"))));
-        }
-
-        if (openInstallSalvageGUI.isDown()) {
-            Musique.playClientSound(SoundDictionary.SOUND_EVENT_GUI_SELECT.get(), 1);
-            MPSPackets.CHANNEL_INSTANCE.sendToServer(new ContainerGuiOpenPacket(EquipmentSlot.MAINHAND));
-        }
-        */
+            while (cycleToolForward.consumeClick()) {
+                mci.cycleMode(player, -1);
+            }
         }
     }
 
-    // FIXME: move away from dynamic loading, just create a static list and be done with it.
-
-    public static void checkCapabitiesForMoreModules() {
-//        NuminaLogger.logDebug("Loading KeyModuleBindings for : " + MPSCapabilities.toggleableModules.size() + " modules");
-
-        for (ItemLike item : MPSCapabilities.toggleableModules) {
-            registerKeybinding(item);
+    public static void loadKeyBindings() {
+        for (Item item : BuiltInRegistries.ITEM) {
+            ItemStack module = new ItemStack(item);
+            if (module.isEmpty()) {
+                continue;
+            }
+            IPowerModule pm = module.getCapability(NuminaCapabilities.Module.POWER_MODULE);
+            if (pm instanceof IToggleableModule) {
+                registerKeybinding(item);
+            } else if (item == Items.CLOCK || item == Items.COMPASS || item == Items.RECOVERY_COMPASS
+                || ItemUtils.getRegistryName(item).equals(ResourceLocation.fromNamespaceAndPath("ae2", "meteorite_compass"))) {
+                registerKeybinding(item);
+            }
         }
     }
 
     public static List<MPSKeyMapping> getMPSKeyMappings() {
-        return Arrays.stream(Minecraft.getInstance().options.keyMappings).filter(MPSKeyMapping.class::isInstance).map(MPSKeyMapping.class::cast).collect(Collectors.toList());
+        return new ArrayList<>(keyMappings.values());
     }
 
-    public static Map<String, MPSKeyMapping> keyMappings = new HashMap<>();
-
     public static void registerKeybinding(ItemLike itemLike) {
-        if(itemLike instanceof Item item && item != Items.AIR) {
-            registerKeybinding(ItemUtils.getRegistryName(item), false);
+        if (itemLike instanceof Item item && item != Items.AIR) {
+            ResourceLocation regName = ItemUtils.getRegistryName(item);
+            IPowerModule pm = new ItemStack(item).getCapability(NuminaCapabilities.Module.POWER_MODULE);
+            String group = (pm != null && !pm.getModuleGroup().isEmpty()) ? pm.getModuleGroup() : regName.toString();
+            registerKeybinding(regName, group, false);
         }
     }
 
-    public static void registerKeybinding(ResourceLocation registryName, boolean showOnHud) {
-//        NuminaLogger.logDebug("trying to register kb for : " + registryName);
-        String keybindingName = "keybinding." + registryName.getNamespace() + "." + registryName.getPath();
-        registerKeyBinding(registryName, keybindingName, GLFW.GLFW_KEY_UNKNOWN, MPSConstants.MPS_ITEM_GROUP, showOnHud, false);
+    public static void registerKeybinding(ResourceLocation registryName, String moduleGroup, boolean showOnHud) {
+        if (registryName == null || registryName.equals(ItemUtils.getRegistryName(Items.AIR))) {
+            return;
+        }
+        String cleanGroup = (moduleGroup == null || moduleGroup.isEmpty()) ? registryName.toString() : moduleGroup;
+        String keybindingName = "keybinding." + cleanGroup.replace(':', '.');
+        registerKeyBinding(registryName, cleanGroup, keybindingName, InputConstants.UNKNOWN, KeyModifier.NONE, MPS_CATEGORY, showOnHud, false);
     }
 
-    public static void registerKeyBinding(ResourceLocation registryName, String  keybindingName, int keyIn, String category, boolean showOnHud, boolean overwrite) {
-        if (overwrite || !keyMappings.containsKey(keybindingName) ) {
-//            NuminaLogger.logDebug("actually registering kb for : " + registryName);
-            keyMappings.put(keybindingName, new MPSKeyMapping(registryName, keybindingName, keyIn, category, showOnHud));
-        } else {
-//            NuminaLogger.logDebug("keymap handler did not register kb for " + registryName + ", overwrite: " + overwrite + "keymapping already registered: " + keyMappings.containsKey(keybindingName));
+    public static void registerKeyBinding(
+        ResourceLocation registryName,
+        String moduleGroup,
+        String keybindingName,
+        InputConstants.Key key,
+        KeyModifier modifier,
+        String category,
+        boolean showOnHud,
+        boolean overwrite
+    ) {
+        if (registryName == null || registryName.equals(ItemUtils.getRegistryName(Items.AIR))) {
+            return;
+        }
+        String cleanGroup = (moduleGroup == null || moduleGroup.isEmpty()) ? registryName.toString() : moduleGroup;
+        MPSKeyMapping existing = keyMappings.get(keybindingName);
+        if (existing == null) {
+            MPSKeyMapping newMapping = new MPSKeyMapping(registryName, cleanGroup, keybindingName, key.getValue(), category, showOnHud);
+            newMapping.setKeyModifierAndCodeInternal(modifier, key);
+            keyMappings.put(keybindingName, newMapping);
+        } else if (overwrite) {
+            existing.showOnHud = showOnHud;
+            existing.setKeyModifierAndCodeInternal(modifier, key);
         }
     }
 
@@ -228,16 +209,12 @@ public class KeymappingKeyHandler {
     static IModeChangingItem getModeChangingItem(Player player) {
         ItemStack stack = player.getMainHandItem();
         IModeChangingItem modeChangingItem = NuminaCapabilities.getModeChangingModularItem(stack);
-        if(modeChangingItem != null) {
+        if (modeChangingItem != null) {
             return modeChangingItem;
         }
-
         IOtherModItemsAsModules foreignModuleCap = stack.getCapability(NuminaCapabilities.Module.EXTERNAL_MOD_ITEMS_AS_MODULES);
-        if(foreignModuleCap != null) {
-            IModeChangingItem storedMCIC = foreignModuleCap.getStoredModeChangingModuleCapInStorage(NuminaCapabilities.getProvider(player.level()));
-            if(storedMCIC != null) {
-                return storedMCIC;
-            }
+        if (foreignModuleCap != null) {
+            return foreignModuleCap.getStoredModeChangingModuleCapInStorage(NuminaCapabilities.getProvider(player.level()));
         }
         return null;
     }

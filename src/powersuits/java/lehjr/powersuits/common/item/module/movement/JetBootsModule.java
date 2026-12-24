@@ -6,6 +6,7 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.thruster.IThruster;
 import lehjr.numina.common.capabilities.module.toggleable.ToggleableModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.powersuits.client.sound.MPSSoundDictionary;
 import lehjr.powersuits.common.config.module.MovementModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
@@ -21,20 +22,15 @@ public class JetBootsModule extends AbstractPowerModule {
     public static class Toggler extends ToggleableModule implements IThruster {
         public Toggler(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MOVEMENT, ModuleTarget.FEETONLY);
-            addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, MovementModuleConfig.jetBootsModuleEnergyConsumptionBase, "RF/t");
-            addBaseProperty(MPSConstants.JETBOOTS_THRUST, MovementModuleConfig.jetBootsThrustBase, "N");
-            addTradeoffProperty(MPSConstants.THRUST, MPSConstants.ENERGY_CONSUMPTION, MovementModuleConfig.jetBootsEnergyConsumptionThrustMultiplier, "FE");
-            addTradeoffProperty(MPSConstants.THRUST, MPSConstants.JETBOOTS_THRUST, MovementModuleConfig.jetBootsThrustMultiplier);
+            addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.jetBootsModuleEnergyConsumptionBase, "RF/t");
+            addBaseProperty(ModuleProperties.JETBOOTS_THRUST, MovementModuleConfig.jetBootsThrustBase, "N");
+            addTradeoffProperty(ModuleProperties.THRUST, ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.jetBootsEnergyConsumptionThrustMultiplier, "FE");
+            addTradeoffProperty(ModuleProperties.THRUST, ModuleProperties.JETBOOTS_THRUST, MovementModuleConfig.jetBootsThrustMultiplier);
         }
 
         @Override
         public int getTier() {
             return 1;
-        }
-
-        @Override
-        public String getModuleGroup() {
-            return "";
         }
 
         @Override
@@ -44,12 +40,12 @@ public class JetBootsModule extends AbstractPowerModule {
 
         @Override
         public double getEnergyUsage() {
-            return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+            return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
         }
 
         @Override
         public double getDesiredThrust() {
-            return applyPropertyModifiers(MPSConstants.JETBOOTS_THRUST);
+            return applyPropertyModifiers(ModuleProperties.JETBOOTS_THRUST);
         }
 
         @Override

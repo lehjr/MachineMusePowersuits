@@ -3,6 +3,7 @@ package lehjr.powersuits.common.item.module.weapon;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.rightclick.RightClickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.powersuits.common.config.module.WeaponModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
@@ -23,14 +24,14 @@ public class BladeLauncherModule extends AbstractPowerModule {
 
         public RightClickie(ItemStack module) {
             super(module, ModuleCategory.WEAPON, ModuleTarget.TOOLONLY);
-            addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, WeaponModuleConfig.bladeLauncherEnergyConsumption, "FE");
-            addBaseProperty(MPSConstants.BLADE_DAMAGE, WeaponModuleConfig.bladeLauncherSpinningBladeDamage, "pt");
+            addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, WeaponModuleConfig.bladeLauncherEnergyConsumption, "FE");
+            addBaseProperty(ModuleProperties.BLADE_DAMAGE, WeaponModuleConfig.bladeLauncherSpinningBladeDamage, "pt");
         }
 
         @Override
         public InteractionResultHolder<ItemStack> use(@Nonnull ItemStack itemStackIn, Level level, Player playerIn, InteractionHand hand) {
             if (hand == InteractionHand.MAIN_HAND) {
-                if (ElectricItemUtils.getPlayerEnergy(playerIn) > applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION)) {
+                if (ElectricItemUtils.getPlayerEnergy(playerIn) > applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION)) {
                     playerIn.startUsingItem(hand);
                     return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStackIn);
                 }
@@ -63,7 +64,7 @@ public class BladeLauncherModule extends AbstractPowerModule {
 
         @Override
         public double getEnergyUsage() {
-            return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+            return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
         }
 
         @Override

@@ -8,10 +8,10 @@ import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.registration.NuminaCodecs;
 import lehjr.numina.common.utils.HeatUtils;
 import lehjr.numina.common.utils.ItemUtils;
-import lehjr.numina.common.utils.PlayerUtils;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
@@ -33,29 +33,22 @@ public class PlayerUpdateHandler {
         Level level = player.level();
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack modularItem = ItemUtils.getItemFromEntitySlot(player, slot);
-            if(modularItem.isEmpty()) {
+            if (modularItem.isEmpty()) {
                 continue;
             }
 
             IModularItem iModularItemCap = NuminaCapabilities.getModularItemOrModeChangingCapability(modularItem);
-            if(iModularItemCap != null) {
+            if (iModularItemCap != null) {
                 modularItems.add(modularItem);
-                if(slot.isArmor() || iModularItemCap instanceof IModeChangingItem) {
+                if (slot.isArmor() || iModularItemCap instanceof IModeChangingItem) {
                     iModularItemCap.tick(player, level, modularItem);
                 }
             }
         }
-        //  Done this way so players can let their stuff cool in their inventory without having to equip it,
-        // allowing it to cool off enough to not take damage
-        if (!modularItems.isEmpty()) {
-            // Heat update
+        if (!modularItems.isEmpty() && !level.isClientSide()) {
             HeatUtils.PlayerHeat playerHeat = HeatUtils.getPlayerHeat(player);
-
-            if (playerHeat.currentHeat() >= 0 && !level.isClientSide) { // only apply serverside so change is not applied twice
-
-                // cooling value adjustment. Too much or too little cooling makes the heat system useless.
-                double coolPlayerAmount = (PlayerUtils.getPlayerCoolingBasedOnMaterial(player) * 0.55);  // cooling value adjustment. Too much or too little cooling makes the heat system useless.
-
+            if (playerHeat.currentHeat() > 0) {
+                double coolPlayerAmount = HeatUtils.getEnvironmentalCooling(player) * 0.55;
                 if (coolPlayerAmount > 0) {
                     HeatUtils.coolPlayer(player, coolPlayerAmount);
                 }
@@ -67,9 +60,7 @@ public class PlayerUpdateHandler {
         }
     }
 
-
-
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onPlayerDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && NuminaCommonConfig.keepModularItemsOnDeath) {
             if (player.serverLevel().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) {
@@ -82,12 +73,12 @@ public class PlayerUpdateHandler {
             for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
                 ItemStack stack = inventory.getItem(slot);
 
-                if (!stack.isEmpty() && shouldPreserveItem(stack)) {
+                if (!stack.isEmpty() && shouldPreserveItem(player, stack)) {
                     CompoundTag itemTag = (CompoundTag) stack.saveOptional(player.registryAccess());
                     itemTag.putByte("Slot", (byte) slot);
                     savedItemsList.add(itemTag);
 
-                    // Clear immediately so vanilla doesn't drop it on the ground
+                    // Clear immediately so vanilla and grave mods don't drop it on the ground
                     inventory.setItem(slot, ItemStack.EMPTY);
                 }
             }
@@ -102,10 +93,7 @@ public class PlayerUpdateHandler {
 
     @SubscribeEvent
     public static void onPlayerClone(PlayerEvent.Clone event) {
-        // Only trigger on real death respawns, ignoring standard dimension swaps
         if (event.isWasDeath() && event.getEntity() instanceof ServerPlayer newPlayer) {
-
-            // Clean up unrelated capabilities on the alive player entity
             IPlayerKeyStates keyStates = newPlayer.getCapability(NuminaCapabilities.PLAYER_KEYSTATES);
             if (keyStates != null) {
                 keyStates.setStates((byte) 0);
@@ -115,18 +103,14 @@ public class PlayerUpdateHandler {
                 ServerPlayer oldPlayer = (ServerPlayer) event.getOriginal();
                 CompoundTag backupData = null;
 
-                // 1. Check if copyOnDeath() successfully migrated it to the new player object
                 if (newPlayer.hasData(NuminaCodecs.INVENTORY_BACKUP.get())) {
                     backupData = newPlayer.getData(NuminaCodecs.INVENTORY_BACKUP.get());
-                }
-                // 2. Fallback: Check if it remained stranded on the old loaded-from-disk dead entity
-                else if (oldPlayer.hasData(NuminaCodecs.INVENTORY_BACKUP.get())) {
+                } else if (oldPlayer.hasData(NuminaCodecs.INVENTORY_BACKUP.get())) {
                     backupData = oldPlayer.getData(NuminaCodecs.INVENTORY_BACKUP.get());
                 }
 
-                // If backup data exists in either state, safely process the restoration
-                if (backupData != null && backupData.contains("FilteredInventory", 9)) {
-                    ListTag listTag = backupData.getList("FilteredInventory", 10);
+                if (backupData != null && backupData.contains("FilteredInventory", Tag.TAG_LIST)) {
+                    ListTag listTag = backupData.getList("FilteredInventory", Tag.TAG_COMPOUND);
 
                     for (int i = 0; i < listTag.size(); i++) {
                         CompoundTag itemTag = listTag.getCompound(i);
@@ -140,14 +124,16 @@ public class PlayerUpdateHandler {
                     }
                 }
 
-                // Definitive cleanup to prevent duplication exploits across any subsequent cloning
                 newPlayer.removeData(NuminaCodecs.INVENTORY_BACKUP.get());
                 oldPlayer.removeData(NuminaCodecs.INVENTORY_BACKUP.get());
             }
         }
     }
 
-    private static boolean shouldPreserveItem(ItemStack stack) {
+    private static boolean shouldPreserveItem(ServerPlayer player, ItemStack stack) {
+        if (NuminaCapabilities.getModeChangingModularItemOrStored(stack, player.registryAccess()) != null) {
+            return true;
+        }
         return NuminaCapabilities.getModularItemOrModeChangingCapability(stack) != null;
     }
 }

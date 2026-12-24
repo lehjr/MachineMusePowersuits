@@ -30,6 +30,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.utils.TagUtils;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import lehjr.powersuits.common.entity.LuxCapacitorEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -64,7 +65,7 @@ public class LuxCapacitorEntityRenderer extends EntityRenderer<LuxCapacitorEntit
     private final Random random = new Random();
 
     ItemStack getStack(Color color) {
-        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(MPSConstants.LUX_CAPACITOR));
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(MPSRegistryNames.LUX_CAPACITOR));
         return TagUtils.setColor(stack, color);
     }
 

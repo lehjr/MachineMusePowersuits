@@ -8,10 +8,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class ConfigHelper {
-    public static File getConfigFolder(String modId) {
-        return FMLPaths.CONFIGDIR.get().resolve("lehjr").resolve(modId).toFile();
-    }
-
     public static File setupConfigFile(String fileName, String modId) {
         // NuminaConstants.MOD_ID
         Path configFile = FMLPaths.CONFIGDIR.get().resolve("lehjr").resolve(modId).resolve(fileName);

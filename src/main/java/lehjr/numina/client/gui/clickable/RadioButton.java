@@ -1,23 +1,22 @@
 package lehjr.numina.client.gui.clickable;
 
-import lehjr.numina.client.gui.NuminaIcons;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
+import lehjr.numina.common.constants.NuminaIcons;
 import lehjr.numina.common.math.Color;
-import lehjr.numina.common.utils.IconUtils;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 
 public class RadioButton extends AbstractIconButton {
     public boolean isSelected = false;
     Color color = Color.WHITE;
 
-    public RadioButton(NuminaIcons.DrawableIcon icon, double width, double height, double leftPos, double topPos) {
+    public RadioButton(ResourceLocation icon, double width, double height, double leftPos, double topPos) {
         super(icon, width, height, leftPos, topPos);
     }
 
-    public RadioButton(NuminaIcons.DrawableIcon icon, MusePoint2D wh, MusePoint2D ul) {
+    public RadioButton(ResourceLocation icon, MusePoint2D wh, MusePoint2D ul) {
         super(icon, wh, ul);
     }
-
 
     public RadioButton setColor(Color color) {
         this.color = color;
@@ -31,9 +30,17 @@ public class RadioButton extends AbstractIconButton {
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
         if (isEnabled() && isVisible()) {
-            getIcon().draw(gfx.pose(), this.left(), this.top(), color);
+            int x = (int) Math.round(this.left());
+            int y = (int) Math.round(this.top());
+            int w = (int) Math.round(this.width());
+            int h = (int) Math.round(this.height());
+
+            gfx.setColor(color.r, color.g, color.b, color.a);
+            gfx.blit(getIcon(), x, y, 0, 0, w, h, w, h);
+            gfx.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+
             if (isSelected) {
-                IconUtils.getIcon().armordisplayselect.draw(gfx.pose(), this.left(), this.top(), Color.WHITE);
+                gfx.blit(NuminaIcons.armordisplayselect, x, y, 0, 0, w, h, w, h);
             }
         }
     }

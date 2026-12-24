@@ -1,5 +1,4 @@
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
+@ParametersAreNonnullByDefault @MethodsReturnNonnullByDefault
 package lehjr.numina.common.capabilities.inventory.modularitem;
 
 import net.minecraft.MethodsReturnNonnullByDefault;

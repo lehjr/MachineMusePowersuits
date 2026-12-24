@@ -1,13 +1,10 @@
 package lehjr.numina.common.container;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import lehjr.numina.common.blockentity.ChargingBaseBlockEntity;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.container.slot.CategoryIconSlotItemHandler;
-import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaBlocks;
 import lehjr.numina.common.registration.NuminaMenus;
-import lehjr.numina.common.utils.IconUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -21,7 +18,6 @@ import static lehjr.numina.common.blockentity.ChargingBaseBlockEntity.SLOT;
 import static lehjr.numina.common.blockentity.ChargingBaseBlockEntity.SLOT_COUNT;
 
 public class ChargingBaseMenu extends AbstractContainerMenu {
-
     private final BlockPos pos;
     private int power;
     private int maxPower;
@@ -34,16 +30,9 @@ public class ChargingBaseMenu extends AbstractContainerMenu {
             this.blockEntity = chargingBase;
 
             // slot 0
-            addSlot(new CategoryIconSlotItemHandler(chargingBase.getItems(), -1, SLOT, 79, 35, ModuleCategory.ENERGY_STORAGE) {
-                @Override
-                public void drawIconAt(PoseStack matrixStack, double posX, double posY, Color color) {
-                    IconUtils.getIcon().energystorage.renderIconScaledWithColor(matrixStack, posX, posY, 16, 16, Color.WHITE);
-                }
-            });
+            addSlot(new CategoryIconSlotItemHandler(chargingBase.getItems(), -1, SLOT, 79, 35, ModuleCategory.ENERGY_STORAGE));
 
-            // Setup syncing of power from server to client so that the GUI can show the amount of power in the block
-            // Unfortunatelly on a dedicated server ints are actually truncated to short so we need
-            // to split our integer here (split our 32 bit integer into two 16 bit integers)
+            // Split 32-bit integers into two 16-bit DataSlots for dedicated server sync
             addDataSlot(new DataSlot() {
                 @Override
                 public int get() {
@@ -67,9 +56,6 @@ public class ChargingBaseMenu extends AbstractContainerMenu {
                 }
             });
 
-            // Setup syncing of power from server to client so that the GUI can show the amount of power in the block
-            // Unfortunatelly on a dedicated server ints are actually truncated to short so we need
-            // to split our integer here (split our 32 bit integer into two 16 bit integers)
             addDataSlot(new DataSlot() {
                 @Override
                 public int get() {
@@ -92,22 +78,18 @@ public class ChargingBaseMenu extends AbstractContainerMenu {
                     ChargingBaseMenu.this.maxPower = (ChargingBaseMenu.this.maxPower & 0xffff) | ((pValue & 0xffff) << 16);
                 }
             });
-
         }
 
-
-        int row;
-        int col;
-        // inventory slot 1-27
-        for(row = 0; row < 3; ++row) {
-            for(col = 0; col < 9; ++col) {
-                Slot slot = this.addSlot(new Slot(player.getInventory(), col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+        // inventory slots 1-27
+        for (int row = 0; row < 3; ++row) {
+            for (int col = 0; col < 9; ++col) {
+                this.addSlot(new Slot(player.getInventory(), col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
             }
         }
 
         // hotbar slots 28-36
-        for(col = 0; col < 9; ++col) {
-            Slot slot = this.addSlot(new Slot(player.getInventory(), col, 8 + col * 18, 142));
+        for (int col = 0; col < 9; ++col) {
+            this.addSlot(new Slot(player.getInventory(), col, 8 + col * 18, 142));
         }
     }
 
@@ -130,8 +112,7 @@ public class ChargingBaseMenu extends AbstractContainerMenu {
                 if (!this.moveItemStackTo(stack, SLOT_COUNT, Inventory.INVENTORY_SIZE + SLOT_COUNT, true)) {
                     return ItemStack.EMPTY;
                 }
-            }
-            if (!this.moveItemStackTo(stack, SLOT, SLOT+1, false)) {
+            } else if (!this.moveItemStackTo(stack, SLOT, SLOT + 1, false)) {
                 if (index < 27 + SLOT_COUNT) {
                     if (!this.moveItemStackTo(stack, 27 + SLOT_COUNT, 36 + SLOT_COUNT, false)) {
                         return ItemStack.EMPTY;
@@ -163,6 +144,7 @@ public class ChargingBaseMenu extends AbstractContainerMenu {
     }
 
     public float getEnergyForMeter() {
-        return (float)getEnergy() / (float)getMaxEnergy();
+        int max = getMaxEnergy();
+        return max > 0 ? (float) getEnergy() / (float) max : 0.0F;
     }
 }

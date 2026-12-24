@@ -20,11 +20,6 @@ public class GliderModule extends AbstractPowerModule {
             return 1;
         }
 
-        @Override
-        public String getModuleGroup() {
-            return "";
-        }
-
         public boolean isAllowed() {
             return MovementModuleConfig.gliderModuleIsAllowed;
         }

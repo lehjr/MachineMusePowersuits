@@ -1,14 +1,13 @@
 package lehjr.numina.client.gui.clickable;
 
-import com.mojang.blaze3d.platform.Lighting;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.common.capabilities.module.externalitems.IOtherModItemsAsModules;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
+import lehjr.numina.common.constants.NuminaIcons;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
-import lehjr.numina.common.utils.IconUtils;
-import lehjr.numina.common.utils.StringUtils;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -49,13 +48,13 @@ public class ClickableModule extends Clickable {
         this.inventorySlot = inventorySlot;
         this.category = category;
         IOtherModItemsAsModules otherCap = module.getCapability(NuminaCapabilities.Module.EXTERNAL_MOD_ITEMS_AS_MODULES);
-        if(otherCap != null) {
+        if (otherCap != null) {
             allowed = otherCap.isAllowed();
             tier = otherCap.getTier();
         } else {
             IPowerModule pm = module.getCapability(NuminaCapabilities.Module.POWER_MODULE);
             allowed = pm != null && pm.isAllowed();
-            tier = pm == null? -1 : pm.getTier();
+            tier = pm == null ? -1 : pm.getTier();
         }
         this.regName = BuiltInRegistries.ITEM.getKey(module.getItem());
     }
@@ -72,10 +71,10 @@ public class ClickableModule extends Clickable {
     @Override
     public List<Component> getToolTip(int x, int y) {
         if (containsPoint(x, y)) {
-            return module.getTooltipLines(Item.TooltipContext.of(Minecraft.getInstance().level),
-                    Minecraft.getInstance().player,Screen.hasShiftDown() ?
-                    TooltipFlag.Default.ADVANCED :
-                    TooltipFlag.Default.NORMAL);
+            return module.getTooltipLines(
+                Item.TooltipContext.of(Minecraft.getInstance().level),
+                Minecraft.getInstance().player,
+                Screen.hasShiftDown() ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);
         }
         return null;
     }
@@ -106,21 +105,25 @@ public class ClickableModule extends Clickable {
 
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        // TODO: extra text and options to disable if player doesn't have the module available
-
         if (!getModule().isEmpty()) {
-            IconUtils.drawModuleAt(gfx, left(), top(), getModule(), true);
-            Lighting.setupForFlatItems();
+            int x = (int) Math.round(left());
+            int y = (int) Math.round(top());
+            gfx.renderItem(getModule(), x, y);
+            gfx.renderItemDecorations(Minecraft.getInstance().font, getModule(), x, y);
+
             if (!allowed) {
                 gfx.pose().pushPose();
                 gfx.pose().translate(0, 0, 250);
-                String string = StringUtils.wrapMultipleFormatTags("X", StringUtils.FormatCodes.Bold, StringUtils.FormatCodes.DarkRed);
-                StringUtils.drawShadowedString(gfx, string, centerX() + 3, centerY() + 1);
+                Component marker = Component.literal("X").withStyle(ChatFormatting.BOLD, ChatFormatting.DARK_RED);
+                gfx.drawString(Minecraft.getInstance().font, marker, (int) Math.round(centerX() + 3), (int) Math.round(centerY() + 1), 0xFFFFFFFF, true);
                 gfx.pose().popPose();
             } else if (installed) {
                 gfx.pose().pushPose();
-                gfx.pose().translate(0, 0,250);
-                IconUtils.getIcon().checkmark.draw(gfx.pose(), left() + 1, top() + 1, Color.LIGHT_GREEN);
+                gfx.pose().translate(0, 0, 250);
+                Color c = Color.LIGHT_GREEN;
+                gfx.setColor(c.r, c.g, c.b, c.a);
+                gfx.blit(NuminaIcons.checkmark, x + 1, y + 1, 0, 0, 16, 16, 16, 16);
+                gfx.setColor(1.0F, 1.0F, 1.0F, 1.0F);
                 gfx.pose().popPose();
             }
         }

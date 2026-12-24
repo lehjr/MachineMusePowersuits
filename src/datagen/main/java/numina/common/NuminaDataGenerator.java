@@ -12,7 +12,16 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import numina.client.lang.NuminaLanguageProvider_DE_DE;
 import numina.client.lang.NuminaLanguageProvider_EN_US;
+import numina.client.lang.NuminaLanguageProvider_FR_CA;
+import numina.client.lang.NuminaLanguageProvider_FR_FR;
+import numina.client.lang.NuminaLanguageProvider_HE_IL;
+import numina.client.lang.NuminaLanguageProvider_PT_BR;
+import numina.client.lang.NuminaLanguageProvider_PT_PT;
+import numina.client.lang.NuminaLanguageProvider_RU_RU;
+import numina.client.lang.NuminaLanguageProvider_ZH_CN;
+import numina.client.lang.NuminaLanguageProvider_ZH_TW;
 import numina.client.model.block.NuminaBlockStateProvider;
 import numina.client.model.item.NuminaItemModelProvider;
 import numina.common.damage.HeatDamageDataGen;
@@ -39,16 +48,20 @@ public class NuminaDataGenerator {
         ExistingFileHelper helper = event.getExistingFileHelper();
 
         //Client side data generators
-        generator.addProvider(event.includeClient(), new NuminaLanguageProvider_EN_US(output));
+        //Client side data generators
+        generator.addProvider(event.includeServer(), new NuminaLanguageProvider_DE_DE(output));
+        generator.addProvider(event.includeServer(), new NuminaLanguageProvider_EN_US(output));
+        generator.addProvider(event.includeServer(), new NuminaLanguageProvider_FR_FR(output));
+        generator.addProvider(event.includeServer(), new NuminaLanguageProvider_FR_CA(output));
+        generator.addProvider(event.includeServer(), new NuminaLanguageProvider_HE_IL(output));
+        generator.addProvider(event.includeServer(), new NuminaLanguageProvider_PT_BR(output));
+        generator.addProvider(event.includeServer(), new NuminaLanguageProvider_PT_PT(output));
+        generator.addProvider(event.includeServer(), new NuminaLanguageProvider_RU_RU(output));
+        generator.addProvider(event.includeServer(), new NuminaLanguageProvider_ZH_CN(output));
+        generator.addProvider(event.includeServer(), new NuminaLanguageProvider_ZH_TW(output));
+
         generator.addProvider(event.includeClient(), new NuminaItemModelProvider(output, helper));
         generator.addProvider(event.includeClient(), new NuminaBlockStateProvider(output, helper));
-
-//        translator.quit();
-
-//        PackOutput pOutput,
-//        Set<ResourceKey<LootTable>> pRequiredTables,
-//        List<LootTableProvider.SubProviderEntry> pSubProviders,
-//        CompletableFuture<HolderLookup.Provider> pRegistries
 
         //Server side data generators
         generator.addProvider(event.includeServer(), new LootTableProvider(

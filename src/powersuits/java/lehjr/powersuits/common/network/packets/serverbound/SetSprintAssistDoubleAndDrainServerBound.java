@@ -1,10 +1,12 @@
 package lehjr.powersuits.common.network.packets.serverbound;
 
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.ItemUtils;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import lehjr.powersuits.common.network.MPSPackets;
 import lehjr.powersuits.common.network.packets.clientbound.SetSprintAssistDoubleClientBound;
 import net.minecraft.network.FriendlyByteBuf;
@@ -69,7 +71,7 @@ public record SetSprintAssistDoubleAndDrainServerBound(double boost, int drainAm
                 if ((!(valueToSet == 0) && (level.getGameTime() % 20) == 0)){
                     ElectricItemUtils.drainPlayerEnergy(player, drainAmount, false);
                 }
-                if (iModularItem.setModuleDouble(MPSConstants.SPRINT_ASSIST_MODULE, MPSConstants.MOVEMENT_SPEED, valueToSet)) {
+                if (iModularItem.setModuleDouble(MPSRegistryNames.SPRINT_ASSIST_MODULE, ModuleProperties.MOVEMENT_SPEED, valueToSet)) {
 //                    NuminaLogger.logDebug("changed sprint assist speed value to: " + valueToSet);
                 }
             }

@@ -1,6 +1,7 @@
 package lehjr.numina.common.registration;
 
 import lehjr.numina.common.constants.NuminaConstants;
+import lehjr.numina.common.constants.NuminaRegistryNames;
 import lehjr.numina.common.container.ArmorStandMenu;
 import lehjr.numina.common.container.ChargingBaseMenu;
 import net.minecraft.core.BlockPos;
@@ -26,7 +27,7 @@ public class NuminaMenus {
                 return null;
             }));
 
-    public static final Supplier<MenuType<ChargingBaseMenu>> CHARGING_BASE_CONTAINER_TYPE = MENU_TYPES.register(NuminaConstants.CHARGING_BASE_REGNAME,
+    public static final Supplier<MenuType<ChargingBaseMenu>> CHARGING_BASE_CONTAINER_TYPE = MENU_TYPES.register(NuminaRegistryNames.CHARGING_BASE_REGNAME.getPath(),
             () -> IMenuTypeExtension.create((windowId, inv, data) -> {
                 BlockPos pos = data.readBlockPos();
                 return new ChargingBaseMenu(windowId, inv.player, pos);

@@ -1,29 +1,3 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.powersuits.client.gui.cosmetic.partmanip;
 
 import lehjr.numina.client.gui.clickable.ClickableIndicatorArrow;
@@ -37,16 +11,16 @@ import lehjr.numina.common.capabilities.render.modelspec.NuminaModelSpecRegistry
 import lehjr.numina.common.capabilities.render.modelspec.PartSpecBase;
 import lehjr.numina.common.capabilities.render.modelspec.SpecBase;
 import lehjr.numina.common.capabilities.render.modelspec.SpecBinding;
+import lehjr.numina.common.constants.NuminaIcons;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.serverbound.CosmeticInfoPacketServerBound;
 import lehjr.numina.common.registration.NuminaCapabilities;
-import lehjr.numina.common.utils.IconUtils;
 import lehjr.numina.common.utils.ItemUtils;
-import lehjr.numina.common.utils.StringUtils;
 import lehjr.powersuits.client.gui.cosmetic.colorpicker.ColorPickerFrame;
 import lehjr.powersuits.client.gui.cosmetic.colorpicker.ColorRadioButton;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
@@ -111,14 +85,6 @@ public class ModelManipSubframe extends AbstractGuiFrame {
         return super.bottom();
     }
 
-    /**
-     * FIXME: controls don't reflect actual tag settings on load and current code is kinda borked
-     *
-     *
-     *
-     * FIXME!!! for some reason, armor model spec stuff is empty
-     * @return
-     */
     public void refreshPartSpecs(boolean startClean) {
         this.partFrames = new ArrayList<>();
         LocalPlayer player = minecraft.player;
@@ -141,8 +107,6 @@ public class ModelManipSubframe extends AbstractGuiFrame {
                         SpecBinding binding = partSpecBase.getBinding();
                         if (binding.getTarget().handMatches(player, slot)) {
                             String tagName = NuminaModelSpecRegistry.getInstance().makeName(partSpecBase);
-                            //                            NuminaLogger.logDebug("PowerFist tagName: \"" + tagName +"\": ");
-
                             partFrames.add(createNewFrame(partSpecBase, renderTag.getCompound(tagName)));
                         }
                     });
@@ -217,7 +181,6 @@ public class ModelManipSubframe extends AbstractGuiFrame {
             CompoundTag renderTag = iModelSpecNBT.getRenderTag();
             String name = NuminaModelSpecRegistry.getInstance().makeName(partSpec);
             return renderTag.contains(name) ? renderTag.getCompound(name) : new CompoundTag();
-            //                NuminaLogger.logDebug("spec: " + specTag);
         }
         return new CompoundTag(); // this only returns empty
     }
@@ -229,24 +192,18 @@ public class ModelManipSubframe extends AbstractGuiFrame {
      */
     public CompoundTag getOrMakeSpecTag(PartSpecBase partSpec) {
         CompoundTag nbt = getSpecTagOrEmpty(partSpec);
-        //        NuminaLogger.logDebug("specTag: " + nbt);
         if (nbt.isEmpty()) {
             String name = NuminaModelSpecRegistry.getInstance().makeName(partSpec);
             partSpec.multiSet(nbt, null, null);
-            //            NuminaLogger.logDebug("name here: " + name);
             // update the render tag client side. The server side update is called below.
             IModelSpec specNBT = getRenderCapability();
             if (specNBT != null) {
                 CompoundTag renderTag  = specNBT.getRenderTag().copy();
-                //                    NuminaLogger.logDebug("render tag: " + renderTag);
                 if (!renderTag.isEmpty()) {
                     renderTag.put(name, nbt);
                 }
             }
         }
-
-        //        NuminaLogger.logDebug("returning tag: " + nbt);
-
         return nbt;
     }
 
@@ -259,7 +216,10 @@ public class ModelManipSubframe extends AbstractGuiFrame {
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
         if (!partFrames.isEmpty()) {
-            StringUtils.drawShadowedString(gfx, model.getDisaplayName(), left() + iconWidth, top() + StringUtils.getStringHeight() - iconWidth);
+            Font font = minecraft.font;
+            int textX = (int) Math.round(left() + iconWidth);
+            int textY = (int) Math.round(top() + font.lineHeight - iconWidth);
+            gfx.drawString(font, model.getDisaplayName(), textX, textY, 0xFFFFFFFF, true);
             openCloseButton.setPosition(new MusePoint2D(this.left() + 2, this.top() + iconWidth * 0.5));
             openCloseButton.setDirection(open? ClickableIndicatorArrow.ArrowDirection.DOWN : ClickableIndicatorArrow.ArrowDirection.RIGHT);
             openCloseButton.render(gfx, mouseX, mouseY, partialTick);
@@ -326,7 +286,7 @@ public class ModelManipSubframe extends AbstractGuiFrame {
             this.colorButtons = new ArrayList<>();
 
             /** Transparent (turns rendering off for part) */
-            transparent = new RadioButton(IconUtils.getIcon().transparentArmor, 8, 8, 0,0);
+            transparent = new RadioButton(NuminaIcons.transparentArmor, 8, 8, 0,0);
             transparent.setOnPressed(pressed -> {
                 tagdata = new CompoundTag();
                 itemSelector.selectedType().ifPresent(slotType -> {
@@ -336,7 +296,7 @@ public class ModelManipSubframe extends AbstractGuiFrame {
             buttons.add(transparent);
 
             /** Normal (enables rendering of part with normal lighting) */
-            normal = new RadioButton(IconUtils.INSTANCE.getIcon().normalArmor, 8, 8, 0,0);
+            normal = new RadioButton(NuminaIcons.normalArmor, 8, 8, 0,0);
             normal.setOnPressed(pressed -> {
                 tagdata = getOrMakeSpecTag(partSpec);
                 partSpec.setGlow(tagdata, false);
@@ -348,7 +308,7 @@ public class ModelManipSubframe extends AbstractGuiFrame {
             buttons.add(normal);
 
             /** Glow (enables rendering of part with full brightness ) */
-            glow = new RadioButton(IconUtils.getIcon().glowArmor, 8, 8, 0,0);
+            glow = new RadioButton(NuminaIcons.glowArmor, 8, 8, 0,0);
             glow.setOnPressed(pressed -> {
                 tagname = NuminaModelSpecRegistry.getInstance().makeName(partSpec);
                 tagdata = getOrMakeSpecTag(partSpec);
@@ -477,16 +437,14 @@ public class ModelManipSubframe extends AbstractGuiFrame {
                 }
 
                 Color.WHITE.setGuiGraphicsColor(gfx);
-
+                Font font = minecraft.font;
+                int textY = (int) Math.round(top() + font.lineHeight - iconWidth);
                 if (!colorButtons.isEmpty()) {
-                    StringUtils.drawText(gfx, partSpec.getDisaplayName(),
-                        colorButtons.get(colorButtons.size() - 1).right() + 4,
-                        top() + StringUtils.getStringHeight() - iconWidth,
-                        Color.WHITE);
+                    int textX = (int) Math.round(colorButtons.get(colorButtons.size() - 1).right() + 4);
+                    gfx.drawString(font, partSpec.getDisaplayName(), textX, textY, 0xFFFFFFFF, false);
                 } else {
-                    StringUtils.drawShadowedString(gfx, partSpec.getDisaplayName(),
-                        buttons.get(buttons.size() - 1).right() + 4,
-                        top() + StringUtils.getStringHeight() - iconWidth);
+                    int textX = (int) Math.round(buttons.get(buttons.size() - 1).right() + 4);
+                    gfx.drawString(font, partSpec.getDisaplayName(), textX, textY, 0xFFFFFFFF, true);
                 }
             }
         }

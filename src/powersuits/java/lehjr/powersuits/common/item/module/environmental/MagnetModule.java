@@ -3,6 +3,7 @@ package lehjr.powersuits.common.item.module.environmental;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.powersuits.common.config.module.EnvironmentalModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
@@ -25,20 +26,15 @@ public class MagnetModule extends AbstractPowerModule {
     public static class Ticker extends PlayerTickModule {
         public Ticker(ItemStack module) {
             super(module, ModuleCategory.ENVIRONMENTAL, ModuleTarget.TORSOONLY);
-                addBaseProperty(MPSConstants.RADIUS, EnvironmentalModuleConfig.magnetModuleRadiusBase, "m");
-                addBaseProperty(MPSConstants.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.magnetModuleEnergyConsumptionBase, "FE");
-                addTradeoffProperty(MPSConstants.RADIUS, MPSConstants.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.magnetModuleEnergyConsumptionRadiusMultiplier);
-                addIntTradeoffProperty(MPSConstants.RADIUS, MPSConstants.RADIUS, EnvironmentalModuleConfig.magnetModuleRadiusMultiplier, "m", 1, 0);
+                addBaseProperty(ModuleProperties.RADIUS, EnvironmentalModuleConfig.magnetModuleRadiusBase, "m");
+                addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.magnetModuleEnergyConsumptionBase, "FE");
+                addTradeoffProperty(ModuleProperties.RADIUS, ModuleProperties.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.magnetModuleEnergyConsumptionRadiusMultiplier);
+                addIntTradeoffProperty(ModuleProperties.RADIUS, ModuleProperties.RADIUS, EnvironmentalModuleConfig.magnetModuleRadiusMultiplier, "m", 1, 0);
         }
 
         @Override
         public int getTier() {
             return 1;
-        }
-
-        @Override
-        public String getModuleGroup() {
-            return "";
         }
 
         @Override
@@ -55,7 +51,7 @@ public class MagnetModule extends AbstractPowerModule {
                 if ((level.getGameTime() % 20) == 0 && isServerSide) {
                     ElectricItemUtils.drainPlayerEnergy(player, energyUSage, false);
                 }
-                int range = (int) applyPropertyModifiers(MPSConstants.RADIUS);
+                int range = (int) applyPropertyModifiers(ModuleProperties.RADIUS);
                 AABB bounds = player.getBoundingBox().inflate(range);
 
                 if (isServerSide) {
@@ -103,7 +99,7 @@ public class MagnetModule extends AbstractPowerModule {
 
         @Override
         public double getEnergyUsage() {
-            return applyPropertyModifiers(MPSConstants.ENERGY_CONSUMPTION);
+            return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
         }
     }
 }

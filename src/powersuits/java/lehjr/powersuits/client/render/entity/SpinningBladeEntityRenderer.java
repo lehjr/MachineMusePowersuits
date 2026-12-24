@@ -3,6 +3,7 @@ package lehjr.powersuits.client.render.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import lehjr.powersuits.common.entity.SpinningBladeEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -42,7 +43,7 @@ public class SpinningBladeEntityRenderer extends EntityRenderer<SpinningBladeEnt
     private final Random random = new Random();
 
     public void render(SpinningBladeEntity  entityIn, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        ItemStack itemstack = new ItemStack(BuiltInRegistries.ITEM.get(MPSConstants.BLADE_LAUNCHER_MODULE));
+        ItemStack itemstack = new ItemStack(BuiltInRegistries.ITEM.get(MPSRegistryNames.BLADE_LAUNCHER_MODULE));
         int i = itemstack.isEmpty() ? 187 : Item.getId(itemstack.getItem()) + itemstack.getDamageValue();
         this.random.setSeed(i);
         BakedModel ibakedmodel = Minecraft.getInstance().getItemRenderer().getModel(itemstack, entityIn.level(), null, entityIn.getId());

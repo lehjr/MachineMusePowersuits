@@ -3,6 +3,7 @@ package lehjr.powersuits.common.item.module.miningenchantment;
 import lehjr.numina.common.capabilities.module.enchantment.EnchantmentModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
+import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.powersuits.common.config.module.MiningEnchantmentModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
@@ -19,12 +20,12 @@ public class SilkTouchModule extends AbstractPowerModule {
     public static class TickingEnchantment extends EnchantmentModule {
         public TickingEnchantment(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MINING_ENCHANTMENT, ModuleTarget.TOOLONLY);
-            addBaseProperty(MPSConstants.SILK_TOUCH_ENERGY_CONSUMPTION, MiningEnchantmentModuleConfig.silkTouchModuleEnergyConsumptionBase, "FE");
+            addBaseProperty(ModuleProperties.SILK_TOUCH_ENERGY_CONSUMPTION, MiningEnchantmentModuleConfig.silkTouchModuleEnergyConsumptionBase, "FE");
         }
 
         @Override
         public double getEnergyUsage() {
-            return applyPropertyModifiers(MPSConstants.SILK_TOUCH_ENERGY_CONSUMPTION) * getLevel();
+            return applyPropertyModifiers(ModuleProperties.SILK_TOUCH_ENERGY_CONSUMPTION) * getLevel();
         }
 
         @Override
@@ -35,11 +36,6 @@ public class SilkTouchModule extends AbstractPowerModule {
         @Override
         public int getTier() {
             return 3;
-        }
-
-        @Override
-        public String getModuleGroup() {
-            return "";
         }
 
         @Override

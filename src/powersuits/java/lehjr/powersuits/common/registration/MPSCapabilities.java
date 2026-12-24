@@ -19,13 +19,13 @@ import lehjr.powersuits.common.capabilities.tool.PowerFistHeatWrapper;
 import lehjr.powersuits.common.capabilities.tool.PowerFistModeChangingWrapper;
 import lehjr.powersuits.common.capabilities.tool.PowerFistRenderWrapper;
 import lehjr.powersuits.common.config.PowerFistConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import lehjr.powersuits.common.item.module.armor.ArmorPlatingModule;
 import lehjr.powersuits.common.item.module.armor.EnergyShieldModule;
 import lehjr.powersuits.common.item.module.cosmetic.TransparentArmorModule;
-import lehjr.powersuits.common.item.module.energygeneration.heat.ThermalGeneratorModule;
-import lehjr.powersuits.common.item.module.energygeneration.kinetic.KineticGeneratorModule;
-import lehjr.powersuits.common.item.module.energygeneration.solar.SolarGeneratorModule;
+import lehjr.powersuits.common.item.module.energygeneration.ThermalGeneratorModule;
+import lehjr.powersuits.common.item.module.energygeneration.KineticGeneratorModule;
+import lehjr.powersuits.common.item.module.energygeneration.SolarGeneratorModule;
 import lehjr.powersuits.common.item.module.environmental.ActiveCamouflageModule;
 import lehjr.powersuits.common.item.module.environmental.AutoFeederModule;
 import lehjr.powersuits.common.item.module.environmental.MagnetModule;
@@ -309,7 +309,7 @@ public class MPSCapabilities {
             }
         }, Items.RECOVERY_COMPASS);
 
-        Item ae2_compass = BuiltInRegistries.ITEM.get(MPSConstants.AE2_METEOR_COMPASS);
+        Item ae2_compass = BuiltInRegistries.ITEM.get(MPSRegistryNames.AE2_METEOR_COMPASS);
         if(ae2_compass != Items.AIR){
             registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx)-> new HudModule(stack, ModuleCategory.SPECIAL, ModuleTarget.HEADONLY) {
                 @Override

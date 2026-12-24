@@ -1,18 +1,10 @@
 package lehjr.numina.client.gui.geometry;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import lehjr.numina.common.math.Color;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import org.joml.Matrix4f;
 
 import java.nio.FloatBuffer;
@@ -35,32 +27,51 @@ public class SwirlyMuseCircle {
         color = GradientAndArcCalculator.getColorGradient(c1, c2, points.limit() / 2);
     }
 
-    public void draw(PoseStack matrixStack, float radius, double x, double y, float zLevel) {
+    public void draw(GuiGraphics gfx, float radius, double x, double y, float zLevel) {
         float ratio = (System.currentTimeMillis() % 2000) / 2000.0F;
         color.rewind();
         points.rewind();
-        matrixStack.pushPose();
-        matrixStack.translate(x, y, zLevel);
-        matrixStack.scale(radius / detail, radius / detail, 1.0F);
-//        RenderSystem.rotatef((float) (-ratio * 360.0), 0, 0, 1);
-        matrixStack.mulPose(Axis.ZP.rotationDegrees(-ratio * 360.0F));
-        ShaderInstance oldShader = RenderSystem.getShader();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-//        RenderSystem.disableTexture();
-        RenderSystem.enableBlend();
-        Lighting.setupForEntityInInventory();
-        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.DEBUG_LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
-        Matrix4f matrix4f = matrixStack.last().pose();
 
-        while (points.hasRemaining() && color.hasRemaining()) {
-            buffer.addVertex(matrix4f, points.get(), points.get(), zLevel).setColor(color.get(), color.get(), color.get(), color.get());
+        int count = Math.min(points.remaining() / 2, color.remaining() / 4);
+        if (count < 2) {
+            return;
         }
 
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-        matrixStack.popPose();
-        RenderSystem.disableBlend();
-//        RenderSystem.enableTexture();
-        RenderSystem.setShader(() -> oldShader);
+        float[] pts = new float[count * 2];
+        int[] argb = new int[count];
+        for (int i = 0; i < count; i++) {
+            pts[i * 2] = points.get();
+            pts[i * 2 + 1] = points.get();
+            argb[i] = new Color(color.get(), color.get(), color.get(), color.get()).getARGBInt();
+        }
+
+        gfx.pose().pushPose();
+        gfx.pose().translate(x, y, zLevel);
+        gfx.pose().scale(radius / detail, radius / detail, 1.0F);
+        gfx.pose().mulPose(Axis.ZP.rotationDegrees(-ratio * 360.0F));
+
+        Matrix4f matrix = gfx.pose().last().pose();
+        VertexConsumer consumer = gfx.bufferSource().getBuffer(RenderType.gui());
+        float halfThickness = 0.12F;
+
+        for (int i = 0; i < count - 1; i++) {
+            float x1 = pts[i * 2], y1 = pts[i * 2 + 1];
+            float x2 = pts[(i + 1) * 2], y2 = pts[(i + 1) * 2 + 1];
+            float dx = x2 - x1;
+            float dy = y2 - y1;
+            float len = (float) Math.hypot(dx, dy);
+            if (len < 1e-4F) continue;
+            float nx = -dy / len * halfThickness;
+            float ny = dx / len * halfThickness;
+
+            // Counter-clockwise (CCW) screen winding
+            consumer.addVertex(matrix, x1 - nx, y1 - ny, 0.0F).setColor(argb[i]);
+            consumer.addVertex(matrix, x1 + nx, y1 + ny, 0.0F).setColor(argb[i]);
+            consumer.addVertex(matrix, x2 + nx, y2 + ny, 0.0F).setColor(argb[i + 1]);
+            consumer.addVertex(matrix, x2 - nx, y2 - ny, 0.0F).setColor(argb[i + 1]);
+        }
+
+        gfx.flush();
+        gfx.pose().popPose();
     }
 }

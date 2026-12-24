@@ -1,24 +1,27 @@
 package lehjr.numina.common.capabilities.module.powermodule;
 
 import lehjr.numina.common.utils.ElectricItemUtils;
+import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.TagUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Map;
 
 public interface IPowerModule {
-
     ModuleCategory getCategory();
 
     int getTier();
 
     ModuleTarget getTarget();
 
-    String getModuleGroup();
-
+    default String getModuleGroup() {
+        return ItemUtils.getRegistryName(getModule()).toString();
+    }
     default boolean isGroup(String group) {
         return group.equalsIgnoreCase(getModuleGroup());
     }
@@ -48,14 +51,14 @@ public interface IPowerModule {
     }
 
     default void addSimpleTradeoff(String tradeoffName,
-                                   String firstPropertyName,
-                                   String firstUnits,
-                                   double firstPropertyBase,
-                                   double firstPropertyMultiplier,
-                                   String secondPropertyName,
-                                   String secondUnits,
-                                   double secondPropertyBase,
-                                   double secondPropertyMultiplier) {
+        String firstPropertyName,
+        String firstUnits,
+        double firstPropertyBase,
+        double firstPropertyMultiplier,
+        String secondPropertyName,
+        String secondUnits,
+        double secondPropertyBase,
+        double secondPropertyMultiplier) {
         addBaseProperty(firstPropertyName, firstPropertyBase, firstUnits);
         addTradeoffProperty(tradeoffName, firstPropertyName, firstPropertyMultiplier);
         addBaseProperty(secondPropertyName, secondPropertyBase, secondUnits);
@@ -75,7 +78,7 @@ public interface IPowerModule {
     void addPropertyModifier(String propertyName, IPropertyModifier modifier);
 
     default double applyPropertyModifiers(String propertyName) {
-        return applyPropertyModifiers(propertyName, TagUtils.getModuleTag(getModule()), 0);
+        return applyPropertyModifiers(propertyName, getModuleTag(), 0);
     }
 
     default double applyPropertyModifiers(String propertyName, CompoundTag moduleTag) {
@@ -83,7 +86,7 @@ public interface IPowerModule {
     }
 
     default double applyPropertyModifiers(String propertyName, double propertyValue) {
-        return applyPropertyModifiers(propertyName, TagUtils.getModuleTag(getModule()), propertyValue);
+        return applyPropertyModifiers(propertyName, getModuleTag(), propertyValue);
     }
 
     default double applyPropertyModifiers(String propertyName, CompoundTag moduleTag, double propertyValue) {
@@ -129,10 +132,10 @@ public interface IPowerModule {
         protected int offset = 0;
 
         public PropertyModifierIntLinearAdditive(
-                double multiplier,
-                String tradeoffName,
-                int roundTo,
-                int offset) {
+            double multiplier,
+            String tradeoffName,
+            int roundTo,
+            int offset) {
             super(multiplier, tradeoffName);
             this.roundTo = roundTo;
             this.offset = offset;
@@ -144,7 +147,7 @@ public interface IPowerModule {
 
         @Override
         public double applyModifier(CompoundTag moduleTag, double value) {
-            long result = (long) (value + getMultiplier() * TagUtils.getDoubleOrZero(moduleTag, tradeoffName));
+            long result = (long) (value + getMultiplier() * TagUtils.getDouble(moduleTag, tradeoffName));
             return (double) roundWithOffset(result);
         }
 
@@ -180,7 +183,7 @@ public interface IPowerModule {
 
         @Override
         public double applyModifier(CompoundTag moduleTag, double value) {
-            return value + multiplier * TagUtils.getDoubleOrZero(moduleTag, tradeoffName);
+            return value + multiplier * TagUtils.getDouble(moduleTag, tradeoffName);
         }
 
         public String getTradeoffName() {

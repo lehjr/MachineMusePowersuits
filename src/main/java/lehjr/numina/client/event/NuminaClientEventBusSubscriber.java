@@ -26,8 +26,6 @@
 
 package lehjr.numina.client.event;
 
-
-import lehjr.numina.client.gui.NuminaIcons;
 import lehjr.numina.client.model.helper.ModelLayerHelper;
 import lehjr.numina.client.overlay.ModeChangingIconOverlay;
 import lehjr.numina.client.render.entity.NuminaArmorStandRenderer;
@@ -36,10 +34,10 @@ import lehjr.numina.client.render.item.NuminaArmorStandItemRenderer;
 import lehjr.numina.client.screen.ArmorStandScreen;
 import lehjr.numina.client.screen.ChargingBaseScreen;
 import lehjr.numina.common.constants.NuminaConstants;
+import lehjr.numina.common.constants.NuminaRegistryNames;
 import lehjr.numina.common.registration.NuminaEntities;
 import lehjr.numina.common.registration.NuminaItems;
 import lehjr.numina.common.registration.NuminaMenus;
-import lehjr.numina.common.utils.IconUtils;
 import net.forge.client.NuminaObjLoader;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.entity.ArmorStandRenderer;
@@ -55,7 +53,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -84,19 +81,13 @@ public class NuminaClientEventBusSubscriber {
     }
 
     @SubscribeEvent
-    public static void onRegisterReloadListenerEvent(RegisterClientReloadListenersEvent event) {
-        NuminaIcons icon = IconUtils.getIcon();
-        event.registerReloadListener(icon.getSpriteUploader());
-    }
-
-    @SubscribeEvent
     public static void modelRegistry(ModelEvent.RegisterGeometryLoaders event) {
         event.register(ResourceLocation.fromNamespaceAndPath(NuminaConstants.MOD_ID, "obj"), NuminaObjLoader.INSTANCE);
     }
 
     @SubscribeEvent
     public static void registerOverlay(RegisterGuiLayersEvent event) {
-        event.registerAboveAll(NuminaConstants.MODE_CHANGING_ICON_RENDERER, ModeChangingIconOverlay.MODE_CHANGING_ICON_OVERLAY);
+        event.registerAboveAll(NuminaRegistryNames.MODE_CHANGING_ICON_RENDERER, ModeChangingIconOverlay.MODE_CHANGING_ICON_OVERLAY);
     }
 
     @SubscribeEvent

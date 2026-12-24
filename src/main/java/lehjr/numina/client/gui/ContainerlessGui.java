@@ -57,6 +57,10 @@ public class ContainerlessGui extends Screen implements IRect {
         renderables.remove(frame);
     }
 
+    public void clearFrames() {
+        renderables.clear();
+    }
+
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float frameTime) {
         update(mouseX, mouseY);
@@ -84,12 +88,6 @@ public class ContainerlessGui extends Screen implements IRect {
         super.renderTransparentBackground(gfx);
         renderBg(gfx, mouseX, mouseY, partialTick);
     }
-
-//    public void renderFrames(GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-//        for (IGuiFrame frame : frames) {
-//            frame.render(gfx, mouseX, mouseY, partialTicks);
-//        }
-//    }
 
     public void renderLabels(GuiGraphics gfx, int mouseX, int mouseY) {
         renderFrameLabels(gfx, mouseX, mouseY);
@@ -122,11 +120,6 @@ public class ContainerlessGui extends Screen implements IRect {
         }
         return false;
     }
-
-//    @Override
-//    protected void renderBlurredBackground(float pPartialTick) {
-////        super.renderBlurredBackground(pPartialTick);
-//    }
 
     /**
      * Called when the mouse is clicked.
@@ -225,18 +218,8 @@ public class ContainerlessGui extends Screen implements IRect {
         return imageWidth;
     }
 
-    public void setXSize(int xSize) {
-        this.imageWidth = xSize;
-        this.leftPos = (this.width - getXSize()) / 2;
-    }
-
     public int getYSize() {
         return imageHeight;
-    }
-
-    public void setYSize(int ySize) {
-        this.imageHeight = ySize;
-        this.topPos = (this.height - getYSize()) / 2;
     }
 
     @Override
@@ -259,15 +242,6 @@ public class ContainerlessGui extends Screen implements IRect {
     }
 
     /**
-     * Returns relative coordinate (float -1.0F to +1.0F) from absolute
-     * coordinates (int 0 to width)
-     */
-    public int relX(double absx) {
-        int padding = (width - getImageWidth()) / 2;
-        return (int) ((absx - padding) * 2 / getImageWidth() - 1);
-    }
-
-    /**
      * Returns absolute screen coordinates (int 0 to width) from a relative
      * coordinate (float -1.0F to +1.0F)
      *
@@ -278,15 +252,6 @@ public class ContainerlessGui extends Screen implements IRect {
         int absy = (int) ((rely + 1) * imageHeight / 2);
         int ypadding = (height - imageHeight) / 2;
         return absy + ypadding;
-    }
-
-    /**
-     * Returns relative coordinate (float -1.0F to +1.0F) from absolute
-     * coordinates (int 0 to width)
-     */
-    public int relY(float absy) {
-        int padding = (height - getYSize()) / 2;
-        return (int) ((absy - padding) * 2 / getYSize() - 1);
     }
     protected IRect belowMe;
     protected IRect aboveMe;
