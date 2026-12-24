@@ -3,6 +3,7 @@ package lehjr.numina.common.utils;
 import lehjr.numina.common.capabilities.heat.IHeatStorage;
 import lehjr.numina.common.constants.NuminaRegistryNames;
 import lehjr.numina.common.registration.NuminaCapabilities;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.DamageTypeTags;
@@ -13,9 +14,11 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.biome.Biome;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
+import javax.annotation.Nonnull;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -36,7 +39,43 @@ public class HeatUtils {
             maxHeat += entry.getValue().getMaxHeatStored();
         }
 
-        return  new PlayerHeat(currentHeat, maxHeat);
+        return new PlayerHeat(currentHeat, maxHeat);
+    }
+
+    public static float getEnvironmentalCooling(@Nonnull Player player) {
+        if (player.isInLava()) {
+            return 0.0F;
+        }
+
+        BlockPos pos = player.blockPosition();
+        Biome biome = player.level().getBiome(pos).value();
+        float temp = biome.getBaseTemperature();
+
+        // Maps biome base temperature (0.0 -> 2.0) to cooling factor (1.0 -> 0.0)
+        float cool = Math.max(0.0F, (2.0F - temp) / 2.0F);
+
+        if (player.isInWater()) {
+            cool += 0.5F;
+        }
+
+        // High altitude bonus
+        if (pos.getY() > 128) {
+            cool += 0.5F;
+        }
+
+        // Hot arid biomes (deserts/badlands) radiate heat rapidly at night
+        if (!player.level().isBrightOutside() && !biome.hasPrecipitation() && temp >= 1.5F) {
+            cool += 0.8F;
+        }
+
+        // Standing in active rain
+        if (biome.hasPrecipitation()
+            && player.level().isRaining()
+            && player.level().canSeeSky(pos.above())) {
+            cool += 0.2F;
+        }
+
+        return cool;
     }
 
     public static double coolPlayer(LivingEntity entity, double coolJoules) {
@@ -84,37 +123,20 @@ public class HeatUtils {
      * Should only be called server side
      */
     public static double heatPlayer(LivingEntity entity, double heatJoules) {
-        if (entity.level().isClientSide() /*|| entity.abilities.instabuild */) {
-            return 0;
-        }
-
-        Map<EquipmentSlot, IHeatStorage> heatCapMap = getHeatCapMap(entity);
-        if(heatCapMap.isEmpty()){
+        if (entity.level().isClientSide() || !(heatJoules > 0)) {
             return 0;
         }
 
         double heatLeftToGive = heatJoules;
-
-        for (Map.Entry<EquipmentSlot, IHeatStorage> entry : heatCapMap.entrySet()) {
-            if (heatLeftToGive == 0) {
-                break;
-            }
-            IHeatStorage iHeatStorage = entry.getValue();
-            heatLeftToGive -= iHeatStorage.receiveHeat(heatLeftToGive, false);
-        }
-
         for (EquipmentSlot slot : EquipmentSlot.values()) {
-            if (heatLeftToGive == 0) {
+            if (!(heatLeftToGive > 0)) {
                 break;
             }
-            heatLeftToGive = heatLeftToGive - heatItem(ItemUtils.getItemFromEntitySlot(entity, slot), heatLeftToGive);
+            heatLeftToGive -= heatItem(ItemUtils.getItemFromEntitySlot(entity, slot), heatLeftToGive);
         }
 
-        // check if any heat applied to entity otherwise do nothing
-        if (heatLeftToGive < heatJoules) {
-            if (heatLeftToGive > 0) {
-                entity.hurt(overheat(entity), (float) heatLeftToGive);
-            }
+        if (heatLeftToGive > 0) {
+            entity.hurt(overheat(entity), (float) heatLeftToGive);
         }
 
         return heatLeftToGive;
@@ -123,62 +145,61 @@ public class HeatUtils {
     /**
      * Heats the player's equipment and puts out player >>IF<< the equipment's
      * temperature is below the max threshold.
-     * @param event
      */
     @SubscribeEvent
     public static void heatEntity(LivingIncomingDamageEvent event) {
-
         if (event.getSource().is(DamageTypeTags.IS_FIRE) && event.getEntity() instanceof Player player) {
-            // round amount due do float values being weird
+            if (player.level().isClientSide()) {
+                return;
+            }
+
             final double originalHeatToGive = Math.round(event.getAmount());
+            if (!(originalHeatToGive > 0)) {
+                return;
+            }
             double heatLeftToGive = originalHeatToGive;
 
             Map<EquipmentSlot, IHeatStorage> heatCapMap = getHeatCapMap(player);
-            boolean allPresent = allPresent(heatCapMap);
+            if (heatCapMap.isEmpty()) {
+                return;
+            }
 
             for (Map.Entry<EquipmentSlot, IHeatStorage> entry : heatCapMap.entrySet()) {
-                if (heatLeftToGive == 0) {
+                if (!(heatLeftToGive > 0)) {
                     break;
                 }
                 IHeatStorage iHeatStorage = entry.getValue();
                 heatLeftToGive -= iHeatStorage.receiveHeat(heatLeftToGive, false);
             }
 
-            // check if any heat applied to entity otherwise do nothing
-            if (heatLeftToGive < originalHeatToGive) {
-                if (allPresent) {
-                    event.setCanceled(true);
-                }
+            // If equipped modular items absorbed any heat, cancel the raw fire/lava attack
+            if (originalHeatToGive - heatLeftToGive > 0) {
+                event.setCanceled(true);
 
-                if (heatLeftToGive > 0) {
+                if (!(heatLeftToGive > 0)) {
+                    player.clearFire();
+                } else {
                     player.hurt(overheat(player), (float) heatLeftToGive);
                 }
             }
         }
     }
 
-    static Map<EquipmentSlot, IHeatStorage> getHeatCapMap (LivingEntity entity) {
+    static Map<EquipmentSlot, IHeatStorage> getHeatCapMap(LivingEntity entity) {
         Map<EquipmentSlot, IHeatStorage> capMap = new HashMap<>();
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack stack = ItemUtils.getItemFromEntitySlot(entity, slot);
             IHeatStorage cap = stack.getCapability(NuminaCapabilities.HEAT);
-            if(cap != null) {
+            if (cap != null) {
                 capMap.put(slot, cap);
             }
         }
         return capMap;
     }
 
-    static boolean allPresent(Map<EquipmentSlot, IHeatStorage> heatCapMap) {
-        return heatCapMap.containsKey(EquipmentSlot.HEAD) &&
-            heatCapMap.containsKey(EquipmentSlot.CHEST) &&
-            heatCapMap.containsKey(EquipmentSlot.LEGS) &&
-            heatCapMap.containsKey(EquipmentSlot.FEET);
-    }
-
     public static double heatItem(ItemStack stack, double value) {
         IHeatStorage iHeatStorage = stack.getCapability(NuminaCapabilities.HEAT);
-        if(iHeatStorage != null) {
+        if (iHeatStorage != null) {
             return iHeatStorage.receiveHeat(value, false);
         }
         return 0;
@@ -186,7 +207,7 @@ public class HeatUtils {
 
     public static double coolItem(ItemStack stack, double value) {
         IHeatStorage iHeatStorage = stack.getCapability(NuminaCapabilities.HEAT);
-        if(iHeatStorage != null) {
+        if (iHeatStorage != null) {
             return iHeatStorage.extractHeat(value, false);
         }
         return 0;

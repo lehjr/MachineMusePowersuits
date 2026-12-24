@@ -18,9 +18,12 @@ import lehjr.numina.common.network.serverbound.TweakRequestDoublePacketServerBou
 import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.StringUtils;
 import lehjr.numina.common.utils.TagUtils;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -108,33 +111,32 @@ public class ModuleTweakFrame extends ScrollableFrame {
         scrollBar.extractRenderState(gfx, mouseX, mouseY, partialTick);
         super.preRender(gfx, mouseX, mouseY, partialTick);
         gfx.pose().pushMatrix();
-        gfx.pose().translate(0, (float) -currentScrollPixels);
-        sliders.forEach(slider->  slider.extractRenderState(gfx, mouseX, (int)scrolledY, partialTick));
+        gfx.pose().translate(0.0F, (float) -currentScrollPixels);
+        sliders.forEach(slider -> slider.extractRenderState(gfx, mouseX, (int) scrolledY, partialTick));
         int nexty = !sliders.isEmpty() ? (int) sliders.getLast().bottom() + 9 : 4;
 
+        Font font = Minecraft.getInstance().font;
         for (Map.Entry<String, Double> property : propertyStrings.entrySet()) {
             String name = property.getKey();
             String formattedValue = StringUtils.formatNumberFromUnits(property.getValue(), getUnit(name));
-            //            NuminaLogger.logDebug("propertyName: " + name + ", value: " + property.getValue());
-
-            double valueWidth = StringUtils.getStringWidth(formattedValue);
-            double allowedNameWidth = width() - valueWidth - margin * 2;
+            int valueWidth = font.width(formattedValue);
+            int allowedNameWidth = Math.max(10, (int) (width() - valueWidth - margin * 2));
 
             String translationString = NuminaConstants.MODULE_TRADEOFF_PREFIX + name;
             Component translation = Component.translatable(translationString);
-
-            if(translationString.equals(translation.getString())) {
+            if (translationString.equals(translation.getString())) {
                 NuminaLogger.logDebug("missing translation: " + translationString);
             }
 
-//            NuminaLogger.logDebug("translation: " + translation.getString());
-
-            List<Component> namesList = StringUtils.wrapComponentToLength(translation, (int)allowedNameWidth);
-
+            List<FormattedCharSequence> namesList = font.split(translation, allowedNameWidth);
+            int textX = (int) Math.round(left() + margin);
             for (int i = 0; i < namesList.size(); i++) {
-                StringUtils.drawLeftAlignedShadowedString(gfx, namesList.get(i), left() + margin, nexty + 9 * i);
+                int lineY = (int) Math.round(nexty + 9 * i - font.lineHeight * 0.5F);
+                gfx.text(font, namesList.get(i), textX, lineY, 0xFFFFFFFF, true);
             }
-            StringUtils.drawRightAlignedShadowedString(gfx, formattedValue, right() - margin, -5 + nexty + (double) (9 * (namesList.size() - 1)) / 2);
+            int rightX = (int) Math.round(right() - margin - valueWidth);
+            int valueY = (int) Math.round(-5 + nexty + 9 * (namesList.size() - 1) / 2.0F);
+            gfx.text(font, formattedValue, rightX, valueY, 0xFFFFFFFF, true);
             nexty += 9 * namesList.size() + 1;
         }
 

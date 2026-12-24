@@ -1,4 +1,4 @@
-package lehjr.powersuits.common.item.module.energygeneration.heat;
+package lehjr.powersuits.common.item.module.energygeneration;
 
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
@@ -18,7 +18,6 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
-import org.jspecify.annotations.NonNull;
 
 /**
  * Created by User: Andrew2448
@@ -74,73 +73,64 @@ public class ThermalGeneratorModule extends AbstractPowerModule {
         int ticksPerAction = 20;
 
         @Override
-        public boolean onPlayerTickActive(@NonNull Player player, Level level, @NonNull ItemStack item, int moduleIndex) {
-            if (level.isClientSide()) {
+        public boolean onPlayerTickActive(Player player, Level level, ItemStack item, int moduleIndex) {
+            if (level.isClientSide() || level.getGameTime() % ticksPerAction != 0) {
                 return false;
             }
 
-            double currentHeat = HeatUtils.getPlayerHeat(player).currentHeat();
-            double maxHeat = HeatUtils.getPlayerHeat(player).maxHeat();
-            double steamPowerPercent = 1;
-            double coolingAmount = 0;
-            double coolingFactor = 1;
-            double generationAmount = 0;
+            HeatUtils.PlayerHeat heat = HeatUtils.getPlayerHeat(player);
+            double currentHeat = heat.currentHeat();
+            double maxHeat = heat.maxHeat();
+            if (currentHeat <= 0 || maxHeat <= 0) {
+                return false;
+            }
 
-            if (level.getGameTime() % ticksPerAction == 0) {
-                int waterAmount = 0;
-                double waterConsumption = 0;
-                HeatUtils.PlayerHeat heat = HeatUtils.getPlayerHeat(player);
-                if (heat.currentHeat() == 0) {
-                    return false;
+            double heatRatio = Math.min(1.0D, currentHeat / maxHeat);
+            double steamPowerPercent = 1.0D;
+            double coolingFactor = 1.0D;
+            double generationAmount;
+            int toDrain = 0;
+            ResourceHandler<FluidResource> fluidHandler = item.getCapability(Capabilities.Fluid.ITEM, ItemAccess.forStack(item));
+
+            int waterAmount = 0;
+            double waterConsumption = 0;
+            if (fluidHandler != null && fluidHandler.size() > 0) {
+                FluidResource fluidResource = fluidHandler.getResource(0);
+                int amountInTank = fluidHandler.getAmountAsInt(0);
+                if (fluidResource.is(Fluids.WATER) && amountInTank > 0) {
+                    waterAmount = amountInTank;
                 }
-                double efficiency = heat.currentHeat() / heat.maxHeat();
+                waterConsumption = ticksPerAction * applyPropertyModifiers(ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION);
+            }
 
-                // Steam electric
-                ResourceHandler<FluidResource> fluidHandler = item.getCapability(Capabilities.Fluid.ITEM, ItemAccess.forStack(item));
-                if (fluidHandler != null && fluidHandler.size() > 0) {
-                    FluidResource fluidResource = fluidHandler.getResource(0);
-                    int amountInTank = fluidHandler.getAmountAsInt(0);
-                    if (fluidResource.is(Fluids.WATER) && amountInTank > 0) {
-                        waterAmount = amountInTank;
+            if (fluidHandler != null && waterAmount > 0 && waterConsumption > 0) {
+                if (waterConsumption > waterAmount) {
+                    steamPowerPercent = waterAmount / waterConsumption;
+                }
+
+                double maxPossibleGen = ticksPerAction * steamPowerPercent * applyPropertyModifiers(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION);
+                generationAmount = ElectricItemUtils.givePlayerEnergy(player, maxPossibleGen, true) * heatRatio;
+                if (maxPossibleGen > 0 && generationAmount > 0) {
+                    double acceptedRatio = Math.min(1.0D, generationAmount / maxPossibleGen);
+                    toDrain = (int) Math.floor(steamPowerPercent * waterConsumption * acceptedRatio);
+                }
+            } else {
+                coolingFactor = heatRatio;
+                double maxPossibleGen = ticksPerAction * applyPropertyModifiers(ModuleProperties.THERMOELECTRIC_ENERGY_GENERATION);
+                generationAmount = ElectricItemUtils.givePlayerEnergy(player, maxPossibleGen, true) * heatRatio;
+            }
+
+            double coolingAmount = Math.min(generationAmount, currentHeat) * coolingFactor;
+
+            if (coolingAmount > 0 && generationAmount > 0) {
+                if (toDrain > 0 && fluidHandler != null) {
+                    try (Transaction tx = Transaction.openRoot()) {
+                        fluidHandler.extract(FluidResource.of(Fluids.WATER), toDrain, tx);
+                        tx.commit();
                     }
-                    waterConsumption = ticksPerAction * applyPropertyModifiers(ModuleProperties.STEAM_ELECTRIC_WATER_CONSUMPTION);
                 }
-
-                if (fluidHandler != null && waterAmount > 0 && waterConsumption > 0) {
-                    if (waterConsumption > waterAmount) {
-                        steamPowerPercent = waterAmount / waterConsumption;
-                    }
-
-                    generationAmount = ElectricItemUtils.givePlayerEnergy(
-                        player,
-                        (int) (ticksPerAction * steamPowerPercent * applyPropertyModifiers(ModuleProperties.STEAM_ELECTRIC_ENERGY_GENERATION)),
-                        true
-                    );
-
-                    int toDrain = (int) (steamPowerPercent * waterConsumption);
-                    if (toDrain > 0) {
-                        try (Transaction tx = Transaction.openRoot()) {
-                            fluidHandler.extract(FluidResource.of(Fluids.WATER), toDrain, tx);
-                            tx.commit();
-                        }
-                    }
-                } else {
-                    coolingFactor = currentHeat / maxHeat;
-                    efficiency = coolingFactor;
-                    generationAmount = ElectricItemUtils.givePlayerEnergy(
-                        player,
-                        (int) (ticksPerAction * applyPropertyModifiers(ModuleProperties.THERMOELECTRIC_ENERGY_GENERATION)),
-                        true
-                    );
-                }
-
-                coolingAmount = Math.min(generationAmount, currentHeat) * coolingFactor;
-                generationAmount = generationAmount * efficiency;
-
-                if (coolingAmount > 0 && generationAmount > 0) {
-                    ElectricItemUtils.givePlayerEnergy(player, generationAmount, false);
-                    HeatUtils.coolPlayer(player, coolingAmount);
-                }
+                ElectricItemUtils.givePlayerEnergy(player, generationAmount, false);
+                HeatUtils.coolPlayer(player, coolingAmount);
             }
             return false;
         }
@@ -161,7 +151,7 @@ public class ThermalGeneratorModule extends AbstractPowerModule {
             };
         }
         @Override
-        public boolean onPlayerTickInactive(@NonNull Player player, @NonNull Level level, @NonNull ItemStack item, int moduleIndex) {
+        public boolean onPlayerTickInactive(Player player, Level level, ItemStack item, int moduleIndex) {
             return super.onPlayerTickInactive(player, level, item, moduleIndex);
         }
 

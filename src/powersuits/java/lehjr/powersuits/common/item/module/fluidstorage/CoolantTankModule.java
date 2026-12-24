@@ -14,6 +14,7 @@ import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -36,21 +37,15 @@ public class CoolantTankModule extends AbstractPowerModule {
     }
 
     public static class FluidHandlerItemStackMPS extends ItemAccessFluidHandler {
-        /**
-         * @param itemAccess The ItemAccess wrapping the container ItemStack.
-         * @param tier the module tier
-         */
         public FluidHandlerItemStackMPS(ItemAccess itemAccess, int tier) {
             super(itemAccess, NuminaCodecs.ITEM_FLUID_CODEC, getCapacity(tier));
         }
 
-        // TODO: different fluids for different tier modules
         @Override
         public boolean isValid(int index, FluidResource resource) {
             return resource.is(Fluids.WATER);
         }
 
-        // returns The maximum capacity of this fluid tank. Set with config value based on tier
         static int getCapacity(int tier) {
             return switch (tier) {
                 case 1 -> FluidStorageConfig.coolantTankModuleCapacity1;
@@ -107,6 +102,11 @@ public class CoolantTankModule extends AbstractPowerModule {
         }
 
         @Override
+        public double getEnergyUsage() {
+            return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
+        }
+
+        @Override
         public boolean isAllowed() {
             return switch (this.tier) {
                 case 1 -> FluidStorageConfig.coolantTankModuleIsAllowed1;
@@ -122,107 +122,100 @@ public class CoolantTankModule extends AbstractPowerModule {
 
         @Override
         public boolean onPlayerTickActive(Player player, Level level, ItemStack item, int moduleIndex) {
-            boolean ret = false;
-            ItemStack moduleStack = getModule();
-            IModularItem iModularItem = NuminaCapabilities.getModularItem(item);
-            ResourceHandler<FluidResource> fluidHandler;
-            if(iModularItem!= null) {
-                fluidHandler = moduleStack.getCapability(Capabilities.Fluid.ITEM, ItemAccess.forHandlerIndex(iModularItem, moduleIndex));
-            } else {
-                fluidHandler = moduleStack.getCapability(Capabilities.Fluid.ITEM, ItemAccess.forStack(moduleStack));
+            if (level.isClientSide()) {
+                return false;
             }
 
+            IModularItem iModularItem = NuminaCapabilities.getModularItem(item);
+            if (iModularItem == null) {
+                return false;
+            }
+
+            ItemStack moduleStack = iModularItem.getStackInSlot(moduleIndex);
+            ResourceHandler<FluidResource> fluidHandler = moduleStack.getCapability(
+                Capabilities.Fluid.ITEM,
+                ItemAccess.forHandlerIndex(iModularItem, moduleIndex)
+            );
             if (fluidHandler == null || fluidHandler.size() == 0) {
                 return false;
             }
 
-            // Fill if player in some sort of water
+            // Fill if player is in water or rain
             if (level.getGameTime() % 10 == 0) {
                 int maxFluid = fluidHandler.getCapacityAsInt(0, FluidResource.of(Fluids.WATER));
                 int currentFluid = fluidHandler.getAmountAsInt(0);
 
-                // fill the tank
                 if (currentFluid < maxFluid) {
                     BlockPos pos = player.blockPosition();
                     BlockState blockstate = level.getBlockState(pos);
 
-                    // fill by being in water
                     if (player.isInWater() && blockstate.getBlock() != Blocks.BUBBLE_COLUMN) {
                         if (blockstate.getBlock() instanceof BucketPickup bucketPickup && blockstate.getFluidState().is(Fluids.WATER)) {
                             if (maxFluid - currentFluid >= 1000) {
-                                int inserted = 0;
+                                int inserted;
                                 try (Transaction tx = Transaction.openRoot()) {
                                     inserted = fluidHandler.insert(FluidResource.of(Fluids.WATER), 1000, tx);
-                                    if (!level.isClientSide() && inserted == 1000) {
-                                        if (!bucketPickup.pickupBlock(player, level, pos, blockstate).isEmpty()) {
-                                            tx.commit();
-                                        }
+                                    if (inserted == 1000 && !bucketPickup.pickupBlock(player, level, pos, blockstate).isEmpty()) {
+                                        tx.commit();
+                                        level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 1.0F, 1.0F);
                                     }
                                 }
-                                if (inserted == 1000) {
-                                    ret = true;
-                                    player.playSound(SoundEvents.BUCKET_FILL, 1.0F, 1.0F);
-                                }
                             }
                         }
-                        // fill by being in the rain or bubble column
                     } else if (player.isInWaterOrRain()) {
-                        int inserted = 0;
                         try (Transaction tx = Transaction.openRoot()) {
-                            inserted = fluidHandler.insert(FluidResource.of(Fluids.WATER), 100, tx);
-                            if (!level.isClientSide() && inserted > 0) {
+                            int inserted = fluidHandler.insert(FluidResource.of(Fluids.WATER), 100, tx);
+                            if (inserted > 0) {
                                 tx.commit();
+                                level.playSound(null, player.blockPosition(), SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 1.0F, 1.0F);
                             }
-                        }
-                        if (inserted > 0) {
-                            ret = true;
-                            player.playSound(SoundEvents.BUCKET_FILL, 1.0F, 1.0F);
                         }
                     }
                 }
             }
 
             // Apply cooling
-            double currentHeat = HeatUtils.getPlayerHeat(player).currentHeat();
-            double maxHeat = HeatUtils.getPlayerHeat(player).maxHeat();
-            if ((currentHeat / maxHeat) >= applyPropertyModifiers(ModuleProperties.HEAT_ACTIVATION_PERCENT)) {
-                // cool from electric system first
-                double coolAmount = Math.min(applyPropertyModifiers(ModuleProperties.COOLING_BONUS), currentHeat);
-                double energyUsage = coolAmount * applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
-                if (ElectricItemUtils.getPlayerEnergy(player) >= energyUsage) {
-                    HeatUtils.coolPlayer(player, applyPropertyModifiers(ModuleProperties.COOLING_BONUS));
+            HeatUtils.PlayerHeat heat = HeatUtils.getPlayerHeat(player);
+            double currentHeat = heat.currentHeat();
+            double maxHeat = heat.maxHeat();
+            if (currentHeat > 0 && maxHeat > 0 && (currentHeat / maxHeat) >= applyPropertyModifiers(ModuleProperties.HEAT_ACTIVATION_PERCENT)) {
+                boolean cooledAny = false;
+                // 1. Cool from electric system first
+                double coolBonus = applyPropertyModifiers(ModuleProperties.COOLING_BONUS);
+                double coolAmount = Math.min(coolBonus, currentHeat);
+                double energyUsage = coolAmount * getEnergyUsage();
+                if (coolAmount > 0 && ElectricItemUtils.getPlayerEnergy(player) >= energyUsage) {
+                    HeatUtils.coolPlayer(player, coolAmount);
+                    ElectricItemUtils.drainPlayerEnergy(player, (int) Math.ceil(energyUsage), false);
                     currentHeat = HeatUtils.getPlayerHeat(player).currentHeat();
-                    ElectricItemUtils.drainPlayerEnergy(player, (int) energyUsage, false);
-                    if (coolAmount > 0) {
-                        ret = true;
-                        level.playSound(player, player.blockPosition(), SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.MASTER, 1.0F, 1.0F);
-                        for (int i = 0; i < 4; i++) {
-                            level.addAlwaysVisibleParticle(ParticleTypes.SMOKE, player.getX(), player.getY() + 0.5, player.getZ(), 0.0D, 0.0D, 0.0D);
-                        }
-                    }
-                    // cool from liquid at 200 per bucket
+                    cooledAny = true;
+                }
+                // 2. Cool from stored water at 1 heat per 5 mB (up to 1000 mB per tick)
+                if (currentHeat > 0) {
                     int toDrain = (int) Math.min(1000, currentHeat / coolingFactor);
-                    int drained = 0;
                     if (toDrain > 0) {
+                        int drained;
                         try (Transaction tx = Transaction.openRoot()) {
                             drained = fluidHandler.extract(FluidResource.of(Fluids.WATER), toDrain, tx);
-                            if (!level.isClientSide() && drained > 0) {
+                            if (drained > 0) {
                                 tx.commit();
                             }
                         }
-                    }
-                    coolAmount = drained * coolingFactor;
-                    HeatUtils.coolPlayer(player, coolAmount);
-                    if (coolAmount > 0) {
-                        ret = true;
-                        level.playSound(player, player.blockPosition(), SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.MASTER, 1.0F, 1.0F);
-                        for (int i = 0; i < 4; i++) {
-                            level.addAlwaysVisibleParticle(ParticleTypes.SMOKE, player.getX(), player.getY() + 0.5, player.getZ(), 0.0D, 0.0D, 0.0D);
+                        if (drained > 0) {
+                            HeatUtils.coolPlayer(player, drained * coolingFactor);
+                            cooledAny = true;
                         }
                     }
                 }
+                if (cooledAny) {
+                    level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.PLAYERS, 1.0F, 1.0F);
+                    if (level instanceof ServerLevel serverLevel) {
+                        serverLevel.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY() + 0.5, player.getZ(), 4, 0.2, 0.2, 0.2, 0.01);
+                    }
+                }
             }
-            return ret;
+            // ItemAccess.forHandlerIndex already updates the slot on tx.commit(); returning true would overwrite with stale getModule()
+            return false;
         }
     }
 }

@@ -9,7 +9,7 @@ import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.client.gui.geometry.Rect;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.registration.NuminaCapabilities;
-import lehjr.numina.common.utils.IconUtils;
+import lehjr.numina.client.render.item.OfflineModuleRenderer;
 import lehjr.powersuits.client.control.KeyMappingReaderWriter;
 import lehjr.powersuits.client.control.KeymappingKeyHandler;
 import lehjr.powersuits.client.control.MPSKeyMapping;
@@ -208,7 +208,7 @@ public class KeymapFrame extends ScrollableFrame {
         @Override
         public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
             super.extractRenderState(gfx, mouseX, mouseY, partialTick);
-            IconUtils.drawModuleAt(gfx, left() + 2, top() + 3, module, true);
+            gfx.item(module, (int) Math.round(left() + 2), (int) Math.round(top() + 3));
             checkbox.extractRenderState(gfx, mouseX, mouseY, partialTick);
             if (keybindingToRemap != null && keybindingToRemap == kb) {
                 button.setLabel((Component.literal("> ")).append(kb.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.YELLOW)).append(" <").withStyle(ChatFormatting.YELLOW));

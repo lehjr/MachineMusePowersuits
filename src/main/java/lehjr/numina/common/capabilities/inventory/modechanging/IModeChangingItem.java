@@ -3,7 +3,7 @@ package lehjr.numina.common.capabilities.inventory.modechanging;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.render.chameleon.IChameleon;
-import lehjr.numina.common.utils.IconUtils;
+import lehjr.numina.client.render.item.OfflineModuleRenderer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -51,9 +51,9 @@ public interface IModeChangingItem extends IModularItem {
             }
 
             if (pm.isModuleOnline()) {
-                gfx.item(stackToRender, (int) currX, (int) currY);
+                gfx.item(stackToRender, (int) Math.round(currX), (int) Math.round(currY));
             } else {
-                IconUtils.drawModuleAt(gfx, currX, currY, stackToRender, false);
+                OfflineModuleRenderer.renderDimmedItem(gfx, stackToRender, (int) Math.round(currX), (int) Math.round(currY), 0.35F);
             }
         }
     }

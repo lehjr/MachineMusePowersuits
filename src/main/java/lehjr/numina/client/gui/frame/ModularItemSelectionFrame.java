@@ -91,7 +91,7 @@ public class ModularItemSelectionFrame extends AbstractGuiFrame<DrawableTile> {
 
         creativeInstallAllButton = new VanillaButton(MusePoint2D.ZERO, Component.translatable(NuminaConstants.GUI_CREATIVE_INSTALL_ALL), false);
         creativeInstallAllButton.setHeight(18);
-        creativeInstallAllButton.setWidth(StringUtils.getStringWidth(creativeInstallAllButton.getLabel()) + 6);
+        creativeInstallAllButton.setWidth(Minecraft.getInstance().font.width(creativeInstallAllButton.getLabel()) + 6);
         creativeInstallAllButton.disableAndHide();
         creativeInstallAllButton.setToolTip(List.of(Component.translatable((NuminaConstants.GUI_CREATIVE_INSTALL_ALL_DESC))));
         creativeInstallAllButton.setUL(getUL().copy());

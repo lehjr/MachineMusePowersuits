@@ -1,13 +1,6 @@
 package lehjr.numina.common.utils;
 
-import lehjr.numina.common.math.Color;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.FormattedCharSequence;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -88,7 +81,7 @@ yocto	y	0.000 000 000 000 000 000 000 001
 
     public static List<Component> wrapComponentToLength(Component component, int length) {
         if (component == null) {
-            component = Component.empty().append(component);
+            return List.of();
         }
         return wrapStringToLength(component.getString(), length);
     }
@@ -210,18 +203,6 @@ yocto	y	0.000 000 000 000 000 000 000 001
         return true;
     }
 
-    public static String extractName(Identifier resource) {
-        return extractName(resource.toString());
-    }
-
-    public static String extractName(String filename) {
-        int ix = Math.max(filename.lastIndexOf('/'), Math.max(filename.lastIndexOf('\\'), filename.lastIndexOf(':'))) + 1;
-        if (filename.contains(".")) {
-            return filename.substring(ix, filename.lastIndexOf('.')).trim();
-        }
-        return filename.substring(ix);
-    }
-
     /**
      * Takes a number and formats it as a %. e.g. 1.13%, 22.4%, 100%
      *
@@ -274,29 +255,6 @@ yocto	y	0.000 000 000 000 000 000 000 001
     }
 
     /**
-     * Puts the format tag on the front and the resetButton tag on the end
-     *
-     * @param str
-     * @param format
-     * @return
-     */
-    public static String wrapFormatTags(String str, char format) {
-        return appendResetTag(prependFormatTag(str, format));
-    }
-
-    /**
-     * Puts the format tag on the front and the resetButton tag on the end (enum
-     * version)
-     *
-     * @param str
-     * @param code
-     * @return
-     */
-    public static String wrapFormatTags(String str, FormatCodes code) {
-        return wrapFormatTags(str, code.character);
-    }
-
-    /**
      * Takes multiple format tags and adds them all, then appends a resetButton tag.
      *
      * @param str
@@ -312,55 +270,6 @@ yocto	y	0.000 000 000 000 000 000 000 001
             }
         }
         return appendResetTag(str);
-    }
-
-
-
-
-
-
-
-
-
-    /**
-     * Takes a string and wraps it to a certain length using MuseRenderer's string length
-     *
-     * @param str
-     * @param length
-     * @return a list of strings which are no longer than
-     * <p/>
-     * <pre>
-     *                         length
-     *                         </pre>
-     * <p>
-     * unless there is a sequence of non-space characters longer than
-     *
-     * <pre>
-     *                         length
-     *                         </pre>
-     */
-    public static List<String> wrapComponentToLength(String str, double length) {
-        List<String> strlist = new ArrayList<>();
-
-
-        String[] words = str.split(" ");
-        if (words.length == 0) {
-            return null;
-        }
-
-        String currLine = words[0];
-        for (int i = 1; i < words.length; i++) {
-            String approxLine = currLine + " " + words[i];
-            if (Minecraft.getInstance().font.width(approxLine) > length) {
-                strlist.add(currLine);
-                currLine = " " + words[i];
-            } else {
-                currLine = approxLine;
-            }
-        }
-        strlist.add(currLine);
-
-        return strlist;
     }
 
     public static String capitalize(String str) {
@@ -402,85 +311,5 @@ yocto	y	0.000 000 000 000 000 000 000 001
         FormatCodes(char character) {
             this.character = character;
         }
-    }
-
-    public static void drawLeftAlignedText(GuiGraphicsExtractor gfx, Component text, double x, double y, Color color) {
-        drawText(gfx, text, x, y - (getStringHeight() * 0.5), color);
-    }
-
-    public static void drawRightAlignedText(GuiGraphicsExtractor gfx, Component text, double x, double y, Color color) {
-        drawText(gfx, text, x - getStringWidth(text), y - (getStringHeight() * 0.5), color);
-    }
-
-    public static void drawCenteredText(GuiGraphicsExtractor gfx, Component component, double x, double y, Color color) {
-        drawText(gfx, component, x - (getStringWidth(component) * 0.5), y - (getStringHeight() * 0.5), color);
-    }
-
-    public static void drawCenteredText(GuiGraphicsExtractor gfx, String s, float x, float y, Color color) {
-        drawText(gfx, s, x - (getFontRenderer().width(s) * 0.5F), y - (getStringHeight() * 0.5F), color);
-    }
-
-    public static void drawText(GuiGraphicsExtractor gfx, Component component, double x, double y, Color color) {
-        gfx.text(getFontRenderer(), component.getVisualOrderText(), (int) Math.round(x), (int) Math.round(y), color.getARGBInt(), false);
-    }
-
-    public static void drawText(GuiGraphicsExtractor gfx, String s, double x, double y, Color color) {
-        gfx.text(getFontRenderer(), s, (int) Math.round(x), (int) Math.round(y), color.getARGBInt(), false);
-    }
-
-    public static void drawRightAlignedShadowedString(GuiGraphicsExtractor gfx, Component s, double x, double y, Color color) {
-        drawShadowedString(gfx, s, x - getStringWidth(s), y - (getStringHeight() * 0.5), color);
-    }
-
-    public static void drawShadowedStringCentered(GuiGraphicsExtractor gfx, Component text, double x, double y, Color color) {
-        drawShadowedString(gfx, text, x - getStringWidth(text) * 0.5, y - (getStringHeight() * 0.5), color);
-    }
-
-    public static void drawRightAlignedShadowedString(GuiGraphicsExtractor gfx, String s, double x, double y) {
-        drawShadowedString(gfx, s, x - getStringWidth(s), y);
-    }
-
-    public static void drawLeftAlignedShadowedString(GuiGraphicsExtractor gfx, Component text, double x, double y) {
-        drawShadowedString(gfx, text, x, y - (getStringHeight() * 0.5));
-    }
-
-    public static void drawLeftAlignedShadowedString(GuiGraphicsExtractor gfx, Component text, double x, double y, Color color) {
-        drawShadowedString(gfx, text, x, y - (getStringHeight() * 0.5), color);
-    }
-
-    public static void drawShadowedString(GuiGraphicsExtractor gfx, Component s, double x, double y) {
-        drawShadowedString(gfx, s, x, y, Color.WHITE);
-    }
-
-    public static void drawShadowedString(GuiGraphicsExtractor gfx, String s, double x, double y) {
-        drawShadowedString(gfx, s, x, y, Color.WHITE);
-    }
-
-    public static void drawShadowedString(GuiGraphicsExtractor gfx, Component s, double x, double y, final Color color) {
-        gfx.text(getFontRenderer(), s.getVisualOrderText(), (int) Math.round(x), (int) Math.round(y), color.getARGBInt(), true);
-    }
-
-    public static void drawShadowedString(GuiGraphicsExtractor gfx, String txt, double x, double y, Color color) {
-        gfx.text(getFontRenderer(), txt, (int) Math.round(x), (int) Math.round(y), color.getARGBInt(), true);
-    }
-
-    public static Font getFontRenderer() {
-        return Minecraft.getInstance().font;
-    }
-
-    public static double getStringWidth(String s) {
-        return getFontRenderer().width(s);
-    }
-
-    public static double getStringHeight() {
-        return getFontRenderer().lineHeight;
-    }
-
-    public static double getStringWidth(FormattedText s) {
-        return getFontRenderer().width(s);
-    }
-
-    public static double getStringWidth(FormattedCharSequence s) {
-        return getFontRenderer().width(s);
     }
 }

@@ -10,7 +10,7 @@ import lehjr.numina.client.gui.geometry.SwirlyMuseCircle;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
-import lehjr.numina.common.utils.IconUtils;
+import lehjr.numina.client.render.item.OfflineModuleRenderer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -171,7 +171,7 @@ public class ModuleSelectionFrame extends ScrollableFrame {
         if (selectedModule != null) {
             MusePoint2D pos = selectedModule.center();
             if (pos.y() > this.currentScrollPixels + top() + 4 && pos.y() < this.currentScrollPixels + top() + height() - 4) {
-                IconUtils.drawCircleAround(circle, gfx, pos.x(), pos.y(), 10);
+                circle.draw(gfx, 10, pos.x(), pos.y());
             }
         }
     }

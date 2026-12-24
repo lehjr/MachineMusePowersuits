@@ -4,86 +4,60 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Queue;
+import java.util.Set;
+import java.util.stream.IntStream;
 
 public class CheckBlocksFrom {
     public final BlockPos startPos;
     public final int blockLimit;
-    final BlockCheckedMap blockCheckedMap = new BlockCheckedMap();
 
     public CheckBlocksFrom(BlockPos startPos, int blockLimit) {
         this.startPos = startPos.immutable();
         this.blockLimit = blockLimit;
     }
 
-    boolean isMatch(BlockPos pos, Level level) {
-        return pos == startPos || level.getBlockState(startPos) == level.getBlockState(pos);
-    }
-
-    public boolean checkPositionMatch(Level level, BlockPos pos) {
-        // check if within radius and limit not reached
-        double distanceSq = getDistance(pos);
-        if(distanceSq > 400 || blockCheckedMap.getMatches().size() > blockLimit) {
-            blockCheckedMap.setMatch(pos,  false);
-            return false;
+    protected boolean isMatch(BlockPos pos, Level level) {
+        if (pos.equals(startPos)) {
+            return true;
         }
-
-        boolean match = isMatch(pos, level );
-        blockCheckedMap.setMatch(pos, match);
-        return match;
+        Block startBlock = level.getBlockState(startPos).getBlock();
+        return startBlock == level.getBlockState(pos).getBlock();
     }
 
     public NonNullList<BlockPos> startCheck(Level level) {
-        checkPosition(level, startPos);
-        int i = 0;
-        while(blockCheckedMap.hasUnchecked() && blockCheckedMap.getMatches().size() < blockLimit && i < 1000) {
-            BlockPos pos2 = blockCheckedMap.getFirstUnchecked();
-            checkPosition(level, pos2);
-            i++;
-
+        NonNullList<BlockPos> matches = NonNullList.create();
+        if (blockLimit <= 0 || !isMatch(startPos, level)) {
+            return matches;
         }
-        return blockCheckedMap.getMatches();
-    }
 
-    public boolean checkPosition(Level level, BlockPos pos) {
-        BlockChecked checked = blockCheckedMap.getChecked(pos);
+        Set<BlockPos> visited = new HashSet<>();
+        Queue<BlockPos> queue = new ArrayDeque<>();
 
-        // no need to check something already checked
-        if(checked.isChecked()) {
-            return checked.isMatch() == Checked.CHECKED_MATCH;
-        }
-        boolean match = checkPositionMatch(level, pos);
+        visited.add(startPos);
+        queue.add(startPos);
+        matches.add(startPos);
 
-        if(match) {
+        while (!queue.isEmpty() && matches.size() < blockLimit && visited.size() < 1000) {
+            BlockPos current = queue.poll();
             for (Direction direction : Direction.values()) {
-                BlockPos pos2 = pos.relative(direction);
-                boolean match2 = checkPositionMatch(level, pos2);
-                blockCheckedMap.setDirectionMatch(pos, direction, match2);
+                if (matches.size() >= blockLimit) {
+                    break;
+                }
+                BlockPos next = current.relative(direction);
+                if (!visited.add(next) || startPos.distSqr(next) > 400.0) {
+                    continue;
+                }
+                if (isMatch(next, level)) {
+                    matches.add(next);
+                    queue.add(next);
+                }
             }
         }
-        return match;
-    }
-
-//    void debugPrintChecked(BlockPos pos, BlockChecked checked) {
-//        switch (checked.isMatch()) {
-//        case NOT_CHECKED -> NuminaLogger.logDebug(pos + " not checked");
-//        case CHECKED_MATCH -> NuminaLogger.logDebug(pos + " checked match");
-//        default -> NuminaLogger.logDebug(pos + " checked NO Match");
-//        }
-//        for (Direction direction : Direction.values()) {
-//            switch (checked.getChecked(direction)) {
-//            case NOT_CHECKED -> NuminaLogger.logDebug(pos + " " + direction.getName() + " not checked");
-//            case CHECKED_MATCH -> NuminaLogger.logDebug(pos + " " + direction.getName() + " checked match");
-//            default -> NuminaLogger.logDebug(pos + " " + direction.getName() + " checked NO Match");
-//            }
-//        }
-//    }
-
-
-    double getDistance(BlockPos pos) {
-        if(pos == startPos) {
-            return 0;
-        }
-
-        return startPos.distSqr(pos);
+        return matches;
     }
 }

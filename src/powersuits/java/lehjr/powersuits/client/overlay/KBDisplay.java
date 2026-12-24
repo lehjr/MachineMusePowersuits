@@ -1,20 +1,19 @@
 package lehjr.powersuits.client.overlay;
 
-import com.google.common.util.concurrent.AtomicDouble;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.datafixers.util.Pair;
 import lehjr.numina.client.gui.geometry.DrawableRect;
+import lehjr.numina.client.render.item.OfflineModuleRenderer;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
-import lehjr.numina.common.utils.IconUtils;
-import lehjr.numina.common.utils.StringUtils;
 import lehjr.powersuits.client.control.MPSKeyMapping;
 import lehjr.powersuits.common.registration.MPSItems;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -26,7 +25,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 public class KBDisplay extends DrawableRect {
     List<MPSKeyMapping> boundKeybinds = new ArrayList<>();
@@ -128,25 +126,33 @@ public class KBDisplay extends DrawableRect {
         if (keybindsToRender.isEmpty()) {
             return;
         }
-        float stringwidth = (float) StringUtils.getFontRenderer().width(getLabel());
-        setWidth(stringwidth + 8 + keybindsToRender.size() * 18);
+        Font font = Minecraft.getInstance().font;
+        int stringWidth = font.width(getLabel());
+        setWidth(stringWidth + 8 + keybindsToRender.size() * 18);
         super.extractRenderState(gfx, 0, 0, partialTick);
-        AtomicBoolean kbToggleVal = new AtomicBoolean(false);
-        AtomicDouble x = new AtomicDouble(left() + stringwidth + 8);
 
-        keybindsToRender.forEach((kb, entry) -> {
-            ItemStack module = entry.getFirst();
-            boolean active = entry.getSecond();
+        boolean anyActive = false;
+        int x = (int) Math.round(left() + stringWidth + 8);
+        int y = (int) Math.round(top());
+
+        for (Map.Entry<MPSKeyMapping, Pair<ItemStack, Boolean>> entry : keybindsToRender.entrySet()) {
+            Pair<ItemStack, Boolean> value = entry.getValue();
+            ItemStack module = value.getFirst();
+            boolean active = value.getSecond();
             if (active) {
-                kbToggleVal.set(true);
+                anyActive = true;
             }
+            if (active) {
+                gfx.item(module, x, y);
+            } else {
+                OfflineModuleRenderer.renderDimmedItem(gfx, module, x, y, 0.35F);
+            }
+            x += 18;
+        }
 
-            IconUtils.drawModuleAt(gfx, x.get(), top(), module, active);
-            x.getAndAdd(16);
-        });
-
-        gfx.pose().pushMatrix();
-        StringUtils.drawLeftAlignedText(gfx, getLabel(), (float) left() + 4, (float) top() + 9, (kbToggleVal.get()) ? Color.GREEN : Color.RED);
-        gfx.pose().popMatrix();
+        int textX = (int) Math.round(left() + 4);
+        int textY = (int) Math.round(top() + 9 - font.lineHeight * 0.5F);
+        int textColor = (anyActive ? Color.GREEN : Color.RED).getARGBInt();
+        gfx.text(font, getLabel(), textX, textY, textColor, false);
     }
 }

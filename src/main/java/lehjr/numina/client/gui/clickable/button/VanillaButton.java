@@ -3,7 +3,7 @@ package lehjr.numina.client.gui.clickable.button;
 import lehjr.numina.client.gui.clickable.Clickable;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.client.gui.geometry.Rect;
-import lehjr.numina.common.utils.StringUtils;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -21,16 +21,11 @@ public class VanillaButton extends Clickable {
     List<Component> toolTip = new ArrayList<>();
     Component label;
     static final Identifier BUTTON = Identifier.fromNamespaceAndPath("minecraft", "widget/button");
-    static final Identifier BUTTON_DISABLED = Identifier.fromNamespaceAndPath("minecraft","widget/button_disabled");
-    static final Identifier BUTTON_HIGHLIGHTED = Identifier.fromNamespaceAndPath("minecraft","widget/button_highlighted");
+    static final Identifier BUTTON_DISABLED = Identifier.fromNamespaceAndPath("minecraft", "widget/button_disabled");
+    static final Identifier BUTTON_HIGHLIGHTED = Identifier.fromNamespaceAndPath("minecraft", "widget/button_highlighted");
 
     /**
      * For a button with a set width
-     * @param left
-     * @param top
-     * @param width
-     * @param label
-     * @param enabled
      */
     public VanillaButton(double left, double top, double width, Component label, boolean enabled) {
         super(new Rect(left, top, left + width, top + 20));
@@ -45,10 +40,9 @@ public class VanillaButton extends Clickable {
     public VanillaButton(MusePoint2D ul, Component label, boolean enabled) {
         super(ul, MusePoint2D.ZERO, false);
         this.label = label;
-        this.setWH(new MusePoint2D(StringUtils.getStringWidth(label.getString()) + 20, 20));
+        this.setWH(new MusePoint2D(Minecraft.getInstance().font.width(label) + 20, 20));
         this.setEnabled(enabled);
     }
-
     @Override
     public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         if (isVisible()) {
@@ -105,7 +99,7 @@ public class VanillaButton extends Clickable {
 
         int fgColor = getFGColor();
         gfx.centeredText(
-            StringUtils.getFontRenderer(),
+            Minecraft.getInstance().font,
             this.getLabel(),
             (int) (this.left() + this.width() / 2),
             (int) (this.top() + (this.height() - 8) / 2),

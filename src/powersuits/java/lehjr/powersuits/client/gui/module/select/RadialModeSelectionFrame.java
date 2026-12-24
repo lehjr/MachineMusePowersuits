@@ -11,7 +11,7 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.serverbound.ModeChangeRequestPacketServerBound;
 import lehjr.numina.common.registration.NuminaCapabilities;
-import lehjr.numina.common.utils.IconUtils;
+import lehjr.numina.client.render.item.OfflineModuleRenderer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -71,24 +71,12 @@ public class RadialModeSelectionFrame extends AbstractGuiFrame<DrawableTile> {
 
     private void loadItems() {
         if (player != null && modeButtons.isEmpty()) {
-            if (mcmi != null) {
-                int activeMode = mcmi.getActiveMode();
-                List<Integer> modes = mcmi.getValidModes();
-
-                int modeNum = 0;
-                for (int mode : modes) {
-                    ClickableModule clickie = new ClickableModule(
-                        mcmi.getStackInSlot(mode),
-                        new SpiralPointToPoint2D(center(), radius, ((3D * Math.PI / 2) - ((2D * Math.PI * modeNum) / modes.size())), 250D),
-                        mode,
-                        ModuleCategory.NONE
-                    );
-                    modeButtons.add(clickie);
-                    if (mode == activeMode) {
-                        selectedModule = clickie;
-                    }
-                    modeNum++;
-                }
+            if (mcmi != null && selectedModuleNew != null) {
+                selectedModule = selectedModuleNew;
+                int newSlot = getSelectedModule().getInventorySlot();
+                mcmi.setActiveMode(newSlot);
+                NuminaPackets.sendToServer(new ModeChangeRequestPacketServerBound(newSlot));
+                selectedModuleNew = null;
             }
         }
     }
@@ -112,7 +100,7 @@ public class RadialModeSelectionFrame extends AbstractGuiFrame<DrawableTile> {
         ClickableModule module = getSelectedModule();
         if (module != null) {
             MusePoint2D pos = module.center();
-            IconUtils.drawCircleAround(circle, gfx, pos.x(), pos.y(), 10);
+            circle.draw(gfx, 10, pos.x(), pos.y());
         }
     }
 

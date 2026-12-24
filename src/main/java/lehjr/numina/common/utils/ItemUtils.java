@@ -34,7 +34,10 @@ public class ItemUtils {
     }
 
     @Nonnull
-    public static ItemStack getItemFromEntitySlot(LivingEntity entity, EquipmentSlot slot) {
+    public static ItemStack getItemFromEntitySlot(@Nullable LivingEntity entity, EquipmentSlot slot) {
+        if (entity == null) {
+            return ItemStack.EMPTY;
+        }
         return entity.getItemBySlot(slot);
     }
 

@@ -35,7 +35,7 @@ public class SwirlyMuseCircle {
     public void draw(GuiGraphicsExtractor gfx, float radius, double x, double y) {
         float ratio = (System.currentTimeMillis() % 2000) / 2000.0F;
         float angleRad = (float) Math.toRadians(-ratio * 360.0F);
-        float scale = radius / detail;
+        float scale = Math.max(0.01F, radius / detail);
 
         Matrix3x2f pose = new Matrix3x2f(gfx.pose());
         pose.translate((float) x, (float) y);

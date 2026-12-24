@@ -7,7 +7,7 @@
 //import lehjr.numina.client.gui.geometry.DrawableMuseCircle;
 //import lehjr.numina.common.constants.NuminaConstants;
 //import lehjr.numina.common.math.Color;
-//import lehjr.numina.common.utils.IconUtils;
+//import lehjr.numina.client.render.item.IconUtils;
 //import lehjr.numina.common.utils.MathUtils;
 //import lehjr.powersuits.common.entity.PlasmaBallEntity;
 //import net.minecraft.client.Minecraft;

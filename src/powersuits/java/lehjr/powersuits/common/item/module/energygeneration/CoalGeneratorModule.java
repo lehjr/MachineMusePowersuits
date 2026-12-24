@@ -1,4 +1,4 @@
-package lehjr.powersuits.common.item.module.energygeneration.combustion;
+package lehjr.powersuits.common.item.module.energygeneration;
 
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
@@ -89,13 +89,13 @@ public class CoalGeneratorModule extends AbstractPowerModule {
             }
 
             if (burnTime > 0) {
-                // Higher output tradeoff consumes fuel ticks proportionally faster
-                double outputMultiplier = applyPropertyModifiers(ModuleProperties.ENERGY_GENERATION_PER_BLOCK) / 400.0;
+                double energyFromModifier = applyPropertyModifiers(ModuleProperties.ENERGY_GENERATION_PER_BLOCK);
+                double outputMultiplier = energyFromModifier > 0 ? energyFromModifier / 400.0 : 0.0;
                 int ticksConsumed = Math.max(20, (int) Math.round(20.0 * outputMultiplier));
                 int actualTicks = Math.min(burnTime, ticksConsumed);
                 double fraction = actualTicks / (double) ticksConsumed;
 
-                double energyToGive = applyPropertyModifiers(ModuleProperties.ENERGY_GENERATION_PER_BLOCK) * fraction;
+                double energyToGive = energyFromModifier * fraction;
                 double heatToAdd = applyPropertyModifiers(ModuleProperties.HEAT_GENERATION) * fraction;
 
                 ElectricItemUtils.givePlayerEnergy(player, energyToGive, false);

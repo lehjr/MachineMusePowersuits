@@ -329,16 +329,37 @@ public class ModularItem extends ItemAccessItemHandler implements IModularItem {
     }
 
     @Override
-    public void setModuleFloat(Identifier moduleName, String key, float value) {
-        int i = findInstalledModule(moduleName);
-        if (isSlotValid(i)) {
-            ItemStack module = getStackInSlot(i);
+    public void setModuleFloat(int index, String key, float value) {
+        if (isSlotValid(index)) {
+            ItemStack module = getStackInSlot(index);
             IPowerModule pm = getModuleCapability(module);
             if (pm != null) {
                 ItemStack newModule = TagUtils.setModuleFloat(module, key, value);
-                updateModuleInSlot(i, newModule);
+                updateModuleInSlot(index, newModule);
             }
         }
+    }
+
+    @Override
+    public float getModuleFloat(int index, String key) {
+        if (isSlotValid(index)) {
+            ItemStack module = getStackInSlot(index);
+            IPowerModule pm = getModuleCapability(module);
+            if (pm != null) {
+                return TagUtils.getModuleFloat(module, key);
+            }
+        }
+        return 0.0F;
+    }
+
+    @Override
+    public float getModuleFloat(Identifier moduleName, String key) {
+        return getModuleFloat(findInstalledModule(moduleName), key);
+    }
+
+    @Override
+    public void setModuleFloat(Identifier moduleName, String key, float value) {
+        setModuleFloat(findInstalledModule(moduleName), key, value);
     }
 
     @Override

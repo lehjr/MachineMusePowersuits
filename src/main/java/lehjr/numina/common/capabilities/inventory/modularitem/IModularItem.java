@@ -5,7 +5,6 @@ import lehjr.numina.common.capabilities.module.externalitems.IOtherModItemsAsMod
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.registration.NuminaCapabilities;
-import lehjr.numina.common.utils.StringUtils;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -59,7 +58,7 @@ public interface IModularItem extends ResourceHandler<ItemResource> {
      * This is done as a way of mitigating performance issues of parsing the entire storage while having to perform related calculations
      * based on the presence of certain modules.
      *
-     * @return ranged wrapper map
+     * @return ranged record map
      */
     Map<ModuleCategory, RangedRecord> getRangedWrappers();
 
@@ -73,6 +72,8 @@ public interface IModularItem extends ResourceHandler<ItemResource> {
 
     /**
      * Returns a range of slots (partition) for a given module category, or null if there is none
+     * @param category
+     * @return
      */
     @Nullable
     Pair<Integer, Integer> getRangeForCategory(ModuleCategory category);
@@ -125,7 +126,6 @@ public interface IModularItem extends ResourceHandler<ItemResource> {
 
     boolean toggleModuleByGroup(String moduleGroup, boolean online);
 
-
     ItemStack getOnlineModuleOrEmpty(Identifier moduleName);
 
     boolean toggleModule(boolean online, int moduleIndex);
@@ -142,7 +142,13 @@ public interface IModularItem extends ResourceHandler<ItemResource> {
 
     double getModuleDouble(int index, String key);
 
+    void setModuleFloat(int index, String key, float value);
+
     void setModuleFloat(Identifier moduleName, String key, float value);
+
+    float getModuleFloat(int index, String key);
+
+    float getModuleFloat(Identifier moduleName, String key);
 
     boolean setModuleBlockState(Identifier moduleName, BlockState state);
 
@@ -183,9 +189,5 @@ public interface IModularItem extends ResourceHandler<ItemResource> {
             return otherCap;
         }
         return module.getCapability(NuminaCapabilities.Module.POWER_MODULE);
-    }
-
-    default String formatInfo(String string, double value) {
-        return string + '\t' + StringUtils.formatNumberShort(value);
     }
 }

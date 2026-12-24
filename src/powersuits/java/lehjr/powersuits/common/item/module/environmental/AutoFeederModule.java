@@ -7,7 +7,6 @@ import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.TagUtils;
 import lehjr.powersuits.common.config.module.EnvironmentalModuleConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Inventory;
@@ -28,7 +27,7 @@ public class AutoFeederModule extends AbstractPowerModule {
             addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.autoFeederModuleEnergyConsumptionBase);
             addBaseProperty(ModuleProperties.AUTO_FEEDER_EFFICIENCY, EnvironmentalModuleConfig.autoFeederModuleEatingEfficiencyBase);
             addTradeoffProperty(ModuleProperties.EFFICIENCY, ModuleProperties.ENERGY_CONSUMPTION,
-                EnvironmentalModuleConfig.magnetModuleEnergyConsumptionRadiusMultiplier, "FE");
+                EnvironmentalModuleConfig.autoFeederModuleEfficiencyEnergyConsumptionMultiplier, "FE");
             addTradeoffProperty(ModuleProperties.EFFICIENCY, ModuleProperties.AUTO_FEEDER_EFFICIENCY,
                 EnvironmentalModuleConfig.autoFeederModuleEfficiencyEatingEfficiencyMultiplier);
         }
@@ -39,17 +38,10 @@ public class AutoFeederModule extends AbstractPowerModule {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "";
-        }
-
-        @Override
         public boolean isAllowed() {
             return EnvironmentalModuleConfig.autoFeederModuleIsAllowed;
         }
 
-
-        // TODO: backort this to earlier versions
         @Override
         public boolean onPlayerTickActive(Player player, Level level, ItemStack modularItemStack, int moduleIndex) {
             if (level.isClientSide()) {
@@ -72,7 +64,7 @@ public class AutoFeederModule extends AbstractPowerModule {
                 for (int i = 0; i < inv.getContainerSize(); i++) {
                     ItemStack stack = inv.getItem(i);
                     FoodProperties foodProperties = stack.get(DataComponents.FOOD);
-                    if (foodProperties != null) {
+                    if (foodProperties != null && foodProperties.nutrition() > 0) {
                         for (int a = 0; a < stack.getCount(); a++) {
                             foodLevel += (float) (foodProperties.nutrition() * efficiency) * 0.01F;
                             saturationLevel += (float) (Math.min(foodProperties.nutrition() * foodProperties.saturation() * 2.0D, 20D) * efficiency * 0.01);
@@ -88,7 +80,7 @@ public class AutoFeederModule extends AbstractPowerModule {
                     }
                     ItemStack stack = inv.getItem(i);
                     FoodProperties foodProperties = stack.get(DataComponents.FOOD);
-                    if (foodProperties != null) {
+                    if (foodProperties != null && foodProperties.nutrition() > 0) {
                         while (foodNeeded > foodLevel && !stack.isEmpty()) {
                             foodLevel += (float) (foodProperties.nutrition() * efficiency) * 0.01F;
                             saturationLevel += (float) (Math.min(foodProperties.nutrition() * foodProperties.saturation() * 2.0D, 20D) * efficiency * 0.01);
@@ -145,19 +137,19 @@ public class AutoFeederModule extends AbstractPowerModule {
         }
 
         public void setFoodLevel(float food) {
-            this.module = TagUtils.setModuleFloat(getModule(), MPSConstants.TAG_FOOD, food);
+            this.module = TagUtils.setModuleFloat(getModule(), ModuleProperties.TAG_FOOD, food);
         }
 
         public void setSaturationLevel(float saturation) {
-            this.module = TagUtils.setModuleFloat(getModule(), MPSConstants.TAG_SATURATION, saturation);
+            this.module = TagUtils.setModuleFloat(getModule(), ModuleProperties.TAG_SATURATION, saturation);
         }
     }
 
     public static float getFoodLevel(ItemStack stack) {
-        return TagUtils.getModuleFloat(stack, MPSConstants.TAG_FOOD);
+        return TagUtils.getModuleFloat(stack, ModuleProperties.TAG_FOOD);
     }
 
     public static float getSaturationLevel(ItemStack stack) {
-        return TagUtils.getModuleFloat(stack, MPSConstants.TAG_SATURATION);
+        return TagUtils.getModuleFloat(stack, ModuleProperties.TAG_SATURATION);
     }
 }

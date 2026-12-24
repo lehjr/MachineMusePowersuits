@@ -58,11 +58,6 @@ public class TinkerTableItem extends BlockItem {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "";
-        }
-
-        @Override
         public boolean isAllowed() {
             return true;
         }

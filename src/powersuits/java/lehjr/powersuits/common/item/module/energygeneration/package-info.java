@@ -1,6 +1,6 @@
 @ParametersAreNonnullByDefault
 @NullMarked
-package lehjr.powersuits.common.item.module.energygeneration.combustion;
+package lehjr.powersuits.common.item.module.energygeneration;
 
 import org.jspecify.annotations.NullMarked;
 

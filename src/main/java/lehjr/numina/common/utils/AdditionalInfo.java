@@ -8,7 +8,6 @@ import lehjr.numina.common.item.ComponentItem;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -24,6 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 
 public class AdditionalInfo {
 
@@ -39,10 +39,8 @@ public class AdditionalInfo {
         List<Component> installed = new ArrayList<>();
         Map<Component, FluidInfo> fluids = new HashMap<>();
 
-        // is this a Modular Item
         IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(stack);
         if (iModularItem != null) {
-            // Mode changing item such as power fist
             if (iModularItem instanceof IModeChangingItem modeChangingItem) {
                 ItemStack activeModule = modeChangingItem.getActiveModule();
                 if (!activeModule.isEmpty()) {
@@ -56,7 +54,6 @@ public class AdditionalInfo {
             }
         }
 
-        // is it a power module, or is it both (special case)?
         IPowerModule pm = NuminaCapabilities.getPowerModuleCapability(stack);
         if (iModularItem != null) {
             for (ItemStack module : iModularItem.getInstalledModules()) {
@@ -65,14 +62,21 @@ public class AdditionalInfo {
             }
         }
 
+        boolean hasExtraInfo = false;
         if (pm != null || stack.getItem() instanceof ComponentItem) {
-            addDesc(stack, components);
+            hasExtraInfo = true;
+            if (doAdditionalInfo) {
+                String descKey = BuiltInRegistries.ITEM.getKey(stack.getItem()).toLanguageKey("item", "desc");
+                Component description = Component.translatable(descKey);
+                components.addAll(StringUtils.wrapComponentToLength(description, 30));
+            }
             if (pm != null) {
                 powerModuleFluidInfo(stack, fluids);
             }
         }
 
         if (iModularItem != null) {
+            hasExtraInfo = true;
             if (doAdditionalInfo) {
                 if (installed.isEmpty()) {
                     Component message = Component.translatable(NuminaConstants.TOOLTIP_NO_MODULES);
@@ -81,9 +85,11 @@ public class AdditionalInfo {
                     components.add(Component.translatable(NuminaConstants.TOOLTIP_INSTALLED_MODULES));
                     components.addAll(installed);
                 }
-            } else {
-                components.add(additionalInfoInstructions());
             }
+        }
+
+        if (hasExtraInfo && !doAdditionalInfo) {
+            components.add(additionalInfoInstructions());
         }
 
         if (!fluids.isEmpty()) {
@@ -94,10 +100,10 @@ public class AdditionalInfo {
 
         EnergyHandler energyHandler = NuminaCapabilities.getItemCapability(stack, Capabilities.Energy.ITEM);
         if (energyHandler != null) {
-            components.add(Component.literal(I18n.get(NuminaConstants.TOOLTIP_BATTERY_ENERGY,
+            components.add(Component.translatable(NuminaConstants.TOOLTIP_BATTERY_ENERGY,
                     StringUtils.formatNumberShort(energyHandler.getAmountAsLong()),
-                    StringUtils.formatNumberShort(energyHandler.getCapacityAsLong())))
-                .setStyle(Style.EMPTY.applyFormat(ChatFormatting.AQUA).withItalic(true)));
+                    StringUtils.formatNumberShort(energyHandler.getCapacityAsLong()))
+                .withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC));
         }
     }
 
@@ -105,14 +111,14 @@ public class AdditionalInfo {
         ResourceHandler<FluidResource> fluidHandler = module.getCapability(Capabilities.Fluid.ITEM, ItemAccess.forStack(module));
         if (fluidHandler != null) {
             int numTanks = fluidHandler.size();
-            for (int i = 0; i < numTanks; i++) {
+            for (int i : IntStream.range(0, numTanks).toArray()) {
                 FluidResource resource = fluidHandler.getResource(i);
                 int amount = fluidHandler.getAmountAsInt(i);
                 if (resource.isEmpty() || amount <= 0) {
                     continue;
                 }
-                int capacity = fluidHandler.getCapacityAsInt(i,resource);
-                Component fluidName = resource.getHoverName();
+                int capacity = fluidHandler.getCapacityAsInt(i, resource);
+                Component fluidName = resource.getHoverName().copy();
                 FluidInfo fluidInfo = fluids.getOrDefault(fluidName, new FluidInfo(fluidName))
                     .addAmount(amount)
                     .addMax(capacity);

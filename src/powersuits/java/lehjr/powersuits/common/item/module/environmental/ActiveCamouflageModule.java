@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public class ActiveCamouflageModule extends AbstractPowerModule {
-    private static final Holder<MobEffect> invisibility = MobEffects.INVISIBILITY;
+    private static final Holder<MobEffect> INVISIBILITY = MobEffects.INVISIBILITY;
 
     public ActiveCamouflageModule(Properties properties) {
         super(properties);
@@ -24,8 +24,8 @@ public class ActiveCamouflageModule extends AbstractPowerModule {
 
     public static class Ticker extends PlayerTickModule {
         public Ticker(ItemStack module) {
-            super(module, ModuleCategory.ENVIRONMENTAL, ModuleTarget.TOOLONLY);
-            addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION_BASE, EnvironmentalModuleConfig.activeCamouflageModuleEnergyConsumptionBase, "FE");
+            super(module, ModuleCategory.SPECIAL, ModuleTarget.TOOLONLY);
+            addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, EnvironmentalModuleConfig.activeCamouflageModuleEnergyConsumptionBase, "FE");
         }
 
         @Override
@@ -40,34 +40,28 @@ public class ActiveCamouflageModule extends AbstractPowerModule {
 
         @Override
         public boolean onPlayerTickActive(Player player, Level level, ItemStack item, int moduleIndex) {
-            double totalEnergy = ElectricItemUtils.getPlayerEnergy(player);
-            MobEffectInstance invis = null;
-            if (player.hasEffect(invisibility)) {
-                invis = player.getEffect(invisibility);
+            if (level.isClientSide()) {
+                return false;
             }
             double energyUsage = getEnergyUsage();
-            if (energyUsage < totalEnergy) {
-                if (invis == null || invis.getDuration() < 210) {
-                    player.addEffect(new MobEffectInstance(invisibility, 500, -3, false, false));
-                    ElectricItemUtils.drainPlayerEnergy(player, energyUsage, false);
+            if (Double.compare(ElectricItemUtils.getPlayerEnergy(player), energyUsage) != -1) {
+                MobEffectInstance invis = player.getEffect(INVISIBILITY);
+                if (invis == null || invis.getDuration() <= 210) {
+                    player.addEffect(new MobEffectInstance(INVISIBILITY, 220, 0, false, false, false));
                 }
+                ElectricItemUtils.drainPlayerEnergy(player, energyUsage, false);
             } else {
-                onPlayerTickInactive(player, level, item,  moduleIndex);
+                onPlayerTickInactive(player, level, item, moduleIndex);
             }
             return false;
         }
 
         @Override
-        public boolean onPlayerTickInactive(Player player, Level level, ItemStack item,  int moduleIndex) {
-            MobEffectInstance invis = null;
-            if (player.hasEffect(invisibility)) {
-                invis = player.getEffect(invisibility);
-            }
-            if (invis != null && invis.getAmplifier() == -3) {
-                if (level.isClientSide()) {
-                    player.removeEffectNoUpdate(invisibility);
-                } else {
-                    player.removeEffect(invisibility);
+        public boolean onPlayerTickInactive(Player player, Level level, ItemStack item, int moduleIndex) {
+            if (!level.isClientSide()) {
+                MobEffectInstance invis = player.getEffect(INVISIBILITY);
+                if (invis != null && invis.getDuration() <= 220) {
+                    player.removeEffect(INVISIBILITY);
                 }
             }
             return false;

@@ -1,4 +1,4 @@
-package lehjr.powersuits.common.item.module.energygeneration.solar;
+package lehjr.powersuits.common.item.module.energygeneration;
 
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
@@ -9,6 +9,7 @@ import lehjr.numina.common.utils.HeatUtils;
 import lehjr.powersuits.common.config.module.EnergyGenerationModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -90,7 +91,7 @@ public class SolarGeneratorModule extends AbstractPowerModule {
                 boolean sunVisible = level.isBrightOutside() && !isRaining && canSeeSky;
                 boolean moonVisible = level.isDarkOutside() && !isRaining && canSeeSky;
 
-                float lightLevelScaled = (level.getBrightness(LightLayer.SKY, player.blockPosition().above()) - level.getSkyDarken()) / 15F;
+                float lightLevelScaled = Mth.clamp((level.getBrightness(LightLayer.SKY, player.blockPosition().above()) - level.getSkyDarken()) / 15.0F, 0.0F, 1.0F);
 
                 if (sunVisible) {
                     ElectricItemUtils.givePlayerEnergy(player, (int) (applyPropertyModifiers(ModuleProperties.ENERGY_GENERATION_DAY) * lightLevelScaled), false);

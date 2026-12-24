@@ -7,7 +7,7 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.constants.NuminaIcons;
 import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
-import lehjr.numina.common.utils.StringUtils;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -48,13 +48,13 @@ public class ClickableModule extends Clickable {
         this.category = category;
 
         IOtherModItemsAsModules otherCap = NuminaCapabilities.getOtherModItemsAsModules(module);
-        if(otherCap != null) {
+        if (otherCap != null) {
             allowed = otherCap.isAllowed();
             tier = otherCap.getTier();
         } else {
             IPowerModule pm = module.getCapability(NuminaCapabilities.Module.POWER_MODULE);
             allowed = pm != null && pm.isAllowed();
-            tier = pm == null? -1 : pm.getTier();
+            tier = pm == null ? -1 : pm.getTier();
         }
         this.regName = BuiltInRegistries.ITEM.getKey(module.getItem());
     }
@@ -113,8 +113,8 @@ public class ClickableModule extends Clickable {
             gfx.itemDecorations(Minecraft.getInstance().font, getModule(), x, y);
 
             if (!allowed) {
-                String string = StringUtils.wrapMultipleFormatTags("X", StringUtils.FormatCodes.Bold, StringUtils.FormatCodes.DarkRed);
-                StringUtils.drawShadowedString(gfx, string, centerX() + 3, centerY() + 1);
+                Component marker = Component.literal("X").withStyle(ChatFormatting.BOLD, ChatFormatting.DARK_RED);
+                gfx.text(Minecraft.getInstance().font, marker, (int) Math.round(centerX() + 3), (int) Math.round(centerY() + 1), 0xFFFFFFFF, true);
             } else if (installed) {
                 gfx.blitSprite(
                     RenderPipelines.GUI_TEXTURED,
