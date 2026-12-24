@@ -3,7 +3,9 @@ package lehjr.powersuits.common.item.module.energygeneration.kinetic;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
+import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.utils.ElectricItemUtils;
+import lehjr.powersuits.common.config.module.EnergyGenerationModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.world.entity.player.Player;
@@ -16,10 +18,10 @@ public class KineticGeneratorModule extends AbstractPowerModule {
 
         public KineticGeneratorTickingCapability(ItemStack module) {
             super(module, ModuleCategory.ENERGY_GENERATION, ModuleTarget.LEGSONLY);
-            //                addBaseProperty(MPSConstants.ENERGY_GENERATION, 2000);
-            //                addTradeoffProperty(MPSConstants.ENERGY_GENERATED, MPSConstants.ENERGY_GENERATION, 6000, "FE");
-            //                addBaseProperty(MPSConstants.MOVEMENT_RESISTANCE, 0.01F);
-            //                addTradeoffProperty(MPSConstants.ENERGY_GENERATED, MPSConstants.MOVEMENT_RESISTANCE, 0.49F, "%");
+            addBaseProperty(MPSConstants.ENERGY_GENERATION, EnergyGenerationModuleConfig.kineticGeneratorModuleEnergyGenerationBase);
+            addTradeoffProperty(MPSConstants.ENERGY_GENERATED, MPSConstants.ENERGY_GENERATION, EnergyGenerationModuleConfig.kineticGeneratorModuleEnergyGenerationMultiplier, "FE");
+            addBaseProperty(NuminaConstants.MOVEMENT_RESISTANCE, EnergyGenerationModuleConfig.kineticGeneratorModuleMovementResistanceBase);
+            addTradeoffProperty(MPSConstants.ENERGY_GENERATED, NuminaConstants.MOVEMENT_RESISTANCE, EnergyGenerationModuleConfig.kineticGeneratorModuleMovementResistanceMultiplier, "%");
         }
 
         @Override
@@ -34,24 +36,18 @@ public class KineticGeneratorModule extends AbstractPowerModule {
 
         @Override
         public boolean isAllowed() {
-            return false;
+            return EnergyGenerationModuleConfig.kineticGeneratorModuleIsAllowed;
         }
 
         @Override
-        public boolean onPlayerTickActive(Player player, Level level, @NotNull ItemStack item,  int moduleIndex) {
-            super.onPlayerTickActive(player, level, item,  moduleIndex);
-            if (player.getAbilities().flying || player.isPassenger() || player.isFallFlying() || !player.onGround())
-                onPlayerTickInactive(player, level, item,  moduleIndex);
+        public boolean onPlayerTickActive(Player player, Level level, ItemStack host, int moduleIndex) {
+            if (level.isClientSide() || player.getAbilities().flying || player.isPassenger() || player.isFallFlying() || !player.onGround()) {
+                return false;
+            }
 
-            // really hate running this check on every tick but needed for player speed adjustments
-            if (ElectricItemUtils.getPlayerEnergy(player) < ElectricItemUtils.getMaxPlayerEnergy(player)) {
-                // server side
-                if (!level.isClientSide() &&
-                    // every 20 ticks
-                    (player.level().getGameTime() % 20) == 0 &&
-                    // player not jumping, flying, or riding
-                    player.onGround()) {
-                    double distance = player.walkDist - player.walkDistO;
+            if ((level.getGameTime() % 20) == 0 && ElectricItemUtils.getPlayerEnergy(player) < ElectricItemUtils.getMaxPlayerEnergy(player)) {
+                double distance = Math.hypot(player.getX() - player.xo, player.getZ() - player.zo);
+                if (distance > 0.001 && distance <= 2.0) {
                     ElectricItemUtils.givePlayerEnergy(player, (int) (distance * 20 * applyPropertyModifiers(MPSConstants.ENERGY_GENERATION)), false);
                 }
             }

@@ -8,6 +8,7 @@ import lehjr.powersuits.common.item.module.armor.ArmorPlatingModule;
 import lehjr.powersuits.common.item.module.armor.EnergyShieldModule;
 import lehjr.powersuits.common.item.module.cosmetic.TransparentArmorModule;
 import lehjr.powersuits.common.item.module.energygeneration.heat.ThermalGeneratorModule;
+import lehjr.powersuits.common.item.module.energygeneration.kinetic.KineticGeneratorModule;
 import lehjr.powersuits.common.item.module.energygeneration.solar.SolarGeneratorModule;
 import lehjr.powersuits.common.item.module.environmental.ActiveCamouflageModule;
 import lehjr.powersuits.common.item.module.environmental.AutoFeederModule;
@@ -135,17 +136,6 @@ public class MPSItems {
     public static final DeferredHolder<Item, AbstractElectricArmor> POWER_ARMOR_BOOTS_4 = MPS_ITEMS.register(MPSConstants.POWER_ARMOR_BOOTS_4.getPath(),
         () -> new AbstractElectricArmor(ArmorItem.Type.BOOTS));
 
-    // TODO:
-    //    public static final DeferredHolder<Item, SmithingTemplateItem> MODULAR_ITEM_TIER_2_SMITHING_UPGRADE_TEMPLATE = MPS_ITEMS.register("test", SmithingTemplateItem::new)
-    //    public static final DeferredHolder<Item, SmithingTemplateItem> MODULAR_ITEM_TIER_3_SMITHING_UPGRADE_TEMPLATE = MPS_ITEMS.register("test", SmithingTemplateItem::new)
-    //    public static final DeferredHolder<Item, SmithingTemplateItem> MODULAR_ITEM_TIER_4_SMITHING_UPGRADE_TEMPLATE = MPS_ITEMS.register("test", SmithingTemplateItem::new)
-
-
-
-
-
-
-
     // Modules ========================================================================================================
     // Armor --------------------------------------------------------------------------------------
     public static final DeferredHolder<Item, ArmorPlatingModule> IRON_PLATING_MODULE = MPS_ITEMS.register(MPSConstants.IRON_PLATING_MODULE.getPath(),
@@ -173,14 +163,16 @@ public class MPSItems {
     public static DeferredHolder<Item, ThermalGeneratorModule> THERMAL_GENERATOR_MODULE_3 = MPS_ITEMS.register(MPSConstants.THERMAL_GENERATOR_MODULE_3.getPath(), ThermalGeneratorModule::new);
     public static DeferredHolder<Item, ThermalGeneratorModule> THERMAL_GENERATOR_MODULE_4 = MPS_ITEMS.register(MPSConstants.THERMAL_GENERATOR_MODULE_4.getPath(), ThermalGeneratorModule::new);
 
+
+
     // Solar
     public static DeferredHolder<Item, SolarGeneratorModule> SOLAR_GENERATOR_MODULE_1 = MPS_ITEMS.register(MPSConstants.SOLAR_GENERATOR_MODULE_1.getPath(), SolarGeneratorModule::new);
     public static DeferredHolder<Item, SolarGeneratorModule> SOLAR_GENERATOR_MODULE_2 = MPS_ITEMS.register(MPSConstants.SOLAR_GENERATOR_MODULE_2.getPath(), SolarGeneratorModule::new);
     public static DeferredHolder<Item, SolarGeneratorModule> SOLAR_GENERATOR_MODULE_3 = MPS_ITEMS.register(MPSConstants.SOLAR_GENERATOR_MODULE_3.getPath(), SolarGeneratorModule::new);
     public static DeferredHolder<Item, SolarGeneratorModule> SOLAR_GENERATOR_MODULE_4 = MPS_ITEMS.register(MPSConstants.SOLAR_GENERATOR_MODULE_4.getPath(), SolarGeneratorModule::new);
 
-
-
+    // Kinetic
+    public static DeferredHolder<Item, KineticGeneratorModule> KINETIC_GENERATOR_MODULE = MPS_ITEMS.register(MPSConstants.KINETIC_GENERATOR_MODULE.getPath(), KineticGeneratorModule::new);
 
     // TODO
     // Trying to come up with ideas that make sense and fit, not just with this mod, but other mods

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
 import lehjr.numina.client.gui.NuminaIcons;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
+import lehjr.numina.common.constants.NuminaSlotBackgrounds;
 import lehjr.numina.common.math.Color;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -20,7 +21,7 @@ public class CategoryIconSlotItemHandler extends IconSlotItemHandler{
     @OnlyIn(Dist.CLIENT)
     @Override
     public void drawIconAt(PoseStack matrixStack, double posX, double posY, Color color) {
-        Pair<ResourceLocation, ResourceLocation> iconPair = SlotBackgrounds.getIconLocationPairForCategory(category);
+        Pair<ResourceLocation, ResourceLocation> iconPair = NuminaSlotBackgrounds.getIconLocationPairForCategory(category);
         if(iconPair != null) {
             NuminaIcons.DrawableIcon icon = NuminaIcons.getIcon(iconPair.getSecond());
             if (icon != null) {

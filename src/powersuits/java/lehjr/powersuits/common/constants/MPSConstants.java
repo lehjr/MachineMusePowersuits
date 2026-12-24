@@ -361,10 +361,7 @@ public class MPSConstants {
     public static final ResourceLocation SOLAR_GENERATOR_MODULE_4 = getRegName("generator_solar4");
 
     // Kinetic
-    public static final ResourceLocation KINETIC_GENERATOR_MODULE_1 = getRegName("generator_kinetic1");
-    public static final ResourceLocation KINETIC_GENERATOR_MODULE_2 = getRegName("generator_kinetic2");
-    public static final ResourceLocation KINETIC_GENERATOR_MODULE_3 = getRegName("generator_kinetic3");
-    public static final ResourceLocation KINETIC_GENERATOR_MODULE_4 = getRegName("generator_kinetic4");
+    public static final ResourceLocation KINETIC_GENERATOR_MODULE = getRegName("generator_kinetic");
 
     public static final ResourceLocation FISSION_REACTOR_MODULE_1 = getRegName("fission_reactor1");
     public static final ResourceLocation FISSION_REACTOR_MODULE_2 = getRegName("fission_reactor2");

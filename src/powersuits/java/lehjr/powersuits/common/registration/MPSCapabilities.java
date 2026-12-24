@@ -24,6 +24,7 @@ import lehjr.powersuits.common.item.module.armor.ArmorPlatingModule;
 import lehjr.powersuits.common.item.module.armor.EnergyShieldModule;
 import lehjr.powersuits.common.item.module.cosmetic.TransparentArmorModule;
 import lehjr.powersuits.common.item.module.energygeneration.heat.ThermalGeneratorModule;
+import lehjr.powersuits.common.item.module.energygeneration.kinetic.KineticGeneratorModule;
 import lehjr.powersuits.common.item.module.energygeneration.solar.SolarGeneratorModule;
 import lehjr.powersuits.common.item.module.environmental.ActiveCamouflageModule;
 import lehjr.powersuits.common.item.module.environmental.AutoFeederModule;
@@ -246,6 +247,7 @@ public class MPSCapabilities {
 
 
         // Energy Generation ------------------------------------------------------------------------------------------
+        registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new KineticGeneratorModule.KineticGeneratorTickingCapability(stack), MPSItems.KINETIC_GENERATOR_MODULE.get());
 
         // Thermal
         //FIXME!!!

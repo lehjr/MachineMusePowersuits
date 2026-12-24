@@ -1,7 +1,7 @@
 package lehjr.numina.common.registration;
 
 import lehjr.numina.common.constants.NuminaConstants;
-import lehjr.numina.common.container.slot.SlotBackgrounds;
+import lehjr.numina.common.constants.NuminaSlotBackgrounds;
 import lehjr.numina.common.item.Battery;
 import lehjr.numina.common.item.ComponentItem;
 import lehjr.numina.common.item.NuminaArmorStandItem;
@@ -106,18 +106,18 @@ public class NuminaItems {
     private static List<ResourceLocation> createItemUpgradeIconList() {
         return List.of(
             NuminaConstants.EMPTY_SLOT_HELMET,
-            SlotBackgrounds.EMPTY_SLOT_SWORD,
+            NuminaSlotBackgrounds.EMPTY_SLOT_SWORD,
             NuminaConstants.EMPTY_SLOT_CHESTPLATE,
-            SlotBackgrounds.EMPTY_SLOT_PICKAXE,
+            NuminaSlotBackgrounds.EMPTY_SLOT_PICKAXE,
             NuminaConstants.EMPTY_SLOT_LEGGINGS,
-            SlotBackgrounds.EMPTY_SLOT_AXE,
+            NuminaSlotBackgrounds.EMPTY_SLOT_AXE,
             NuminaConstants.EMPTY_SLOT_BOOTS,
-            SlotBackgrounds.EMPTY_SLOT_HOE,
-            SlotBackgrounds.EMPTY_SLOT_SHOVEL);
+            NuminaSlotBackgrounds.EMPTY_SLOT_HOE,
+            NuminaSlotBackgrounds.EMPTY_SLOT_SHOVEL);
     }
 
     private static List<ResourceLocation> createNetheriteUpgradeMaterialList() {
-        return List.of(SlotBackgrounds.EMPTY_SLOT_INGOT);
+        return List.of(NuminaSlotBackgrounds.EMPTY_SLOT_INGOT);
     }
 
     static DeferredHolder<Item, ComponentItem> registerComponent(String name) {

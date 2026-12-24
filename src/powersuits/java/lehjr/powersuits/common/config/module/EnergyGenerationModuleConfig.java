@@ -7,16 +7,16 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class EnergyGenerationModuleConfig {
     // Combustion Generators ----------------------------------------------------------------------
-//    private static final ModConfigSpec.Builder COMBUSTION_ENERGY_GENERATOR_MODULE_1__BUILDER = new ModConfigSpec.Builder().push("Energy_Generation").push("Combustion_Generators").push("Combustion_Energy_Generator_Module_1");
-//    private static final ModConfigSpec.BooleanValue COMBUSTION_ENERGY_GENERATOR_MODULE_1__IS_ALLOWED = COMBUSTION_ENERGY_GENERATOR_MODULE_1__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-//
-//    private static final ModConfigSpec.Builder COMBUSTION_ENERGY_GENERATOR_MODULE_2__BUILDER = COMBUSTION_ENERGY_GENERATOR_MODULE_1__BUILDER.pop().push("Combustion_Energy_Generator_Module_2");
-//    private static final ModConfigSpec.BooleanValue COMBUSTION_ENERGY_GENERATOR_MODULE_2__IS_ALLOWED = COMBUSTION_ENERGY_GENERATOR_MODULE_2__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
+    //    private static final ModConfigSpec.Builder COMBUSTION_ENERGY_GENERATOR_MODULE_1__BUILDER = new ModConfigSpec.Builder().push("Energy_Generation").push("Combustion_Generators").push("Combustion_Energy_Generator_Module_1");
+    //    private static final ModConfigSpec.BooleanValue COMBUSTION_ENERGY_GENERATOR_MODULE_1__IS_ALLOWED = COMBUSTION_ENERGY_GENERATOR_MODULE_1__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
+    //
+    //    private static final ModConfigSpec.Builder COMBUSTION_ENERGY_GENERATOR_MODULE_2__BUILDER = COMBUSTION_ENERGY_GENERATOR_MODULE_1__BUILDER.pop().push("Combustion_Energy_Generator_Module_2");
+    //    private static final ModConfigSpec.BooleanValue COMBUSTION_ENERGY_GENERATOR_MODULE_2__IS_ALLOWED = COMBUSTION_ENERGY_GENERATOR_MODULE_2__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
 
 
     // Thermal Generators ----------------------------------------------------------------------------
     private static final ModConfigSpec.Builder THERMAL_ENERGY_GENERATOR_MODULE_1__BUILDER = /* COMBUSTION_ENERGY_GENERATOR_MODULE_1__BUILDER.pop().push("Thermal_Generators").push("Thermal_Energy_Generator_Module_1"); */
-    new ModConfigSpec.Builder().push("Energy_Generation").push("Thermal_Generators").push("Thermal_Energy_Generator_Module_1");
+        new ModConfigSpec.Builder().push("Energy_Generation").push("Thermal_Generators").push("Thermal_Energy_Generator_Module_1");
 
     // Tier 1
     private static final ModConfigSpec.BooleanValue THERMAL_ENERGY_GENERATOR_MODULE_1__IS_ALLOWED = THERMAL_ENERGY_GENERATOR_MODULE_1__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
@@ -61,16 +61,17 @@ public class EnergyGenerationModuleConfig {
     private static final ModConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_4__STEAM_ELECTRIC_ENERGY_GENERATION_BASE = THERMAL_ENERGY_GENERATOR_MODULE_4__BUILDER.defineInRange(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION + MPSConstants.BASE, 450D, 10D, 100000D);
     private static final ModConfigSpec.DoubleValue THERMAL_ENERGY_GENERATOR_MODULE_4__STEAM_ELECTRIC_ENERGY_GENERATION_MULTIPLIER = THERMAL_ENERGY_GENERATOR_MODULE_4__BUILDER.defineInRange(MPSConstants.STEAM_ELECTRIC_ENERGY_GENERATION + MPSConstants.MULTIPLIER, 1550D, 0, 100000D);
 
-    // Kinetic Generators -------------------------------------------------------------------------
-    private static final ModConfigSpec.Builder KINETIC_ENERGY_GENERATOR_MODULE_1__BUILDER = THERMAL_ENERGY_GENERATOR_MODULE_2__BUILDER
+    // Kinetic Generator -------------------------------------------------------------------------
+    private static final ModConfigSpec.Builder KINETIC_ENERGY_GENERATOR_MODULE__BUILDER = THERMAL_ENERGY_GENERATOR_MODULE_4__BUILDER
         .pop(2).push("Kinetic_Generators").push("Kinetic_Energy_Generator_Module_1");
-    private static final ModConfigSpec.BooleanValue KINETIC_ENERGY_GENERATOR_MODULE_1__IS_ALLOWED = KINETIC_ENERGY_GENERATOR_MODULE_1__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
-
-    private static final ModConfigSpec.Builder KINETIC_ENERGY_GENERATOR_MODULE_2__BUILDER = KINETIC_ENERGY_GENERATOR_MODULE_1__BUILDER.pop().push("Kinetic_Energy_Generator_Module_2");
-    private static final ModConfigSpec.BooleanValue KINETIC_ENERGY_GENERATOR_MODULE_2__IS_ALLOWED = KINETIC_ENERGY_GENERATOR_MODULE_2__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
+    private static final ModConfigSpec.BooleanValue KINETIC_ENERGY_GENERATOR_MODULE__IS_ALLOWED = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
+    private static final ModConfigSpec.DoubleValue KINETIC_ENERGY_GENERATOR_MODULE__ENERGY_GENERATION_BASE = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(MPSConstants.ENERGY_GENERATION + MPSConstants.BASE, 2000D, 0, 100000D);
+    private static final ModConfigSpec.DoubleValue KINETIC_ENERGY_GENERATOR_MODULE__ENERGY_GENERATION_MULTIPLIER = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(MPSConstants.ENERGY_GENERATION + MPSConstants.MULTIPLIER, 6000D, 0, 100000D);
+    private static final ModConfigSpec.DoubleValue KINETIC_ENERGY_GENERATOR_MODULE__MOVEMENT_RESISTANCE_BASE = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(NuminaConstants.MOVEMENT_RESISTANCE + MPSConstants.BASE, 0.01D, 0, 1.0D);
+    private static final ModConfigSpec.DoubleValue KINETIC_ENERGY_GENERATOR_MODULE__MOVEMENT_RESISTANCE_MULTIPLIER = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.defineInRange(NuminaConstants.MOVEMENT_RESISTANCE + MPSConstants.MULTIPLIER, 0.49D, 0, 1.0D);
 
     // Solar Generators ---------------------------------------------------------------------------
-    private static final ModConfigSpec.Builder SOLAR_ENERGY_GENERATOR_MODULE_1__BUILDER = KINETIC_ENERGY_GENERATOR_MODULE_2__BUILDER.pop(2).push("Solar_Generators").push("Solar_Energy_Generator_Module_1");
+    private static final ModConfigSpec.Builder SOLAR_ENERGY_GENERATOR_MODULE_1__BUILDER = KINETIC_ENERGY_GENERATOR_MODULE__BUILDER.pop(2).push("Solar_Generators").push("Solar_Energy_Generator_Module_1");
     private static final ModConfigSpec.BooleanValue SOLAR_ENERGY_GENERATOR_MODULE_1__IS_ALLOWED = SOLAR_ENERGY_GENERATOR_MODULE_1__BUILDER.define(NuminaConstants.CONFIG_IS_ALLOWED, true);
     private static final ModConfigSpec.DoubleValue SOLAR_ENERGY_GENERATOR_MODULE_1__ENERGY_GENERATION_DAY_BASE = SOLAR_ENERGY_GENERATOR_MODULE_1__BUILDER.defineInRange(MPSConstants.ENERGY_GENERATION_DAY_BASE, 12500, 0, 100000.0D);
     private static final ModConfigSpec.DoubleValue SOLAR_ENERGY_GENERATOR_MODULE_1__ENERGY_GENERATION_NIGHT_BASE = SOLAR_ENERGY_GENERATOR_MODULE_1__BUILDER.defineInRange(MPSConstants.ENERGY_GENERATION_NIGHT_BASE, 1500, 0, 100000.0D);
@@ -131,7 +132,13 @@ public class EnergyGenerationModuleConfig {
     public static double thermalEnergyGenerator_4_steamElectricWaterConsumptionMultiplier;
     public static double thermalEnergyGenerator_4_steamElectricEnergyGenerationBase;
     public static double thermalEnergyGenerator_4_steamElectricEnergyGenerationMultiplier;
+
     // Kinetic Generators
+    public static boolean kineticGeneratorModuleIsAllowed;
+    public static double kineticGeneratorModuleEnergyGenerationBase;
+    public static double kineticGeneratorModuleEnergyGenerationMultiplier;
+    public static double kineticGeneratorModuleMovementResistanceBase;
+    public static double kineticGeneratorModuleMovementResistanceMultiplier;
 
     // Solar Generators
     public static boolean solarGeneratorModule_1_IsAllowed;
@@ -189,6 +196,12 @@ public class EnergyGenerationModuleConfig {
             thermalEnergyGenerator_4_steamElectricEnergyGenerationBase = THERMAL_ENERGY_GENERATOR_MODULE_4__STEAM_ELECTRIC_ENERGY_GENERATION_BASE.get();
             thermalEnergyGenerator_4_steamElectricEnergyGenerationMultiplier = THERMAL_ENERGY_GENERATOR_MODULE_4__STEAM_ELECTRIC_ENERGY_GENERATION_MULTIPLIER.get();
 
+            // Kinetic Generators -----------------------------------------------------------------------------------------------
+            kineticGeneratorModuleIsAllowed = KINETIC_ENERGY_GENERATOR_MODULE__IS_ALLOWED.get();
+            kineticGeneratorModuleEnergyGenerationBase = KINETIC_ENERGY_GENERATOR_MODULE__ENERGY_GENERATION_BASE.get();
+            kineticGeneratorModuleEnergyGenerationMultiplier = KINETIC_ENERGY_GENERATOR_MODULE__ENERGY_GENERATION_MULTIPLIER.get();
+            kineticGeneratorModuleMovementResistanceBase = KINETIC_ENERGY_GENERATOR_MODULE__MOVEMENT_RESISTANCE_BASE.get();
+            kineticGeneratorModuleMovementResistanceMultiplier = KINETIC_ENERGY_GENERATOR_MODULE__MOVEMENT_RESISTANCE_MULTIPLIER.get();
 
             // Solar Generators -------------------------------------------------------------------------------------------------
             solarGeneratorModule_1_IsAllowed = SOLAR_ENERGY_GENERATOR_MODULE_1__IS_ALLOWED.get();

@@ -3,7 +3,7 @@ package lehjr.numina.client.gui.clickable;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
-import lehjr.numina.common.container.slot.SlotBackgrounds;
+import lehjr.numina.common.constants.NuminaSlotBackgrounds;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ItemUtils;
 import net.minecraft.client.Minecraft;
@@ -89,7 +89,7 @@ public class ModularItemTabToggleWidget extends Clickable {
         int offset = -2;
         RenderSystem.disableDepthTest();
         if (this.icon.isEmpty()) {
-            Pair<ResourceLocation, ResourceLocation> pair = SlotBackgrounds.getSlotBackground(type);
+            Pair<ResourceLocation, ResourceLocation> pair = NuminaSlotBackgrounds.getSlotBackground(type);
             TextureAtlasSprite textureatlassprite = getMinecraft().getTextureAtlas(pair.getFirst()).apply(pair.getSecond());
             RenderSystem.setShaderTexture(0, textureatlassprite.atlasLocation());
             gfx.blit((int)left() + 10 + offset, (int)top() + 5, 0, 16, 16, textureatlassprite);

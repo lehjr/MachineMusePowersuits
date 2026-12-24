@@ -1,7 +1,7 @@
 package lehjr.numina.common.container;
 
 import com.mojang.datafixers.util.Pair;
-import lehjr.numina.common.container.slot.SlotBackgrounds;
+import lehjr.numina.common.constants.NuminaSlotBackgrounds;
 import lehjr.numina.common.registration.NuminaMenus;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
@@ -82,7 +82,7 @@ public class ArmorStandMenu extends AbstractContainerMenu {
                 @OnlyIn(Dist.CLIENT)
                 @Override
                 public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                    return Pair.of(InventoryMenu.BLOCK_ATLAS, SlotBackgrounds.ARMOR_SLOT_TEXTURES.get(equipmentSlot));
+                    return Pair.of(InventoryMenu.BLOCK_ATLAS, NuminaSlotBackgrounds.ARMOR_SLOT_TEXTURES.get(equipmentSlot));
                 }
             });
         }
@@ -92,7 +92,7 @@ public class ArmorStandMenu extends AbstractContainerMenu {
             @OnlyIn(Dist.CLIENT)
             @Override
             public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                return SlotBackgrounds.getSlotBackground(EquipmentSlot.OFFHAND);
+                return NuminaSlotBackgrounds.getSlotBackground(EquipmentSlot.OFFHAND);
             }
 
             @Override
@@ -113,7 +113,7 @@ public class ArmorStandMenu extends AbstractContainerMenu {
             @OnlyIn(Dist.CLIENT)
             @Override
             public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                return SlotBackgrounds.getSlotBackground(EquipmentSlot.MAINHAND);
+                return NuminaSlotBackgrounds.getSlotBackground(EquipmentSlot.MAINHAND);
             }
 
             @Override
@@ -162,7 +162,7 @@ public class ArmorStandMenu extends AbstractContainerMenu {
                 @OnlyIn(Dist.CLIENT)
                 @Override
                 public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                    return Pair.of(InventoryMenu.BLOCK_ATLAS, SlotBackgrounds.ARMOR_SLOT_TEXTURES.get(equipmentSlot));
+                    return Pair.of(InventoryMenu.BLOCK_ATLAS, NuminaSlotBackgrounds.ARMOR_SLOT_TEXTURES.get(equipmentSlot));
                 }
             });
         }
