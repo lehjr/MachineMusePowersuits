@@ -50,7 +50,7 @@ public class MPSOverlay {
             if (!kb.isUnbound() && kb.showOnHud) {
                 boolean added = false;
                 for (KBDisplay kbd : kbDisplayList) {
-                    if (kbd.finalId.equals(kb.getKey())) {
+                    if (kbd.finalId.equals(kb.getKey()) && kbd.keyModifier == kb.getKeyModifier()) {
                         kbd.addKeyBind(kb);
                         added = true;
                         break;

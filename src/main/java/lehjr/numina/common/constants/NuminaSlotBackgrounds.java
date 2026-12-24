@@ -8,6 +8,7 @@ import net.minecraft.world.inventory.InventoryMenu;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class NuminaSlotBackgrounds {
@@ -60,5 +61,18 @@ public class NuminaSlotBackgrounds {
 
     private static ResourceLocation registerSlotBackground(String name) {
         return ResourceLocation.fromNamespaceAndPath(NuminaConstants.MOD_ID, name);
+    }
+
+    public static List<ResourceLocation> createItemUpgradeIconList() {
+        return List.of(
+                getSlotBackground(EquipmentSlot.HEAD).getSecond(),
+                EMPTY_SLOT_SWORD,
+                getSlotBackground(EquipmentSlot.CHEST).getSecond(),
+                EMPTY_SLOT_PICKAXE,
+                getSlotBackground(EquipmentSlot.LEGS).getSecond(),
+                EMPTY_SLOT_AXE,
+                getSlotBackground(EquipmentSlot.FEET).getSecond(),
+                EMPTY_SLOT_HOE,
+                EMPTY_SLOT_SHOVEL);
     }
 }

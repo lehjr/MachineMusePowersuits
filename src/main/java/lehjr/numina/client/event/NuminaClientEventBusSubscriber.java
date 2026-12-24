@@ -33,6 +33,7 @@ import lehjr.numina.client.render.item.NuminaArmorLayer;
 import lehjr.numina.client.screen.ArmorStandScreen;
 import lehjr.numina.client.screen.ChargingBaseScreen;
 import lehjr.numina.common.constants.NuminaConstants;
+import lehjr.numina.common.constants.NuminaRegistryNames;
 import lehjr.numina.common.registration.NuminaEntities;
 import lehjr.numina.common.registration.NuminaMenus;
 import net.forge.client.NuminaObjLoader;
@@ -79,7 +80,7 @@ public class NuminaClientEventBusSubscriber {
 
     @SubscribeEvent
     public static void registerOverlay(RegisterGuiOverlaysEvent event) {
-        event.registerAboveAll("numina_mode_changing_icon", ModeChangingIconOverlay.MODE_CHANGING_ICON_OVERLAY);
+        event.registerAboveAll(NuminaRegistryNames.MODE_CHANGING_ICON_RENDERER.getPath(), ModeChangingIconOverlay.MODE_CHANGING_ICON_OVERLAY);
     }
 
     @SubscribeEvent

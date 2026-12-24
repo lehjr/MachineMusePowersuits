@@ -233,21 +233,23 @@ public class ModularItem extends ItemStackHandler implements IModularItem {
     }
 
     @Override
-    public void toggleModule(boolean online, int moduleIndex) {
+    public boolean toggleModule(boolean online, int moduleIndex) {
         if (isSlotValid(moduleIndex)) {
             ItemStack module = getStackInSlot(moduleIndex);
             IPowerModule pm = getModuleCapability(module);
-            if (pm instanceof IToggleableModule tm) {
+            if (pm instanceof IToggleableModule tm && tm.isModuleOnline() != online) {
                 tm.toggleModule(online);
                 updateModuleInSlot(moduleIndex, ItemStack.EMPTY);
+                return true;
             }
         }
+        return false;
     }
 
     @Override
-    public void toggleModule(ResourceLocation moduleName, boolean online) {
+    public boolean toggleModule(ResourceLocation moduleName, boolean online) {
         int slot = findInstalledModule(moduleName);
-        toggleModule(online, slot);
+        return toggleModule(online, slot);
     }
 
     @Override
@@ -349,7 +351,6 @@ public class ModularItem extends ItemStackHandler implements IModularItem {
         setModuleFloat(findInstalledModule(moduleName), key, value);
     }
 
-
     @Override
     public void setModuleBlockState(ResourceLocation moduleName, BlockState state) {
         int i = findInstalledModule(moduleName);
@@ -394,6 +395,32 @@ public class ModularItem extends ItemStackHandler implements IModularItem {
     @Override
     public boolean isModuleInstalled(Item item) {
         return findInstalledModule(item) > -1;
+    }
+
+    @Override
+    public int findInstalledModuleByGroup(String moduleGroup) {
+        if (moduleGroup != null && !moduleGroup.isEmpty()) {
+            int slots = getSlots();
+            for (int i = 0; i < slots; i++) {
+                IPowerModule pm = getModuleCapability(getStackInSlot(i));
+                if (pm != null && pm.isGroup(moduleGroup)) {
+                    return i;
+                }
+            }
+        }
+        return -1;
+    }
+
+    @Override
+    public boolean isModuleGroupOnline(String moduleGroup) {
+        int slot = findInstalledModuleByGroup(moduleGroup);
+        return isSlotValid(slot) && isModuleOnline(getStackInSlot(slot));
+    }
+
+    @Override
+    public void toggleModuleByGroup(String moduleGroup, boolean online) {
+        int slot = findInstalledModuleByGroup(moduleGroup);
+        toggleModule(online, slot);
     }
 
     /**
@@ -452,25 +479,29 @@ public class ModularItem extends ItemStackHandler implements IModularItem {
     }
 
     @Override
-    public void tick(Player player, Level level, ItemStack host) {
-        for (int i = 0; i < getSlots(); i++) {
+    public boolean tick(Player player, Level level, ItemStack host) {
+        boolean updated = false;
+        int slots = getSlots();
+        for (int i = 0; i != slots; i++) {
             IPowerModule pm = getModuleCapability(getStackInSlot(i));
-            if(pm instanceof IPlayerTickModule ticker) {
-                if(ticker.isAllowed() && ticker.isModuleOnline()) {
-                    if(ticker.onPlayerTickActive(player, level, this.getModularItemStack(), i)) {
+            if (pm instanceof IPlayerTickModule ticker) {
+                if (ticker.isAllowed() && ticker.isModuleOnline()) {
+                    if (ticker.onPlayerTickActive(player, level, this.getModularItemStack(), i)) {
                         updateModuleInSlot(i, ticker.getModule());
+                        updated = true;
                     }
                 } else {
-                    if(ticker.onPlayerTickInactive(player, level, this.getModularItemStack(), i)) {
+                    if (ticker.onPlayerTickInactive(player, level, this.getModularItemStack(), i)) {
                         updateModuleInSlot(i, ticker.getModule());
+                        updated = true;
                     }
                 }
             }
-
-            if(pm instanceof IThruster thruster && !pm.isModuleOnline()) {
+            if (pm instanceof IThruster thruster && !pm.isModuleOnline()) {
                 thruster.stopSound(player, level);
             }
         }
+        return updated;
     }
 
     // for porting compatibility

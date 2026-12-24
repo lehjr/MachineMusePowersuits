@@ -54,7 +54,7 @@ public class Numina {
         IEventBus modEventBus = context.getModEventBus();
 
         NuminaItems.NUMINA_ITEMS.register(modEventBus);
-        NuminaItems.CREATIVE_MODE_TABS.register(modEventBus);
+        NuminaItems.NUMINA_CREATIVE_MODE_TAB.register(modEventBus);
 
         NuminaBlocks.NUMINA_BLOCKS.register(modEventBus);
         NuminaBlockEntities.BLOCKENTITY_TYPES.register(modEventBus);

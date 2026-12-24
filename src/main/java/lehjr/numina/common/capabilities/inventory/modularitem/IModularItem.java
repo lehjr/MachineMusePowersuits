@@ -1,29 +1,3 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.numina.common.capabilities.inventory.modularitem;
 
 import com.mojang.datafixers.util.Pair;
@@ -31,7 +5,6 @@ import lehjr.numina.common.capabilities.CapabilityUpdate;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.registration.NuminaCapabilities;
-import lehjr.numina.common.utils.StringUtils;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
@@ -42,20 +15,18 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Map;
 
 /**
  * Important: changes made to a module do not automatically get applied, even with a codec. So
- * all changes require the module to be updated in the inventory
+ * all changes require the module to be updated in the inventory.
  */
 public interface IModularItem extends IItemHandlerModifiable, IItemHandler, CapabilityUpdate {
     /**
      * This is the "Modular Item" (weapon, armor, shield?) that has the inventory for modules.
      * @return host item
      */
-    @Nonnull
     ItemStack getModularItemStack();
 
     /**
@@ -83,17 +54,17 @@ public interface IModularItem extends IItemHandlerModifiable, IItemHandler, Capa
     void setRangedWrapperMap(Map<ModuleCategory, RangedRecord> rangedWrappers);
 
     /**
-     * Ranged wrappers are used as a way of partitioning the storage so that some special purpose modules have a specific slot.
+     * Ranged records are used as a way of partitioning the storage so that some special purpose modules have a specific slot.
      * This is done as a way of mitigating performance issues of parsing the entire storage while having to perform related calculations
      * based on the presence of certain modules.
      *
-     * @return ranged wrapper
+     * @return ranged record map
      */
     Map<ModuleCategory, RangedRecord> getRangedWrappers();
 
     boolean isModuleValidForPlacement(int slot, ItemStack module);
 
-    boolean isModuleValid (IPowerModule pm);
+    boolean isModuleValid(IPowerModule pm);
 
     boolean isModuleValid(ItemStack module);
 
@@ -141,22 +112,20 @@ public interface IModularItem extends IItemHandlerModifiable, IItemHandler, Capa
      */
     boolean isModuleOnline(ItemStack module);
 
+    int findInstalledModuleByGroup(String moduleGroup);
+
+    boolean isModuleGroupOnline(String moduleGroup);
+
+    void toggleModuleByGroup(String moduleGroup, boolean online);
+
     ItemStack getOnlineModuleOrEmpty(ResourceLocation moduleName);
 
-    void toggleModule(boolean online, int moduleIndex);
+    boolean toggleModule(boolean online, int moduleIndex);
 
-    void toggleModule(ResourceLocation moduleName, boolean online);
+    boolean toggleModule(ResourceLocation moduleName, boolean online);
 
     void setModuleBoolean(ResourceLocation moduleName, String key, boolean value);
 
-    /**
-     * TODO: WIP!! Still assessing what changes actually need to be made for things to work
-     *
-     * @param moduleName
-     * @param key
-     * @param value
-     * @return
-     */
     boolean setModuleDouble(ResourceLocation moduleName, String key, double value);
 
     boolean setModuleDouble(int index, String key, double value);
@@ -194,13 +163,13 @@ public interface IModularItem extends IItemHandlerModifiable, IItemHandler, Capa
     }
 
     /**
-     * Can be used as port of a movement restrictive system like weight.
+     * Can be used as part of a movement restrictive system like weight.
      *
      * @return total movement resistance of all online modules installed in this modular item
      */
     double getMovementResistance();
 
-    void tick(Player player, Level level, ItemStack host);
+    boolean tick(Player player, Level level, ItemStack host);
 
     @Nullable
     default IPowerModule getModuleCapability(ItemStack module) {
@@ -209,9 +178,5 @@ public interface IModularItem extends IItemHandlerModifiable, IItemHandler, Capa
             return externalCap;
         }
         return module.getCapability(NuminaCapabilities.Module.POWER_MODULE).resolve().orElse(null);
-    }
-
-    default String formatInfo(String string, double value) {
-        return string + '\t' + StringUtils.formatNumberShort(value);
     }
 }
