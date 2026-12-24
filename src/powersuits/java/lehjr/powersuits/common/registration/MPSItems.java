@@ -31,7 +31,6 @@ import lehjr.powersuits.common.item.module.weapon.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.*;
-import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -180,10 +179,10 @@ public class MPSItems {
     public static final RegistryObject<Item> NETHERITE_SHOVEL_MODULE = MPS_ITEMS.register(MPSRegistryNames.NETHERITE_SHOVEL_MODULE.getPath(), ()-> new ShovelModule(4));
 
     // Farming
-    public static final RegistryObject<Item> STONE_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSRegistryNames.ROTOTILLER_MODULE_1.getPath(), ()-> new HoeModule(1));
-    public static final RegistryObject<Item> IRON_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSRegistryNames.ROTOTILLER_MODULE_2.getPath(), ()-> new HoeModule(2));
-    public static final RegistryObject<Item> DIAMOND_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSRegistryNames.ROTOTILLER_MODULE_3.getPath(), ()-> new HoeModule(3));
-    public static final RegistryObject<Item> NETHERITE_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSRegistryNames.ROTOTILLER_MODULE_4.getPath(), ()-> new HoeModule(4));
+    public static final RegistryObject<Item> STONE_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSRegistryNames.ROTOTILLER_MODULE_1.getPath(), ()-> new RototllerModule(1));
+    public static final RegistryObject<Item> IRON_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSRegistryNames.ROTOTILLER_MODULE_2.getPath(), ()-> new RototllerModule(2));
+    public static final RegistryObject<Item> DIAMOND_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSRegistryNames.ROTOTILLER_MODULE_3.getPath(), ()-> new RototllerModule(3));
+    public static final RegistryObject<Item> NETHERITE_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSRegistryNames.ROTOTILLER_MODULE_4.getPath(), ()-> new RototllerModule(4));
 
     // Misc
     public static final RegistryObject<Item> FLINT_AND_STEEL_MODULE = MPS_ITEMS.register(MPSRegistryNames.FLINT_AND_STEEL_MODULE.getPath(), FlintAndSteelModule::new);

@@ -44,6 +44,7 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.entity.projectile.Fireball;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -99,72 +100,34 @@ public class MobRepulsorModule extends AbstractPowerModule {
 
             @Override
             public boolean onPlayerTickActive(Player player, Level level, ItemStack item, int moduleIndex) {
-                int energyConsumption = (int) applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
-                if (ElectricItemUtils.getPlayerEnergy(player) > energyConsumption) {
+                if (level.isClientSide()) {
+                    return false;
+                }
+                double energyConsumption = getEnergyUsage();
+                if (Double.compare(ElectricItemUtils.getPlayerEnergy(player), energyConsumption) == 1) {
                     if (level.getGameTime() % 20 == 0) {
                         ElectricItemUtils.drainPlayerEnergy(player, energyConsumption, false);
                     }
-                    repulse(level, player.blockPosition());
+                    repulse(level, player);
                 }
                 return false;
             }
 
-            // FIXME: check for instances instead of direct references
-            public void repulse(Level world, BlockPos playerPos) {
-                int distance = 5;
-                AABB area = new AABB(
-                        playerPos.offset(-distance, -distance, -distance),
-                        playerPos.offset(distance, distance, distance));
-
-                for (Entity entity : world.getEntitiesOfClass(Mob.class, area)) {
-                    push(entity, playerPos);
-                }
-
-                for (Arrow entity : world.getEntitiesOfClass(Arrow.class, area)) {
-                    push(entity, playerPos);
-                }
-
-                for (Fireball entity : world.getEntitiesOfClass(Fireball.class, area)) {
-                    push(entity, playerPos);
-                }
-
-                for (ThrownPotion entity : world.getEntitiesOfClass(ThrownPotion.class, area)) {
-                    push(entity, playerPos);
+            public void repulse(Level world, Player player) {
+                AABB area = player.getBoundingBox().inflate(5.0D);
+                for (Entity entity : world.getEntities(player, area, e -> (e instanceof Mob || e instanceof Projectile) && !(e instanceof EnderDragon))) {
+                    push(entity, player);
                 }
             }
 
-            private void push(Entity entity, BlockPos playerPos) {
-                if (!(entity instanceof Player) && !(entity instanceof EnderDragon)) {
-                    BlockPos distance = playerPos.subtract(entity.blockPosition());
-
-                    double dX = distance.getX();
-                    double dY = distance.getY();
-                    double dZ = distance.getZ();
-                    double d4 = dX * dX + dY * dY + dZ * dZ;
-                    d4 *= d4;
-                    if (d4 <= Math.pow(6.0D, 4.0D)) {
-                        double d5 = -(dX * 0.01999999955296516D / d4) * Math.pow(6.0D, 3.0D);
-                        double d6 = -(dY * 0.01999999955296516D / d4) * Math.pow(6.0D, 3.0D);
-                        double d7 = -(dZ * 0.01999999955296516D / d4) * Math.pow(6.0D, 3.0D);
-                        if (d5 > 0.0D) {
-                            d5 = 0.22D;
-                        } else if (d5 < 0.0D) {
-                            d5 = -0.22D;
-                        }
-                        if (d6 > 0.2D) {
-                            d6 = 0.12D;
-                        } else if (d6 < -0.1D) {
-                            d6 = 0.12D;
-                        }
-                        if (d7 > 0.0D) {
-                            d7 = 0.22D;
-                        } else if (d7 < 0.0D) {
-                            d7 = -0.22D;
-                        }
-                        Vec3 motion = entity.getDeltaMovement();
-                        entity.setDeltaMovement(motion.x + d5, motion.y + d6, motion.z + d7);
-                    }
-                }
+            private void push(Entity entity, Player player) {
+                Vec3 diff = entity.position().subtract(player.position());
+                double dist = diff.horizontalDistance();
+                double pushX = Double.compare(dist, 1e-4D) == 1 ? (diff.x / dist) * 0.22D : 0.22D;
+                double pushZ = Double.compare(dist, 1e-4D) == 1 ? (diff.z / dist) * 0.22D : 0.0D;
+                Vec3 motion = entity.getDeltaMovement();
+                entity.setDeltaMovement(motion.x + pushX, Math.max(motion.y, 0.12D), motion.z + pushZ);
+                entity.hurtMarked = true;
             }
         }
 

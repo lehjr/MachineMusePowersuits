@@ -66,14 +66,14 @@ import javax.annotation.Nullable;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-public class HoeModule extends AbstractPowerModule {
+public class RototllerModule extends AbstractPowerModule {
 //    protected static final Map<Block, BlockState> HOE_LOOKUP = Maps.newHashMap(ImmutableMap.of(Blocks.field_196658_i, Blocks.field_150458_ak.defaultBlockState(), Blocks.field_185774_da, Blocks.field_150458_ak.defaultBlockState(), Blocks.field_150346_d, Blocks.field_150458_ak.defaultBlockState(), Blocks.field_196660_k, Blocks.field_150346_d.defaultBlockState()));
     private final int tier;
-    private HoeModule(){
+    private RototllerModule(){
         tier = 0;
     }
 
-    public HoeModule(int tierIn){
+    public RototllerModule(int tierIn){
         tier = tierIn;
     }
 

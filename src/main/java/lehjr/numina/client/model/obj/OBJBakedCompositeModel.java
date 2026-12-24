@@ -41,10 +41,6 @@ public class OBJBakedCompositeModel implements IDynamicBakedModel {
         this.useAmbientOcclusion = useAmbientOcclusion;
         this.useBlockLight = useBlockLight;
         this.isGui3d = isGui3d;
-
-
-
-
         this.bakedParts = bakedParts;
         this.particle = particle;
         this.transforms = combinedTransform;

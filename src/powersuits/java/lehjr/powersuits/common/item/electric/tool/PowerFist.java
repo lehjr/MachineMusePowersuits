@@ -75,48 +75,14 @@ public class PowerFist extends AbstractElectricTool {
      */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-//        NuminaLogger.logDebug("use()... ");
         ItemStack fist = ItemUtils.getItemFromEntityHand(player, hand);
         final InteractionResultHolder<ItemStack> fallback = new InteractionResultHolder<>(InteractionResult.PASS, fist);
-//        if (hand != InteractionHand.MAIN_HAND) {
-//            return fallback;
-//        }
         IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(fist);
         if(mci!= null) {
             return new InteractionResultHolder<>(mci.use(level, player, hand, fallback).getResult(), fist);
         }
         return fallback;
     }
-
-//    @SuppressWarnings("deprecation")
-//    @Override
-//    public void onUseTick(Level level, LivingEntity entity, ItemStack itemStack, int ticksRemaining) {
-//        if(itemStack.getCapability(ForgeCapabilities.ITEM_HANDLER)
-//                .filter(IModeChangingItem.class::isInstance)
-//                .map(IModeChangingItem.class::cast)
-//                .map(handler-> handler.onUseTick(level, entity, ticksRemaining)).orElse(false)) {
-//            super.onUseTick(level, entity, itemStack, ticksRemaining);
-//        }
-//    }
-
-//    @Override
-//    public ItemStack finishUsingItem(ItemStack stack, Level worldIn, LivingEntity entity) {
-//        return stack.getCapability(ForgeCapabilities.ITEM_HANDLER)
-//                .filter(IModeChangingItem.class::isInstance)
-//                .map(IModeChangingItem.class::cast)
-//                .map(handler-> finishUsingItem(stack, worldIn, entity)).orElse(stack);
-//    }
-
-//    @Override
-//    public void releaseUsing(ItemStack stack, Level worldIn, LivingEntity entityLiving, int timeLeft) {
-//        stack.getCapability(ForgeCapabilities.ITEM_HANDLER)
-//                .filter(IModeChangingItem.class::isInstance)
-//                .map(IModeChangingItem.class::cast)
-//                .ifPresent(handler-> handler.releaseUsing(stack, worldIn, entityLiving, timeLeft));
-//    }
-
-
-
 
     /**
      * Called server side when a Block is destroyed using this Item. Return true to trigger the "Use Item" statistic.
@@ -141,30 +107,6 @@ public class PowerFist extends AbstractElectricTool {
     public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
         return false;
     }
-
-//    /**
-//     * Called before a block is broken.  Return true to prevent default block harvesting.
-//     *
-//     * Note: In SMP, this is called on both client and server sides!
-//     *
-//     * @param itemstack The current ItemStack
-//     * @param pos Block's position in world
-//     * @param player The Player that is wielding the item
-//     * @return True to prevent harvesting, false to continue as normal
-//     */
-//    @Override
-//    public boolean onBlockStartBreak(ItemStack itemstack, BlockPos pos, Player player) {
-//        IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(itemstack);
-//        if(mci != null) {
-//
-//        }
-//
-//
-//        return itemstack.getCapability(ForgeCapabilities.ITEM_HANDLER)
-//                .filter(IModeChangingItem.class::isInstance)
-//                .map(IModeChangingItem.class::cast)
-//                .map(iItemHandler -> iItemHandler.onBlockStartBreak(itemstack, pos, player)).orElse(false);
-//    }
 
     @Override
     public boolean doesSneakBypassUse(ItemStack stack, LevelReader level, BlockPos pos, Player player) {
@@ -245,13 +187,13 @@ public class PowerFist extends AbstractElectricTool {
     public boolean hurtEnemy(ItemStack itemStack, LivingEntity target, LivingEntity attacker) {
         if (attacker instanceof Player player) {
             IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(itemStack);
-            if(mci != null) {
+            if (mci != null) {
                 int index = mci.findInstalledModule(MPSRegistryNames.MELEE_ASSIST_MODULE);
-                if(mci.isSlotValid(index)) {
+                if (mci.isSlotValid(index)) {
                     IPowerModule pm = mci.getModuleCapability(mci.getStackInSlot(index));
-                    if(pm != null) {
+                    if (pm != null && pm.isModuleOnline() && pm.isAllowed()) {
                         double drain = pm.applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
-                        if (ElectricItemUtils.getPlayerEnergy(player) > drain) {
+                        if (Double.compare(ElectricItemUtils.getPlayerEnergy(player), drain) == 1) {
                             ElectricItemUtils.drainPlayerEnergy(player, (int) drain, false);
                             double damage = pm.applyPropertyModifiers(ModuleProperties.PUNCH_DAMAGE);
                             double knockback = pm.applyPropertyModifiers(ModuleProperties.PUNCH_KNOCKBACK);

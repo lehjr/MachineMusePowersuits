@@ -30,6 +30,7 @@ import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.rightclick.IRightClickModule;
+import lehjr.numina.common.capabilities.module.rightclick.RightClickModule;
 import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
 import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.math.Color;
@@ -75,7 +76,7 @@ public class LuxCapacitorModule extends AbstractPowerModule {
             powerModuleHolder = LazyOptional.of(() -> rightClickie);
         }
 
-        public static class RightClickie extends PlayerTickModule implements IRightClickModule {
+        public static class RightClickie extends RightClickModule {
             public RightClickie(ItemStack module) {
                 super(module, ModuleCategory.TOOL, ModuleTarget.TOOLONLY);
                 addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, ToolModuleConfig.luxCapacitorEnergyConsumptionBase, "FE");
@@ -86,60 +87,31 @@ public class LuxCapacitorModule extends AbstractPowerModule {
             }
 
             @Override
-            public boolean onPlayerTickActive(Player player, Level level, ItemStack itemStackIn, int moduleIndex) {
-                return onPlayerTickInactive(player, level, itemStackIn,  moduleIndex);
-            }
-
-            @Override
-            public boolean onPlayerTickInactive(Player player, Level level, ItemStack itemStackIn,  int moduleIndex) {
-                double timer = TagUtils.getModularItemDouble(itemStackIn, ModuleProperties.COOLDOWN_TIMER);
-                if (timer > 0) {
-                    TagUtils.setModularItemDouble(itemStackIn, ModuleProperties.COOLDOWN_TIMER, timer - 1 > 0 ? timer - 1 : 0);
-                    return true;
-                }
-                return false;
-            }
-
-            @Override
-            public void loadCapValues() {
-            }
-
-            @Override
-            public void toggleModule(boolean online) {
-            }
-
-            @Override
             public boolean isModuleOnline() {
                 return true;
             }
 
             @Override
             public InteractionResultHolder<ItemStack> use(ItemStack itemStackIn, Level level, Player playerIn, InteractionHand hand) {
-                double energyConsumption = getEnergyUsage();
-                double timer = TagUtils.getModularItemDouble(itemStackIn, ModuleProperties.COOLDOWN_TIMER);
+                if (playerIn.getCooldowns().isOnCooldown(itemStackIn.getItem())) {
+                    return InteractionResultHolder.pass(itemStackIn);
+                }
 
-                if (ElectricItemUtils.getPlayerEnergy(playerIn) > energyConsumption && timer == 0) {
-                    if (!level.isClientSide) {
-                        TagUtils.setModularItemDouble(itemStackIn, ModuleProperties.COOLDOWN_TIMER, 15);
+                double energyConsumption = getEnergyUsage();
+                if (Double.compare(ElectricItemUtils.getPlayerEnergy(playerIn), energyConsumption) != -1) {
+                    playerIn.getCooldowns().addCooldown(itemStackIn.getItem(), 15);
+                    if (!level.isClientSide()) {
                         float red = (float) applyPropertyModifiers(ModuleProperties.RED_HUE);
                         float green = (float) applyPropertyModifiers(ModuleProperties.GREEN_HUE);
                         float blue = (float) applyPropertyModifiers(ModuleProperties.BLUE_HUE);
                         float alpha = (float) applyPropertyModifiers(ModuleProperties.OPACITY);
 
-                        Objects.requireNonNull(level.getServer()).execute(()-> {
-                            LuxCapacitorEntity luxCapacitor = new LuxCapacitorEntity(level, playerIn, new Color(red, green, blue, alpha));
-//                        NuminaLogger.logDebug("Lux Capacitor Entity is Null?: " + (Objects.isNull(luxCapacitor)));
-
-
-                            if(level.addFreshEntity(luxCapacitor)) {
-                                HeatUtils.heatPlayer(playerIn, energyConsumption / 500);
-                                ElectricItemUtils.drainPlayerEnergy(playerIn, (int) energyConsumption, false);
-//                            NuminaLogger.logDebug("Lux Capacitor Entity added to world: ");
-                            }
-                        });
+                        LuxCapacitorEntity luxCapacitor = new LuxCapacitorEntity(level, playerIn, new Color(red, green, blue, alpha));
+                        if (level.addFreshEntity(luxCapacitor)) {
+                            HeatUtils.heatPlayer(playerIn, energyConsumption / 500.0);
+                            ElectricItemUtils.drainPlayerEnergy(playerIn, (int) energyConsumption, false);
+                        }
                     }
-
-                    InteractionResultHolder<ItemStack> test = InteractionResultHolder.sidedSuccess(itemStackIn, level.isClientSide());
                     return InteractionResultHolder.sidedSuccess(itemStackIn, level.isClientSide());
                 }
                 return InteractionResultHolder.fail(itemStackIn);

@@ -28,6 +28,7 @@ package lehjr.powersuits.common.item.module.tool.misc;
 
 import lehjr.numina.client.config.NuminaClientConfig;
 import lehjr.numina.client.sound.Musique;
+import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
@@ -65,18 +66,15 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.stream.IntStream;
 
 /**
  * Created by User: Andrew2448
  * 7:13 PM 4/21/13
  */
 public class LeafBlowerModule extends AbstractPowerModule {
-
-    @Nullable
-    @Override
-    public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-        return new CapProvider(stack);
-    }
+    private static final ItemStack VIRTUAL_SHOVEL = new ItemStack(Items.DIAMOND_SHOVEL);
+    private static final ItemStack VIRTUAL_SHEARS = new ItemStack(Items.SHEARS);
 
     public class CapProvider implements ICapabilityProvider {
         ItemStack module;
@@ -103,16 +101,31 @@ public class LeafBlowerModule extends AbstractPowerModule {
                 addIntTradeoffProperty(ModuleProperties.RADIUS, ModuleProperties.RADIUS, ToolModuleConfig.leafBlowerModuleRadiusMax -1, "m", 1, 1);
             }
 
+            private boolean isActivelyUsingBlower(Player player) {
+                if (!player.isUsingItem()) {
+                    return false;
+                }
+                ItemStack usedItem = player.getUseItem();
+                IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(usedItem);
+                return mci != null && mci.getActiveModule().is(getModule().getItem());
+            }
+
             @Override
             public boolean onPlayerTickActive(Player player, Level level, @Nonnull ItemStack itemStackIn, int moduleIndex) {
                 double energyUsage = getEnergyUsage();
-                if(getPlayerEnergy(player) < energyUsage) {
-                    toggleModule(false);
-                    player.stopUsingItem();
-                } else if(player.isUsingItem()) {
-                    useBlower(player, level, 60);
-                    ElectricItemUtils.drainPlayerEnergy(player, energyUsage, false);
-                } else {
+                if (isActivelyUsingBlower(player)) {
+                    if (Double.compare(ElectricItemUtils.getPlayerEnergy(player), energyUsage) == -1) {
+                        player.stopUsingItem();
+                        if (level.isClientSide()) {
+                            Musique.stopPlayerSound(player, MPSSoundDictionary.SOUND_EVENT_LEAF_BLOWER.get());
+                        }
+                    } else {
+                        useBlower(player, level, 60);
+                        if (!level.isClientSide()) {
+                            ElectricItemUtils.drainPlayerEnergy(player, energyUsage, false);
+                        }
+                    }
+                } else if (level.isClientSide()) {
                     Musique.stopPlayerSound(player, MPSSoundDictionary.SOUND_EVENT_LEAF_BLOWER.get());
                 }
                 return false;
@@ -120,20 +133,34 @@ public class LeafBlowerModule extends AbstractPowerModule {
 
             @Override
             public boolean onPlayerTickInactive(Player player, Level level, @NotNull ItemStack itemStackIn, int moduleIndex) {
-                Musique.stopPlayerSound(player, MPSSoundDictionary.SOUND_EVENT_LEAF_BLOWER.get());
+                if (level.isClientSide()) {
+                    Musique.stopPlayerSound(player, MPSSoundDictionary.SOUND_EVENT_LEAF_BLOWER.get());
+                }
                 return false;
             }
 
             @Override
             public InteractionResultHolder<ItemStack> use(ItemStack itemStackIn, Level level, Player player, InteractionHand hand) {
-                if(isModuleOnline()) {
-                    if(getPlayerEnergy(player) >= getEnergyUsage()) {
-                        player.startUsingItem(hand);
-                        return InteractionResultHolder.success(itemStackIn);
-                    }
+                if (isModuleOnline() && Double.compare(ElectricItemUtils.getPlayerEnergy(player), getEnergyUsage()) != -1) {
+                    player.startUsingItem(hand);
+                    return InteractionResultHolder.success(itemStackIn);
                 }
                 return InteractionResultHolder.pass(itemStackIn);
             }
+
+            @Override
+            public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
+                releaseUsing(stack, level, livingEntity, 99);
+                return stack;
+            }
+
+            @Override
+            public void releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int timeCharged) {
+                if (level.isClientSide() && livingEntity instanceof Player player) {
+                    Musique.stopPlayerSound(player, MPSSoundDictionary.SOUND_EVENT_LEAF_BLOWER.get());
+                }
+            }
+
 
             @Override
             public int getTier() {
@@ -145,69 +172,48 @@ public class LeafBlowerModule extends AbstractPowerModule {
                 return ToolModuleConfig.leafBlowerModuleIsAllowed;
             }
 
-            /**
-             *
-             * @param player
-             * @param level
-             * @param fovDegrees
-             */
             private void useBlower(Player player, Level level, double fovDegrees) {
-                double playerEnergy = ElectricItemUtils.getPlayerEnergy(player);
-                if(playerEnergy >= getEnergyUsage()) {
-                    int radius = (int) applyPropertyModifiers(ModuleProperties.RADIUS);
-
+                if (level.isClientSide()) {
                     if (NuminaClientConfig.useSounds) {
-                        Musique.playerSound(player, MPSSoundDictionary.SOUND_EVENT_LEAF_BLOWER.get(), SoundSource.PLAYERS, 1, 1F, true);
+                        Musique.playerSound(player, MPSSoundDictionary.SOUND_EVENT_LEAF_BLOWER.get(), SoundSource.PLAYERS, 1.0F, 1.0F, true);
                     }
+                    return;
+                }
 
-                    double eyeX = player.getX();
-                    double eyeY = player.getEyeY();
-                    double eyeZ  = player.getZ();
-                    Vec3 lookAngle = player.getLookAngle().normalize();
+                int radius = (int) applyPropertyModifiers(ModuleProperties.RADIUS);
+                double eyeX = player.getX();
+                double eyeY = player.getEyeY();
+                double eyeZ = player.getZ();
+                Vec3 lookAngle = player.getLookAngle().normalize();
 
-                    // Cosine threshold for the half-angle of the cone
-                    double maxAngleRad = Math.toRadians(fovDegrees / 2.0);
-                    double cosThreshold = Math.cos(maxAngleRad);
-                    double radiusSq = radius * radius;
+                double maxAngleRad = Math.toRadians(fovDegrees / 2.0);
+                double cosThreshold = Math.cos(maxAngleRad);
+                double radiusSq = radius * radius;
 
-                    // Bounding box range
-                    int minX = (int) Math.floor(eyeX - radius);
-                    int maxX = (int) Math.ceil(eyeX + radius);
-                    int minY = (int) Math.floor(eyeY - radius);
-                    int maxY = (int) Math.ceil(eyeY + radius);
-                    int minZ = (int) Math.floor(eyeZ - radius);
-                    int maxZ = (int) Math.ceil(eyeZ + radius);
+                int minX = (int) Math.floor(eyeX - radius);
+                int maxX = (int) Math.ceil(eyeX + radius);
+                int minY = (int) Math.floor(eyeY - radius);
+                int maxY = (int) Math.ceil(eyeY + radius);
+                int minZ = (int) Math.floor(eyeZ - radius);
+                int maxZ = (int) Math.ceil(eyeZ + radius);
 
-                    for (int x = minX; x <= maxX; x++) {
-                        for (int y = minY; y <= maxY; y++) {
-                            for (int z = minZ; z <= maxZ; z++) {
+                for (int x : IntStream.rangeClosed(minX, maxX).toArray()) {
+                    for (int y : IntStream.rangeClosed(minY, maxY).toArray()) {
+                        for (int z : IntStream.rangeClosed(minZ, maxZ).toArray()) {
+                            double dx = (x + 0.5) - eyeX;
+                            double dy = (y + 0.5) - eyeY;
+                            double dz = (z + 0.5) - eyeZ;
+                            double distSq = dx * dx + dy * dy + dz * dz;
 
-                                // Offset to block center
-                                double dx = (x + 0.5) - eyeX;
-                                double dy = (y + 0.5) - eyeY;
-                                double dz = (z + 0.5) - eyeZ;
+                            if (Double.compare(distSq, radiusSq) == 1 || Double.compare(distSq, 0.0) == 0) {
+                                continue;
+                            }
 
-                                double distSq = dx * dx + dy * dy + dz * dz;
+                            double dist = Math.sqrt(distSq);
+                            double dotProduct = (lookAngle.x * (dx / dist)) + (lookAngle.y * (dy / dist)) + (lookAngle.z * (dz / dist));
 
-                                // Skip blocks outside radius sphere or at exact origin
-                                if (distSq > radiusSq || distSq == 0) {
-                                    continue;
-                                }
-
-                                double dist = Math.sqrt(distSq);
-
-                                // Normalize direction vector pointing toward block center
-                                double dirX = dx / dist;
-                                double dirY = dy / dist;
-                                double dirZ = dz / dist;
-
-                                // Dot product: lookAngle • blockDir
-                                double dotProduct = (lookAngle.x * dirX) + (lookAngle.y * dirY) + (lookAngle.z * dirZ);
-
-                                // If inside cone angle, store as BlockPos
-                                if (dotProduct >= cosThreshold) {
-                                    blockCheckAndHarvest(player, level, new BlockPos(x, y, z));
-                                }
+                            if (Double.compare(dotProduct, cosThreshold) != -1) {
+                                blockCheckAndHarvest(player, level, new BlockPos(x, y, z));
                             }
                         }
                     }
@@ -221,6 +227,9 @@ public class LeafBlowerModule extends AbstractPowerModule {
         }
 
         static void blockCheckAndHarvest(Player player, Level world, BlockPos pos) {
+            if (world.isClientSide() || !world.mayInteract(player, pos)) {
+                return;
+            }
             BlockState state = world.getBlockState(pos);
             Block block = state.getBlock();
 
@@ -228,26 +237,24 @@ public class LeafBlowerModule extends AbstractPowerModule {
                 return;
             }
 
-            if(block == Blocks.SNOW || block == Blocks.SNOW_BLOCK || block == Blocks.POWDER_SNOW) {
-                block.playerDestroy(world, player, pos, state, world.getBlockEntity(pos), new ItemStack(Items.DIAMOND_SHOVEL));
+            if (block == Blocks.SNOW || block == Blocks.SNOW_BLOCK || block == Blocks.POWDER_SNOW) {
+                block.playerDestroy(world, player, pos, state, world.getBlockEntity(pos), VIRTUAL_SHOVEL.copy());
                 world.removeBlock(pos, false);
                 return;
             }
 
-            ItemStack shears = new ItemStack(Items.SHEARS);
-            if(shears.isCorrectToolForDrops(state)) {
-                block.playerDestroy(world, player, pos, state, world.getBlockEntity(pos), new ItemStack(Items.SHEARS));
+            if (VIRTUAL_SHEARS.isCorrectToolForDrops(state)) {
+                block.playerDestroy(world, player, pos, state, world.getBlockEntity(pos), VIRTUAL_SHEARS.copy());
                 world.removeBlock(pos, false);
                 return;
             }
 
             if ((block instanceof IForgeShearable || block instanceof BushBlock || block instanceof LeavesBlock)
                     && block.canHarvestBlock(state, world, pos, player)) {
-                block.playerDestroy(world, player, pos, state, world.getBlockEntity(pos), new ItemStack(Items.SHEARS));
+                block.playerDestroy(world, player, pos, state, world.getBlockEntity(pos), VIRTUAL_SHEARS.copy());
                 world.removeBlock(pos, false);
             }
         }
-
         /** ICapabilityProvider ----------------------------------------------------------------------- */
         @Override
         @Nonnull
@@ -261,19 +268,13 @@ public class LeafBlowerModule extends AbstractPowerModule {
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
-        releaseUsing(stack, level, livingEntity, 99);
-        return super.finishUsingItem(stack, level, livingEntity);
-    }
-
-    @Override
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int timeCharged) {
-        Musique.stopPlayerSound((Player)livingEntity, MPSSoundDictionary.SOUND_EVENT_LEAF_BLOWER.get());
-    }
-
-    @Override
     public int getUseDuration(ItemStack stack) {
         return 100;
     }
 
+    @Nullable
+    @Override
+    public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
+        return new CapProvider(stack);
+    }
 }

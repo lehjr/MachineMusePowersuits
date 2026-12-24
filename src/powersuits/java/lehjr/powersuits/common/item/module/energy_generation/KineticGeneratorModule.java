@@ -7,17 +7,21 @@ import lehjr.numina.common.capabilities.module.tickable.PlayerTickModule;
 import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ElectricItemUtils;
+import lehjr.numina.common.utils.HeatUtils;
 import lehjr.powersuits.common.config.module.EnergyGenerationModuleConfig;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.LazyOptional;
+import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.Map;
@@ -58,24 +62,24 @@ public class KineticGeneratorModule extends AbstractPowerModule {
             }
 
             @Override
-            public boolean onPlayerTickActive(Player player, Level level, ItemStack host, int moduleIndex) {
-                if (level.isClientSide() || (level.getGameTime() % 20) != 0) {
+            public boolean onPlayerTickActive(Player player, Level level, @NotNull ItemStack item, int moduleIndex) {
+                if (level.isClientSide() || !level.dimensionType().hasSkyLight() || (level.getGameTime() % 80) != 0) {
                     return false;
                 }
 
-                Vec3 currentPos = player.position();
-                Vec3 prevPos = LAST_POS.put(player.getUUID(), currentPos);
+                boolean canRain = level.getBiome(player.blockPosition()).value().hasPrecipitation();
+                boolean isRaining = canRain && (level.isRaining() || level.isThundering());
+                boolean canSeeSky = !isRaining && level.canSeeSkyFromBelowWater(player.blockPosition().above());
 
-                if (prevPos == null || player.getAbilities().flying || player.isPassenger() || player.isFallFlying() || !player.onGround()) {
-                    return false;
-                }
-
-                double distance = Math.hypot(currentPos.x - prevPos.x, currentPos.z - prevPos.z);
-                if (Double.compare(distance, 0.05) == 1 && Double.compare(distance, 16.0) != 1) {
-                    if (Double.compare(ElectricItemUtils.getPlayerEnergy(player), ElectricItemUtils.getMaxPlayerEnergy(player)) == -1) {
-                        int generated = (int) Math.round(distance * applyPropertyModifiers(ModuleProperties.ENERGY_GENERATION));
-                        if (generated > 0) {
-                            ElectricItemUtils.givePlayerEnergy(player, generated, false);
+                if (canSeeSky) {
+                    float lightLevelScaled = Mth.clamp((level.getBrightness(LightLayer.SKY, player.blockPosition().above()) - level.getSkyDarken()) / 15.0F, 0.0F, 1.0F);
+                    if (Float.compare(lightLevelScaled, 0.0F) == 1) {
+                        if (level.isDay()) {
+                            ElectricItemUtils.givePlayerEnergy(player, (int) (applyPropertyModifiers(ModuleProperties.ENERGY_GENERATION_DAY) * lightLevelScaled), false);
+                            HeatUtils.heatPlayer(player, applyPropertyModifiers(ModuleProperties.HEAT_GENERATION_DAY) * lightLevelScaled / 2.0);
+                        } else {
+                            ElectricItemUtils.givePlayerEnergy(player, (int) (applyPropertyModifiers(ModuleProperties.ENERGY_GENERATION_NIGHT) * lightLevelScaled), false);
+                            HeatUtils.heatPlayer(player, applyPropertyModifiers(ModuleProperties.HEAT_GENERATION_NIGHT) * lightLevelScaled / 2.0);
                         }
                     }
                 }

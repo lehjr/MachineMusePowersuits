@@ -110,40 +110,39 @@ public class FlintAndSteelModule extends AbstractPowerModule {
             public InteractionResult useOn(UseOnContext context) {
                 double energyConsumption = getEnergyUsage();
                 Player player = context.getPlayer();
-
-                if (player == null) {
+                if (player == null || Double.compare(ElectricItemUtils.getPlayerEnergy(player), energyConsumption) == -1) {
                     return InteractionResult.FAIL;
                 }
 
-                if (ElectricItemUtils.getPlayerEnergy(player) < energyConsumption) {
-                    return InteractionResult.FAIL;
-                }
                 Level level = context.getLevel();
                 BlockPos blockpos = context.getClickedPos();
                 BlockState blockstate = level.getBlockState(blockpos);
                 if (!CampfireBlock.canLight(blockstate) && !CandleBlock.canLight(blockstate) && !CandleCakeBlock.canLight(blockstate)) {
                     BlockPos blockpos1 = blockpos.relative(context.getClickedFace());
-                    if (BaseFireBlock.canBePlacedAt(level, blockpos1, context.getHorizontalDirection())) {
+                    if (player.mayUseItemAt(blockpos1, context.getClickedFace(), context.getItemInHand())
+                            && BaseFireBlock.canBePlacedAt(level, blockpos1, context.getHorizontalDirection())) {
                         level.playSound(player, blockpos1, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.4F + 0.8F);
                         BlockState blockstate1 = BaseFireBlock.getState(level, blockpos1);
                         level.setBlock(blockpos1, blockstate1, 11);
                         level.gameEvent(player, GameEvent.BLOCK_PLACE, blockpos);
                         ItemStack itemstack = context.getItemInHand();
-                        if (player instanceof ServerPlayer) {
-                            CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer)player, blockpos1, itemstack);
+                        if (player instanceof ServerPlayer serverPlayer) {
+                            CriteriaTriggers.PLACED_BLOCK.trigger(serverPlayer, blockpos1, itemstack);
                             ElectricItemUtils.drainPlayerEnergy(player, energyConsumption, false);
                         }
                         return InteractionResult.sidedSuccess(level.isClientSide());
-                    } else {
-                        return InteractionResult.FAIL;
                     }
-                } else {
+                    return InteractionResult.FAIL;
+                } else if (level.mayInteract(player, blockpos)) {
                     level.playSound(player, blockpos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.4F + 0.8F);
                     level.setBlock(blockpos, blockstate.setValue(BlockStateProperties.LIT, true), 11);
                     level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockpos);
-                    ElectricItemUtils.drainPlayerEnergy(player, energyConsumption, false);
+                    if (!level.isClientSide()) {
+                        ElectricItemUtils.drainPlayerEnergy(player, energyConsumption, false);
+                    }
                     return InteractionResult.sidedSuccess(level.isClientSide());
                 }
+                return InteractionResult.FAIL;
             }
 
             @Override
