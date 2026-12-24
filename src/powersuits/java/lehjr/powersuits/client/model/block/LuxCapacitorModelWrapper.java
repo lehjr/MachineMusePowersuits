@@ -35,7 +35,6 @@ import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.TagUtils;
 import lehjr.powersuits.client.model.LuxCapHelper;
 import lehjr.powersuits.common.block.LuxCapacitorBlock;
-import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;

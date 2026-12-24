@@ -28,12 +28,9 @@ package lehjr.powersuits.client.model.item;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.render.modelspec.IJavaModelNBTParser;
 import lehjr.numina.common.capabilities.render.modelspec.MorphTarget;
-import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.powersuits.common.constants.MPSConstants;
-import lehjr.powersuits.common.constants.MPSRegistryNames;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -43,8 +40,6 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -65,29 +60,6 @@ public class PowerFistModel2 extends Model implements IJavaModelNBTParser {
 
     public int boltSize = 0;
     ModelPart mainarm;
-//    ModelPart armorright;
-//    ModelPart armorleft;
-//    ModelPart wristtopright;
-//    ModelPart wristtopleft;
-//    ModelPart wristbottomright;
-//    ModelPart wristbottomleft;
-//    ModelPart fingerguard;
-//    ModelPart crystalholder;
-//    ModelPart crystal;
-//    ModelPart supportright1;
-//    ModelPart supportright2;
-//    ModelPart supportright3;
-//    ModelPart supportright4;
-//    ModelPart supportright5;
-//    ModelPart supportbaseright;
-//    ModelPart supportbaseleft;
-//    ModelPart supportleftfront;
-//    ModelPart supportrightfront;
-//    ModelPart supportleft1;
-//    ModelPart supportleft2;
-//    ModelPart supportleft3;
-//    ModelPart supportleft4;
-//    ModelPart supportleft5;
 
     // Hand parts
     ModelPart palm;
@@ -119,31 +91,6 @@ public class PowerFistModel2 extends Model implements IJavaModelNBTParser {
         this.isRightHand = isRightHand;
 
         mainarm = root.getChild("mainarm");
-//        armorright = root.getChild("armorright");
-//        armorleft = root.getChild("armorleft");
-//        wristtopright = root.getChild("wristtopright");
-//        wristtopleft = root.getChild("wristtopleft");
-//        wristbottomright = root.getChild("wristbottomright");
-//        wristbottomleft = root.getChild("wristbottomleft");
-//        fingerguard = root.getChild("fingerguard");
-//        crystalholder = root.getChild("crystalholder");
-//        crystal = root.getChild("crystal");
-//
-//        supportright1 = root.getChild("supportright1");
-//        supportright2 = root.getChild("supportright2");
-//        supportright3 = root.getChild("supportright3");
-//        supportright4 = root.getChild("supportright4");
-//        supportright5 = root.getChild("supportright5");
-//        supportbaseright = root.getChild("supportbaseright");
-//
-//        supportbaseleft = root.getChild("supportbaseleft");
-//        supportleftfront = root.getChild("supportleftfront");
-//        supportrightfront = root.getChild("supportrightfront");
-//        supportleft1 = root.getChild("supportleft1");
-//        supportleft2 = root.getChild("supportleft2");
-//        supportleft3 = root.getChild("supportleft3");
-//        supportleft4 = root.getChild("supportleft4");
-//        supportleft5 = root.getChild("supportleft5");
 
         palm = root.getChild("palm");
 
@@ -162,10 +109,6 @@ public class PowerFistModel2 extends Model implements IJavaModelNBTParser {
         thumb1 = palm.getChild("thumb1");
         thumb2 = thumb1.getChild("thumb2");
     }
-
-    // warning no error handling
-
-
 
     public static LayerDefinition createLayer(boolean isRightHand) {
         MeshDefinition meshdefinition = new MeshDefinition();
@@ -229,10 +172,6 @@ public class PowerFistModel2 extends Model implements IJavaModelNBTParser {
         return LayerDefinition.create(meshdefinition, 64, 32);
     }
 
-    public void renderPart(String part, PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, float red, float green, float blue, float alpha) {
-//        partlMap.getOrDefault(part, mainarm).render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
-    }
-
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
         this.mainarm.visible = true;
@@ -241,12 +180,6 @@ public class PowerFistModel2 extends Model implements IJavaModelNBTParser {
 
             part.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
         });
-    }
-
-    private void setRotation(ModelPart model, float x, float y, float z) {
-        model.xRot = x;
-        model.yRot = y;
-        model.zRot = z;
     }
 
     public void setPose(float indexOpen, float indexFlex, float thumbOpen, float thumbFlex, float otherFingersOpen, float otherFingersFlex) {
@@ -263,35 +196,11 @@ public class PowerFistModel2 extends Model implements IJavaModelNBTParser {
         thumb2.yRot = isRightHand? -thumbFlex : thumbFlex;
     }
 
-    // FIXME
-    public void setPoseForPlayer(Player player) {
-        if (player.isUsingItem() && player.getUseItem() != ItemStack.EMPTY) {
-            IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(player.getUseItem());
-            if(mci != null) {
-                if (mci.hasActiveModule(MPSRegistryNames.PLASMA_CANNON_MODULE)) {
-                    setPose(1.5f, -1, 1.5f, -1, 1.5f, -1);
-                    this.boltSize = Math.min(player.getUseItemRemainingTicks(), 50);
-                }
-            }
-        } else {
-            setPose(0.5f, -1, 0.5f, -1, 0.5f, -1);
-            this.boltSize = 0;
-        }
-    }
-
-    public void setFiringBoltPose(int boltSize) {
-        this.boltSize = boltSize;
-        setFiringPose(boltSize);
-    }
-
     public void setFiringPose(float chargePercent) {
-        // FIXME: left and right hand values
-//        setPose(1.5f, -1, 1.5f, -1, 1.5f, -1);
         setPose(0.5f + chargePercent, -1, 0.5f + chargePercent, -1, 0.5f + chargePercent, -1);
     }
 
     public void setNeutralPose() {
-        // FIXME: left and right hand values
         setPose(0.5f, -1, 0.5f, -1, 0.5f, -1);
         this.boltSize = 0;
     }
@@ -305,9 +214,4 @@ public class PowerFistModel2 extends Model implements IJavaModelNBTParser {
     public List<String> ignore() {
         return List.of(MorphTarget.RightHand.name(), MorphTarget.Lefthand.name());
     }
-
-
-//    public PowerFistModel2(Function<ResourceLocation, RenderType> renderTypeIn) {
-//        super(RenderType::getEntitySolid);
-//    }
 }

@@ -10,8 +10,15 @@ import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.WeakHashMap;
 
 public class KineticGeneratorModule extends AbstractPowerModule {
+    private static final Map<UUID, Vec3> LAST_POS = new WeakHashMap<>();
+
     public static class KineticGeneratorTickingCapability extends PlayerTickModule {
 
         public KineticGeneratorTickingCapability(ItemStack module) {
@@ -34,15 +41,33 @@ public class KineticGeneratorModule extends AbstractPowerModule {
 
         @Override
         public boolean onPlayerTickActive(Player player, Level level, ItemStack host, int moduleIndex) {
-            if (level.isClientSide() || player.getAbilities().flying || player.isPassenger() || player.isFallFlying() || !player.onGround()) {
+            if (level.isClientSide() || (level.getGameTime() % 20) != 0) {
                 return false;
             }
 
-            if ((level.getGameTime() % 20) == 0 && ElectricItemUtils.getPlayerEnergy(player) < ElectricItemUtils.getMaxPlayerEnergy(player)) {
-                double distance = Math.hypot(player.getX() - player.xo, player.getZ() - player.zo);
-                if (distance > 0.001 && distance <= 2.0) {
-                    ElectricItemUtils.givePlayerEnergy(player, (int) (distance * 20 * applyPropertyModifiers(ModuleProperties.ENERGY_GENERATION)), false);
+            Vec3 currentPos = player.position();
+            Vec3 prevPos = LAST_POS.put(player.getUUID(), currentPos);
+
+            if (prevPos == null || player.getAbilities().flying || player.isPassenger() || player.isFallFlying() || !player.onGround()) {
+                return false;
+            }
+
+            double distance = Math.hypot(currentPos.x - prevPos.x, currentPos.z - prevPos.z);
+            if (Double.compare(distance, 0.05) == 1 && Double.compare(distance, 16.0) != 1) {
+                if (Double.compare(ElectricItemUtils.getPlayerEnergy(player), ElectricItemUtils.getMaxPlayerEnergy(player)) == -1) {
+                    int generated = (int) Math.round(distance * applyPropertyModifiers(ModuleProperties.ENERGY_GENERATION));
+                    if (generated > 0) {
+                        ElectricItemUtils.givePlayerEnergy(player, generated, false);
+                    }
                 }
+            }
+            return false;
+        }
+
+        @Override
+        public boolean onPlayerTickInactive(Player player, Level level, ItemStack host, int moduleIndex) {
+            if (!level.isClientSide()) {
+                LAST_POS.remove(player.getUUID());
             }
             return false;
         }

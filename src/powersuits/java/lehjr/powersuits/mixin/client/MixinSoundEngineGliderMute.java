@@ -2,7 +2,6 @@ package lehjr.powersuits.mixin.client;
 
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.registration.NuminaCapabilities;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.constants.MPSRegistryNames;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.ElytraOnPlayerSoundInstance;

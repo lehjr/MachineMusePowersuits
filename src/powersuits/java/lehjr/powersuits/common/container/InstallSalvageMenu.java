@@ -1,15 +1,13 @@
 package lehjr.powersuits.common.container;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
+import lehjr.numina.common.constants.NuminaSlotBackgrounds;
 import lehjr.numina.common.container.slot.CategoryIconSlotItemHandler;
 import lehjr.numina.common.container.slot.EquipmentIconSlotItemHandler;
 import lehjr.numina.common.container.slot.HideableSlotItemHandler;
 import lehjr.numina.common.container.slot.IHideableSlot;
-import lehjr.numina.common.constants.NuminaSlotBackgrounds;
-import lehjr.numina.common.math.Color;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.MathUtils;
 import lehjr.powersuits.common.registration.MPSMenuTypes;
@@ -20,8 +18,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 
 public class InstallSalvageMenu extends AbstractContainerMenu {

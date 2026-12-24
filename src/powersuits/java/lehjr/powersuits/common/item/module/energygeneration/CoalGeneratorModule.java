@@ -22,7 +22,7 @@ public class CoalGeneratorModule extends AbstractPowerModule {
     public static final String TAG_BURN_TIME = "burnTime";
     public static final String TAG_MAX_BURN_TIME = "maxBurnTime";
 
-    public class Ticker extends PlayerTickModule {
+    public static class Ticker extends PlayerTickModule {
         public Ticker(ItemStack module) {
             super(module, ModuleCategory.ENERGY_GENERATION, ModuleTarget.TORSOONLY);
             addBaseProperty(ModuleProperties.ENERGY_GENERATION_PER_BLOCK, EnergyGenerationModuleConfig.combustionGeneratorEnergyGenerationBase, "FE/s");

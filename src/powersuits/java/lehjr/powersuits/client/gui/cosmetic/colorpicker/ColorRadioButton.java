@@ -1,7 +1,6 @@
 package lehjr.powersuits.client.gui.cosmetic.colorpicker;
 
 import lehjr.numina.client.gui.clickable.RadioButton;
-import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.common.constants.NuminaIcons;
 import lehjr.numina.common.math.Color;
 import net.minecraft.client.gui.GuiGraphics;

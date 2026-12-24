@@ -46,10 +46,6 @@ public class OBJPartData {
         return parts.getOrDefault(name, ModelData.EMPTY);
     }
 
-    public void putSubmodelData(String name, ModelData data) {
-        parts.put(name, data);
-    }
-
     public static ModelData makeOBJPartData(boolean glow, boolean visible, int color) {
         return ModelData.builder()
                 .with(GLOW, glow)

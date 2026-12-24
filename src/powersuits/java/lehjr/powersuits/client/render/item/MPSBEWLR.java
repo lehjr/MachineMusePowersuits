@@ -134,10 +134,6 @@ public class MPSBEWLR extends BlockEntityWithoutLevelRenderer {
 
     FiringData firingData = null;
 
-    public FiringData getFiringData() {
-        return firingData;
-    }
-
     public void setFiringData(FiringData firingData) {
         this.firingData = firingData;
     }

@@ -6,7 +6,6 @@ import lehjr.numina.common.capabilities.module.rightclick.RightClickModule;
 import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.powersuits.common.config.module.WeaponModuleConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.entity.SpinningBladeEntity;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.world.InteractionHand;

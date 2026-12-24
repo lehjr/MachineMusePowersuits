@@ -9,7 +9,6 @@ import lehjr.numina.common.capabilities.module.toggleable.ToggleableModule;
 import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.powersuits.client.sound.MPSSoundDictionary;
 import lehjr.powersuits.common.config.module.MovementModuleConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -24,7 +23,8 @@ public class JetPackModule extends AbstractPowerModule {
             super(module, ModuleCategory.MOVEMENT, ModuleTarget.TORSOONLY);
             addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.jetPackModuleEnergyConsumptionBase, "RF/t");
             addBaseProperty(ModuleProperties.JETPACK_THRUST, MovementModuleConfig.jetPackThrustBase, "N");
-            addTradeoffProperty(ModuleProperties.THRUST, ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.jetPackEnergyConsumptionThrustMultiplier, "FE");
+            addTradeoffProperty(ModuleProperties.THRUST, ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.jetPackEnergyConsumptionThrustMultiplier,
+                "FE");
             addTradeoffProperty(ModuleProperties.THRUST, ModuleProperties.JETPACK_THRUST, MovementModuleConfig.jetPackThrustMultiplier);
         }
 
@@ -58,7 +58,8 @@ public class JetPackModule extends AbstractPowerModule {
         @Override
         public void playSound(Player player, Level level, double percentDesiredThrust) {
             if (level.isClientSide && NuminaClientConfig.useSounds) {
-                Musique.playerSound(player, MPSSoundDictionary.SOUND_EVENT_JETPACK.get(), SoundSource.PLAYERS, (float) (percentDesiredThrust * 6.25), 1.0f, true);
+                Musique.playerSound(player, MPSSoundDictionary.SOUND_EVENT_JETPACK.get(), SoundSource.PLAYERS, (float) (percentDesiredThrust * 6.25), 1.0f,
+                    true);
             }
         }
     }

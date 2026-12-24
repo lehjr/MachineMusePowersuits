@@ -9,9 +9,9 @@ import lehjr.powersuits.common.item.module.armor.ArmorPlatingModule;
 import lehjr.powersuits.common.item.module.armor.EnergyShieldModule;
 import lehjr.powersuits.common.item.module.cosmetic.TransparentArmorModule;
 import lehjr.powersuits.common.item.module.energygeneration.CoalGeneratorModule;
-import lehjr.powersuits.common.item.module.energygeneration.ThermalGeneratorModule;
 import lehjr.powersuits.common.item.module.energygeneration.KineticGeneratorModule;
 import lehjr.powersuits.common.item.module.energygeneration.SolarGeneratorModule;
+import lehjr.powersuits.common.item.module.energygeneration.ThermalGeneratorModule;
 import lehjr.powersuits.common.item.module.environmental.ActiveCamouflageModule;
 import lehjr.powersuits.common.item.module.environmental.AutoFeederModule;
 import lehjr.powersuits.common.item.module.environmental.MagnetModule;
@@ -38,7 +38,7 @@ import lehjr.powersuits.common.item.module.movement.ShockAbsorberModule;
 import lehjr.powersuits.common.item.module.movement.SprintAssistModule;
 import lehjr.powersuits.common.item.module.movement.SwimAssistModule;
 import lehjr.powersuits.common.item.module.tool.blockbreaking.AxeModule;
-import lehjr.powersuits.common.item.module.tool.blockbreaking.HoeModule;
+import lehjr.powersuits.common.item.module.tool.blockbreaking.RototllerModule;
 import lehjr.powersuits.common.item.module.tool.blockbreaking.PickaxeModule;
 import lehjr.powersuits.common.item.module.tool.blockbreaking.ShearsModule;
 import lehjr.powersuits.common.item.module.tool.blockbreaking.ShovelModule;
@@ -60,7 +60,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -259,10 +258,10 @@ public class MPSItems {
         ShovelModule::new);
 
     // Farming
-    public static final DeferredHolder<Item, HoeModule> STONE_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSRegistryNames.ROTOTILLER_MODULE_1.getPath(), HoeModule::new);
-    public static final DeferredHolder<Item, HoeModule> IRON_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSRegistryNames.ROTOTILLER_MODULE_2.getPath(), HoeModule::new);
-    public static final DeferredHolder<Item, HoeModule> DIAMOND_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSRegistryNames.ROTOTILLER_MODULE_3.getPath(), HoeModule::new);
-    public static final DeferredHolder<Item, HoeModule> NETHERITE_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSRegistryNames.ROTOTILLER_MODULE_4.getPath(), HoeModule::new);
+    public static final DeferredHolder<Item, RototllerModule> STONE_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSRegistryNames.ROTOTILLER_MODULE_1.getPath(), RototllerModule::new);
+    public static final DeferredHolder<Item, RototllerModule> IRON_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSRegistryNames.ROTOTILLER_MODULE_2.getPath(), RototllerModule::new);
+    public static final DeferredHolder<Item, RototllerModule> DIAMOND_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSRegistryNames.ROTOTILLER_MODULE_3.getPath(), RototllerModule::new);
+    public static final DeferredHolder<Item, RototllerModule> NETHERITE_ROTOTILLER_MODULE = MPS_ITEMS.register(MPSRegistryNames.ROTOTILLER_MODULE_4.getPath(), RototllerModule::new);
 
     public static final DeferredHolder<Item, ShearsModule> SHEARS_MODULE = MPS_ITEMS.register(MPSRegistryNames.SHEARS_MODULE.getPath(), ShearsModule::new);
 

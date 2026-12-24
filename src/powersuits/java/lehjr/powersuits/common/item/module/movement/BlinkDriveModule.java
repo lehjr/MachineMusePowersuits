@@ -7,7 +7,6 @@ import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.common.utils.PlayerUtils;
 import lehjr.powersuits.common.config.module.MovementModuleConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -23,31 +22,44 @@ public class BlinkDriveModule extends AbstractPowerModule {
     public static class RightClickie extends RightClickModule {
         public RightClickie(ItemStack module) {
             super(module, ModuleCategory.MOVEMENT, ModuleTarget.TOOLONLY);
-            addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.blinkDriveModuleRangeBase, "FE");
+            addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.blinkDriveModuleEnergyConsumptionBase, "FE");
             addBaseProperty(ModuleProperties.RANGE, MovementModuleConfig.blinkDriveModuleRangeBase, "m");
-            addTradeoffProperty(ModuleProperties.RANGE, ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.blinkDriveModuleEnergyConsumptionRangeMultiplier);
+            addTradeoffProperty(ModuleProperties.RANGE, ModuleProperties.ENERGY_CONSUMPTION,
+                MovementModuleConfig.blinkDriveModuleEnergyConsumptionRangeMultiplier);
             addTradeoffProperty(ModuleProperties.RANGE, ModuleProperties.RANGE, MovementModuleConfig.blinkDriveModuleRangeMultiplier);
         }
 
         @Override
         public InteractionResultHolder<ItemStack> use(ItemStack itemStackIn, Level worldIn, Player playerIn, InteractionHand hand) {
-            int range = (int) applyPropertyModifiers(ModuleProperties.RANGE);
-            double energyConsumption = getEnergyUsage();
-            HitResult hitRayTrace = rayTrace(worldIn, playerIn, ClipContext.Fluid.SOURCE_ONLY, range);
+            if (!isModuleOnline()) {
+                return InteractionResultHolder.pass(itemStackIn);
+            }
+
+            double range = applyPropertyModifiers(ModuleProperties.RANGE);
+            if (Double.compare(range, 0.0) != 1) {
+                return InteractionResultHolder.pass(itemStackIn);
+            }
+
+            HitResult hitRayTrace = rayTrace(worldIn, playerIn, ClipContext.Fluid.NONE, (int) Math.round(range));
             if (hitRayTrace != null && hitRayTrace.getType() == HitResult.Type.BLOCK) {
                 double distance = hitRayTrace.getLocation().distanceTo(playerIn.position());
+                double energyConsumption = getEnergyUsage() * (distance / range);
 
-                // adjust energy consumption for actual distance.NuminaLogger.logDebug("get energy usage after calculation: " + energyConsumption);
-                energyConsumption = (int) (energyConsumption * (distance/range));
-                if (ElectricItemUtils.drainPlayerEnergy(playerIn, energyConsumption,  true) == energyConsumption) {
+                if (Double.compare(ElectricItemUtils.getPlayerEnergy(playerIn), energyConsumption) != -1) {
                     PlayerUtils.resetFloatKickTicks(playerIn);
                     ElectricItemUtils.drainPlayerEnergy(playerIn, energyConsumption, false);
-                    worldIn.playSound(playerIn, playerIn.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.5F, 0.4F / ((float) Math.random() * 0.4F + 0.8F));
+                    worldIn.playSound(playerIn, playerIn.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.5F,
+                        0.4F / ((float) Math.random() * 0.4F + 0.8F));
                     PlayerUtils.teleportEntity(playerIn, hitRayTrace);
                     return InteractionResultHolder.success(itemStackIn);
                 }
             }
             return InteractionResultHolder.pass(itemStackIn);
+        }
+
+        @Override
+        public boolean isModuleOnline() {
+            return true;
         }
 
         @Override
@@ -58,11 +70,6 @@ public class BlinkDriveModule extends AbstractPowerModule {
         @Override
         public boolean isAllowed() {
             return MovementModuleConfig.blinkDriveModuleIsAllowed;
-        }
-
-        @Override
-        public boolean isModuleOnline() {
-            return true;
         }
 
         @Override

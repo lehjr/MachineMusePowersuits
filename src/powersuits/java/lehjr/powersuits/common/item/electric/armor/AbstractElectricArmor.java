@@ -35,6 +35,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 
 public class AbstractElectricArmor extends ArmorItem {
     public AbstractElectricArmor(Type pType) {
@@ -45,14 +46,6 @@ public class AbstractElectricArmor extends ArmorItem {
     public boolean isDamageable(ItemStack stack) {
         return false;
     }
-    //    protected void addReachModifier(Map<Attribute, AttributeModifier> attributeModifiers, double reach) {
-    //        attributeModifiers.put((Attribute) Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(ATTACK_REACH_MODIFIER, "Weapon modifier", reach, AttributeModifier.Operation.ADD_VALUE));
-    //    }
-
-    //    @Override
-    //    public @Nullable ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
-    //        return super.getArmorTexture(stack, entity, slot, layer, innerModel);
-    //    }
 
     @Override
     public @Nullable ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
@@ -61,215 +54,117 @@ public class AbstractElectricArmor extends ArmorItem {
 
     @Override
     public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
-        ItemAttributeModifiers modifiers = super.getDefaultAttributeModifiers(stack);
-
         ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder();
-
-        if(true) {
-            return builder.build();
-        }
 
         if (stack.getItem() instanceof ArmorItem) {
             EquipmentSlot slotType = ItemUtils.getEquipmentSlotForItem(stack);
-
-            EquipmentSlotGroup equipmentslotgroup = EquipmentSlotGroup.bySlot(type.getSlot());
-            ResourceLocation resourcelocation = ResourceLocation.withDefaultNamespace("armor." + type.getName());
+            EquipmentSlotGroup equipmentSlotGroup = EquipmentSlotGroup.bySlot(type.getSlot());
+            ResourceLocation modifierId = ResourceLocation.fromNamespaceAndPath(MPSConstants.MOD_ID, "armor." + type.getName());
 
             double armorVal = 0;
             double toughness = 0;
             double knockbackResistance = 0;
-            float fireResistance = 0;
             double speed = 0;
             double movementResistance = 0;
-            double swimBoost = 0;
-            float stepHeight = 0.5001F;
+            float stepHeight = 0.0F;
 
             IModularItem iModularItem = stack.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM);
-
-            if(iModularItem != null) {
-                // Armor **should** only occupy one slot
+            if (iModularItem != null) {
+                movementResistance = iModularItem.getMovementResistance();
                 Pair<Integer, Integer> range = iModularItem.getRangeForCategory(ModuleCategory.ARMOR);
                 if (range != null) {
-                    for (int i = range.getFirst(); i < range.getSecond(); i++) {
-                        IPowerModule pm = iModularItem.getStackInSlot(i).getCapability(NuminaCapabilities.Module.POWER_MODULE);
-                        if(pm != null) {
-                            if (pm.isAllowed()) {
-                                // physical armor and hybrid energy/physical armor
-                                double armorDouble = pm.applyPropertyModifiers(ModuleProperties.ARMOR_VALUE_PHYSICAL);
-
-                                if (pm instanceof IToggleableModule && pm.isModuleOnline()) {
-                                    armorDouble += pm.applyPropertyModifiers(ModuleProperties.ARMOR_VALUE_ENERGY);
+                    for (int i : IntStream.rangeClosed(range.getFirst(), range.getSecond()).toArray()) {
+                        if (iModularItem.isSlotValid(i)) {
+                            IPowerModule pm = iModularItem.getModuleCapability(iModularItem.getStackInSlot(i));
+                            if (pm != null && pm.isAllowed() && pm.isModuleOnline()) {
+                                armorVal += pm.applyPropertyModifiers(ModuleProperties.ARMOR_VALUE_PHYSICAL);
+                                if (pm instanceof IToggleableModule) {
+                                    armorVal += pm.applyPropertyModifiers(ModuleProperties.ARMOR_VALUE_ENERGY);
                                 }
-
-                                if (armorDouble > 0) {
-                                    armorVal += armorDouble;
-                                    knockbackResistance += pm.applyPropertyModifiers(ModuleProperties.KNOCKBACK_RESISTANCE);
-                                    toughness += pm.applyPropertyModifiers(ModuleProperties.ARMOR_TOUGHNESS);
-                                            /*
-                                                toughness for diamond = 2 per
-                                            */
-                                }
+                                knockbackResistance += pm.applyPropertyModifiers(ModuleProperties.KNOCKBACK_RESISTANCE);
+                                toughness += pm.applyPropertyModifiers(ModuleProperties.ARMOR_TOUGHNESS);
                             }
                         }
                     }
                 }
 
-                //                BiConsumer<Holder<Attribute>, AttributeModifier> test = (a, m)-> NuminaLogger.logDebug("attribute: " + a + ", modifier: " + m);
-                //
-                ///*
-                //[12:19:52] [Render thread/INFO] [co.le.nu.co.ba.NuminaLogger/]: attribute: Reference{ResourceKey[minecraft:attribute / minecraft:generic.armor]=net.minecraft.world.entity.ai.attributes.RangedAttribute@b7b81ca}, modifier: AttributeModifier[id=minecraft:armor.helmet, amount=0.0, operation=ADD_VALUE]
-                //[12:19:52] [Render thread/INFO] [co.le.nu.co.ba.NuminaLogger/]: attribute: Reference{ResourceKey[minecraft:attribute / minecraft:generic.armor_toughness]=net.minecraft.world.entity.ai.attributes.RangedAttribute@6eddbf90}, modifier: AttributeModifier[id=minecraft:armor.helmet, amount=0.0, operation=ADD_VALUE]
-                //[12:19:52] [Render thread/INFO] [co.le.nu.co.ba.NuminaLogger/]: slotType HEAD
-                // */
-                //                // BiConsumer<Holder<Attribute>, AttributeModifier> action
-                //                modifiers.forEach(equipmentslotgroup, test);
-
-
-
-                if(slotType == EquipmentSlot.LEGS) {
-                    int index = iModularItem.findInstalledModule(MPSRegistryNames.CLIMB_ASSIST_MODULE);
-                    if (iModularItem.isSlotValid(index)) {
-                        IPowerModule pm = iModularItem.getModuleCapability(iModularItem.getStackInSlot(index));
+                if (slotType == EquipmentSlot.LEGS) {
+                    int climbIndex = iModularItem.findInstalledModule(MPSRegistryNames.CLIMB_ASSIST_MODULE);
+                    if (iModularItem.isSlotValid(climbIndex)) {
+                        IPowerModule pm = iModularItem.getModuleCapability(iModularItem.getStackInSlot(climbIndex));
                         if (pm != null && pm.isAllowed() && pm.isModuleOnline()) {
                             stepHeight = (float) pm.applyPropertyModifiers(ModuleProperties.STEP_HEIGHT);
-                        } else {
-                            stepHeight = 0.5F;
                         }
-                    } else {
-                        stepHeight = 0.5F;
+                    }
+
+                    int sprintIndex = iModularItem.findInstalledModule(MPSRegistryNames.SPRINT_ASSIST_MODULE);
+                    if (iModularItem.isSlotValid(sprintIndex)) {
+                        IPowerModule pm = iModularItem.getModuleCapability(iModularItem.getStackInSlot(sprintIndex));
+                        if (pm != null && pm.isAllowed() && pm.isModuleOnline()) {
+                            speed = iModularItem.getModuleDouble(sprintIndex, ModuleProperties.MOVEMENT_SPEED);
+                        }
                     }
                 }
             }
 
-            if (armorVal > 0) {
-                builder.add(Attributes.ARMOR, new AttributeModifier(resourcelocation, armorVal, AttributeModifier.Operation.ADD_VALUE), equipmentslotgroup);
+            if (Double.compare(armorVal, 0.0) == 1) {
+                builder.add(Attributes.ARMOR, new AttributeModifier(modifierId, armorVal, AttributeModifier.Operation.ADD_VALUE), equipmentSlotGroup);
             }
 
-            if (knockbackResistance > 0) {
-                builder.add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(resourcelocation, knockbackResistance, AttributeModifier.Operation.ADD_VALUE), equipmentslotgroup);
+            if (Double.compare(knockbackResistance, 0.0) == 1) {
+                builder.add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(modifierId, knockbackResistance, AttributeModifier.Operation.ADD_VALUE), equipmentSlotGroup);
             }
 
-            if (toughness > 0) {
-                builder.add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(resourcelocation, toughness, AttributeModifier.Operation.ADD_VALUE), equipmentslotgroup);
+            if (Double.compare(toughness, 0.0) == 1) {
+                builder.add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(modifierId, toughness, AttributeModifier.Operation.ADD_VALUE), equipmentSlotGroup);
             }
 
-            if(stepHeight > 0.5001F) {
-                builder.add(Attributes.STEP_HEIGHT, new AttributeModifier(resourcelocation, stepHeight, AttributeModifier.Operation.ADD_VALUE), equipmentslotgroup);
+            if (Float.compare(stepHeight, 0.0F) == 1) {
+                builder.add(Attributes.STEP_HEIGHT, new AttributeModifier(modifierId, stepHeight, AttributeModifier.Operation.ADD_VALUE), equipmentSlotGroup);
             }
 
-/*
-        this.defaultModifiers = Suppliers.memoize(() -> {
-            int i = ((ArmorMaterial)material.value()).getDefense(type);
-            float f = ((ArmorMaterial)material.value()).toughness();
-            ItemAttributeModifiers.Builder itemattributemodifiers$builder = ItemAttributeModifiers.builder();
-            EquipmentSlotGroup equipmentslotgroup = EquipmentSlotGroup.bySlot(type.getSlot());
-            ResourceLocation resourcelocation = ResourceLocation.withDefaultNamespace("armor." + type.getName());
-            itemattributemodifiers$builder.add(Attributes.ARMOR, new AttributeModifier(resourcelocation, (double)i, Operation.ADD_VALUE), equipmentslotgroup);
-
-            float f1 = ((ArmorMaterial)material.value()).knockbackResistance();
-            if (f1 > 0.0F) {
-                itemattributemodifiers$builder.add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(resourcelocation, (double)f1, Operation.ADD_VALUE), equipmentslotgroup);
+            double netSpeed = speed - movementResistance * 0.16;
+            if (Double.compare(netSpeed, 0.0) != 0) {
+                builder.add(Attributes.MOVEMENT_SPEED, new AttributeModifier(modifierId, netSpeed, AttributeModifier.Operation.ADD_VALUE), equipmentSlotGroup);
             }
-
-            return itemattributemodifiers$builder.build();
-        });
-    }
- */
-            //            for (Map.Entry entry : multimap.entries()) {
-            //                builder.add((Attribute) entry.getKey(), (AttributeModifier) entry.getValue());
-            //            }
-
-
-            //
-            //
-            //            if (speed.get() != 0 || movementResistance.get() != 0) {
-            //                        /*
-            //                            --------------------------
-            //                            kinetic gen max speed hit: 0.025 (total walking speed: 0.075) ( total running speed: 0.08775)
-            //                            --------------------------
-            //
-            //                            -----------------------
-            //                            sprint max speed boost: 0.1625 ( total: 0.34125 )
-            //                            ----------------------
-            //
-            //                            walking max speed boost: 0.1 ( total: 0.2 )
-            //                            -----------------------
-            //
-            //                            vanilla walk speed:
-            //                            -------------------
-            //                            0.13
-            //
-            //                            vanilla sprint speed:
-            //                            ---------------------
-            //                            0.1
-            //
-            //                            resistance should be up to about 80% of walking speed or 0.08
-            //                         */
-            //
-            //                builder.add((Attributes.MOVEMENT_SPEED,
-            //                    new AttributeModifier(ARMOR_MODIFIERS[slot.getIndex()],
-            //                        Attributes.MOVEMENT_SPEED.getDescriptionId(),
-            //                        (speed.get() - movementResistance.get() * 0.16), // up to 80% walking speed restriction
-            //                        AttributeModifier.Operation.ADDITION));
-            //            }
-            //
-            //            if (swimBoost.get() > 0) {
-            //                builder.add(NeoForgeMod.SWIM_SPEED,
-            //                    new AttributeModifier(
-            //                        ARMOR_MODIFIERS[slot.getIndex()],
-            //                        NeoForgeMod.SWIM_SPEED.getRegisteredName(),
-            //                        swimBoost.get(),
-            //                        AttributeModifier.Operation.ADD_VALUE));
-            //            }
-
-            return builder.build();
         }
         return builder.build();
     }
 
     @Override
     public boolean canWalkOnPowderedSnow(ItemStack stack, LivingEntity wearer) {
-        // FIXME: module? also address frostbite
-
         return this.type == Type.BOOTS;
     }
 
     @Override
     public boolean canElytraFly(ItemStack stack, LivingEntity entity) {
-        IModularItem iModularItem =  stack.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM);
-        if(iModularItem != null) {
+        IModularItem iModularItem = stack.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM);
+        if (iModularItem != null) {
             return iModularItem.isModuleOnline(MPSRegistryNames.GLIDER_MODULE);
         }
         return false;
     }
 
-    /*
-     * Always return true here prevents elytra reset on server
-     */
     @Override
     public boolean elytraFlightTick(ItemStack stack, LivingEntity entity, int flightTicks) {
         return true;
     }
 
-    /*
-                    returning a value higher than 0 is applied damage to the armor, even if the armor is not setup to take damage.
-                    TODO: does this even work???? Is this even needed?
-                */
     @Override
     public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, @Nullable T entity, Consumer<Item> onBroken) {
-        // FIXME: this should probably factor in the damage value
         int enerConsum = 0;
         IModularItem iModularItem = NuminaCapabilities.getModularItem(stack);
         if (iModularItem != null) {
             Pair<Integer, Integer> range = iModularItem.getRangeForCategory(ModuleCategory.ARMOR);
-            for (int x = range.getFirst(); x < range.getSecond(); x++) {
-                IPowerModule pm = iModularItem.getModuleCapability(iModularItem.getStackInSlot(x));
-                if (pm != null) {
-                    enerConsum += (int) pm.applyPropertyModifiers(ModuleProperties.ARMOR_ENERGY_CONSUMPTION);
+            if (range != null) {
+                for (int x : IntStream.rangeClosed(range.getFirst(), range.getSecond()).toArray()) {
+                    IPowerModule pm = iModularItem.getModuleCapability(iModularItem.getStackInSlot(x));
+                    if (pm != null && pm.isModuleOnline()) {
+                        enerConsum += (int) pm.applyPropertyModifiers(ModuleProperties.ARMOR_ENERGY_CONSUMPTION);
+                    }
                 }
             }
 
-            // protects as long as there is energy to drain I guess
             if (enerConsum > 0 && entity != null) {
                 ElectricItemUtils.drainPlayerEnergy(entity, enerConsum, false);
             }
@@ -280,7 +175,7 @@ public class AbstractElectricArmor extends ArmorItem {
     @Override
     public boolean makesPiglinsNeutral(ItemStack stack, LivingEntity wearer) {
         IModularItem iModularItem = stack.getCapability(NuminaCapabilities.Inventory.MODULAR_ITEM);
-        if(iModularItem != null) {
+        if (iModularItem != null) {
             return iModularItem.isModuleOnline(MPSRegistryNames.PIGLIN_PACIFICATION_MODULE);
         }
         return false;
@@ -294,33 +189,30 @@ public class AbstractElectricArmor extends ArmorItem {
 
     @Override
     public boolean isBarVisible(ItemStack stack) {
-        return stack.getCapability(Capabilities.EnergyStorage.ITEM) != null;
+        IEnergyStorage energy = stack.getCapability(Capabilities.EnergyStorage.ITEM);
+        return energy != null && energy.getMaxEnergyStored() > 1;
     }
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        double retVal = 1;
-        IEnergyStorage iEnergyStorage = stack.getCapability(Capabilities.EnergyStorage.ITEM);
-        if(iEnergyStorage != null) {
-            retVal =  iEnergyStorage.getEnergyStored() * 13D / iEnergyStorage.getMaxEnergyStored();
+        IEnergyStorage energy = stack.getCapability(Capabilities.EnergyStorage.ITEM);
+        if (energy != null && energy.getMaxEnergyStored() > 0) {
+            return (int) Math.round(energy.getEnergyStored() * 13.0D / energy.getMaxEnergyStored());
         }
-        return (int) retVal;
+        return 0;
     }
 
     @Override
     public int getBarColor(ItemStack stack) {
         IEnergyStorage energy = stack.getCapability(Capabilities.EnergyStorage.ITEM);
-        if (energy == null) {
+        if (energy == null || energy.getMaxEnergyStored() <= 0) {
             return super.getBarColor(stack);
         }
         return Mth.hsvToRgb(Math.max(0.0F, (float) energy.getEnergyStored() / (float) energy.getMaxEnergyStored()) / 3.0F, 1.0F, 1.0F);
     }
-
     @Override
     public void setDamage(ItemStack stack, int damage) {
-        //        super.setDamage(stack, damage);
     }
-
     @Override
     public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
         return false;

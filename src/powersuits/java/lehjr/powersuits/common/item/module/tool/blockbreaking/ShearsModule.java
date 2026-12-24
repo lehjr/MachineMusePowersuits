@@ -3,13 +3,11 @@ package lehjr.powersuits.common.item.module.tool.blockbreaking;
 import lehjr.numina.common.capabilities.module.blockbreaking.IBlockBreakingModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
-import lehjr.numina.common.capabilities.module.rightclick.RightClickModule;
-import lehjr.numina.common.capabilities.module.toggleable.IToggleableModule;
+import lehjr.numina.common.capabilities.module.rightclick.IRightClickModule;
+import lehjr.numina.common.capabilities.module.toggleable.ToggleableModule;
 import lehjr.numina.common.constants.ModuleProperties;
-import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.powersuits.common.config.module.ToolModuleConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -35,16 +33,14 @@ import net.neoforged.neoforge.common.IShearable;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
-// FIXME IShearable ?? pretty much a dead thing now?
 public class ShearsModule extends AbstractPowerModule {
-    static final ResourceLocation CABLE_INSULATOR = ResourceLocation.fromNamespaceAndPath("energizedpower","cable_insulator");
-    //new ResourceLoITEMS.register(, () -> new CableInsulatorItem(new Item.Properties()));
-    
-    public static class BlockBreaker extends RightClickModule implements IBlockBreakingModule, IToggleableModule {
+    static final ResourceLocation CABLE_INSULATOR = ResourceLocation.fromNamespaceAndPath("energizedpower", "cable_insulator");
+
+    public static class BlockBreaker extends ToggleableModule implements IBlockBreakingModule, IRightClickModule {
         public BlockBreaker(ItemStack module) {
             super(module, ModuleCategory.TOOL, ModuleTarget.TOOLONLY);
             addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, ToolModuleConfig.shearsModuleEnergyConsumptionBase, "FE");
-            addBaseProperty(ModuleProperties.HARVEST_SPEED , ToolModuleConfig.shearsModuleEnergyHarvestSpeedBase, "x");
+            addBaseProperty(ModuleProperties.HARVEST_SPEED, ToolModuleConfig.shearsModuleEnergyHarvestSpeedBase, "x");
         }
 
         @Override
@@ -63,8 +59,10 @@ public class ShearsModule extends AbstractPowerModule {
                 return false;
             }
 
-            if(ElectricItemUtils.getPlayerEnergy(entityLiving) > getEnergyUsage() && getEmulatedTool().isCorrectToolForDrops(state)) {
-                getEmulatedTool().mineBlock(level, state, pos, (Player)entityLiving);
+            if (Double.compare(ElectricItemUtils.getPlayerEnergy(entityLiving), getEnergyUsage()) == 1 && getEmulatedTool().isCorrectToolForDrops(state)) {
+                if (entityLiving instanceof Player player) {
+                    getEmulatedTool().mineBlock(level, state, pos, player);
+                }
                 ElectricItemUtils.drainPlayerEnergy(entityLiving, getEnergyUsage(), false);
                 return true;
             }
@@ -83,66 +81,83 @@ public class ShearsModule extends AbstractPowerModule {
 
         @Override
         public void handleBreakSpeed(PlayerEvent.BreakSpeed event) {
-            event.setNewSpeed((float) (event.getNewSpeed() * applyPropertyModifiers(ModuleProperties.HARVEST_SPEED )));
+            event.setNewSpeed((float) (event.getNewSpeed() * applyPropertyModifiers(ModuleProperties.HARVEST_SPEED)));
         }
 
         @Override
         public InteractionResult useOn(UseOnContext context) {
+            if (!isModuleOnline()) {
+                return InteractionResult.PASS;
+            }
+
             Player player = context.getPlayer();
-            if(player == null) {
-                return super.useOn(context);
+            if (player == null) {
+                return InteractionResult.PASS;
             }
 
             double playerEnergy = ElectricItemUtils.getPlayerEnergy(player);
-            double energyUsage = applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
-            
-            if(energyUsage > playerEnergy) {
-                return super.useOn(context);
+            double energyUsage = getEnergyUsage();
+            if (Double.compare(energyUsage, playerEnergy) == 1) {
+                return InteractionResult.PASS;
             }
+
             Level level = context.getLevel();
             BlockPos blockpos = context.getClickedPos();
-            BlockState blockstate = level.getBlockState(blockpos);
-            ItemStack cableInsulator = new ItemStack(BuiltInRegistries.ITEM.get(CABLE_INSULATOR), 18);
-            
+            if (!level.mayInteract(player, blockpos)) {
+                return InteractionResult.PASS;
+            }
 
-                if (blockstate.is(BlockTags.WOOL) && !cableInsulator.isEmpty()) {
+            BlockState blockstate = level.getBlockState(blockpos);
+            if (blockstate.is(BlockTags.WOOL) && BuiltInRegistries.ITEM.containsKey(CABLE_INSULATOR)) {
+                ItemStack cableInsulator = new ItemStack(BuiltInRegistries.ITEM.get(CABLE_INSULATOR), 18);
+                if (!cableInsulator.isEmpty()) {
                     if (!level.isClientSide) {
                         if (!player.isCreative()) {
                             ElectricItemUtils.drainPlayerEnergy(player, energyUsage, false);
                         }
 
                         level.destroyBlock(blockpos, false, player);
-                        ItemEntity itemEntity = new ItemEntity(level, (double)blockpos.getX() + (double)0.5F, (double)blockpos.getY() + (double)0.5F, (double)blockpos.getZ() + (double)0.5F, cableInsulator,
-                            0.0F,
-                            0.0F,
-                            0.0F);
+                        ItemEntity itemEntity = new ItemEntity(
+                            level,
+                            blockpos.getX() + 0.5D,
+                            blockpos.getY() + 0.5D,
+                            blockpos.getZ() + 0.5D,
+                            cableInsulator,
+                            0.0D, 0.0D, 0.0D
+                        );
                         itemEntity.setPickUpDelay(20);
                         level.addFreshEntity(itemEntity);
                         level.playSound(null, blockpos, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
                     }
                     return InteractionResult.sidedSuccess(level.isClientSide);
                 }
-                
-            BlockState blockstate1 = blockstate.getToolModifiedState(context, ItemAbilities.SHEARS_TRIM, false);
-            if (blockstate1 != null) {
-                ItemStack itemstack = context.getItemInHand();
-                if (player instanceof ServerPlayer) {
-                    CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer)player, blockpos, itemstack);
+            }
+
+            BlockState trimmedState = blockstate.getToolModifiedState(context, ItemAbilities.SHEARS_TRIM, false);
+            if (trimmedState != null) {
+                if (player instanceof ServerPlayer serverPlayer) {
+                    CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, blockpos, context.getItemInHand());
                 }
 
-                level.setBlockAndUpdate(blockpos, blockstate1);
-                level.gameEvent(GameEvent.BLOCK_CHANGE, blockpos, GameEvent.Context.of(context.getPlayer(), blockstate1));
-                ElectricItemUtils.drainPlayerEnergy(player, getEnergyUsage(), false);
-
+                level.playSound(player, blockpos, SoundEvents.GROWING_PLANT_CROP, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.setBlockAndUpdate(blockpos, trimmedState);
+                level.gameEvent(GameEvent.BLOCK_CHANGE, blockpos, GameEvent.Context.of(player, trimmedState));
+                if (!level.isClientSide) {
+                    ElectricItemUtils.drainPlayerEnergy(player, energyUsage, false);
+                }
                 return InteractionResult.sidedSuccess(level.isClientSide);
-            } else {
-                return super.useOn(context);
             }
+
+            return InteractionResult.PASS;
         }
 
         @Override
         public InteractionResultHolder<ItemStack> interactLivingEntity(ItemStack itemStackIn, Player player, LivingEntity entity, InteractionHand hand) {
-            if (entity instanceof IShearable target && ElectricItemUtils.getPlayerEnergy(player) > getEnergyUsage()) {
+            if (!isModuleOnline()) {
+                return InteractionResultHolder.pass(itemStackIn);
+            }
+
+            if (entity instanceof IShearable target && Double.compare(ElectricItemUtils.getPlayerEnergy(player), getEnergyUsage()) == 1) {
                 BlockPos pos = entity.blockPosition();
                 if (target.isShearable(player, getEmulatedTool(), entity.level(), pos)) {
                     Level level = entity.level();

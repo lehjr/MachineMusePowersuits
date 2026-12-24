@@ -5,7 +5,6 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.toggleable.ToggleableModule;
 import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.powersuits.common.config.module.MovementModuleConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.world.item.ItemStack;
 
@@ -16,9 +15,11 @@ public class ShockAbsorberModule extends AbstractPowerModule {
         public Toggler(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MOVEMENT, ModuleTarget.FEETONLY);
             addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.shockAbsorberEnergyConsumptionBase, "FE/m");
-            addTradeoffProperty(ModuleProperties.POWER, ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.shockAbsorberEnergyConsumptionPowerMultiplier);
+            addTradeoffProperty(ModuleProperties.POWER, ModuleProperties.ENERGY_CONSUMPTION,
+                MovementModuleConfig.shockAbsorberEnergyConsumptionPowerMultiplier);
             addBaseProperty(ModuleProperties.DISTANCE_REDUCTION, MovementModuleConfig.shockAbsorberDistanceReductionBase, "%");
-            addTradeoffProperty(ModuleProperties.POWER, ModuleProperties.DISTANCE_REDUCTION, MovementModuleConfig.shockAbsorberDistanceReductionPowerMultiplier);
+            addTradeoffProperty(ModuleProperties.POWER, ModuleProperties.DISTANCE_REDUCTION,
+                MovementModuleConfig.shockAbsorberDistanceReductionPowerMultiplier);
         }
 
         @Override

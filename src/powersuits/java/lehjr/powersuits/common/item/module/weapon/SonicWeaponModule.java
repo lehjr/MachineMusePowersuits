@@ -51,7 +51,7 @@ public class SonicWeaponModule extends AbstractPowerModule {
         return MAX_CHARGE_TICKS;
     }
 
-    public class RightClickie extends PlayerTickModule implements IRightClickModule, IChargeableModule {
+    public static class RightClickie extends PlayerTickModule implements IRightClickModule, IChargeableModule {
         public RightClickie(ItemStack module) {
             super(module, ModuleCategory.WEAPON, ModuleTarget.TOOLONLY);
             addBaseProperty(ModuleProperties.ENERGY_PER_TICK, WeaponModuleConfig.sonicWeaponEnergyPerTickBase, "FE");

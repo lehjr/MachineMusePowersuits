@@ -23,9 +23,10 @@ import lehjr.powersuits.common.constants.MPSRegistryNames;
 import lehjr.powersuits.common.item.module.armor.ArmorPlatingModule;
 import lehjr.powersuits.common.item.module.armor.EnergyShieldModule;
 import lehjr.powersuits.common.item.module.cosmetic.TransparentArmorModule;
-import lehjr.powersuits.common.item.module.energygeneration.ThermalGeneratorModule;
+import lehjr.powersuits.common.item.module.energygeneration.CoalGeneratorModule;
 import lehjr.powersuits.common.item.module.energygeneration.KineticGeneratorModule;
 import lehjr.powersuits.common.item.module.energygeneration.SolarGeneratorModule;
+import lehjr.powersuits.common.item.module.energygeneration.ThermalGeneratorModule;
 import lehjr.powersuits.common.item.module.environmental.ActiveCamouflageModule;
 import lehjr.powersuits.common.item.module.environmental.AutoFeederModule;
 import lehjr.powersuits.common.item.module.environmental.MagnetModule;
@@ -52,7 +53,7 @@ import lehjr.powersuits.common.item.module.movement.ShockAbsorberModule;
 import lehjr.powersuits.common.item.module.movement.SprintAssistModule;
 import lehjr.powersuits.common.item.module.movement.SwimAssistModule;
 import lehjr.powersuits.common.item.module.tool.blockbreaking.AxeModule;
-import lehjr.powersuits.common.item.module.tool.blockbreaking.HoeModule;
+import lehjr.powersuits.common.item.module.tool.blockbreaking.RototllerModule;
 import lehjr.powersuits.common.item.module.tool.blockbreaking.PickaxeModule;
 import lehjr.powersuits.common.item.module.tool.blockbreaking.ShearsModule;
 import lehjr.powersuits.common.item.module.tool.blockbreaking.ShovelModule;
@@ -66,6 +67,7 @@ import lehjr.powersuits.common.item.module.weapon.LightningModule;
 import lehjr.powersuits.common.item.module.weapon.MeleeAssistModule;
 import lehjr.powersuits.common.item.module.weapon.PlasmaCannonModule;
 import lehjr.powersuits.common.item.module.weapon.RailgunModule;
+import lehjr.powersuits.common.item.module.weapon.SonicWeaponModule;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -247,10 +249,13 @@ public class MPSCapabilities {
 
 
         // Energy Generation ------------------------------------------------------------------------------------------
+        // Combustion
+        registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new CoalGeneratorModule.Ticker(stack), MPSItems.COMBUSTION_GENERATOR_MODULE.get());
+
+        // Kinetic
         registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new KineticGeneratorModule.KineticGeneratorTickingCapability(stack), MPSItems.KINETIC_GENERATOR_MODULE.get());
 
         // Thermal
-        //FIXME!!!
         registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx)-> new ThermalGeneratorModule.ThermalGeneratorTickingCapability(stack, 1), MPSItems.THERMAL_GENERATOR_MODULE_1.get());
         registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx)-> new ThermalGeneratorModule.ThermalGeneratorTickingCapability(stack, 2), MPSItems.THERMAL_GENERATOR_MODULE_2.get());
         registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx)-> new ThermalGeneratorModule.ThermalGeneratorTickingCapability(stack, 3), MPSItems.THERMAL_GENERATOR_MODULE_3.get());
@@ -350,10 +355,10 @@ public class MPSCapabilities {
         registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new PickaxeModule.BlockBreaker(stack, 4), MPSItems.NETHERITE_PICKAXE_MODULE.get());
 
         // Rototiller
-        registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new HoeModule.RightClickie(stack, 1), MPSItems.STONE_ROTOTILLER_MODULE.get());
-        registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new HoeModule.RightClickie(stack, 2), MPSItems.IRON_ROTOTILLER_MODULE.get());
-        registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new HoeModule.RightClickie(stack, 3), MPSItems.DIAMOND_ROTOTILLER_MODULE.get());
-        registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new HoeModule.RightClickie(stack, 4), MPSItems.NETHERITE_ROTOTILLER_MODULE.get());
+        registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new RototllerModule.RightClickie(stack, 1), MPSItems.STONE_ROTOTILLER_MODULE.get());
+        registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new RototllerModule.RightClickie(stack, 2), MPSItems.IRON_ROTOTILLER_MODULE.get());
+        registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new RototllerModule.RightClickie(stack, 3), MPSItems.DIAMOND_ROTOTILLER_MODULE.get());
+        registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new RototllerModule.RightClickie(stack, 4), MPSItems.NETHERITE_ROTOTILLER_MODULE.get());
 
         //Shovel
         registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new ShovelModule.BlockBreaker(stack, 1), MPSItems.STONE_SHOVEL_MODULE.get());
@@ -380,6 +385,7 @@ public class MPSCapabilities {
         registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new MeleeAssistModule.PMCap(stack), MPSItems.MELEE_ASSIST_MODULE.get());
         registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new PlasmaCannonModule.RightClickie(stack), MPSItems.PLASMA_CANNON_MODULE.get());
         registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx) -> new RailgunModule.Ticker(stack), MPSItems.RAILGUN_MODULE.get());
+        registerItem(event, NuminaCapabilities.Module.POWER_MODULE, (stack, ctx)->new SonicWeaponModule.RightClickie(stack), MPSItems.SONIC_WEAPON_MODULE.get());
 
         // External Mod Items ---------------------------------------------------------------------
         final ResourceLocation COPPER_WAND = ResourceLocation.fromNamespaceAndPath("wands", "copper_wand");

@@ -9,6 +9,7 @@ import lehjr.numina.common.utils.HeatUtils;
 import lehjr.powersuits.common.config.module.EnergyGenerationModuleConfig;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -19,79 +20,70 @@ public class SolarGeneratorModule extends AbstractPowerModule {
 
     public static class SolarGeneratorTickingCapability extends PlayerTickModule {
         int tier;
+
         public SolarGeneratorTickingCapability(ItemStack module, int tier) {
             super(module, ModuleCategory.ENERGY_GENERATION, ModuleTarget.HEADONLY);
             this.tier = tier;
 
-            switch(tier) {
-                case 1-> {
-                    addBaseProperty(ModuleProperties.ENERGY_GENERATION_DAY, EnergyGenerationModuleConfig.solarGeneratorModule_1_energyGenerationDay, "FE");
-                    addBaseProperty(ModuleProperties.ENERGY_GENERATION_NIGHT, EnergyGenerationModuleConfig.solarGeneratorModule_1_energyGenerationNight, "FE");
-                    addBaseProperty(ModuleProperties.HEAT_GENERATION_DAY, EnergyGenerationModuleConfig.solarGeneratorModule_1_heatGenerationDay);
-                    addBaseProperty(ModuleProperties.HEAT_GENERATION_NIGHT, EnergyGenerationModuleConfig.solarGeneratorModule_1_heatGenerationNight);
-                }
-                case 2 ->{
-                    addBaseProperty(ModuleProperties.ENERGY_GENERATION_DAY, EnergyGenerationModuleConfig.solarGeneratorModule_2_energyGenerationDay, "FE");
-                    addBaseProperty(ModuleProperties.ENERGY_GENERATION_NIGHT, EnergyGenerationModuleConfig.solarGeneratorModule_2_energyGenerationNight, "FE");
-                    addBaseProperty(ModuleProperties.HEAT_GENERATION_DAY, EnergyGenerationModuleConfig.solarGeneratorModule_2_heatGenerationDay);
-                    addBaseProperty(ModuleProperties.HEAT_GENERATION_NIGHT, EnergyGenerationModuleConfig.solarGeneratorModule_2_heatGenerationNight);
-                }
-
-                case 3 -> {
-                    addBaseProperty(ModuleProperties.ENERGY_GENERATION_DAY, EnergyGenerationModuleConfig.solarGeneratorModule_3_energyGenerationDay, "FE");
-                    addBaseProperty(ModuleProperties.ENERGY_GENERATION_NIGHT, EnergyGenerationModuleConfig.solarGeneratorModule_3_energyGenerationNight, "FE");
-                    addBaseProperty(ModuleProperties.HEAT_GENERATION_DAY, EnergyGenerationModuleConfig.solarGeneratorModule_3_heatGenerationDay);
-                    addBaseProperty(ModuleProperties.HEAT_GENERATION_NIGHT, EnergyGenerationModuleConfig.solarGeneratorModule_3_heatGenerationNight);
-                }
-
-                case 4 -> {
-                    addBaseProperty(ModuleProperties.ENERGY_GENERATION_DAY, EnergyGenerationModuleConfig.solarGeneratorModule_4_energyGenerationDay, "FE");
-                    addBaseProperty(ModuleProperties.ENERGY_GENERATION_NIGHT, EnergyGenerationModuleConfig.solarGeneratorModule_4_energyGenerationNight, "FE");
-                    addBaseProperty(ModuleProperties.HEAT_GENERATION_DAY, EnergyGenerationModuleConfig.solarGeneratorModule_4_heatGenerationDay);
-                    addBaseProperty(ModuleProperties.HEAT_GENERATION_NIGHT, EnergyGenerationModuleConfig.solarGeneratorModule_4_heatGenerationNight);
-                }
+            switch (tier) {
+            case 1 -> {
+                addBaseProperty(ModuleProperties.ENERGY_GENERATION_DAY, EnergyGenerationModuleConfig.solarGeneratorModule_1_energyGenerationDay, "FE");
+                addBaseProperty(ModuleProperties.ENERGY_GENERATION_NIGHT, EnergyGenerationModuleConfig.solarGeneratorModule_1_energyGenerationNight, "FE");
+                addBaseProperty(ModuleProperties.HEAT_GENERATION_DAY, EnergyGenerationModuleConfig.solarGeneratorModule_1_heatGenerationDay);
+                addBaseProperty(ModuleProperties.HEAT_GENERATION_NIGHT, EnergyGenerationModuleConfig.solarGeneratorModule_1_heatGenerationNight);
+            }
+            case 2 -> {
+                addBaseProperty(ModuleProperties.ENERGY_GENERATION_DAY, EnergyGenerationModuleConfig.solarGeneratorModule_2_energyGenerationDay, "FE");
+                addBaseProperty(ModuleProperties.ENERGY_GENERATION_NIGHT, EnergyGenerationModuleConfig.solarGeneratorModule_2_energyGenerationNight, "FE");
+                addBaseProperty(ModuleProperties.HEAT_GENERATION_DAY, EnergyGenerationModuleConfig.solarGeneratorModule_2_heatGenerationDay);
+                addBaseProperty(ModuleProperties.HEAT_GENERATION_NIGHT, EnergyGenerationModuleConfig.solarGeneratorModule_2_heatGenerationNight);
+            }
+            case 3 -> {
+                addBaseProperty(ModuleProperties.ENERGY_GENERATION_DAY, EnergyGenerationModuleConfig.solarGeneratorModule_3_energyGenerationDay, "FE");
+                addBaseProperty(ModuleProperties.ENERGY_GENERATION_NIGHT, EnergyGenerationModuleConfig.solarGeneratorModule_3_energyGenerationNight, "FE");
+                addBaseProperty(ModuleProperties.HEAT_GENERATION_DAY, EnergyGenerationModuleConfig.solarGeneratorModule_3_heatGenerationDay);
+                addBaseProperty(ModuleProperties.HEAT_GENERATION_NIGHT, EnergyGenerationModuleConfig.solarGeneratorModule_3_heatGenerationNight);
+            }
+            case 4 -> {
+                addBaseProperty(ModuleProperties.ENERGY_GENERATION_DAY, EnergyGenerationModuleConfig.solarGeneratorModule_4_energyGenerationDay, "FE");
+                addBaseProperty(ModuleProperties.ENERGY_GENERATION_NIGHT, EnergyGenerationModuleConfig.solarGeneratorModule_4_energyGenerationNight, "FE");
+                addBaseProperty(ModuleProperties.HEAT_GENERATION_DAY, EnergyGenerationModuleConfig.solarGeneratorModule_4_heatGenerationDay);
+                addBaseProperty(ModuleProperties.HEAT_GENERATION_NIGHT, EnergyGenerationModuleConfig.solarGeneratorModule_4_heatGenerationNight);
+            }
             }
         }
 
         @Override
         public boolean isAllowed() {
-            switch (tier) {
-                case 1-> {
-                    return EnergyGenerationModuleConfig.solarGeneratorModule_1_IsAllowed;
-                }
-                case 2-> {
-                    return EnergyGenerationModuleConfig.solarGeneratorModule_2_IsAllowed;
-                }
-                case 3-> {
-                    return EnergyGenerationModuleConfig.solarGeneratorModule_3_IsAllowed;
-                }
-                case 4-> {
-                    return EnergyGenerationModuleConfig.solarGeneratorModule_4_IsAllowed;
-                }
-            }
-            return false;
+            return switch (tier) {
+                case 1 -> EnergyGenerationModuleConfig.solarGeneratorModule_1_IsAllowed;
+                case 2 -> EnergyGenerationModuleConfig.solarGeneratorModule_2_IsAllowed;
+                case 3 -> EnergyGenerationModuleConfig.solarGeneratorModule_3_IsAllowed;
+                case 4 -> EnergyGenerationModuleConfig.solarGeneratorModule_4_IsAllowed;
+                default -> false;
+            };
         }
 
         @Override
         public boolean onPlayerTickActive(Player player, Level level, @NotNull ItemStack item, int moduleIndex) {
-            Level world = player.level();
-            boolean isRaining, canRain = true;
-            if (world.getGameTime() % 20 == 0) {
-                canRain = world.getBiome(player.blockPosition()).value().hasPrecipitation();
+            if (level.isClientSide() || !level.dimensionType().hasSkyLight() || (level.getGameTime() % 80) != 0) {
+                return false;
             }
-            isRaining = canRain && (world.isRaining() || world.isThundering());
-            boolean sunVisible = world.isDay() && !isRaining && world.canSeeSkyFromBelowWater(player.blockPosition().above());
-            boolean moonVisible = !world.isDay() && !isRaining && world.canSeeSkyFromBelowWater(player.blockPosition().above());
 
-            if (!world.isClientSide && world.dimensionType().hasSkyLight() && (world.getGameTime() % 80) == 0) {
-                float lightLevelScaled = (world.getBrightness(LightLayer.SKY, player.blockPosition().above()) - world.getSkyDarken())/15F;
+            boolean canRain = level.getBiome(player.blockPosition()).value().hasPrecipitation();
+            boolean isRaining = canRain && (level.isRaining() || level.isThundering());
+            boolean canSeeSky = !isRaining && level.canSeeSkyFromBelowWater(player.blockPosition().above());
 
-                if (sunVisible) {
-                    ElectricItemUtils.givePlayerEnergy(player, (int) (applyPropertyModifiers(ModuleProperties.ENERGY_GENERATION_DAY) * lightLevelScaled), false);
-                    HeatUtils.heatPlayer(player, applyPropertyModifiers(ModuleProperties.HEAT_GENERATION_DAY) * lightLevelScaled / 2);
-                } else if (moonVisible) {
-                    ElectricItemUtils.givePlayerEnergy(player, (int) (applyPropertyModifiers(ModuleProperties.ENERGY_GENERATION_NIGHT) * lightLevelScaled), false);
-                    HeatUtils.heatPlayer(player, applyPropertyModifiers(ModuleProperties.HEAT_GENERATION_NIGHT) * lightLevelScaled / 2);
+            if (canSeeSky) {
+                float lightLevelScaled = Mth.clamp((level.getBrightness(LightLayer.SKY, player.blockPosition().above()) - level.getSkyDarken()) / 15.0F, 0.0F, 1.0F);
+                if (Float.compare(lightLevelScaled, 0.0F) == 1) {
+                    if (level.isDay()) {
+                        ElectricItemUtils.givePlayerEnergy(player, (int) (applyPropertyModifiers(ModuleProperties.ENERGY_GENERATION_DAY) * lightLevelScaled), false);
+                        HeatUtils.heatPlayer(player, applyPropertyModifiers(ModuleProperties.HEAT_GENERATION_DAY) * lightLevelScaled / 2.0);
+                    } else {
+                        ElectricItemUtils.givePlayerEnergy(player, (int) (applyPropertyModifiers(ModuleProperties.ENERGY_GENERATION_NIGHT) * lightLevelScaled), false);
+                        HeatUtils.heatPlayer(player, applyPropertyModifiers(ModuleProperties.HEAT_GENERATION_NIGHT) * lightLevelScaled / 2.0);
+                    }
                 }
             }
             return false;

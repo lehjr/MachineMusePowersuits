@@ -8,7 +8,6 @@ import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.PlayerUtils;
 import lehjr.powersuits.common.config.module.MovementModuleConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.event.MovementManager;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.world.entity.player.Player;
@@ -23,12 +22,15 @@ public class JumpAssistModule extends AbstractPowerModule {
         public Ticker(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MOVEMENT, ModuleTarget.LEGSONLY);
             addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.jumpAssistModuleEnergyConsumptionBase, "FE");
-            addTradeoffProperty(ModuleProperties.POWER, ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.jumpAssistModuleEnergyConsumptionPowerMultiplier);
+            addTradeoffProperty(ModuleProperties.POWER, ModuleProperties.ENERGY_CONSUMPTION,
+                MovementModuleConfig.jumpAssistModuleEnergyConsumptionPowerMultiplier);
             addBaseProperty(ModuleProperties.JUMP_BOOST, MovementModuleConfig.jumpAssistModuleJumpBoostBase, "%");
             addTradeoffProperty(ModuleProperties.POWER, ModuleProperties.JUMP_BOOST, MovementModuleConfig.jumpAssistModuleJumpBoostPowerMultiplier);
-            addTradeoffProperty(ModuleProperties.COMPENSATION, ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.jumpAssistModuleEnergyConsumptionCompensationMultiplier);
+            addTradeoffProperty(ModuleProperties.COMPENSATION, ModuleProperties.ENERGY_CONSUMPTION,
+                MovementModuleConfig.jumpAssistModuleEnergyConsumptionCompensationMultiplier);
             addBaseProperty(ModuleProperties.EXHAUSTION_COMPENSATION, MovementModuleConfig.jumpAssistModuleExhaustionCompensationBase, "%");
-            addTradeoffProperty(ModuleProperties.COMPENSATION, ModuleProperties.EXHAUSTION_COMPENSATION, MovementModuleConfig.jumpAssistModuleExhaustionCompensationCompensationMultiplier);
+            addTradeoffProperty(ModuleProperties.COMPENSATION, ModuleProperties.EXHAUSTION_COMPENSATION,
+                MovementModuleConfig.jumpAssistModuleExhaustionCompensationCompensationMultiplier);
         }
 
         @Override
@@ -51,7 +53,7 @@ public class JumpAssistModule extends AbstractPowerModule {
                     MovementManager.INSTANCE.setPlayerJumpTicks(player, multiplier - 1);
                 }
                 PlayerUtils.resetFloatKickTicks(player);
-//                player.getAbilities().setFlyingSpeed(player.getSpeed() * .2f); // FixMe? What was this for?
+                //                player.getAbilities().setFlyingSpeed(player.getSpeed() * .2f); // FixMe? What was this for?
             } else {
                 MovementManager.INSTANCE.setPlayerJumpTicks(player, 0);
             }

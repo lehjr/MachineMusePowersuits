@@ -6,7 +6,6 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleTarget;
 import lehjr.numina.common.capabilities.module.rightclick.IRightClickModule;
 import lehjr.numina.common.capabilities.module.toggleable.ToggleableModule;
 import lehjr.numina.common.constants.ModuleProperties;
-import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.numina.imixin.common.item.IUseOnContextMixn;
 import lehjr.powersuits.common.config.module.AxeModuleConfig;
@@ -38,40 +37,44 @@ public class AxeModule extends AbstractPowerModule {
 
     public static class BlockBreaker extends ToggleableModule implements IBlockBreakingModule, IRightClickModule {
         int tier;
+
         public BlockBreaker(@Nonnull ItemStack module, int tier) {
             super(module, ModuleCategory.AXE, ModuleTarget.TOOLONLY);
             this.tier = tier;
 
-            switch(tier) {
-                case 1 -> {
-                    addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, AxeModuleConfig.stoneAxeModuleEnergyConsumptionBase, "FE");
-                    addBaseProperty(ModuleProperties.HARVEST_SPEED, AxeModuleConfig.stoneAxeModuleHarvestSpeedBase, "x");
-                    addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.ENERGY_CONSUMPTION, AxeModuleConfig.stoneAxeModuleEnergyConsumptionOverclockMultiplier);
-                    addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.HARVEST_SPEED, AxeModuleConfig.stoneAxeModuleHarvestSpeedOverclockMultiplier);
-                }
-                case 2 -> {
-                    addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, AxeModuleConfig.ironAxeModuleEnergyConsumptionBase, "FE");
-                    addBaseProperty(ModuleProperties.HARVEST_SPEED, AxeModuleConfig.ironAxeModuleHarvestSpeedBase, "x");
-                    addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.ENERGY_CONSUMPTION, AxeModuleConfig.ironAxeModuleEnergyConsumptionOverclockMultiplier);
-                    addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.HARVEST_SPEED, AxeModuleConfig.ironAxeModuleHarvestSpeedOverclockMultiplier);
-                }
-                case 3 -> {
-                    addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, AxeModuleConfig.diamondAxeModuleEnergyConsumptionBase, "FE");
-                    addBaseProperty(ModuleProperties.HARVEST_SPEED, AxeModuleConfig.diamondAxeModuleHarvestSpeedBase, "x");
-                    addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.ENERGY_CONSUMPTION, AxeModuleConfig.diamondAxeModuleEnergyConsumptionOverclockMultiplier);
-                    addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.HARVEST_SPEED, AxeModuleConfig.diamondAxeModuleHarvestSpeedOverclockMultiplier);
-                }
-                case 4 -> {
-                    addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, AxeModuleConfig.netheriteAxeModuleEnergyConsumptionBase, "FE");
-                    addBaseProperty(ModuleProperties.HARVEST_SPEED, AxeModuleConfig.netheriteAxeModuleHarvestSpeedBase, "x");
-                    addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.ENERGY_CONSUMPTION, AxeModuleConfig.netheriteAxeModuleEnergyConsumptionOverclockMultiplier);
-                    addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.HARVEST_SPEED, AxeModuleConfig.netheriteAxeModuleHarvestSpeedOverclockMultiplier);
-                }
+            switch (tier) {
+            case 1 -> {
+                addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, AxeModuleConfig.stoneAxeModuleEnergyConsumptionBase, "FE");
+                addBaseProperty(ModuleProperties.HARVEST_SPEED, AxeModuleConfig.stoneAxeModuleHarvestSpeedBase, "x");
+                addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.ENERGY_CONSUMPTION, AxeModuleConfig.stoneAxeModuleEnergyConsumptionOverclockMultiplier);
+                addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.HARVEST_SPEED, AxeModuleConfig.stoneAxeModuleHarvestSpeedOverclockMultiplier);
+            }
+            case 2 -> {
+                addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, AxeModuleConfig.ironAxeModuleEnergyConsumptionBase, "FE");
+                addBaseProperty(ModuleProperties.HARVEST_SPEED, AxeModuleConfig.ironAxeModuleHarvestSpeedBase, "x");
+                addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.ENERGY_CONSUMPTION, AxeModuleConfig.ironAxeModuleEnergyConsumptionOverclockMultiplier);
+                addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.HARVEST_SPEED, AxeModuleConfig.ironAxeModuleHarvestSpeedOverclockMultiplier);
+            }
+            case 3 -> {
+                addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, AxeModuleConfig.diamondAxeModuleEnergyConsumptionBase, "FE");
+                addBaseProperty(ModuleProperties.HARVEST_SPEED, AxeModuleConfig.diamondAxeModuleHarvestSpeedBase, "x");
+                addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.ENERGY_CONSUMPTION, AxeModuleConfig.diamondAxeModuleEnergyConsumptionOverclockMultiplier);
+                addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.HARVEST_SPEED, AxeModuleConfig.diamondAxeModuleHarvestSpeedOverclockMultiplier);
+            }
+            case 4 -> {
+                addBaseProperty(ModuleProperties.ENERGY_CONSUMPTION, AxeModuleConfig.netheriteAxeModuleEnergyConsumptionBase, "FE");
+                addBaseProperty(ModuleProperties.HARVEST_SPEED, AxeModuleConfig.netheriteAxeModuleHarvestSpeedBase, "x");
+                addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.ENERGY_CONSUMPTION, AxeModuleConfig.netheriteAxeModuleEnergyConsumptionOverclockMultiplier);
+                addTradeoffProperty(ModuleProperties.OVERCLOCK, ModuleProperties.HARVEST_SPEED, AxeModuleConfig.netheriteAxeModuleHarvestSpeedOverclockMultiplier);
+            }
             }
         }
 
         @Override
         public InteractionResult useOn(UseOnContext context) {
+            if (!isModuleOnline()) {
+                return InteractionResult.PASS;
+            }
             Level level = context.getLevel();
             BlockPos blockpos = context.getClickedPos();
             Player player = context.getPlayer();
@@ -80,19 +83,19 @@ public class AxeModule extends AbstractPowerModule {
             }
 
             double playerEnergy = ElectricItemUtils.getPlayerEnergy(player);
-            if(playerEnergy < getEnergyUsage()) {
+            if (Double.compare(playerEnergy, getEnergyUsage()) == -1) {
                 return InteractionResult.PASS;
             }
 
-            UseOnContext alteredContext = new UseOnContext(context.getLevel(), context.getPlayer(), context.getHand(), getEmulatedTool(), ((IUseOnContextMixn)context).machineMusePowersuits$getBlockHitResult());
-            if(getEmulatedTool().getItem() instanceof AxeItem) {
+            UseOnContext alteredContext = new UseOnContext(context.getLevel(), context.getPlayer(), context.getHand(), getEmulatedTool(), ((IUseOnContextMixn) context).machineMusePowersuits$getBlockHitResult());
+            if (getEmulatedTool().getItem() instanceof AxeItem) {
                 Optional<BlockState> optional = evaluateNewBlockState(level, blockpos, player, level.getBlockState(blockpos), alteredContext);
                 if (optional.isEmpty()) {
                     return InteractionResult.PASS;
                 } else {
                     ItemStack itemstack = getEmulatedTool();
-                    if (player instanceof ServerPlayer) {
-                        CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer)player, blockpos, itemstack);
+                    if (player instanceof ServerPlayer serverPlayer) {
+                        CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, blockpos, itemstack);
                     }
 
                     level.setBlock(blockpos, optional.get(), 11);
@@ -128,11 +131,10 @@ public class AxeModule extends AbstractPowerModule {
             }
         }
 
-
         @Override
         public boolean mineBlock(@Nonnull ItemStack powerFist, Level worldIn, BlockState state, BlockPos pos, LivingEntity entityLiving, double playerEnergy) {
-            if (this.canHarvestBlock(powerFist, state, (Player) entityLiving, pos, playerEnergy)) {
-                ElectricItemUtils.drainPlayerEnergy((Player) entityLiving, getEnergyUsage(), false);
+            if (this.canHarvestBlock(powerFist, state, entityLiving, pos, playerEnergy)) {
+                ElectricItemUtils.drainPlayerEnergy(entityLiving, getEnergyUsage(), false);
                 return true;
             }
             return false;
@@ -168,7 +170,7 @@ public class AxeModule extends AbstractPowerModule {
 
         @Override
         public String getModuleGroup() {
-            return "Axe";
+            return MPSConstants.MOD_ID + ":axe";
         }
 
         @Override

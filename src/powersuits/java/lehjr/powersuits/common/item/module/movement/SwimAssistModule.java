@@ -9,7 +9,6 @@ import lehjr.numina.common.capabilities.module.toggleable.ToggleableModule;
 import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.powersuits.client.sound.MPSSoundDictionary;
 import lehjr.powersuits.common.config.module.MovementModuleConfig;
-import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -22,11 +21,11 @@ import javax.annotation.Nonnull;
 public class SwimAssistModule extends AbstractPowerModule {
     // NeoForgeMod.SWIM_SPEED
 
-
     public static class Toggler extends ToggleableModule implements IThruster {
         public Toggler(@Nonnull ItemStack module) {
             super(module, ModuleCategory.MOVEMENT, ModuleTarget.LEGSONLY);
-            addTradeoffProperty(ModuleProperties.THRUST, ModuleProperties.ENERGY_CONSUMPTION, MovementModuleConfig.swimAssistModuleEnergyConsumptionThrustMultiplier, "FE");
+            addTradeoffProperty(ModuleProperties.THRUST, ModuleProperties.ENERGY_CONSUMPTION,
+                MovementModuleConfig.swimAssistModuleEnergyConsumptionThrustMultiplier, "FE");
             addTradeoffProperty(ModuleProperties.THRUST, ModuleProperties.SWIM_BOOST_AMOUNT, MovementModuleConfig.swimAssistModuleThrustBoostMultiplier, "m/s");
         }
 
@@ -39,7 +38,6 @@ public class SwimAssistModule extends AbstractPowerModule {
         public boolean isAllowed() {
             return MovementModuleConfig.swimAssistModuleIsAllowed;
         }
-
 
         @Override
         public double getEnergyUsage() {
