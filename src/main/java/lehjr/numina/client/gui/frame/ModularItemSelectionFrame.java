@@ -11,7 +11,6 @@ import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.registration.NuminaCapabilities;
 import lehjr.numina.common.utils.ItemUtils;
-import lehjr.numina.common.utils.StringUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -92,7 +91,7 @@ public class ModularItemSelectionFrame extends AbstractGuiFrame {
 
         creativeInstallAllButton = new VanillaButton(MusePoint2D.ZERO, Component.translatable(NuminaConstants.GUI_CREATIVE_INSTALL_ALL), false);
         creativeInstallAllButton.setHeight(18);
-        creativeInstallAllButton.setWidth(StringUtils.getStringWidth(creativeInstallAllButton.getLabel()) + 6);
+        creativeInstallAllButton.setWidth(Minecraft.getInstance().font.width(creativeInstallAllButton.getLabel()) + 6);
         creativeInstallAllButton.disableAndHide();
         creativeInstallAllButton.setToolTip(List.of(Component.translatable((NuminaConstants.GUI_CREATIVE_INSTALL_ALL_DESC))));
         creativeInstallAllButton.setUL(getUL().copy());
@@ -162,10 +161,6 @@ public class ModularItemSelectionFrame extends AbstractGuiFrame {
     public Optional<EquipmentSlot> selectedType() {
         return getSelectedTab().map(ModularItemTabToggleWidget::getSlotType);
     }
-
-//    public boolean selectedIsSlotHovered() {
-//        return getSelectedTab().map(tab->tab.isHovered()).orElse(false);
-//    }
 
     public Optional<ModularItemTabToggleWidget> getSelectedTab() {
         if (this.selectedTab == null) {

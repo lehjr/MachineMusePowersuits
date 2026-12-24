@@ -164,18 +164,18 @@ public class TagUtils {
      * would be zero.
      */
     public static void setModularItemDouble(@Nonnull ItemStack stack, String string, double value) {
-        setDoubleOrRemove(getMuseModularItemTag(stack), string, value);
+        setDouble(getMuseModularItemTag(stack), string, value);
     }
 
     public static void setModuleDouble(@Nonnull ItemStack stack, String string, double value) {
-        setDoubleOrRemove(getModuleTag(stack), string, value);
+        setDouble(getModuleTag(stack), string, value);
     }
 
     /**
      * Sets the getValue of the given nbt tag, or removes it if the getValue would be
      * zero.
      */
-    public static void setDoubleOrRemove(CompoundTag itemProperties, String string, double value) {
+    public static void setDouble(CompoundTag itemProperties, String string, double value) {
         if (itemProperties != null) {
             if (value == 0) {
                 itemProperties.remove(string);

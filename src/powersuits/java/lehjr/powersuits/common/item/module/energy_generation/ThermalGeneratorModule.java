@@ -1,4 +1,4 @@
-package lehjr.powersuits.common.item.module.energy_generation.thermal;
+package lehjr.powersuits.common.item.module.energy_generation;
 
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;

@@ -68,7 +68,6 @@ public class GuiModeSelector extends ContainerlessGui {
         gfx.pose().pushPose();
         gfx.pose().translate(0.0D, 0.0D, 10.0D);
         super.render(gfx, mouseX, mouseY, frameTime);
-//        this.renderFrames(gfx, mouseX, mouseY, frameTime);
         gfx.pose().translate(0.0D, 0.0D, 10.0D);
         gfx.pose().translate(0.0D, 0.0D, 100.0D);
         this.renderLabels(gfx, mouseX, mouseY);
@@ -90,24 +89,6 @@ public class GuiModeSelector extends ContainerlessGui {
         super.tick();
         if (!getMinecraft().isWindowActive()) {
             this.player.closeContainer();
-//            super.onClose();
-//            container.onAbstractContainerMenuClosed(player);
         }
     }
-
-
-//
-//    @Override
-//    public void update() {
-//        super.update();
-//        if (!Keyboard.isKeyDown(Minecraft.getMinecraft().gameSettings.keyBindsHotbar[player.inventory.currentItem].getKeyCode())) {
-//            //close animation
-//            //TODO
-//            //close Gui
-//            try {
-//                keyTyped('1', 1);
-//            } catch (IOException e) {
-//            }
-//        }
-//    }
 }

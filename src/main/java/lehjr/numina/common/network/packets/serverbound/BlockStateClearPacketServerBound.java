@@ -15,10 +15,10 @@ import java.util.function.Supplier;
 /**
  * Clears the state for which a certain module would be searching for
  */
-public class BlockStateClearPacketServerBound {
+public record BlockStateClearPacketServerBound() {
     public static void encode(BlockStateClearPacketServerBound msg, FriendlyByteBuf buf) {}
 
-    public static  BlockStateClearPacketServerBound decode(FriendlyByteBuf buf) {
+    public static BlockStateClearPacketServerBound decode(FriendlyByteBuf buf) {
         return new BlockStateClearPacketServerBound();
     }
 
@@ -28,7 +28,7 @@ public class BlockStateClearPacketServerBound {
             if (player instanceof ServerPlayer) {
                 try {
                     IModeChangingItem mci = NuminaCapabilities.getModeChangingModularItem(player.getMainHandItem());
-                    if(mci != null) {
+                    if (mci != null) {
                         mci.setModuleBlockState(ItemUtils.getRegistryName(mci.getActiveModule()), Blocks.AIR.defaultBlockState());
                     }
                 } catch (Exception e) {
@@ -36,5 +36,6 @@ public class BlockStateClearPacketServerBound {
                 }
             }
         });
+        ctx.get().setPacketHandled(true);
     }
 }

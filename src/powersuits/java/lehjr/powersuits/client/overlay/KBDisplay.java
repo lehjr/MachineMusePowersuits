@@ -3,7 +3,7 @@ package lehjr.powersuits.client.overlay;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.datafixers.util.Pair;
 import lehjr.numina.client.gui.geometry.DrawableRect;
-import lehjr.numina.client.render.helper.OfflineModuleRenderer;
+import lehjr.numina.client.render.item.OfflineModuleRenderer;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;

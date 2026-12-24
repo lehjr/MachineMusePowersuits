@@ -30,7 +30,7 @@ import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.render.chameleon.IChameleon;
 import lehjr.numina.common.math.Color;
-import lehjr.numina.client.render.helper.OfflineModuleRenderer;
+import lehjr.numina.client.render.item.OfflineModuleRenderer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;

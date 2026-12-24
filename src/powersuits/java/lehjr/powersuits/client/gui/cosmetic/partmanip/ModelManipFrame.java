@@ -1,29 +1,3 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.powersuits.client.gui.cosmetic.partmanip;
 
 import lehjr.numina.client.gui.clickable.ModularItemTabToggleWidget;
@@ -46,7 +20,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Author: MachineMuse (Claire Semple)
@@ -113,16 +86,12 @@ public class ModelManipFrame extends ScrollableFrame {
         if (!getItem().isEmpty()) {
             NuminaModelSpecRegistry.getInstance().getSpecsAsStream().forEach(specBase -> {
                 if (isSpecValid(specBase)) {
-//                    NuminaLogger.logDebug("spec is valid for slot:  " + specBase.getOwnName() + ", slot: " + getSlot().get());
-
                     ModelManipSubframe newframe = createNewFrame(specBase);
                     // empty when the parts are for a different equipment slot
                     if (!newframe.getParts().isEmpty()) {
                         ModelManipSubframe prev = modelframes.size() > 0 ? modelframes.get(modelframes.size() - 1) : null;
                         newframe.setBelow(prev);
                         modelframes.add(newframe);
-                    } else {
-//                        NuminaLogger.logDebug("newframe.getParts().isEmpty()");
                     }
                 } else {
                     NuminaLogger.logDebug("spec not valid for slot:  " + specBase.getOwnName() + ", slot: " + getSlot().get());
@@ -142,33 +111,13 @@ public class ModelManipFrame extends ScrollableFrame {
             EquipmentSlot slot = getSlot().get();
 
             if (slot.getType() == EquipmentSlot.Type.ARMOR) {
-//                NuminaLogger.logDebug("slot is armor and specBase.hasArmorEquipmentSlot(slot): " + specBase.hasArmorEquipmentSlot(slot));
                 return specBase.hasArmorEquipmentSlot(slot);
             } else {
                 HumanoidArm arm = slot.equals(EquipmentSlot.MAINHAND) ? getMinecraft().player.getMainArm() : getMinecraft().player.getMainArm().getOpposite();
-//                NuminaLogger.logDebug("isForHand: " + specBase.getPartsAsStream().anyMatch(partSpecBase -> partSpecBase.isForHand(arm, getMinecraft().player)));
-
                 return specBase.getPartsAsStream().anyMatch(partSpecBase -> partSpecBase.isForHand(arm, getMinecraft().player));
             }
         }
-//        NuminaLogger.logDebug("returning false ");
         return false;
-    }
-
-    /**
-     * Checks to see if the model has parts for a specific equipment slot.
-     * @param specBase
-     * @param slot
-     * @return
-     */
-    boolean doesSpecHaveSlotType(SpecBase specBase, EquipmentSlot slot) {
-        AtomicBoolean hasType = new AtomicBoolean(false);
-        specBase.getPartSpecs().forEach(spec->{
-            if (spec.getBinding().getSlot().equals(slot)) {
-                hasType.set(true);
-            }
-        });
-        return hasType.get();
     }
 
     /**

@@ -1,4 +1,4 @@
-package lehjr.powersuits.common.item.module.energy_generation.kinetic;
+package lehjr.powersuits.common.item.module.energy_generation;
 
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
@@ -69,11 +69,6 @@ public class KineticGeneratorModule extends AbstractPowerModule {
             @Override
             public int getTier() {
                 return 1;
-            }
-
-            @Override
-            public String getModuleGroup() {
-                return "";
             }
 
             @Override

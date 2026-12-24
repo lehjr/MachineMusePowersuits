@@ -1,4 +1,4 @@
-package lehjr.numina.client.render.helper;
+package lehjr.numina.client.render.item;
 
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.VertexConsumer;

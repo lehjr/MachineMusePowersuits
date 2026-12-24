@@ -1,16 +1,10 @@
 package lehjr.numina.client.gui.clickable;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.numina.common.math.Color;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.RenderType;
 import org.joml.Matrix4f;
 
 public class ClickableIndicatorArrow extends Clickable {
@@ -18,7 +12,7 @@ public class ClickableIndicatorArrow extends Clickable {
     ArrowDirection arrowDirection = ArrowDirection.RIGHT;
 
     public ClickableIndicatorArrow() {
-        super(MusePoint2D.ZERO, new MusePoint2D(8,8));
+        super(MusePoint2D.ZERO, new MusePoint2D(8, 8));
     }
 
     public void setDirection(ArrowDirection arrowDirection) {
@@ -27,117 +21,50 @@ public class ClickableIndicatorArrow extends Clickable {
 
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-//        ShaderInstance oldShader = RenderSystem.getShader();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-//        RenderSystem.disableTexture();
-        RenderSystem.enableBlend();
-        Lighting.setupForEntityInInventory();
-        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        float x = (float) this.left();
+        float y = (float) this.top();
+        int argb = Color.LIGHT_BLUE.getARGBInt();
 
-        Tesselator tessellator = Tesselator.getInstance();
-        BufferBuilder buffer = tessellator.getBuilder();
-        buffer.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR_LIGHTMAP);
-        Matrix4f matrix4f = gfx.pose().last().pose();
-
-        // DOWN
+        float x1, y1, x2, y2, x3, y3;
         switch (arrowDirection) {
-
-            case UP: {
-                // top
-                buffer.vertex(matrix4f, (float) this.left() + 5, (float) this.top() + 2, zLevel)
-                        .color(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .uv2(0x00F000F0)
-                        .endVertex();
-
-
-                // bottom left
-                buffer.vertex(matrix4f, (float) this.left() + 3, (float) this.top() + 6, zLevel)
-                        .color(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .uv2(0x00F000F0)
-                        .endVertex();
-
-                // bottom right
-                buffer.vertex(matrix4f, (float) this.left() + 7, (float) this.top() + 6, zLevel)
-                        .color(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .uv2(0x00F000F0)
-                        .endVertex();
-
-                break;
+            case UP -> {
+                x1 = x + 5; y1 = y + 2;
+                x2 = x + 3; y2 = y + 6;
+                x3 = x + 7; y3 = y + 6;
             }
-
-            case RIGHT: {
-                // top
-                buffer.vertex(matrix4f, (float) this.left() + 3, (float) this.top() + 2, zLevel)
-                        .color(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .uv2(0x00F000F0)
-                        .endVertex();
-
-                // bottom
-                buffer.vertex(matrix4f, (float) this.left() + 3, (float)this.top() + 6, zLevel)
-                        .color(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .uv2(0x00F000F0)
-                        .endVertex();
-
-                // right
-                buffer.vertex(matrix4f, (float) this.left() + 7, (float) this.top() + 4, zLevel)
-                        .color(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .uv2(0x00F000F0)
-                        .endVertex();
-                break;
+            case RIGHT -> {
+                x1 = x + 3; y1 = y + 2;
+                x2 = x + 3; y2 = y + 6;
+                x3 = x + 7; y3 = y + 4;
             }
-
-            case DOWN: {
-                // top left
-                buffer.vertex(matrix4f, (float) this.left() + 3, (float) this.top() + 2, zLevel)
-                        .color(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .uv2(0x00F000F0)
-                        .endVertex();
-
-                // bottom
-                buffer.vertex(matrix4f, (float) this.left() + 5, (float) this.top() + 6, zLevel)
-                        .color(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .uv2(0x00F000F0)
-                        .endVertex();
-
-                // top right
-                buffer.vertex(matrix4f, (float) this.left() + 7, (float) this.top() + 2, zLevel)
-                        .color(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .uv2(0x00F000F0)
-                        .endVertex();
-
-                break;
+            case DOWN -> {
+                x1 = x + 3; y1 = y + 2;
+                x2 = x + 5; y2 = y + 6;
+                x3 = x + 7; y3 = y + 2;
             }
-
-            case LEFT: {
-                // top
-                buffer.vertex(matrix4f, (float) this.left() + 7, (float) this.top() + 2, zLevel)
-                        .color(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .uv2(0x00F000F0)
-                        .endVertex();
-
-                // bottom
-                buffer.vertex(matrix4f, (float) this.left() + 7, (float) this.top() + 6, zLevel)
-                        .color(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .uv2(0x00F000F0)
-                        .endVertex();
-
-                // right
-                buffer.vertex(matrix4f, (float) this.left() + 3, (float) this.top() + 4, zLevel)
-                        .color(Color.LIGHT_BLUE.r, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.b, Color.LIGHT_BLUE.a)
-                        .uv2(0x00F000F0)
-                        .endVertex();
+            case LEFT -> {
+                x1 = x + 7; y1 = y + 6;
+                x2 = x + 7; y2 = y + 2;
+                x3 = x + 3; y3 = y + 4;
+            }
+            default -> {
+                return;
             }
         }
-        tessellator.end();
-        RenderSystem.disableBlend();
-//        RenderSystem.enableTexture();
-//        RenderSystem.setShader(() -> oldShader);
+
+        Matrix4f matrix = gfx.pose().last().pose();
+        VertexConsumer consumer = gfx.bufferSource().getBuffer(RenderType.gui());
+        consumer.vertex(matrix, x1, y1, zLevel).color(argb);
+        consumer.vertex(matrix, x2, y2, zLevel).color(argb);
+        consumer.vertex(matrix, x3, y3, zLevel).color(argb);
+        consumer.vertex(matrix, x3, y3, zLevel).color(argb);
+        gfx.flush();
     }
 
     public enum ArrowDirection {
         UP,
         RIGHT,
         DOWN,
-        LEFT;
+        LEFT
     }
 }

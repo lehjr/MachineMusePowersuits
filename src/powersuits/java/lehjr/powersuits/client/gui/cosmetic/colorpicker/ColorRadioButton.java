@@ -12,10 +12,6 @@ public class ColorRadioButton extends RadioButton {
         super(NuminaIcons.colorclicker, 8, 8, leftPos, topPos);
     }
 
-    public ColorRadioButton(MusePoint2D pos, Color color) {
-        super(NuminaIcons.colorclicker, new MusePoint2D(8,8), pos);
-    }
-
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
         super.render(gfx, mouseX, mouseY, partialTick);

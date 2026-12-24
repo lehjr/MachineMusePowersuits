@@ -1,29 +1,3 @@
-/*
- * Copyright (c) 2021. MachineMuse, Lehjr
- *  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *      Redistributions of source code must retain the above copyright notice, this
- *      list of conditions and the following disclaimer.
- *
- *     Redistributions in binary form must reproduce the above copyright notice,
- *     this list of conditions and the following disclaimer in the documentation
- *     and/or other materials provided with the distribution.
- *
- *  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- *  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- *  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- *  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- *  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- *  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- *  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- *  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- *  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- *  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package lehjr.powersuits.client.gui.cosmetic.partmanip;
 
 import lehjr.numina.client.gui.clickable.ClickableIndicatorArrow;
@@ -141,8 +115,6 @@ public class ModelManipSubframe extends AbstractGuiFrame {
                         SpecBinding binding = partSpecBase.getBinding();
                         if (binding.getTarget().handMatches(player, slot)) {
                             String tagName = NuminaModelSpecRegistry.getInstance().makeName(partSpecBase);
-//                            NuminaLogger.logDebug("PowerFist tagName: \"" + tagName +"\": ");
-
                             parts.add(createNewFrame(partSpecBase, renderTag.getCompound(tagName)));
                         }
                     });
@@ -218,48 +190,30 @@ public class ModelManipSubframe extends AbstractGuiFrame {
             if (renderTag != null) {
                 String name = NuminaModelSpecRegistry.getInstance().makeName(partSpec);
                 specTag = renderTag.contains(name) ? renderTag.getCompound(name) : new CompoundTag();
-//                NuminaLogger.logDebug("spec: " + specTag);
             }
             return specTag;
         }).orElse(new CompoundTag()); // this only returns empty
     }
 
-    /**
-     * Fixme: why are we setting render tag here
-     * @param partSpec
-     * @return
-     */
     public CompoundTag getOrMakeSpecTag(PartSpecBase partSpec) {
         String name;
         CompoundTag nbt = getSpecTagOrEmpty(partSpec);
-//        NuminaLogger.logDebug("specTag: " + nbt);
         if (nbt.isEmpty()) {
             name = NuminaModelSpecRegistry.getInstance().makeName(partSpec);
             partSpec.multiSet(nbt, null, null);
-//            NuminaLogger.logDebug("name here: " + name);
             // update the render tag client side. The server side update is called below.
             if (getRenderCapability() != null) {
                 this.getRenderCapability().ifPresent(specNBT->{
                     CompoundTag renderTag  = specNBT.getRenderTag().copy();
-//                    NuminaLogger.logDebug("render tag: " + renderTag);
                     if (renderTag != null && !renderTag.isEmpty()) {
                         renderTag.put(name, nbt);
                     }
                 });
             }
         }
-
-//        NuminaLogger.logDebug("returning tag: " + nbt);
-
         return nbt;
     }
 
-    /**
-     * Draw model display name, open/close indicator, and parts with their controls
-     * Fixme: replace with a normal render loop
-     *
-     * @param gfx
-     */
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
         if (!parts.isEmpty()) {
@@ -284,12 +238,6 @@ public class ModelManipSubframe extends AbstractGuiFrame {
         refreshPartSpecs(false);
     }
 
-    /**
-     * FIXME!!!! actual buttons????
-     * @param x
-     * @param y
-     * @return
-     */
     public boolean mouseClicked(double x, double y, int button) {
         // player clicked outside the area
         if (!this.containsPoint(x, y)) {

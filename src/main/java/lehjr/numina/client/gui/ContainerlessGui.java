@@ -261,14 +261,6 @@ public class ContainerlessGui extends Screen implements IRect {
         return absy + ypadding;
     }
 
-    /**
-     * Returns relative coordinate (float -1.0F to +1.0F) from absolute
-     * coordinates (int 0 to width)
-     */
-    public int relY(float absy) {
-        int padding = (height - getYSize()) / 2;
-        return (int) ((absy - padding) * 2 / getYSize() - 1);
-    }
     protected IRect belowMe;
     protected IRect aboveMe;
     protected IRect leftOfMe;
