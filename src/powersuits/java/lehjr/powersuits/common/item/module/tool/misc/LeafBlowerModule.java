@@ -85,11 +85,6 @@ public class LeafBlowerModule extends AbstractPowerModule {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "";
-        }
-
-        @Override
         public boolean isAllowed() {
             return ToolModuleConfig.leafBlowerModuleIsAllowed;
         }

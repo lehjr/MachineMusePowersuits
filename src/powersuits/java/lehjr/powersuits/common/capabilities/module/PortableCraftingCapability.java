@@ -23,13 +23,8 @@ public class PortableCraftingCapability {
 
         @Override
         public int getTier() {
-            return -1;
-        }
-
-        @Override
-        public String getModuleGroup() {
-            return "";
-        }
+            return 1;
+       }
 
         @Override
         public boolean isAllowed() {

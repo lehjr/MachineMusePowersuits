@@ -45,11 +45,6 @@ public class FlintAndSteelModule extends AbstractPowerModule {
         }
 
         @Override
-        public String getModuleGroup() {
-            return "";
-        }
-
-        @Override
         public boolean isAllowed() {
             return ToolModuleConfig.flintAndSteelModuleIsAllowed;
         }

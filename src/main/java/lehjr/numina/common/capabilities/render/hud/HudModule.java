@@ -12,11 +12,6 @@ public abstract class HudModule extends ToggleableModule implements IHudModule {
 
     @Override
     public int getTier() {
-        return -1;
+        return 1;
     }
-
-    @Override
-    public String getModuleGroup() {
-        return "";
-    }
-}
+ }
