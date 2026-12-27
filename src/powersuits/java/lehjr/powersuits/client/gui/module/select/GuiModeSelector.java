@@ -40,11 +40,10 @@ public class GuiModeSelector extends ContainerlessGui {
 
     public GuiModeSelector(Player player, Component titleIn) {
         super(titleIn);
-//        Minecraft.getInstance().keyboardHandler.m_90926_(true);
         this.player = player;
         Window screen = Minecraft.getInstance().getWindow();
-        this./*xSize*/imageWidth = Math.min(screen.getGuiScaledWidth() - 50, 500);
-        this./*ySize*/imageHeight = Math.min(screen.getGuiScaledHeight() - 50, 300);
+        this.imageWidth = Math.min(screen.getGuiScaledWidth() - 50, 500);
+        this.imageHeight = Math.min(screen.getGuiScaledHeight() - 50, 300);
     }
 
     /**
@@ -53,28 +52,12 @@ public class GuiModeSelector extends ContainerlessGui {
     @Override
     public void init() {
         super.init();
-//        frames.clear();
+        //        frames.clear();
         radialSelect = new RadialModeSelectionFrame(
-                new MusePoint2D(absX(-0.5), absY(-0.5)),
-                new MusePoint2D(absX(0.5), absY(0.5)),
-                player, 0);
+            new MusePoint2D(absX(-0.5), absY(-0.5)),
+            new MusePoint2D(absX(0.5), absY(0.5)),
+            player, 0);
         addFrame(radialSelect);
-    }
-
-    @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        super.render(gfx, mouseX, mouseY, partialTick);
-//        this.renderBackground(gfx, mouseX, mouseY, partialTick);
-//        this.update(mouseX, mouseY);
-//        gfx.pose().pushPose();
-//        gfx.pose().translate(0.0D, 0.0D, 10.0D);
-//
-////        this.radialSelect.render(gfx, mouseX, mouseY, partialTick);
-//        gfx.pose().translate(0.0D, 0.0D, 10.0D);
-//        gfx.pose().translate(0.0D, 0.0D, 100.0D);
-//        this.renderLabels(gfx, mouseX, mouseY);
-//        gfx.pose().popPose();
-//        renderTooltip(gfx, mouseX, mouseY);
     }
 
     @Override
@@ -91,24 +74,6 @@ public class GuiModeSelector extends ContainerlessGui {
         super.tick();
         if (!getMinecraft().isWindowActive()) {
             this.player.closeContainer();
-//            super.onClose();
-//            container.onAbstractContainerMenuClosed(player);
         }
     }
-
-
-//
-//    @Override
-//    public void update() {
-//        super.update();
-//        if (!Keyboard.isKeyDown(Minecraft.getMinecraft().gameSettings.keyBindsHotbar[player.inventory.currentItem].getKeyCode())) {
-//            //close animation
-//            //TODO
-//            //close Gui
-//            try {
-//                keyTyped('1', 1);
-//            } catch (IOException e) {
-//            }
-//        }
-//    }
 }

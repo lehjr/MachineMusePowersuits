@@ -1,8 +1,6 @@
 package lehjr.numina.common.utils;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -83,7 +81,7 @@ yocto	y	0.000 000 000 000 000 000 000 001
 
     public static List<Component> wrapComponentToLength(Component component, int length) {
         if (component == null) {
-            component = Component.empty().append(component);
+            return List.of();
         }
         return wrapStringToLength(component.getString(), length);
     }
@@ -205,18 +203,6 @@ yocto	y	0.000 000 000 000 000 000 000 001
         return true;
     }
 
-    public static String extractName(ResourceLocation resource) {
-        return extractName(resource.toString());
-    }
-
-    public static String extractName(String filename) {
-        int ix = Math.max(filename.lastIndexOf('/'), Math.max(filename.lastIndexOf('\\'), filename.lastIndexOf(':'))) + 1;
-        if (filename.contains(".")) {
-            return filename.substring(ix, filename.lastIndexOf('.')).trim();
-        }
-        return filename.substring(ix);
-    }
-
     /**
      * Takes a number and formats it as a %. e.g. 1.13%, 22.4%, 100%
      *
@@ -244,118 +230,6 @@ yocto	y	0.000 000 000 000 000 000 000 001
         } else {
             return formatNumberShort(number) + units;
         }
-    }
-
-    /**
-     * Puts the associated format tag (italic, bold, green, etc.) before a
-     * string.
-     *
-     * @param str
-     * @param format
-     * @return
-     */
-    public static String prependFormatTag(String str, char format) {
-        return "\u00a7" + format + str;
-    }
-
-    /**
-     * Puts the 'resetButton formatting' tag at the end of the string.
-     *
-     * @param str
-     * @return
-     */
-    public static String appendResetTag(String str) {
-        return str + "\u00a7r";
-    }
-
-    /**
-     * Puts the format tag on the front and the resetButton tag on the end
-     *
-     * @param str
-     * @param format
-     * @return
-     */
-    public static String wrapFormatTags(String str, char format) {
-        return appendResetTag(prependFormatTag(str, format));
-    }
-
-    /**
-     * Puts the format tag on the front and the resetButton tag on the end (enum
-     * version)
-     *
-     * @param str
-     * @param code
-     * @return
-     */
-    public static String wrapFormatTags(String str, FormatCodes code) {
-        return wrapFormatTags(str, code.character);
-    }
-
-    /**
-     * Takes multiple format tags and adds them all, then appends a resetButton tag.
-     *
-     * @param str
-     * @param tags
-     * @return
-     */
-    public static String wrapMultipleFormatTags(String str, Object... tags) {
-        for (Object tag : tags) {
-            if (tag instanceof Character) {
-                str = prependFormatTag(str, (Character) tag);
-            } else if (tag instanceof FormatCodes) {
-                str = prependFormatTag(str, ((FormatCodes) tag).character);
-            }
-        }
-        return appendResetTag(str);
-    }
-
-
-
-
-
-
-
-
-
-    /**
-     * Takes a string and wraps it to a certain length using MuseRenderer's string length
-     *
-     * @param str
-     * @param length
-     * @return a list of strings which are no longer than
-     * <p/>
-     * <pre>
-     *                         length
-     *                         </pre>
-     * <p>
-     * unless there is a sequence of non-space characters longer than
-     *
-     * <pre>
-     *                         length
-     *                         </pre>
-     */
-    public static List<String> wrapComponentToLength(String str, double length) {
-        List<String> strlist = new ArrayList<>();
-
-
-        String[] words = str.split(" ");
-        if (words.length == 0) {
-            return null;
-        }
-
-        String currLine = words[0];
-        for (int i = 1; i < words.length; i++) {
-            String approxLine = currLine + " " + words[i];
-            if (Minecraft.getInstance().font.width(approxLine) > length) {
-                strlist.add(currLine);
-                currLine = " " + words[i];
-            } else {
-                currLine = approxLine;
-            }
-        }
-        strlist.add(currLine);
-
-        return strlist;
     }
 
     public static String capitalize(String str) {
