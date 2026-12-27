@@ -578,8 +578,7 @@ if (System.getenv('MODRINTH_TOKEN') != null || project.hasProperty('modrinthToke
 
 def createSecondaryModrinthUpload(String output, String targetProjectId, TaskProvider<Jar> sourceSetJar) {
     return tasks.register("${output}Modrinth", TaskModrinthUpload) {
-        setGroup('publishing')    powersuitsCompileOnly "org.appliedenergistics:guideme:${guideme_version}"
-    powersuitsLocalRuntime "org.appliedenergistics:guideme:${guideme_version}"
+        setGroup('publishing')
         setDescription("Upload Numina ${output} to Modrinth")
         dependsOn(tasks.named('modrinth'), sourceSetJar)
         notCompatibleWithConfigurationCache('Not yet compatible')//TODO: Remove when possible
@@ -598,7 +597,7 @@ def createSecondaryModrinthUpload(String output, String targetProjectId, TaskPro
                             new ModDependency("guideme", "required")
                     ])
                 } else {
-                    dependencies.value([
+                    getDependencies().value([
                             new VersionDependency((String) tasks.modrinth.newVersion.getId(), 'required'),
                             new ModDependency("guideme", "required")
                     ])
