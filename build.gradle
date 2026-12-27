@@ -9,10 +9,20 @@ import org.gradle.buildconfiguration.tasks.UpdateDaemonJvm
 
 import java.util.function.Consumer
 
+buildscript {
+    dependencies {
+        constraints {
+            classpath('org.ow2.asm:asm:9.9') {
+                because('Java 25 (class file major version 69) support for Minotaur JarInfectionScanner')
+            }
+        }
+    }
+}
+
 plugins {
     id('org.ajoberstar.grgit.service')//Version declared in buildSrc
     id('net.darkhax.curseforgegradle').version('1.1.28')
-    id('com.modrinth.minotaur').version('2.8.10')
+    id('com.modrinth.minotaur').version('2.10.0')
     id ('groovy-gradle-plugin')
     id('java')
     id('eclipse')
@@ -22,7 +32,7 @@ plugins {
 }
 
 tasks.named('wrapper', Wrapper).configure {
-    gradleVersion = '9.9.0'
+    gradleVersion = '9.9.4'
     distributionType = Wrapper.DistributionType.ALL
 }
 
@@ -510,6 +520,8 @@ void setGenericCurseArtifactData(UploadArtifact artifact, Provider<RegularFile> 
     artifact.addModLoader('NeoForge')
     artifact.addJavaVersion("Java ${java_version}")
     artifact.addGameVersion(minecraft_version)
+    artifact.addGameVersion('Client')
+    artifact.addGameVersion('Server')
 }
 
 UploadArtifact uploadSecondaryCurseProject(TaskPublishCurseForge task, long projectId, Provider<RegularFile> changelog, TaskProvider<Jar> sourceSetJar) {

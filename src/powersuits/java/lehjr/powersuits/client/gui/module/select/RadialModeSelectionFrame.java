@@ -11,7 +11,6 @@ import lehjr.numina.common.capabilities.module.powermodule.ModuleCategory;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.serverbound.ModeChangeRequestPacketServerBound;
 import lehjr.numina.common.registration.NuminaCapabilities;
-import lehjr.numina.client.render.item.OfflineModuleRenderer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -56,7 +55,9 @@ public class RadialModeSelectionFrame extends AbstractGuiFrame<DrawableTile> {
 
         if (mcmi != null && selectedModuleNew != null) {
             selectedModule = selectedModuleNew;
-            NuminaPackets.sendToServer(new ModeChangeRequestPacketServerBound(getSelectedModule().getInventorySlot()));
+            int newSlot = getSelectedModule().getInventorySlot();
+            mcmi.setActiveMode(newSlot);
+            NuminaPackets.sendToServer(new ModeChangeRequestPacketServerBound(newSlot));
             selectedModuleNew = null;
         }
     }
@@ -70,13 +71,16 @@ public class RadialModeSelectionFrame extends AbstractGuiFrame<DrawableTile> {
     }
 
     private void loadItems() {
-        if (player != null && modeButtons.isEmpty()) {
-            if (mcmi != null && selectedModuleNew != null) {
-                selectedModule = selectedModuleNew;
-                int newSlot = getSelectedModule().getInventorySlot();
-                mcmi.setActiveMode(newSlot);
-                NuminaPackets.sendToServer(new ModeChangeRequestPacketServerBound(newSlot));
-                selectedModuleNew = null;
+        if (player != null && modeButtons.isEmpty() && mcmi != null) {
+            List<Integer> modes = mcmi.getValidModes();
+            int modeNum = 0;
+            for (int mode : modes) {
+                ClickableModule clickie = new ClickableModule(mcmi.getStackInSlot(mode), new SpiralPointToPoint2D(center(), radius, ((3D * Math.PI / 2) - ((2D * Math.PI * modeNum) / modes.size())), 250D), mode, ModuleCategory.NONE);
+                modeButtons.add(clickie);
+                if (mode == mcmi.getActiveMode()) {
+                    selectedModule = clickie;
+                }
+                modeNum++;
             }
         }
     }

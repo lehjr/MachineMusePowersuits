@@ -40,6 +40,11 @@ public class NightVisionModule extends AbstractPowerModule {
         }
 
         @Override
+        public double getEnergyUsage() {
+            return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
+        }
+
+        @Override
         public int getTier() {
             return 1;
         }
@@ -54,7 +59,7 @@ public class NightVisionModule extends AbstractPowerModule {
             if (level.isClientSide()) {
                 return false;
             }
-            double powerDrain = applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
+            double powerDrain = getEnergyUsage();
             double totalEnergy = ElectricItemUtils.getPlayerEnergy(player);
             MobEffectInstance nightVisionEffect = player.getEffect(MobEffects.NIGHT_VISION);
 

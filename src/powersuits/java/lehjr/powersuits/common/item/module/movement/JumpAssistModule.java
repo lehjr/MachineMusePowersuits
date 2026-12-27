@@ -53,13 +53,17 @@ public class JumpAssistModule extends AbstractPowerModule {
                     player.setDeltaMovement(player.getDeltaMovement().add(0, 0.15 * Math.min(multiplier, 1), 0));
                     MovementManager.INSTANCE.setPlayerJumpTicks(player, multiplier - 1);
                 }
-                PlayerUtils.resetFloatKickTicks(player);
 //                player.getAbilities().setFlyingSpeed(player.getSpeed() * .2f); // FixMe? What was this for?
             } else {
                 MovementManager.INSTANCE.setPlayerJumpTicks(player, 0);
             }
             PlayerUtils.resetFloatKickTicks(player);
             return false;
+        }
+
+        @Override
+        public double getEnergyUsage() {
+            return applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
         }
     }
 }

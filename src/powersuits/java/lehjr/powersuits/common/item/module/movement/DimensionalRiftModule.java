@@ -17,10 +17,13 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nonnull;
@@ -58,6 +61,10 @@ public class DimensionalRiftModule extends AbstractPowerModule {
 
         @Override
         public InteractionResult use(@Nonnull ItemStack itemStackIn, Level worldIn, Player playerIn, InteractionHand hand) {
+            if (!isModuleOnline()) {
+                return InteractionResult.PASS;
+            }
+
             if (!playerIn.isPassenger() && !playerIn.isVehicle() && worldIn instanceof ServerLevel serverWorld) {
                 ServerLevel targetLevel = null;
                 if (worldIn.dimension() == Level.NETHER) {
@@ -67,11 +74,18 @@ public class DimensionalRiftModule extends AbstractPowerModule {
                 }
 
                 if (targetLevel != null && playerIn.canTeleport(worldIn, targetLevel)) {
-                    BlockPos coords = playerIn.blockPosition();
-                    double energyConsumption = (int) applyPropertyModifiers(ModuleProperties.ENERGY_CONSUMPTION);
+                    double coordScale = DimensionType.getTeleportationScale(worldIn.dimensionType(), targetLevel.dimensionType());
+                    WorldBorder border = targetLevel.getWorldBorder();
+                    BlockPos scaledPos = border.clampToBounds(
+                        playerIn.getX() * coordScale,
+                        playerIn.getY(),
+                        playerIn.getZ() * coordScale
+                    );
+
+                    double energyConsumption = getEnergyUsage();
                     double playerEnergy = ElectricItemUtils.getPlayerEnergy(playerIn);
-                    if (playerEnergy >= energyConsumption) {
-                        Optional<BlockPos> targetPos = findSafeLocation(coords, targetLevel, playerIn);
+                    if (Double.compare(playerEnergy, energyConsumption) != -1) {
+                        Optional<BlockPos> targetPos = findSafeLocation(scaledPos, targetLevel, playerIn);
                         if (targetPos.isPresent()) {
                             TeleportTransition transition = new TeleportTransition(
                                 targetLevel,
@@ -83,7 +97,7 @@ public class DimensionalRiftModule extends AbstractPowerModule {
                             );
 
                             playerIn.teleport(transition);
-                            ElectricItemUtils.drainPlayerEnergy(playerIn, getEnergyUsage(), false);
+                            ElectricItemUtils.drainPlayerEnergy(playerIn, energyConsumption, false);
                             HeatUtils.heatPlayer(playerIn, applyPropertyModifiers(ModuleProperties.HEAT_GENERATION));
                             return InteractionResult.SUCCESS;
                         }
@@ -104,7 +118,7 @@ public class DimensionalRiftModule extends AbstractPowerModule {
         if (world == null || pos == null) {
             return true;
         }
-        return pos.getY() <= world.getMinY() || pos.getY() >= world.getMaxY();
+        return pos.getY() <= world.getMinY() || pos.getY() >= world.getMaxY() - 1;
     }
 
     public static Optional<BlockPos> findSafeLocation(BlockPos targetPos, ServerLevel level, Player entity) {
@@ -131,14 +145,26 @@ public class DimensionalRiftModule extends AbstractPowerModule {
             }
         }
 
+        // Safe fallback: carve a 1x2 pocket with a solid floor if no open cavern was found
         BlockPos fallback = new BlockPos(
             targetPos.getX(),
-            Mth.clamp(targetPos.getY(), Math.max(minY, 70), ceilingLimit),
+            Mth.clamp(targetPos.getY(), minY + 1, ceilingLimit - 2),
             targetPos.getZ()
         );
         if (!worldborder.isWithinBounds(fallback)) {
             return Optional.empty();
         }
+        if (level.getBlockState(fallback).is(Blocks.BEDROCK) || level.getBlockState(fallback.above()).is(Blocks.BEDROCK)) {
+            return Optional.empty();
+        }
+
+        BlockPos floorPos = fallback.below();
+        BlockState floorState = level.getBlockState(floorPos);
+        if (floorState.getCollisionShape(level, floorPos).isEmpty() && !floorState.is(Blocks.BEDROCK)) {
+            level.setBlockAndUpdate(floorPos, Blocks.NETHERRACK.defaultBlockState());
+        }
+        level.removeBlock(fallback, false);
+        level.removeBlock(fallback.above(), false);
         return Optional.of(fallback);
     }
 
@@ -146,10 +172,10 @@ public class DimensionalRiftModule extends AbstractPowerModule {
         if (!isOutsideWorldBounds(level, pos)) {
             BlockPos belowPos = pos.below();
             BlockState belowState = level.getBlockState(belowPos);
-            BlockPos offset = pos.subtract(playerEntity.blockPosition());
+            AABB targetBox = playerEntity.getDimensions(playerEntity.getPose()).makeBoundingBox(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
             return !belowState.getCollisionShape(level, belowPos).isEmpty()
                 && belowState.isSolidRender()
-                && level.noCollision(playerEntity, playerEntity.getBoundingBox().move(offset));
+                && level.noCollision(playerEntity, targetBox);
         }
         return false;
     }

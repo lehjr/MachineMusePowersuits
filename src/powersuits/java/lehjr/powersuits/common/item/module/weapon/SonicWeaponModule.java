@@ -111,6 +111,7 @@ public class SonicWeaponModule extends AbstractPowerModule {
 
         @Override
         public boolean onPlayerTickInactive(Player player, Level level, ItemStack host, int moduleIndex) {
+            if (level.isClientSide()) return false;
             int targetId = TagUtils.getModuleInt(getModule(), TAG_TARGET_ID);
             int chargeTicks = TagUtils.getModuleInt(getModule(), TAG_CHARGE_TICKS);
             if (targetId > 0 || chargeTicks > 0) {
