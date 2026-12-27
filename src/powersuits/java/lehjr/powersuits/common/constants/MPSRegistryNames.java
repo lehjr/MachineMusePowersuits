@@ -55,7 +55,7 @@ public class MPSRegistryNames {
 
     // Energy Generation ----------------------------------------------------------------------------------------------
     // Combustion
-    public static final Identifier COMBUSTION_GENERATOR_MODULE = getRegName("generator_combustion");
+    public static final Identifier COAL_GENERATOR_MODULE = getRegName("generator_combustion");
 
     // Thermal
     public static final Identifier THERMAL_GENERATOR_MODULE_1 = getRegName("generator_thermal1");

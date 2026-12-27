@@ -42,3 +42,10 @@ license="${mod_license}"
     ordering="AFTER"
     side="BOTH"
     modLoader="javafml" #mandatory#
+
+[[dependencies.powersuits]]
+    modId="guideme"
+    type="required"
+    versionRange="[26.3.0,)"
+    ordering="NONE"
+    side="CLIENT"

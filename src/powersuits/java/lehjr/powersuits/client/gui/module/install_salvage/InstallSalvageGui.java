@@ -25,6 +25,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.NonNull;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 
 public class InstallSalvageGui extends ExtendedContainerScreen<InstallSalvageMenu> {
@@ -77,26 +79,39 @@ public class InstallSalvageGui extends ExtendedContainerScreen<InstallSalvageMen
 
         itemSelectFrame.getCreativeInstallAllButton().setOnPressed(pressed -> {
             IModularItem modularItemCap = itemSelectFrame.getModularItemCapability();
-            if (modularItemCap != null) {
-                itemSelectFrame.getCreativeInstallButton().playDownSound(Minecraft.getInstance().getSoundManager());
+            if (modularItemCap != null && itemSelectFrame.selectedType().isPresent()) {
+                itemSelectFrame.getCreativeInstallAllButton().playDownSound(Minecraft.getInstance().getSoundManager());
                 NonNullList<ItemStack> compatibleModules = getCompatibleModuleList();
                 int modularItemTier = modularItemCap.getTier();
 
+                Map<String, ItemStack> bestByGroup = new LinkedHashMap<>();
                 for (ItemStack module : compatibleModules) {
                     IPowerModule powerModule = modularItemCap.getModuleCapability(module);
                     if (powerModule != null) {
                         int tier = powerModule.getTier();
-
-                        if (tier == -1 || tier == modularItemTier) {
-                            MPSPackets.sendToServer(new CreativeInstallPacketServerBound(itemSelectFrame.selectedType().get(), ItemUtils.getRegistryName(module)));
-                        } else if (tier != modularItemTier) {
-                            NonNullList<ItemStack> otherModules = NonNullList.create();
-                            ModuleCategory category = powerModule.getCategory();
-                            if (category != null) {
-                            }
+                        if (tier <= modularItemTier) {
                             String group = powerModule.getModuleGroup();
+                            String key = (group != null && !group.isEmpty())
+                                ? group
+                                : ItemUtils.getRegistryName(module).toString();
+                            ItemStack existing = bestByGroup.get(key);
+                            if (existing == null) {
+                                bestByGroup.put(key, module);
+                            } else {
+                                IPowerModule existingPm = modularItemCap.getModuleCapability(existing);
+                                if (existingPm == null || tier > existingPm.getTier()) {
+                                    bestByGroup.put(key, module);
+                                }
+                            }
                         }
                     }
+                }
+
+                for (ItemStack module : bestByGroup.values()) {
+                    MPSPackets.sendToServer(new CreativeInstallPacketServerBound(
+                        itemSelectFrame.selectedType().get(),
+                        ItemUtils.getRegistryName(module)
+                    ));
                 }
             }
         });

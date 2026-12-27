@@ -81,7 +81,6 @@ public class ClientEventBusSubscriber {
         event.registerCategory(KeymappingKeyHandler.MPS_CATEGORY);
         Arrays.stream(KeymappingKeyHandler.keybindArray).forEach(event::register);
 
-        KeymappingKeyHandler.checkCapabilitiesForMoreModules();
         KeyMappingReaderWriter.INSTANCE.readInKeybinds();
 
         KeymappingKeyHandler.keyMappings.values().forEach(event::register);

@@ -130,6 +130,7 @@ public class NuminaConstants {
     /**
      * GUI ------------------------------------------------------------------------------------------------------------
      */
+    public static final String TOOLTIP_MODULE_TIER = "tooltip.numina.module_tier";
     public static final String GUI_CREATIVE_INSTALL = getGUI("creative.install");
     public static final String GUI_CREATIVE_INSTALL_DESC = getGUI("creative.install.desc");
 

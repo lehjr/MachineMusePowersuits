@@ -1,5 +1,6 @@
 package lehjr.powersuits.common.base;
 
+import lehjr.powersuits.client.guide.MPSGuide;
 import lehjr.powersuits.client.sound.MPSSoundDictionary;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.event.MovementManager;
@@ -15,6 +16,7 @@ import lehjr.powersuits.common.registration.MPSMenuTypes;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
@@ -40,5 +42,9 @@ public class ModularPowersuits {
 
         // Register all the configuration files
         MPSConfigurations.setup(modContainer);
+
+        if (FMLEnvironment.getDist().isClient()) {
+            MPSGuide.init();
+        }
     }
 }

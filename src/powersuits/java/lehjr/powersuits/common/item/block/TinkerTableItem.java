@@ -24,6 +24,27 @@ public class TinkerTableItem extends BlockItem {
         super(blockIn, properties.stacksTo(1));
     }
 
+    @Override
+    public InteractionResult use(Level level, Player playerIn, InteractionHand hand) {
+        if (!level.isClientSide() && playerIn instanceof ServerPlayer serverPlayer) {
+            openGui(serverPlayer);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    public static void openGui(ServerPlayer serverPlayer) {
+        SimpleMenuProvider container = new SimpleMenuProvider(
+            (id, inventory, player) -> new InstallSalvageMenu(id, inventory, EquipmentSlot.MAINHAND, false, -1.0, -1.0),
+            Component.translatable(MPSConstants.GUI_INSTALL_SALVAGE)
+        );
+        serverPlayer.openMenu(container, buffer -> {
+            buffer.writeEnum(EquipmentSlot.MAINHAND);
+            buffer.writeBoolean(false);
+            buffer.writeDouble(-1.0);
+            buffer.writeDouble(-1.0);
+        });
+    }
+
     public static class RightClickie extends RightClickModule {
         public RightClickie(@NonNull ItemStack module) {
             super(module, ModuleCategory.TOOL, ModuleTarget.TOOLONLY);
@@ -37,24 +58,14 @@ public class TinkerTableItem extends BlockItem {
         @Override
         public InteractionResult use(@NonNull ItemStack itemStackIn, Level level, Player playerIn, InteractionHand hand) {
             if (!level.isClientSide() && playerIn instanceof ServerPlayer serverPlayer) {
-                SimpleMenuProvider container = new SimpleMenuProvider(
-                    (id, inventory, player) -> new InstallSalvageMenu(id, inventory, EquipmentSlot.MAINHAND, false, -1, -1),
-                    Component.translatable(MPSConstants.GUI_INSTALL_SALVAGE)
-                );
-                serverPlayer.openMenu(container, buffer -> {
-                    buffer.writeEnum(EquipmentSlot.MAINHAND);
-                    buffer.writeBoolean(false);
-                    buffer.writeInt(-1);
-                    buffer.writeInt(-1);
-                });
-                return InteractionResult.SUCCESS;
+                openGui(serverPlayer);
             }
             return InteractionResult.SUCCESS;
         }
 
         @Override
         public int getTier() {
-            return -1;
+            return 1;
         }
 
         @Override

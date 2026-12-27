@@ -1,6 +1,5 @@
 package lehjr.powersuits.common.network;
 
-import lehjr.powersuits.common.network.packets.clientbound.ToggleableModuleListClientBound;
 import lehjr.powersuits.common.network.packets.serverbound.ContainerGuiOpenPacketServerBound;
 import lehjr.powersuits.common.network.packets.serverbound.CreativeInstallPacketServerBound;
 import lehjr.powersuits.common.network.packets.serverbound.SetSprintAssistDoubleAndDrainServerBound;
@@ -28,10 +27,6 @@ public class MPSPackets {
             ContainerGuiOpenPacketServerBound.ID,
             ContainerGuiOpenPacketServerBound.STREAM_CODEC,
             ContainerGuiOpenPacketServerBound::handle);
-
-        registrar.playToClient(ToggleableModuleListClientBound.ID,
-            ToggleableModuleListClientBound.STREAM_CODEC,
-            ToggleableModuleListClientBound::handle);
 
         registrar.playToServer(SetSprintAssistDoubleAndDrainServerBound.ID,
             SetSprintAssistDoubleAndDrainServerBound.STREAM_CODEC,

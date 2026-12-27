@@ -83,7 +83,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MPSCapabilities {
-    public static List<ItemLike> toggleableModules = new ArrayList<>();
     /**
      * Note that capabilities load before common config
      * @param event
@@ -469,23 +468,5 @@ public class MPSCapabilities {
         ItemLike... items
     ) {
         event.registerItem(capability, provider, items);
-        boolean isToggleable = false;
-        if (capability == NuminaCapabilities.Module.POWER_MODULE) {
-            try {
-                isToggleable = provider.getCapability(ItemStack.EMPTY, null) instanceof IToggleableModule;
-            } catch (Exception ignored) {
-            }
-        }
-        for (ItemLike item : items) {
-            if (isToggleable) {
-                addToggleableModule(item);
-            }
-        }
-    }
-
-    public static void addToggleableModule(ItemLike item) {
-        if (item != Items.AIR && !toggleableModules.contains(item)) {
-            toggleableModules.add(item);
-        }
     }
 }

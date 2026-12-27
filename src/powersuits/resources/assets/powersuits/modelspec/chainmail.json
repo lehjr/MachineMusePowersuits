@@ -1,0 +1,12 @@
+{
+    "modelSpec": {
+        "specName": "chainmail",
+        "type": "ARMOR_SKIN",
+        "body": {
+            "texture": "minecraft:textures/entity/equipment/humanoid/chainmail.png"
+        },
+        "legs": {
+            "texture": "minecraft:textures/entity/equipment/humanoid_leggings/chainmail.png"
+        }
+    }
+}

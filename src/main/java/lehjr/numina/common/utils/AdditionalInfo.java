@@ -2,6 +2,7 @@ package lehjr.numina.common.utils;
 
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
+import lehjr.numina.common.capabilities.module.externalitems.IOtherModItemsAsModules;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.item.ComponentItem;
@@ -55,6 +56,15 @@ public class AdditionalInfo {
         }
 
         IPowerModule pm = NuminaCapabilities.getPowerModuleCapability(stack);
+        IOtherModItemsAsModules otherCap = NuminaCapabilities.getOtherModItemsAsModules(stack);
+        int tier = otherCap != null ? otherCap.getTier() : (pm != null ? pm.getTier() : -1);
+        if (tier > 0) {
+            components.add(
+                Component.translatable(NuminaConstants.TOOLTIP_MODULE_TIER, tier)
+                    .withStyle(ChatFormatting.GOLD)
+            );
+        }
+
         if (iModularItem != null) {
             for (ItemStack module : iModularItem.getInstalledModules()) {
                 installed.add(module.getDisplayName().copy().setStyle(Style.EMPTY.applyFormat(ChatFormatting.LIGHT_PURPLE)));
@@ -63,7 +73,7 @@ public class AdditionalInfo {
         }
 
         boolean hasExtraInfo = false;
-        if (pm != null || stack.getItem() instanceof ComponentItem) {
+        if (pm != null || otherCap != null || stack.getItem() instanceof ComponentItem) {
             hasExtraInfo = true;
             if (doAdditionalInfo) {
                 String descKey = BuiltInRegistries.ITEM.getKey(stack.getItem()).toLanguageKey("item", "desc");

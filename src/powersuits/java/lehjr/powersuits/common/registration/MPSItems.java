@@ -152,7 +152,7 @@ public class MPSItems {
     // Energy Generation --------------------------------------------------------------------------
 
     // Combustion
-    public static DeferredItem<CoalGeneratorModule> COMBUSTION_GENERATOR_MODULE = MPS_ITEMS.registerItem(MPSRegistryNames.COMBUSTION_GENERATOR_MODULE.getPath(), CoalGeneratorModule::new);
+    public static DeferredItem<CoalGeneratorModule> COMBUSTION_GENERATOR_MODULE = MPS_ITEMS.registerItem(MPSRegistryNames.COAL_GENERATOR_MODULE.getPath(), CoalGeneratorModule::new);
 
     public static DeferredItem<KineticGeneratorModule> KINETIC_GENERATOR_MODULE = MPS_ITEMS.registerItem(MPSRegistryNames.KINETIC_GENERATOR_MODULE.getPath(), KineticGeneratorModule::new);
 

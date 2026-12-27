@@ -330,17 +330,23 @@ static void exclusiveRepo(RepositoryHandler handler, String url, Consumer<Inclus
 }
 
 repositories {
+    mavenCentral()
     exclusiveContent {
         forRepository {
             maven {
                 name = "BlameJared"
                 url = uri("https://maven.blamejared.com/")
             }
+//            maven {
+//                name = "ModMaven"
+//                url = uri("https://modmaven.dev")
+//            }
         }
         filter {
             includeGroup("org.openzen.zencode")
             includeGroup("mezz.jei")
             includeGroup "net.mezzdev.config"
+//            includeGroup("org.appliedenergistics")
         }
     }
     gradlePluginPortal()
@@ -357,6 +363,9 @@ dependencies {
 
     compileOnly "net.mezzdev.config:mezz_config-26.3-config-api:0.7.1"
     runtimeOnly "net.mezzdev.config:mezz_config-26.3-neoforge:0.7.1"
+
+    powersuitsCompileOnly "org.appliedenergistics:guideme:${guideme_version}"
+    powersuitsLocalRuntime "org.appliedenergistics:guideme:${guideme_version}"
 
 //    // Compile against the common API (replace MC_VERSION and VERSION, e.g., 1.21.11 and 0.6.6)
 //    compileOnly "net.mezzdev.config:mezz_config-${mc_version}-config-api:${mezz_config_version}"
@@ -528,6 +537,7 @@ UploadArtifact uploadSecondaryCurseProject(TaskPublishCurseForge task, long proj
     return task.upload(projectId, sourceSetJar) { artifact ->
         setGenericCurseArtifactData(artifact, changelog)
         addRequirement('numina')
+        addRequirement('guideme')
     }
 }
 
@@ -568,7 +578,8 @@ if (System.getenv('MODRINTH_TOKEN') != null || project.hasProperty('modrinthToke
 
 def createSecondaryModrinthUpload(String output, String targetProjectId, TaskProvider<Jar> sourceSetJar) {
     return tasks.register("${output}Modrinth", TaskModrinthUpload) {
-        setGroup('publishing')
+        setGroup('publishing')    powersuitsCompileOnly "org.appliedenergistics:guideme:${guideme_version}"
+    powersuitsLocalRuntime "org.appliedenergistics:guideme:${guideme_version}"
         setDescription("Upload Numina ${output} to Modrinth")
         dependsOn(tasks.named('modrinth'), sourceSetJar)
         notCompatibleWithConfigurationCache('Not yet compatible')//TODO: Remove when possible
@@ -582,9 +593,15 @@ def createSecondaryModrinthUpload(String output, String targetProjectId, TaskPro
                 //Mark that the addon requires the build of Numina that we just uploaded (and override it to clear all optional dependencies)
                 if (tasks.modrinth.newVersion == null || tasks.modrinth.newVersion.getId() == null) {
                     //If we failed to find the upload version just set it to Numina in general
-                    getDependencies().value([new ModDependency("MRNzikxs", "required")])
+                    getDependencies().value([
+                            new ModDependency("MRNzikxs", "required"),
+                            new ModDependency("guideme", "required")
+                    ])
                 } else {
-                    dependencies.value([new VersionDependency((String) tasks.modrinth.newVersion.getId(), 'required')])
+                    dependencies.value([
+                            new VersionDependency((String) tasks.modrinth.newVersion.getId(), 'required'),
+                            new ModDependency("guideme", "required")
+                    ])
                 }
             }
             logger.lifecycle('Updated Modrinth extension')
