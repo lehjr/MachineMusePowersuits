@@ -3,10 +3,10 @@
         "specName": "gold",
         "type": "ARMOR_SKIN",
         "body": {
-            "texture": "minecraft:textures/entity/equipment/humanoid/gold.png"
+            "texture": "minecraft:textures/models/armor/gold_layer_1.png"
         },
         "legs": {
-            "texture": "minecraft:textures/entity/equipment/humanoid_leggings/gold.png"
+            "texture": "minecraft:textures/models/armor/gold_layer_2.png"
         }
     }
 }

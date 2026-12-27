@@ -3,10 +3,10 @@
         "specName": "chainmail",
         "type": "ARMOR_SKIN",
         "body": {
-            "texture": "minecraft:textures/entity/equipment/humanoid/chainmail.png"
+            "texture": "minecraft:textures/models/armor/chainmail_layer_1.png.png"
         },
         "legs": {
-            "texture": "minecraft:textures/entity/equipment/humanoid_leggings/chainmail.png"
+            "texture": "minecraft:textures/models/armor/chainmail_layer_2.png"
         }
     }
 }

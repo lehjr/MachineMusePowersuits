@@ -3,10 +3,10 @@
         "specName": "iron",
         "type": "ARMOR_SKIN",
         "body": {
-            "texture": "minecraft:textures/entity/equipment/humanoid/iron.png"
+            "texture": "minecraft:textures/models/armor/iron_layer_1.png"
         },
         "legs": {
-            "texture": "minecraft:textures/entity/equipment/humanoid_leggings/iron.png"
+            "texture": "minecraft:textures/models/armor/iron_layer_2.png"
         }
     }
 }

@@ -3,10 +3,10 @@
         "specName": "netherite",
         "type": "ARMOR_SKIN",
         "body": {
-            "texture": "minecraft:textures/entity/equipment/humanoid/netherite.png"
+            "texture": "minecraft:textures/models/armor/netherite_layer_1.png"
         },
         "legs": {
-            "texture": "minecraft:textures/entity/equipment/humanoid_leggings/netherite.png"
+            "texture": "minecraft:textures/models/armor/netherite_layer_2.png"
         }
     }
 }

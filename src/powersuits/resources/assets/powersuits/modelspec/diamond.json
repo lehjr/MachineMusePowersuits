@@ -3,10 +3,10 @@
         "specName": "diamond",
         "type": "ARMOR_SKIN",
         "body": {
-            "texture": "minecraft:textures/entity/equipment/humanoid/diamond.png"
+            "texture": "minecraft:textures/models/armor/diamond_layer_1.png"
         },
         "legs": {
-            "texture": "minecraft:textures/entity/equipment/humanoid_leggings/diamond.png"
+            "texture": "minecraft:textures/models/armor/diamond_layer_2.png"
         }
     }
 }
