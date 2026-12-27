@@ -1,0 +1,12 @@
+{
+    "modelSpec": {
+        "specName": "copper",
+        "type": "ARMOR_SKIN",
+        "body": {
+            "texture": "minecraft:textures/entity/equipment/humanoid/copper.png"
+        },
+        "legs": {
+            "texture": "minecraft:textures/entity/equipment/humanoid_leggings/copper.png"
+        }
+    }
+}

@@ -474,6 +474,16 @@ public class MPSLanguageProvider_EN_US extends AbstractLangageProviderMPS {
         // Default ArmorSkin ---------------------------------------------------------------------------
         add("javaModel.default_armorskin.specName", "Default Armor Skin");
 
+        // Minecraft armor skins
+        // Minecraft armor skins
+        add("javaModel.chainmail.specName", "Chainmail Armor");
+        add("javaModel.copper.specName", "Copper Armor");
+        add("javaModel.diamond.specName", "Diamond Armor");
+        add("javaModel.gold.specName", "Gold Armor");
+        add("javaModel.iron.specName", "Iron Armor");
+        add("javaModel.leather.specName", "Leather Armor");
+        add("javaModel.netherite.specName", "Netherite Armor");
+
         // Power Fist ==================================================================================
         add("javaModel.powerfist.specName", "Power Fist");
 

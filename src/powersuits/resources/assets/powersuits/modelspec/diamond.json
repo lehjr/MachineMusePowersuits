@@ -1,0 +1,12 @@
+{
+    "modelSpec": {
+        "specName": "diamond",
+        "type": "ARMOR_SKIN",
+        "body": {
+            "texture": "minecraft:textures/entity/equipment/humanoid/diamond.png"
+        },
+        "legs": {
+            "texture": "minecraft:textures/entity/equipment/humanoid_leggings/diamond.png"
+        }
+    }
+}
