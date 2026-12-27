@@ -29,11 +29,10 @@ public class TinkerTableItem extends BlockItem {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player playerIn, InteractionHand hand) {
-        ItemStack stack = playerIn.getItemInHand(hand);
         if (!level.isClientSide() && playerIn instanceof ServerPlayer serverPlayer) {
             openGui(serverPlayer);
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        return InteractionResultHolder.sidedSuccess(playerIn.getItemInHand(hand), level.isClientSide());
     }
 
     public static void openGui(ServerPlayer serverPlayer) {
