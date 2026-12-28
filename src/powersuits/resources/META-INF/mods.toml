@@ -38,3 +38,10 @@ A mod which adds modular power armor, power tool, and a tinker table to configur
     versionRange="[${mod_version},)"
     ordering="AFTER"
     side="BOTH"
+
+[[dependencies.powersuits]]
+    modId="guideme"
+    mandatory=true
+    versionRange="[20.1.0,)"
+    ordering="NONE"
+    side="CLIENT"

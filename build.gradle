@@ -314,6 +314,7 @@ repositories {
     })
     gradlePluginPortal()
     mavenLocal()
+    mavenCentral()
     flatDir {
         dirs("${project.rootDir}/libs")
     }
@@ -329,7 +330,8 @@ dependencies {
 // localRuntime "blank:journeymap-1.20.1-5.10.3-forge"
 // localRuntime "blank:cloth-config-11.1.136-forge"
 // localRuntime "blank:geckolib-forge-1.20.1-4.4.9"
-
+    modCompileOnly("org.appliedenergistics:guideme:${guideme_version}:api")
+    modRuntimeOnly("org.appliedenergistics:guideme:${guideme_version}")
 
     modCompileOnly("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
     modCompileOnly("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
@@ -381,7 +383,8 @@ def secondaryJar(SourceSet sourceSet, String title) {
 def powersuitsJar = secondaryJar(sourceSets.powersuits, 'ModularPowersuits')
 // Backport: Reobfuscate both jars from Mojang mappings to 1.20.1 Forge SRG mappings
 obfuscation {
-//    reobfuscate(tasks.named('jar'), sourceSets.main)
+    createRemappingConfiguration(configurations.powersuitsCompileOnly)
+    createRemappingConfiguration(configurations.powersuitsLocalRuntime)
     reobfuscate(powersuitsJar, sourceSets.powersuits)
 }
 
@@ -476,6 +479,7 @@ UploadArtifact uploadSecondaryCurseProject(TaskPublishCurseForge task, long proj
     return task.upload(projectId, sourceSetJar) { artifact ->
         setGenericCurseArtifactData(artifact, changelog)
         addRequirement('numina')
+        addRequirement('guideme')
     }
 }
 
@@ -506,21 +510,31 @@ if (System.getenv('MODRINTH_TOKEN') != null || project.hasProperty('modrinthToke
     }
 }
 
-def createSecondaryModrinthUpload(String output, String targetProjectId, def sourceSetJar) {
+def createSecondaryModrinthUpload(String output, String targetProjectId, TaskProvider<Jar> sourceSetJar) {
     return tasks.register("${output}Modrinth", TaskModrinthUpload) {
         setGroup('publishing')
         setDescription("Upload Numina ${output} to Modrinth")
         dependsOn(tasks.named('modrinth'), sourceSetJar)
-        notCompatibleWithConfigurationCache('Not yet compatible')
+        notCompatibleWithConfigurationCache('Not yet compatible')//TODO: Remove when possible
         doFirst {
+            //Run in do first to change the configured extension values before it starts applying
             modrinth {
                 projectId = targetProjectId
                 uploadFile = sourceSetJar.get()
+                //Clear additional upload files as this is a modification of what things are set to from before
                 additionalFiles.empty()
+                //Mark that the addon requires the build of Numina that we just uploaded (and override it to clear all optional dependencies)
                 if (tasks.modrinth.newVersion == null || tasks.modrinth.newVersion.getId() == null) {
-                    getDependencies().value([new ModDependency("MRNzikxs", "required")])
+                    //If we failed to find the upload version just set it to Numina in general
+                    getDependencies().value([
+                            new ModDependency("MRNzikxs", "required"),
+                            new ModDependency("guideme", "required")
+                    ])
                 } else {
-                    dependencies.value([new VersionDependency((String) tasks.modrinth.newVersion.getId(), 'required')])
+                    getDependencies().value([
+                            new VersionDependency((String) tasks.modrinth.newVersion.getId(), 'required'),
+                            new ModDependency("guideme", "required")
+                    ])
                 }
             }
             logger.lifecycle('Updated Modrinth extension')

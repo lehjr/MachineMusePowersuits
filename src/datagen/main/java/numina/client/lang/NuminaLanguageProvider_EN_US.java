@@ -35,6 +35,8 @@ public class NuminaLanguageProvider_EN_US extends AbstractLanguageProviderNumina
 
     @Override
     public void addGui() {
+        add(NuminaConstants.TOOLTIP_MODULE_TIER, "Module Tier: %s");
+
         add("gui.numina.chargingbase", "Charging Base");
         add(NuminaConstants.TOOLTIP_CHARGING_BASE, "Charges an entity's equipped items");
 

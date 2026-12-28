@@ -2,6 +2,7 @@ package lehjr.numina.common.utils;
 
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.inventory.modularitem.IModularItem;
+import lehjr.numina.common.capabilities.module.externalitems.IOtherModItemsAsModules;
 import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
 import lehjr.numina.common.constants.NuminaConstants;
 import lehjr.numina.common.item.ComponentItem;
@@ -31,10 +32,10 @@ public class AdditionalInfo {
 
         // is this a Modular Item
         IModularItem iModularItem = NuminaCapabilities.getModularItemOrModeChangingCapability(stack);
-        if(iModularItem != null) {
+        if (iModularItem != null) {
             // Mode changing item such as power fist
-            if (iModularItem instanceof IModeChangingItem) {
-                ItemStack activeModule = ((IModeChangingItem) iModularItem).getActiveModule();
+            if (iModularItem instanceof IModeChangingItem mci) {
+                ItemStack activeModule = mci.getActiveModule();
                 if (!activeModule.isEmpty()) {
                     MutableComponent localizedName = activeModule.getDisplayName().copy();
                     components.add(
@@ -49,15 +50,24 @@ public class AdditionalInfo {
 
         // is it a power module, or is it both (special case)?
         IPowerModule pm = stack.getCapability(NuminaCapabilities.Module.POWER_MODULE).resolve().orElse(null);
-        if(iModularItem != null) {
+        IOtherModItemsAsModules otherCap = stack.getCapability(NuminaCapabilities.Module.EXTERNAL_MOD_ITEMS_AS_MODULES).resolve().orElse(null);
+        int tier = otherCap != null ? otherCap.getTier() : (pm != null ? pm.getTier() : -1);
+        if (tier > 0) {
+            components.add(
+                    Component.translatable(NuminaConstants.TOOLTIP_MODULE_TIER, tier)
+                            .withStyle(ChatFormatting.GOLD)
+            );
+        }
+
+        if (iModularItem != null) {
             for (ItemStack module : iModularItem.getInstalledModules()) {
-                installed.add(module.getDisplayName().copy().setStyle(Style.EMPTY.applyFormat((ChatFormatting.LIGHT_PURPLE))));
+                installed.add(module.getDisplayName().copy().setStyle(Style.EMPTY.applyFormat(ChatFormatting.LIGHT_PURPLE)));
                 powerModuleFluidInfo(module, fluids);
             }
         }
 
         boolean hasExtraInfo = false;
-        if (pm != null || stack.getItem() instanceof ComponentItem) {
+        if (pm != null || otherCap != null || stack.getItem() instanceof ComponentItem) {
             hasExtraInfo = true;
             if (doAdditionalInfo) {
                 Component description = Component.translatable(stack.getItem().getDescriptionId() + ".desc");
@@ -86,13 +96,13 @@ public class AdditionalInfo {
         }
 
         if (!fluids.isEmpty()) {
-            for(FluidInfo info : fluids.values()) {
+            for (FluidInfo info : fluids.values()) {
                 components.add(info.getOutput());
             }
         }
 
         IEnergyStorage energyStorage = stack.getCapability(ForgeCapabilities.ENERGY).resolve().orElse(null);
-        if(energyStorage != null) {
+        if (energyStorage != null) {
             components.add(Component.translatable(NuminaConstants.TOOLTIP_BATTERY_ENERGY,
                             StringUtils.formatNumberShort(energyStorage.getEnergyStored()),
                             StringUtils.formatNumberShort(energyStorage.getMaxEnergyStored()))
@@ -100,33 +110,29 @@ public class AdditionalInfo {
         }
     }
 
-    static void powerModuleFluidInfo(ItemStack module,
-                                     Map<Component, FluidInfo> fluids)  {
-
-        // check module for fluid
+    static void powerModuleFluidInfo(ItemStack module, Map<Component, FluidInfo> fluids) {
         IFluidHandlerItem iFluidHandlerItem = module.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve().orElse(null);
-        if(iFluidHandlerItem != null) {
+        if (iFluidHandlerItem != null) {
             int numTanks = iFluidHandlerItem.getTanks();
-            for(int i=0; i < numTanks; i++) {
+            for (int i = 0; i < numTanks; i++) {
                 FluidStack fluidStack = iFluidHandlerItem.getFluidInTank(i);
                 if (fluidStack.isEmpty()) {
                     continue;
                 }
                 int capacity = iFluidHandlerItem.getTankCapacity(i);
 
-                Component fluidName = iFluidHandlerItem.getFluidInTank(i).getDisplayName().copy();
+                Component fluidName = fluidStack.getDisplayName().copy();
                 FluidInfo fluidInfo = fluids.getOrDefault(fluidName, new FluidInfo(fluidName)).addAmmount(fluidStack.getAmount()).addMax(capacity);
                 fluids.put(fluidName, fluidInfo);
             }
         }
     }
 
-
     public static void addDesc(ItemStack stack, List<Component> components) {
         boolean doAdditionalInfo = Screen.hasShiftDown();
 
         if (doAdditionalInfo) {
-            Component description = Component.translatable( stack.getItem().getDescriptionId() + ".desc");
+            Component description = Component.translatable(stack.getItem().getDescriptionId() + ".desc");
             components.addAll(StringUtils.wrapComponentToLength(description, 30));
         } else {
             components.add(additionalInfoInstructions());
@@ -135,8 +141,8 @@ public class AdditionalInfo {
 
     static class FluidInfo {
         Component displayName;
-        int currentAmount=0;
-        int maxAmount=0;
+        int currentAmount = 0;
+        int maxAmount = 0;
 
         FluidInfo(Component displayName) {
             this.displayName = displayName;
@@ -165,7 +171,7 @@ public class AdditionalInfo {
         }
 
         public Component getOutput() {
-            return displayName.copy().append(Component.literal(": ")).append("" +currentAmount).append(Component.literal("/" + maxAmount))
+            return displayName.copy().append(Component.literal(": ")).append("" + currentAmount).append(Component.literal("/" + maxAmount))
                     .setStyle(Style.EMPTY.applyFormat(ChatFormatting.DARK_AQUA).withItalic(true));
         }
     }
