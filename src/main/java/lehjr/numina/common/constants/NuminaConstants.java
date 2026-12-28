@@ -145,6 +145,7 @@ public class NuminaConstants {
   /**
    *  Tooltips -----------------------------------------------------------------------------------------
    */
+  public static final String TOOLTIP_MODULE_TIER = "tooltip.numina.module_tier";
   public static final String TOOLTIP_MODE = getTooltip("mode");
   public static final String TOOLTIP_CHANGE_MODES = getTooltip(  "changeModes");
   public static final String TOOLTIP_INSTALLED_MODULES = getTooltip("installedModules");

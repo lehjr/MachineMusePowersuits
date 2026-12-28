@@ -3,38 +3,32 @@ package lehjr.powersuits.client.control;
 import com.mojang.blaze3d.platform.InputConstants;
 import lehjr.numina.common.capabilities.inventory.modechanging.IModeChangingItem;
 import lehjr.numina.common.capabilities.module.externalitems.IOtherModItemsAsModules;
-import lehjr.numina.common.capabilities.module.powermodule.IPowerModule;
-import lehjr.numina.common.capabilities.module.toggleable.IToggleableModule;
 import lehjr.numina.common.capabilities.player.keystates.IPlayerKeyStates;
 import lehjr.numina.common.network.NuminaPackets;
 import lehjr.numina.common.network.serverbound.PlayerUpdatePacketServerBound;
 import lehjr.numina.common.registration.NuminaCapabilities;
-import lehjr.numina.common.utils.ItemUtils;
 import lehjr.numina.common.utils.MathUtils;
 import lehjr.powersuits.client.gui.module.select.GuiModeSelector;
 import lehjr.powersuits.common.constants.MPSConstants;
+import lehjr.powersuits.common.constants.MPSRegistryNames;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ItemLike;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.settings.KeyModifier;
 import org.lwjgl.glfw.GLFW;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -60,7 +54,84 @@ public class KeymappingKeyHandler {
         openInstallSalvageGUI
     };
 
-    public static final Map<String, MPSKeyMapping> keyMappings = new HashMap<>();
+    public static final Map<String, MPSKeyMapping> keyMappings = new LinkedHashMap<>();
+
+    static {
+        // Armor / Energy Shield
+        registerStatic(MPSRegistryNames.ENERGY_SHIELD_MODULE, MPSConstants.MOD_ID + ":armor", false);
+
+        // Environmental & Special
+        registerStatic(MPSRegistryNames.AUTO_FEEDER_MODULE, MPSRegistryNames.AUTO_FEEDER_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.COOLANT_TANK_MODULE_1, MPSConstants.MOD_ID + ":coolant_tank", false);
+        registerStatic(MPSRegistryNames.ACTIVE_CAMOUFLAGE_MODULE, MPSRegistryNames.ACTIVE_CAMOUFLAGE_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.MAGNET_MODULE, MPSRegistryNames.MAGNET_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.MOB_REPULSOR_MODULE, MPSRegistryNames.MOB_REPULSOR_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.PIGLIN_PACIFICATION_MODULE, MPSRegistryNames.PIGLIN_PACIFICATION_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.WATER_ELECTROLYZER_MODULE, MPSRegistryNames.WATER_ELECTROLYZER_MODULE.toString(), false);
+
+        // Energy Generation
+        registerStatic(MPSRegistryNames.COMBUSTION_GENERATOR_MODULE, MPSRegistryNames.COMBUSTION_GENERATOR_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.KINETIC_GENERATOR_MODULE_1, MPSRegistryNames.KINETIC_GENERATOR_MODULE_1.toString(), false);
+        registerStatic(MPSRegistryNames.SOLAR_GENERATOR_MODULE_1, MPSConstants.MOD_ID + ":solar_generator", false);
+        registerStatic(MPSRegistryNames.THERMAL_GENERATOR_MODULE_1, MPSConstants.MOD_ID + ":thermal_generator", false);
+
+        // Movement
+        registerStatic(MPSRegistryNames.CLIMB_ASSIST_MODULE, MPSRegistryNames.CLIMB_ASSIST_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.FLIGHT_CONTROL_MODULE, MPSRegistryNames.FLIGHT_CONTROL_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.GLIDER_MODULE, MPSRegistryNames.GLIDER_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.JETBOOTS_MODULE, MPSRegistryNames.JETBOOTS_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.JETPACK_MODULE, MPSRegistryNames.JETPACK_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.JUMP_ASSIST_MODULE, MPSRegistryNames.JUMP_ASSIST_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.PARACHUTE_MODULE, MPSRegistryNames.PARACHUTE_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.SHOCK_ABSORBER_MODULE, MPSRegistryNames.SHOCK_ABSORBER_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.SPRINT_ASSIST_MODULE, MPSRegistryNames.SPRINT_ASSIST_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.SWIM_BOOST_MODULE, MPSRegistryNames.SWIM_BOOST_MODULE.toString(), false);
+
+        // Vision & Cosmetic
+        registerStatic(MPSRegistryNames.BINOCULARS_MODULE, MPSRegistryNames.BINOCULARS_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.NIGHT_VISION_MODULE, MPSRegistryNames.NIGHT_VISION_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.TRANSPARENT_ARMOR_MODULE, MPSRegistryNames.TRANSPARENT_ARMOR_MODULE.toString(), false);
+
+        // Tools (grouped by tier)
+        registerStatic(MPSRegistryNames.STONE_AXE_MODULE, MPSConstants.MOD_ID + ":axe", false);
+        registerStatic(MPSRegistryNames.STONE_PICKAXE_MODULE, MPSConstants.MOD_ID + ":pickaxe", false);
+        registerStatic(MPSRegistryNames.STONE_SHOVEL_MODULE, MPSConstants.MOD_ID + ":shovel", false);
+        registerStatic(MPSRegistryNames.ROTOTILLER_MODULE_1, MPSConstants.MOD_ID + ":rototiller", false);
+        registerStatic(MPSRegistryNames.SHEARS_MODULE, MPSRegistryNames.SHEARS_MODULE.toString(), false);
+
+        // Mining Enhancements
+        registerStatic(MPSRegistryNames.AQUA_AFFINITY_MODULE, MPSRegistryNames.AQUA_AFFINITY_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.FORTUNE_MODULE, MPSRegistryNames.FORTUNE_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.SELECTIVE_MINER_MODULE, MPSRegistryNames.SELECTIVE_MINER_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.SILK_TOUCH_MODULE, MPSRegistryNames.SILK_TOUCH_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.TUNNEL_BORE_MODULE, MPSRegistryNames.TUNNEL_BORE_MODULE.toString(), false);
+        registerStatic(MPSRegistryNames.VEIN_MINER_MODULE, MPSRegistryNames.VEIN_MINER_MODULE.toString(), false);
+
+        // External Clock / Compass Items
+        registerStatic(ResourceLocation.withDefaultNamespace("clock"), "minecraft:clock", false);
+        registerStatic(ResourceLocation.withDefaultNamespace("compass"), "minecraft:compass", false);
+        registerStatic(ResourceLocation.withDefaultNamespace("recovery_compass"), "minecraft:recovery_compass", false);
+        if (ModList.get().isLoaded("ae2")) {
+            registerStatic(MPSRegistryNames.AE2_METEOR_COMPASS, "ae2:meteorite_compass", false);
+        }
+    }
+
+    private static void registerStatic(ResourceLocation registryName, String moduleGroup, boolean defaultShowOnHud) {
+        String keybindingName = "keybinding." + moduleGroup.replace(':', '.');
+        MPSKeyMapping mapping = new MPSKeyMapping(
+            registryName,
+            moduleGroup,
+            keybindingName,
+            InputConstants.UNKNOWN.getValue(),
+            MPS_CATEGORY,
+            defaultShowOnHud
+        );
+        keyMappings.put(keybindingName, mapping);
+    }
+
+    public static List<MPSKeyMapping> getMPSKeyMappings() {
+        return new ArrayList<>(keyMappings.values());
+    }
 
     public static boolean isKeyPressed(int key) {
         return GLFW.glfwGetKey(Minecraft.getInstance().getWindow().getWindow(), key) == GLFW.GLFW_PRESS;
@@ -91,7 +162,6 @@ public class KeymappingKeyHandler {
                 playerCap.setRightStrafeKeyState(strafeRightKeyState);
                 playerCap.setDownKeyState(downKeyState);
                 playerCap.setJumpKeyState(jumpKeyState);
-
                 byte byteOut = MathUtils.boolArrayToByte(new boolean[]{
                     forwardKeyState,
                     reverseKeyState,
@@ -106,7 +176,6 @@ public class KeymappingKeyHandler {
             }
         }
     }
-
     @SubscribeEvent
     public void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
@@ -114,97 +183,27 @@ public class KeymappingKeyHandler {
         if (player == null || !mc.isWindowActive() || mc.screen != null) {
             return;
         }
-
         updatePlayerValues(player, mc);
-
         for (MPSKeyMapping keyMapping : getMPSKeyMappings()) {
             while (keyMapping.consumeClick()) {
                 keyMapping.toggleModules();
             }
         }
-
         IModeChangingItem mci = getModeChangingItem(player);
         if (mci != null) {
             Inventory inventory = player.getInventory();
             KeyMapping[] hotbarKeys = mc.options.keyHotbarSlots;
-
             if (hotbarKeys[inventory.selected].isDown() && !(mc.screen instanceof GuiModeSelector)) {
                 mc.setScreen(new GuiModeSelector(player, Component.literal("modeChanging")));
             }
-
             while (cycleToolBackward.consumeClick()) {
                 mci.cycleMode(player, 1);
             }
-
             while (cycleToolForward.consumeClick()) {
                 mci.cycleMode(player, -1);
             }
         }
     }
-
-    public static void loadKeyBindings() {
-        for (Item item : BuiltInRegistries.ITEM) {
-            ItemStack module = new ItemStack(item);
-            if (module.isEmpty()) {
-                continue;
-            }
-            IPowerModule pm = module.getCapability(NuminaCapabilities.Module.POWER_MODULE);
-            if (pm instanceof IToggleableModule) {
-                registerKeybinding(item);
-            } else if (item == Items.CLOCK || item == Items.COMPASS || item == Items.RECOVERY_COMPASS
-                || ItemUtils.getRegistryName(item).equals(ResourceLocation.fromNamespaceAndPath("ae2", "meteorite_compass"))) {
-                registerKeybinding(item);
-            }
-        }
-    }
-
-    public static List<MPSKeyMapping> getMPSKeyMappings() {
-        return new ArrayList<>(keyMappings.values());
-    }
-
-    public static void registerKeybinding(ItemLike itemLike) {
-        if (itemLike instanceof Item item && item != Items.AIR) {
-            ResourceLocation regName = ItemUtils.getRegistryName(item);
-            IPowerModule pm = new ItemStack(item).getCapability(NuminaCapabilities.Module.POWER_MODULE);
-            String group = (pm != null && !pm.getModuleGroup().isEmpty()) ? pm.getModuleGroup() : regName.toString();
-            registerKeybinding(regName, group, false);
-        }
-    }
-
-    public static void registerKeybinding(ResourceLocation registryName, String moduleGroup, boolean showOnHud) {
-        if (registryName == null || registryName.equals(ItemUtils.getRegistryName(Items.AIR))) {
-            return;
-        }
-        String cleanGroup = (moduleGroup == null || moduleGroup.isEmpty()) ? registryName.toString() : moduleGroup;
-        String keybindingName = "keybinding." + cleanGroup.replace(':', '.');
-        registerKeyBinding(registryName, cleanGroup, keybindingName, InputConstants.UNKNOWN, KeyModifier.NONE, MPS_CATEGORY, showOnHud, false);
-    }
-
-    public static void registerKeyBinding(
-        ResourceLocation registryName,
-        String moduleGroup,
-        String keybindingName,
-        InputConstants.Key key,
-        KeyModifier modifier,
-        String category,
-        boolean showOnHud,
-        boolean overwrite
-    ) {
-        if (registryName == null || registryName.equals(ItemUtils.getRegistryName(Items.AIR))) {
-            return;
-        }
-        String cleanGroup = (moduleGroup == null || moduleGroup.isEmpty()) ? registryName.toString() : moduleGroup;
-        MPSKeyMapping existing = keyMappings.get(keybindingName);
-        if (existing == null) {
-            MPSKeyMapping newMapping = new MPSKeyMapping(registryName, cleanGroup, keybindingName, key.getValue(), category, showOnHud);
-            newMapping.setKeyModifierAndCodeInternal(modifier, key);
-            keyMappings.put(keybindingName, newMapping);
-        } else if (overwrite) {
-            existing.showOnHud = showOnHud;
-            existing.setKeyModifierAndCodeInternal(modifier, key);
-        }
-    }
-
     @Nullable
     static IModeChangingItem getModeChangingItem(Player player) {
         ItemStack stack = player.getMainHandItem();

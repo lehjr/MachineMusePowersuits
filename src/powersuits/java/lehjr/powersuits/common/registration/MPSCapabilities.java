@@ -84,7 +84,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MPSCapabilities {
-    public static List<ItemLike> toggleableModules = new ArrayList<>();
     /**
      * Note that capabilities load before common config
      * @param event
@@ -456,7 +455,7 @@ public class MPSCapabilities {
             }
         }
 
-//        NuminaLogger.logDebug("finished with " + toggleableModules.size() + " modules");
+        //        NuminaLogger.logDebug("finished with " + toggleableModules.size() + " modules");
     }
 
     static <T, C extends @Nullable Object> void registerItem(RegisterCapabilitiesEvent event, ItemCapability<T, C> capability, ICapabilityProvider<ItemStack, C, T> provider, ItemLike... items){
@@ -465,16 +464,6 @@ public class MPSCapabilities {
         for (ItemLike item : items){
             ItemStack stack = new ItemStack(item);
             IPowerModule cap = stack.getCapability(NuminaCapabilities.Module.POWER_MODULE);
-            if(cap instanceof IToggleableModule) {
-                addToggleableModule(item);
-            }
-        }
-    }
-
-    public static void addToggleableModule(ItemLike item){
-        if(item != Items.AIR && !toggleableModules.contains(item)) {
-//            NuminaLogger.logDebug("adding toggleable module: " + item);
-            toggleableModules.add(item);
         }
     }
 }

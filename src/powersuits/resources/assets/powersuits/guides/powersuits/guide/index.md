@@ -2,6 +2,7 @@
 navigation:
   title: Modular Powersuits Manual
   icon: powersuits:tinkertable
+  position: 0
 item_ids:
   - powersuits:tinkertable
   - powersuits:powerarmor_head1
@@ -30,3 +31,4 @@ Welcome to **Modular Powersuits**! Unlike traditional armor and tools, Power Arm
 - [Heat & Cooling](heat-and-cooling.md)
 - [Power Fist Modes, Tweaks & Keybinds](modes-and-keybinds.md)
 - [Weapons & Combat](weapons-and-combat.md)
+- [Cosmetics & Visuals](cosmetics-and-visuals.md)

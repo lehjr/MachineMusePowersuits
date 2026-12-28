@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import lehjr.numina.client.gui.ContainerlessGui;
 import lehjr.numina.client.gui.geometry.MusePoint2D;
 import lehjr.powersuits.client.control.KeyMappingReaderWriter;
-import lehjr.powersuits.client.control.KeymappingKeyHandler;
 import lehjr.powersuits.client.gui.common.TabSelectFrame;
 import lehjr.powersuits.common.constants.MPSConstants;
 import net.minecraft.client.KeyMapping;
@@ -28,7 +27,6 @@ public class TinkerKeymapGui extends ContainerlessGui {
         this.player = player;
         this.imageWidth = 352;
         this.imageHeight = 217;
-        KeymappingKeyHandler.loadKeyBindings();
     }
 
     @Override

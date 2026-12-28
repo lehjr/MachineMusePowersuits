@@ -316,7 +316,7 @@ repositories {
 //        exclusiveRepo(handler, 'https://maven.blamejared.com', filter -> {
 //            filter.includeGroup('org.openzen.zencode')
 //        })
-
+        mavenCentral()
         exclusiveContent {
             forRepository {
                 maven {
@@ -340,6 +340,9 @@ dependencies {
     localRuntime "curse.maven:applied-energistics-2-223794:7027323" // appliedenergistics2-19.2.17.jar
     localRuntime "curse.maven:guideme-1173950:7127444"             // guideme-21.1.15.jar
     localRuntime "curse.maven:ae2-jei-integration-1074338:7727898" // ae2jeiintegration-1.2.0.jar
+
+    powersuitsCompileOnly "org.appliedenergistics:guideme:${guideme_version}"
+    powersuitsLocalRuntime "org.appliedenergistics:guideme:${guideme_version}"
 
     // FallingTree
     localRuntime "curse.maven:falling-tree-349559:6835168"         // FallingTree-1.21.1-1.21.1.11.jar

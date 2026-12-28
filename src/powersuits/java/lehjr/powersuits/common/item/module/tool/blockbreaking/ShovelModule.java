@@ -9,6 +9,7 @@ import lehjr.numina.common.capabilities.module.toggleable.IToggleableModule;
 import lehjr.numina.common.constants.ModuleProperties;
 import lehjr.numina.common.utils.ElectricItemUtils;
 import lehjr.powersuits.common.config.module.ShovelModuleConfig;
+import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.item.module.AbstractPowerModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -78,7 +79,7 @@ public class ShovelModule extends AbstractPowerModule {
 
         @Override
         public String getModuleGroup() {
-            return "Shovel";
+            return MPSConstants.MOD_ID + ":shovel";
         }
 
         @Override

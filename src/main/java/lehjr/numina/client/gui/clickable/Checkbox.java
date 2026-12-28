@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 
 public class Checkbox extends Clickable {
@@ -117,20 +118,20 @@ public class Checkbox extends Clickable {
 
         @Override
         public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-            int uOffset = Checkbox.this.containsPoint(mouseX, mouseY) ? 20 : 0;
-            int vOffset = isChecked() ? 20 : 0;
-            gfx.blit(
-                NuminaIcons.checkbox,
+            boolean isHovered = containsPoint(mouseX, mouseY);
+
+            ResourceLocation sprite = isChecked
+                ? (isHovered ? ResourceLocation.withDefaultNamespace("widget/checkbox_selected_highlighted")
+                : ResourceLocation.withDefaultNamespace("widget/checkbox_selected"))
+                : (isHovered ? ResourceLocation.withDefaultNamespace("widget/checkbox_highlighted")
+                : ResourceLocation.withDefaultNamespace("widget/checkbox"));
+
+            gfx.blitSprite(
+                sprite,
                 (int) left(),
                 (int) top(),
                 (int) width(),
-                (int) height(),
-                uOffset,
-                vOffset,
-                20,
-                20,
-                64,
-                64
+                (int) height()
             );
         }
 
