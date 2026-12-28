@@ -15,14 +15,6 @@ item_ids:
   - powersuits:dim_rift_gen
   - powersuits:night_vision
   - powersuits:magnet
-  - powersuits:tunnel_bore
-  - powersuits:selective_miner
-  - powersuits:jetpack
-  - powersuits:jet_boots
-  - powersuits:flight_control
-  - powersuits:glider
-  - powersuits:blink_drive
-  - powersuits:dim_rift_gen
 ---
 
 # Power Fist Modes, Tweaks & Keybinds

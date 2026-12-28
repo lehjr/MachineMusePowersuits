@@ -10,7 +10,7 @@ item_ids:
   - numina:battery_3
   - numina:battery_4
   - powersuits:generator_combustion
-  - powersuits:generator_kinetic
+  - powersuits:generator_kinetic1
   - powersuits:generator_solar1
   - powersuits:generator_solar2
   - powersuits:generator_solar3
@@ -40,5 +40,5 @@ Installed batteries share their energy pool across your equipped suit and held P
 - **Portable Generators** (installed directly into armor):
   - **Solar Generator** (<ItemLink id="powersuits:generator_solar1" /> – Tier 1–4, Helmet): Generates FE from sunlight (and reduced power from moonlight).
   - **Thermal Generator** (<ItemLink id="powersuits:generator_thermal1" /> – Tier 1–4, Torso): Generates FE from ambient heat, lava, fire, or suit heat.
-  - **Kinetic Generator** (<ItemLink id="powersuits:generator_kinetic" /> – Legs): Generates FE as you walk and sprint on the ground.
+  - **Kinetic Generator** (<ItemLink id="powersuits:generator_kinetic1" /> – Legs): Generates FE as you walk and sprint on the ground.
   - **Combustion Generator** (<ItemLink id="powersuits:generator_combustion" /> – Torso): Burns furnace fuels stored in its internal slot to generate FE (produces heat).
