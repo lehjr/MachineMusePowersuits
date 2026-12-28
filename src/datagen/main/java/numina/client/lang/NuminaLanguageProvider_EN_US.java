@@ -14,12 +14,29 @@ public class NuminaLanguageProvider_EN_US extends AbstractLanguageProviderNumina
     }
 
     @Override
+    protected void addTranslations() {
+        addItemGroup();
+        addGui();
+        addArmorStand();
+        addModuleTradeoffs();
+        addBlocks();
+        addToolTips();
+        addModules();
+        addComponents();
+        addItemUpgrades();
+        addModuleCategories();
+        addConfig();
+    }
+
+    @Override
     public void addItemGroup() {
         add(NuminaConstants.CREATIVE_TAB_TRANSLATION_KEY, "Numina");
     }
 
     @Override
     public void addGui() {
+        add(NuminaConstants.TOOLTIP_MODULE_TIER, "Module Tier: %s");
+
         add("gui.numina.chargingbase", "Charging Base");
         add(NuminaConstants.TOOLTIP_CHARGING_BASE, "Charges an entity's equipped items");
 
