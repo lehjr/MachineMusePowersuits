@@ -29,7 +29,6 @@ package lehjr.powersuits.common.network;
 import lehjr.powersuits.common.constants.MPSConstants;
 import lehjr.powersuits.common.network.packets.clientbound.CreativeInstallPacketClientBound;
 import lehjr.powersuits.common.network.packets.clientbound.SetSprintAssistDoubleClientBound;
-import lehjr.powersuits.common.network.packets.clientbound.ToggleableModuleListClientBound;
 import lehjr.powersuits.common.network.packets.serverbound.ContainerGuiOpenPacketServerBound;
 import lehjr.powersuits.common.network.packets.serverbound.CreativeInstallPacketServerBound;
 import lehjr.powersuits.common.network.packets.serverbound.SetSprintAssistDoubleAndDrainServerBound;
@@ -78,14 +77,6 @@ public class MPSPackets {
                 ContainerGuiOpenPacketServerBound::read,
                 ContainerGuiOpenPacketServerBound::handle,
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));
-
-        CHANNEL_INSTANCE.registerMessage(
-                i++,
-                ToggleableModuleListClientBound.class,
-                ToggleableModuleListClientBound::write,
-                ToggleableModuleListClientBound::read,
-                ToggleableModuleListClientBound::handle,
-                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
         CHANNEL_INSTANCE.registerMessage(
                 i++,

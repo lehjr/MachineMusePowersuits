@@ -100,7 +100,15 @@ public class ModelManipSubframe extends AbstractGuiFrame {
         this.parts = new ArrayList<>();
         LocalPlayer player = minecraft.player;
         getRenderCapability().ifPresent(iModelSpecNBT -> {
-            CompoundTag renderTag = iModelSpecNBT.getRenderTag();
+            CompoundTag rawTag = iModelSpecNBT.getRenderTag();
+            if (rawTag == null || rawTag.isEmpty()) {
+                rawTag = iModelSpecNBT.getDefaultRenderTag();
+                if (rawTag == null) {
+                    rawTag = new CompoundTag();
+                }
+            }
+            final CompoundTag renderTag = rawTag;
+
             if (startClean || parts.isEmpty()) {
                 EquipmentSlot slot = Mob.getEquipmentSlotForItem(iModelSpecNBT.getItemStack());
                 if (slot.getType() == EquipmentSlot.Type.ARMOR) {

@@ -28,7 +28,6 @@ public class TinkerKeymapGui extends ContainerlessGui {
         this.player = player;
         this.imageWidth = 352;
         this.imageHeight = 217;
-        KeymappingKeyHandler.loadKeyBindings();
     }
 
     @Override

@@ -209,30 +209,4 @@ public class AttachCapabilityEventHandler {
             });
         }
     }
-
-//    static void addCapabilityToItem(AttachCapabilitiesEvent<ItemStack> event, ModuleTarget target, ResourceLocation capName, @Nonnull ItemStack module, ModuleCategory category) {
-//        event.addCapability(capName, new ICapabilityProvider() {
-//            final OtherModItemsAsModules powerModule = new OtherModItemsAsModules(module, target, category) {
-//                @Override
-//                public boolean isAllowed() {
-//                    return true;
-//                }
-//            };
-//
-//            final LazyOptional<IPowerModule> powerModuleHolder = LazyOptional.of(() -> powerModule);
-//
-//            @Override
-//            public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> capability, @org.jetbrains.annotations.Nullable Direction side) {
-//                final LazyOptional<T> powerModuleCapability = NuminaCapabilities.Module.POWER_MODULE.orEmpty(capability, powerModuleHolder);
-//                if (powerModuleCapability.isPresent()) {
-//                    return powerModuleCapability;
-//                }
-//                return LazyOptional.empty();
-//            }
-//        });
-//    }
-
-//    static void addCapabilityToItem(AttachCapabilitiesEvent<ItemStack> event, ResourceLocation capName, @Nonnull ItemStack module, ModuleCategory category) {
-//        addCapabilityToItem(event, ModuleTarget.TOOLONLY, capName, module, category);
-//    }
 }

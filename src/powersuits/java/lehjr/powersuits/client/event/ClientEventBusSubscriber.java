@@ -79,7 +79,6 @@ public class ClientEventBusSubscriber {
 
     @SubscribeEvent
     public static void registerKeyBinding(RegisterKeyMappingsEvent event) {
-        KeymappingKeyHandler.loadKeyBindings(); // populate the list
         KeyMappingReaderWriter.INSTANCE.readInKeybinds(); // read existing keybindings
         KeymappingKeyHandler.keyMappings.values().forEach(event::register); // register keybinds
         Arrays.stream(KeymappingKeyHandler.keybindArray).forEach(event::register);
